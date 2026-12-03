@@ -18,7 +18,19 @@ The stage order is sequential. Reports use repository-relative paths and are sto
 
 ## Regeneration status
 
-Stages 6 and 7 were regenerated on 2026-12-03 against `design_plan (2).md` and the available stage 1–5 reports. Stage 3 Markdown was used because `behaviour-state-report.json` remains malformed; repair that JSON before any JSON-only orchestration.
+Stages 6 and 7 were regenerated on 2026-12-03 against `design_plan (2).md` and the available stage 1–5 reports. `behaviour-state-report.json` contained 11 single-quoted JSON string values (first at line 150); these were repaired on 2026-12-03 with no loss of content, and every JSON artifact under `.zcode/plans/` now parses with a standard JSON parser. JSON-only orchestration is unblocked.
+
+## Pre-UI readiness phase
+
+Before the Stage 7 interface is implemented, `.zcode/pre-ui/` holds the engineering readiness artifacts:
+
+- `PRE_UI_AUDIT.md` — confirmed blockers, severities, fixes, verification evidence.
+- `ARCHITECTURE_CONTRACT.md` — the stable contract the future UI must follow (state ownership, command flow, persistence boundaries).
+- `DESIGN_IMPLEMENTATION_CONTRACT.md` — authoritative UI specification derived from `design_plan (2).md`, with unresolved decisions listed explicitly.
+- `PRE_UI_VERIFICATION.md` — every verification command and its result.
+- `REMAINING_BLOCKERS.md` — unresolved issues that materially threaten the UI build.
+
+The UI implementation phase may start only against these contracts, not against the historical stage reports alone.
 
 ## Artifact integrity
 

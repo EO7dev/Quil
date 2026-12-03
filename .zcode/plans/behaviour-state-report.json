@@ -147,7 +147,7 @@
         "Click element → stopPropagation → onSelect(id) → Shell setSelectedId → DesignRail Inspector renders for that element → CanvasCard re-renders with outline on selected element"
       ],
       "conditionalVisibility": [
-        {"condition": "page === undefined", "render": 'No active screen', "location": "CanvasCard.tsx:297-300"},
+        {"condition": "page === undefined", "render": "No active screen", "location": "CanvasCard.tsx:297-300"},
         {"condition": "sections.length === 0", "render": "Empty page skeleton + optional Generate button", "location": "CanvasCard.tsx:301-325"},
         {"condition": "sections present", "render": "Scaled artboard with sections", "location": "CanvasCard.tsx:326-343"},
         {"condition": "onGenerate prop", "render": "Generate from blueprint button", "location": "CanvasCard.tsx:319-323"},
@@ -242,7 +242,7 @@
       "conditionalVisibility": [
         {"condition": "pageName truthy", "render": "page name span", "location": "DesignRail.tsx:38"},
         {"condition": "selectedId", "render": "<Inspector store={store} elementId={selectedId} />", "location": "DesignRail.tsx:45"},
-        {"condition": "!selectedId", "render": 'No element selected' empty div", "location": "DesignRail.tsx:46-51"}
+        {"condition": "!selectedId", "render": "'No element selected' empty div", "location": "DesignRail.tsx:46-51"}
       ],
       "asyncTransitions": [],
       "optimisticVsDeferred": {
@@ -318,9 +318,9 @@
         "approve(candidateId) → scopeFor() → store.dispatch(apply_candidate) → recordOutcome('approved') → setFrameStatus('approved') → filter candidate from list"
       ],
       "conditionalVisibility": [
-        {"condition": "targets.length === 0", "render": 'No frames or buttons...', "location": "GeneratePanel.tsx:259-262"},
+        {"condition": "targets.length === 0", "render": "No frames or buttons...", "location": "GeneratePanel.tsx:259-262"},
         {"condition": "error", "render": "<div role='alert'>", "location": "GeneratePanel.tsx:342-346"},
-        {"condition": "stale > 0", "render": 'stale candidates warning', "location": "GeneratePanel.tsx:348-352"},
+        {"condition": "stale > 0", "render": "stale candidates warning", "location": "GeneratePanel.tsx:348-352"},
         {"condition": "state.candidateTrail.length > 0", "render": "Trail section", "location": "GeneratePanel.tsx:375-387"}
       ],
       "asyncTransitions": [
@@ -356,8 +356,8 @@
       ],
       "conditionalVisibility": [
         {"condition": "contradictions.length > 0", "render": "Needs attention section with fix buttons", "location": "DecisionList.tsx:107-154"},
-        {"condition": "rows.length === 0", "render": 'No rules yet...', "location": "DecisionList.tsx:156-160"},
-        {"condition": "decision.status === 'orphaned'", "render": 'orphaned' span", "location": "DecisionList.tsx:193-195"},
+        {"condition": "rows.length === 0", "render": "No rules yet...", "location": "DecisionList.tsx:156-160"},
+        {"condition": "decision.status === 'orphaned'", "render": "'orphaned' span", "location": "DecisionList.tsx:193-195"},
         {"condition": "decision.status !== 'approved'", "render": "dimmed opacity 0.55", "location": "DecisionList.tsx:182"}
       ],
       "asyncTransitions": [],
@@ -433,7 +433,7 @@
         "Click up/down → move(id, delta) → bounds-check siblings → store.dispatch(move_element) → state mutation → re-render"
       ],
       "conditionalVisibility": [
-        {"condition": "rows.length === 0", "render": 'No elements on this page', "location": "LayersPanel.tsx:81-83"},
+        {"condition": "rows.length === 0", "render": "No elements on this page", "location": "LayersPanel.tsx:81-83"},
         {"condition": "node missing", "render": "null (skip row)", "location": "LayersPanel.tsx:85-86"}
       ],
       "asyncTransitions": [],
@@ -510,9 +510,9 @@
         {"condition": "stage === 'questions'", "render": "question form", "location": "SpecFlow.tsx:423-466"},
         {"condition": "stage === 'spec'", "render": "BlueprintEditor", "location": "SpecFlow.tsx:468-490"},
         {"condition": "stage === 'variants'", "render": "Generate button + DecisionDock", "location": "SpecFlow.tsx:492-525"},
-        {"condition": "stage === 'done'", "render": 'Design complete', "location": "SpecFlow.tsx:527-534"},
+        {"condition": "stage === 'done'", "render": "Design complete", "location": "SpecFlow.tsx:527-534"},
         {"condition": "providerError", "render": "spec-error div", "location": "SpecFlow.tsx:440-444, 483-487, 518-522"},
-        {"condition": "pageComplete", "render": '✓ Page answers confirmed', "location": "SpecFlow.tsx:446-448"}
+        {"condition": "pageComplete", "render": "✓ Page answers confirmed", "location": "SpecFlow.tsx:446-448"}
       ],
       "asyncTransitions": [
         {"operation": "handlePageTurn", "details": "step() intake orchestrator async", "location": "SpecFlow.tsx:111-142"},
@@ -563,7 +563,7 @@
       ],
       "conditionalVisibility": [
         {"condition": "error", "render": "spec-panel-error div role=alert", "location": "SpecPanel.tsx:161-165"},
-        {"condition": "!spec", "render": 'No blueprint for this screen yet', "location": "SpecPanel.tsx:167-171"},
+        {"condition": "!spec", "render": "No blueprint for this screen yet", "location": "SpecPanel.tsx:167-171"},
         {"condition": "quality.length > 0", "render": "quality issues list", "location": "SpecPanel.tsx:184-191"},
         {"condition": "editing", "render": "AddFrame component", "location": "SpecPanel.tsx:205-229"},
         {"condition": "!editing", "render": "purpose span", "location": "SpecPanel.tsx:280"},
@@ -614,7 +614,7 @@
         {"condition": "stage === 'key'", "render": "key gate (renderKeyGate)", "location": "IntakeFlow.tsx:312-336"},
         {"condition": "stage === 'questions'", "render": "questions form (renderQuestions)", "location": "IntakeFlow.tsx:338-376"},
         {"condition": "stage === 'stack'", "render": "page stack (renderStack)", "location": "IntakeFlow.tsx:378-458"},
-        {"condition": "stage === 'done'", "render": 'Project ready', "location": "IntakeFlow.tsx:460-470"},
+        {"condition": "stage === 'done'", "render": "Project ready", "location": "IntakeFlow.tsx:460-470"},
         {"condition": "session.complete", "render": "Approve stack footer button", "location": "IntakeFlow.tsx:368-374"},
         {"condition": "providerError", "render": "intake-error / stack-error div", "location": "IntakeFlow.tsx:354-358, 386-390"}
       ],
