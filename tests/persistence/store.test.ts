@@ -9,19 +9,32 @@ async function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms))
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   FallbackLock.reset()
-  ;(globalThis as unknown as { indexedDB: { deleteDatabase: (name: string) => void } }).indexedDB.deleteDatabase('Quil')
+  // Await the deletion so a pending delete cannot race this test's writes.
+  const idb = (globalThis as unknown as { indexedDB: IDBFactory }).indexedDB
+  await new Promise<void>((resolve) => {
+    const req = idb.deleteDatabase('Quil')
+    // Do NOT resolve on 'blocked': that fires while the previous connection
+    // is still open and the delete has not run yet.
+    req.onsuccess = () => resolve()
+    req.onerror = () => resolve()
+  })
 })
 
 describe('store: persistence integration', () => {
-  it('writes initial snapshot on init and persists commands across flush', async () => {
+  it('loads the persisted snapshot on init and persists commands across flush', async () => {
     const state = referenceProject()
+    // Projects are created by the intake flow, which writes the snapshot
+    // BEFORE navigating to /p/:id — init() never creates one implicitly.
+    await projectRepository.init()
+    await projectRepository.writeSnapshot(state.projectId, state)
     const store = new QuilStore(state)
     await store.init()
 
-    // Initial snapshot written by init
+    // Snapshot exists and was loaded
     expect(store.getSaveStatus()).toBe('saved')
+    expect(store.getLifecycle()).toBe('ready')
 
     // Dispatch a command
     const result = store.dispatch({
@@ -42,6 +55,9 @@ describe('store: persistence integration', () => {
 
   it('refresh deep-equal: resolved state matches after simulated reload', async () => {
     const state = referenceProject()
+    // Explicit creation (intake flow contract): persist before opening the store.
+    await projectRepository.init()
+    await projectRepository.writeSnapshot(state.projectId, state)
     const store = new QuilStore(state)
     await store.init()
 
