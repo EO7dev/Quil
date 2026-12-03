@@ -56,7 +56,11 @@ export const commandErrorCodes = [
   'DECISION_DUPLICATE',
   'CANDIDATE_INVALID',
   'SPEC_OP_FAILED',
-  'CONFLICT_NEEDS_CONFIRMATION'
+  'CONFLICT_NEEDS_CONFIRMATION',
+  // Store-lifecycle codes: raised by QuilStore.dispatch before any command
+  // validation, when this tab must not write (single-writer policy / recovery).
+  'READ_ONLY',
+  'BLOCKED'
 ] as const
 
 export type CommandErrorCode = (typeof commandErrorCodes)[number]
