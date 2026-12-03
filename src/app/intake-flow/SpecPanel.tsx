@@ -184,9 +184,17 @@ export function SpecPanel({
                 Done editing
               </Button>
             ) : (
-              <a href="#" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text-2)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-body)', cursor: 'pointer', minHeight: 'var(--target-min)', padding: '0 var(--space-3)' }} onClick={(e) => { e.preventDefault(); setEditing(!editing); }} data-testid="spec-edit-toggle">
+              // A real button, not <a href="#">: it is an in-page action, and
+              // a link gives no button role/semantics for keyboard or screen
+              // reader users (and href="#" scrolls to top when mishandled).
+              <button
+                type="button"
+                onClick={() => setEditing(!editing)}
+                data-testid="spec-edit-toggle"
+                style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-body)', cursor: 'pointer', minHeight: 'var(--target-min)', padding: '0 var(--space-3)' }}
+              >
                 Edit spec
-              </a>
+              </button>
             )}
             <Button variant="accent" data-testid="spec-approve" onClick={approve}>
               Approve blueprint

@@ -40,13 +40,25 @@ export function LayersPanel({
   selectedId: ElementId | null
   onSelect: (id: ElementId) => void
 }): React.ReactElement {
-  const pageSections = useSyncExternalStore(
-    (cb) => store.subscribeSlice((s) => pageId ? s.pages.get(pageId)?.sectionIds ?? [] : [], cb),
-    () => pageId ? store.getState().pages.get(pageId)?.sectionIds ?? [] : []
+  // The snapshot must be a value-stable primitive: `?? []` returns a fresh
+  // array on every getSnapshot call, and React's useSyncExternalStore then
+  // sees a "new" value each check and re-renders forever (max update depth).
+  // A joined string is stable and changes exactly when the section list does.
+  const sectionsKey = useSyncExternalStore(
+    (cb) =>
+      store.subscribeSlice(
+        (s) => (pageId ? (s.pages.get(pageId)?.sectionIds ?? []).join('|') : ''),
+        cb
+      ),
+    () =>
+      pageId
+        ? (store.getState().pages.get(pageId)?.sectionIds ?? []).join('|')
+        : ''
   )
+  void sectionsKey // forces re-render when the page's section list changes
 
   const page = pageId ? store.getState().pages.get(pageId) : undefined
-  const rows = page ? flatten(store.getState(), pageSections) : []
+  const rows = page ? flatten(store.getState(), page.sectionIds) : []
 
   const move = (id: ElementId, delta: -1 | 1): void => {
     const node = store.getState().nodes.get(id)

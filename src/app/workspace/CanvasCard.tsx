@@ -92,7 +92,14 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
     onClick: handleSelect,
     onKeyDown: handleSelect,
     role: ROLE_BY_KIND[element.kind] ?? 'region',
-    'aria-label': `${element.kind} element`,
+    // Container kinds have no content text of their own, so they need an
+    // explicit label. Content kinds (heading, text, button, image) take their
+    // accessible name from their content — an aria-label here would MASK that
+    // name for assistive technology (e.g. every heading announced as
+    // "heading element" instead of its text).
+    ...(element.kind === 'section' || element.kind === 'card' || element.kind === 'navigation' || element.kind === 'form'
+      ? { 'aria-label': `${element.kind} element` }
+      : {}),
     tabIndex: 0,
     style: { outline, cursor: 'pointer' } as React.CSSProperties,
   }

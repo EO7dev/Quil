@@ -4,8 +4,15 @@
 // Panel C = design rail (right, 300-340px).
 // The project id comes from the route (validated in pages/Workspace.tsx);
 // the store restores saved work for that id on init.
+//
+// Store lifecycle: init() runs exactly once per store (shared in-flight
+// promise). While it runs the workspace shows a loading state; a not-found
+// or failed load renders a typed recovery screen and panels never mount, so
+// no component can dispatch against a store that has not loaded (dispatch
+// also fails closed — see QuilStore.dispatch).
 
 import * as React from 'react'
+import { Link } from 'react-router-dom'
 import { Group, Panel, Separator } from 'react-resizable-panels'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../core'
 import { TopBar } from './TopBar'
@@ -14,11 +21,67 @@ import { DesignRail } from './DesignRail'
 import { AIRail } from './AIRail'
 import { QuilStore } from '../store'
 import { newCommandId, newId } from '../command-id'
+import { PersistenceError } from '../../persistence/repository'
+import { Card } from '../../ui/primitives/Card'
+import { Button } from '../../ui/primitives/Button'
+
+function RecoveryScreen({ title, body, testId }: { title: string; body: string; testId: string }): React.ReactElement {
+  return (
+    <div
+      role="alert"
+      data-testid={testId}
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'var(--bg)',
+        color: 'var(--text)',
+        fontFamily: 'var(--font-grotesk)',
+      }}
+    >
+      <Card padded style={{ maxWidth: 480 }}>
+        <h1 style={{ fontSize: 'var(--type-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
+          {title}
+        </h1>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)', margin: '0 0 var(--space-4)' }}>
+          {body}
+        </p>
+        <Link to="/projects">
+          <Button variant="accent">Back to projects</Button>
+        </Link>
+      </Card>
+    </div>
+  )
+}
+
+/** One short, non-technical sentence for a typed persistence failure. */
+function describeLoadError(err: unknown): string {
+  if (err instanceof PersistenceError) {
+    switch (err.code) {
+      case 'FUTURE_SCHEMA':
+        return 'This project was saved by a newer version of Quil. Update the app and reload.'
+      case 'CORRUPT_SNAPSHOT':
+        return 'The saved project data is damaged and no intact backup snapshot could be restored.'
+      case 'STALE_BASE':
+        return 'The saved changes could not be replayed onto the project snapshot.'
+      default:
+        return 'The project could not be loaded from browser storage.'
+    }
+  }
+  if (err instanceof Error && /timed out/i.test(err.message)) {
+    return 'Loading the project from browser storage timed out.'
+  }
+  return 'The project could not be loaded from browser storage.'
+}
 
 export function Shell({ projectId }: { projectId: ProjectId }): React.ReactElement {
   const [store] = React.useState(() => new QuilStore(createProjectState(projectId, 'Untitled Project')))
   const [activePageId, setActivePageId] = React.useState<PageId | null>(null)
   const [selectedId, setSelectedId] = React.useState<ElementId | null>(null)
+  const [lifecycle, setLifecycle] = React.useState(store.getLifecycle())
+  const [initError, setInitError] = React.useState<unknown>(null)
+  const [readOnly, setReadOnly] = React.useState(false)
 
   // Keyboard shortcuts (docs/TOOLS.md map): V select, H hand, / insert,
   // Z undo, Shift+Z redo. Each dispatches one command through the store.
@@ -26,6 +89,7 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
     const onKey = (e: KeyboardEvent) => {
       // Ignore when typing into an input.
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (store.getLifecycle() !== 'ready' || !store.isLeader()) return
       const state = store.getState()
       const pageId = [...state.pages.keys()][0] ?? null
       if (e.key === 'v' || e.key === 'V') {
@@ -54,9 +118,74 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
     return () => window.removeEventListener('keydown', onKey)
   }, [store])
 
+  // Initialize once. init() shares one in-flight promise internally, so a
+  // StrictMode double-mount cannot load twice, write twice, or race itself.
   React.useEffect(() => {
-    void store.init()
+    let cancelled = false
+    setLifecycle(store.getLifecycle())
+    store
+      .init()
+      .then(() => {
+        if (!cancelled) {
+          setLifecycle(store.getLifecycle())
+          setReadOnly(!store.isLeader())
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setInitError(err)
+          setLifecycle(store.getLifecycle())
+        }
+      })
+    return () => {
+      cancelled = true
+      // Release the write lock and stop timers when navigating away so the
+      // next project (or another tab) can acquire the lock immediately.
+      store.dispose()
+    }
   }, [store])
+
+  if (lifecycle === 'initializing' || lifecycle === 'uninitialized') {
+    return (
+      <div
+        data-testid="workspace-loading"
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: 'var(--bg)',
+          color: 'var(--text-3)',
+          fontFamily: 'var(--font-grotesk)',
+          fontSize: 'var(--type-body)',
+        }}
+        role="status"
+        aria-live="polite"
+      >
+        Loading project…
+      </div>
+    )
+  }
+
+  if (lifecycle === 'not-found') {
+    return (
+      <RecoveryScreen
+        testId="workspace-not-found"
+        title="Project not found"
+        body="No project exists for this link. Projects are created through the intake flow — start a new project there."
+      />
+    )
+  }
+
+  if (lifecycle === 'error') {
+    return (
+      <RecoveryScreen
+        testId="workspace-load-error"
+        title="Project could not be loaded"
+        body={describeLoadError(initError)}
+      />
+    )
+  }
 
   return (
     <div
@@ -70,13 +199,36 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
         margin: 0,
       }}
     >
+      {readOnly && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="workspace-readonly-banner"
+          style={{
+            position: 'fixed',
+            top: 'var(--topbar-height)',
+            left: 0,
+            right: 0,
+            zIndex: 'var(--z-topbar)',
+            padding: 'var(--space-2) var(--space-6)',
+            background: 'var(--surface-2)',
+            borderBottom: 'var(--border-1) solid var(--line)',
+            color: 'var(--text-2)',
+            fontSize: 'var(--type-data)',
+          }}
+        >
+          Another tab is editing this project. This view is read-only.
+        </div>
+      )}
       <TopBar store={store} />
       <Group
         orientation="horizontal"
         style={{
           height: '100%',
           overflow: 'hidden',
-          paddingTop: 'var(--topbar-height)',
+          paddingTop: readOnly
+            ? 'calc(var(--topbar-height) + 40px)' // banner height + padding
+            : 'var(--topbar-height)',
         }}
       >
         {/* Panel B — AI rail (left, 320-360px, resizable) */}
