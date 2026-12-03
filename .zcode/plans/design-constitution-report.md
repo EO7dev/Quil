@@ -1,7 +1,5 @@
 # Quil Design Constitution
 
-> **SUPERSEDED in part (2026-12-03):** §4 layout constitution (Build/Inspect right dock; Blueprint and Review centre modes) is superseded by `.zcode/workspace/WORKSPACE_SPEC.json` (canonical workspace specification): left = Project header/Pages/Layers/Rules; centre = workspace header / Generation Stage / Design Canvas / persistent Generation Box; right = tabs Decisions (default) / Page Spec / Inspect. Retained as binding: product principles (§2), visual tokens (§3), motion (§6), accessibility, and capability honesty — visual direction remains subject to explicit product theme approval.
-
 **Stage:** 6 — Design Principles Architect  
 **Status:** Current, regenerated 2026-12-03  
 **Visual authority:** `design_plan (2).md`  

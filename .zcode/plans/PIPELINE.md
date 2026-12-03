@@ -14,7 +14,11 @@ The stage order is sequential. Reports use repository-relative paths and are sto
 
 ## Canonical design authority
 
-`design_plan (2).md` is the active product/interface specification **for visual direction; its §4 workspace composition is superseded** by `.zcode/workspace/WORKSPACE_SPEC.json` / `.md` (2026-12-03 consolidation). `AGENTS.md` remains authoritative for architecture, security, persistence, performance, and engineering process. Historical design documents are retained but must not override the canonical specification.
+The seven-agent compiled design is the **sole authority** for Quil's UI architecture and design implementation: `.zcode/plans/design-plan-report.md` (workspace architecture, screen responsibilities, layout, implementation phases) and `.zcode/plans/design-constitution-report.md` (design principles, visual system, interaction rules, responsive behaviour, invariants) are the primary authorities; the stage 1–5 reports (`repo-cartography`, `raw-surface`, `behaviour-state`, `style-layout`, `ui-surface-graph`) are authoritative supporting evidence. `design_plan (2).md` is the visual specification the compiled design derives from. `AGENTS.md` remains authoritative for architecture, security, persistence, performance, and engineering process. Historical design documents are retained but must not override the canonical specification.
+
+## Authority reconciliation (2026-12-03)
+
+The workspace specification consolidated in PR #1 proposed a different arrangement (right tabs Decisions / Page Spec / Inspect; centre Generation Stage + Generation Box). That proposal has been **withdrawn**: the seven-agent compiled design — left Pages/Layers/Rules, centre Blueprint / Design / Review modes, right contextual Build / Inspect dock, header with project menu / mode switch / save state / undo/redo / preview — is the sole authoritative workspace architecture. The `.zcode/workspace/` documents were corrected to conform to it, the obsolete workspace specs (`quil-workspace-functionality (1).json`, `workspace redesign.md`) were moved to `.zcode/archive/`, and the supersession banners were removed from the authoritative reports. The full record — conflicts found, corrections made, validation results — is `.zcode/workspace/AUTHORITY_RECONCILIATION_REPORT.md`.
 
 ## Regeneration status
 
@@ -32,19 +36,18 @@ Before the Stage 7 interface is implemented, `.zcode/pre-ui/` holds the engineer
 
 The UI implementation phase may start only against these contracts, not against the historical stage reports alone.
 
-## Workspace specification consolidation (completed pre-UI milestone, 2026-12-03)
+## Workspace specification documents (conforming derivatives, corrected 2026-12-03)
 
-A dedicated consolidation pass reconciled the competing workspace specifications (`quil-workspace-functionality (1).json`, `workspace redesign.md`, `design_plan (2).md`, the stage 6/7 reports, and the pre-UI contracts) against the actual implementation, and produced one authoritative workspace blueprint:
+The `.zcode/workspace/` documents are **conforming derivatives** of the seven-agent compiled design — they add verified implementation evidence and sequencing, never new architectural requirements:
 
-- `.zcode/workspace/WORKSPACE_SPEC.json` — canonical machine-readable specification (parses cleanly).
+- `.zcode/workspace/WORKSPACE_SPEC.json` — machine-readable workspace specification conforming to the compiled design (parses cleanly).
 - `.zcode/workspace/WORKSPACE_SPEC.md` — human-readable twin; must agree with the JSON.
-- `.zcode/workspace/COMPONENT_MAPPING.md` — every existing source component mapped to the canonical hierarchy (keep / move / consolidate / replace / defer, with preservation requirements).
-- `.zcode/workspace/WORKSPACE_STATE_CONTRACT.md` — state ownership, decision lifecycle, specification lifecycle, generation stages (honest derivation), context resolution, command flow.
-- `.zcode/workspace/IMPLEMENTATION_SEQUENCE.md` — ordered plan for the frontend agent: reuse, adapt, new surfaces, missing capabilities, dependencies.
+- `.zcode/workspace/COMPONENT_MAPPING.md` — every existing source component mapped to the authoritative architecture (reuse / reorganize / merge / retire / defer), verified against source and the stage reports.
+- `.zcode/workspace/WORKSPACE_STATE_CONTRACT.md` — state ownership, decision lifecycle, specification lifecycle, honest generation-status derivation, context resolution, command flow.
+- `.zcode/workspace/IMPLEMENTATION_SEQUENCE.md` — ordered plan aligned to the authoritative phases: reuse, adapt, new surfaces, missing capabilities, dependencies.
+- `.zcode/workspace/AUTHORITY_RECONCILIATION_REPORT.md` — the reconciliation record.
 
-Canonical hierarchy established: left sidebar = Project header / Pages / Layers / Rules; central workspace = workspace header / Generation Stage / Design Canvas / persistent Generation Box; right sidebar = tabs Decisions (default) / Page Spec / Inspect; header = breadcrumb, current page, save status, undo/redo, Preview, Export, workspace menu. The workspace composition in `design_plan (2).md` §4, the stage 6/7 layout claims, and the earlier pre-UI contract revision are superseded on that point; the stage 6 constitution's product principles, tokens, motion, and accessibility rules remain binding. Older workspace documents carry superseded banners and must not be treated as authoritative for layout.
-
-This milestone is complete; the UI implementation phase may start only against `.zcode/workspace/` plus the surviving contract sections of `.zcode/pre-ui/`.
+Authoritative hierarchy (restated from the compiled design): left navigation = Pages / Layers / Rules; centre = Blueprint / Design / Review modes; right dock = contextual Build / Inspect; header = project menu, mode switch, actual save state, undo/redo, preview. The v1 arrangement (Decisions / Page Spec / Inspect tabs, Generation Stage strip, Generation Box) is withdrawn; its surfaces map into Blueprint, Review, Build, Rules and the activity strip as recorded in WORKSPACE_SPEC §3.
 
 ## Artifact integrity
 

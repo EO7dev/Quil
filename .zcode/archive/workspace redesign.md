@@ -1,6 +1,6 @@
 # Workspace Redesign Plan
 
-> **SUPERSEDED (2026-12-03):** this plan's layout (AI rail left, DesignRail right), stage vocabulary (project-intake / pick-start-page / page-intake / spec-review / design), and its "source of truth" pointer are superseded by `.zcode/workspace/WORKSPACE_SPEC.json` (canonical workspace specification). Retained as history: the tokens-only styling rule and the intake-inside-workspace principle. Do not implement from this document.
+> **SUPERSEDED + ARCHIVED (2026-12-03):** this plan's layout (AI rail left, DesignRail right), stage vocabulary (project-intake / pick-start-page / page-intake / spec-review / design), and its "source of truth" pointer are superseded by the seven-agent compiled design (`.zcode/plans/design-plan-report.md`, `.zcode/plans/design-constitution-report.md` and the stage 1–5 reports). Retained as history: the tokens-only styling rule and the intake-inside-workspace principle. Do not implement from this document.
 
 ## Source of truth
 `quil-workspace-functionality (1).json` — every region, tool, token, keyboard shortcut, and edge case.
