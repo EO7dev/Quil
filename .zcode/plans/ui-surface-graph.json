@@ -1,0 +1,3550 @@
+{
+  "schema": "ui-surface-graph v1",
+  "sourceRepository": ".",
+  "generatedBy": "ZCode surface-graph-integrator (stage 5)",
+  "inputs": [
+    ".zcode/plans/repo-cartography-report.md",
+    ".zcode/plans/raw-surface-report.md",
+    ".zcode/plans/raw-surface-report.json",
+    ".zcode/plans/style-layout-report.md",
+    ".zcode/plans/behaviour-state-report.md",
+    ".zcode/plans/behaviour-state-report.json"
+  ],
+  "nodes": [
+    {
+      "id": "TKN-01",
+      "name": "tokens.css",
+      "type": "token-definitions",
+      "file": "src/ui/tokens.css",
+      "line": 15,
+      "parent": null,
+      "role": "Design-token source of truth (103 custom properties: fonts, type scale, backgrounds, borders, shadows, text intensity, accent, status, radii, spacing, easing, duration, focus, targets, overlay, topbar, toast)",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [
+        "R1",
+        "R2",
+        "V1"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "TKN-02",
+      "name": "base.css",
+      "type": "base-styles",
+      "file": "src/ui/base.css",
+      "line": 7,
+      "parent": "TKN-01",
+      "role": "Global reset + element defaults (box-sizing, body, h1-h4, button press/focus/disabled, reduced-motion)",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [
+        "I1"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "CR-01",
+      "name": "AppEntry",
+      "type": "component-instance",
+      "file": "src/app/index.tsx",
+      "line": 1,
+      "parent": null,
+      "role": "Vite/React entry; mounts <Router /> in #root inside React.StrictMode; imports fonts + tokens.css + base.css",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "CR-02",
+      "name": "Router",
+      "type": "component-instance",
+      "file": "src/router.tsx",
+      "line": 17,
+      "parent": "CR-01",
+      "role": "react-router-dom BrowserRouter + 5 static routes + catch-all redirect",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "route matching"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "CR-03",
+      "name": "QuilStore",
+      "type": "state-store",
+      "file": "src/app/store.ts",
+      "line": 6,
+      "parent": null,
+      "role": "Single command bus; dispatch(command) -> applyCommand; Immer patches; validateProject; 300ms debounced write-behind flush; useSyncExternalStore provider",
+      "stateDependencies": [
+        "ProjectState (core/state.ts)"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "dispatch(command)",
+        "getState/getSnapshot",
+        "subscribe",
+        "init",
+        "flush",
+        "isLeader/getSaveStatus/onSaveStatus",
+        "getElement"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PAG-01",
+      "name": "Landing",
+      "type": "screen",
+      "file": "src/pages/Landing.tsx",
+      "line": 16,
+      "parent": "CR-02",
+      "role": "Marketing landing page; hero + 'Your projects' (/projects) + 'Start designing' (/new) links; FeatherPen icon",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Link to /projects",
+        "Link to /new",
+        "FeatherPen icon"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "S12",
+        "V6",
+        "V8",
+        "R5"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PAG-02",
+      "name": "Projects",
+      "type": "screen",
+      "file": "src/pages/Projects.tsx",
+      "line": 36,
+      "parent": "CR-02",
+      "role": "Lists saved projects via projectRepository.listProjects(); open -> /p/:id, new -> /new",
+      "stateDependencies": [
+        "projectRepository (IndexedDB), not QuilStore"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Open button -> /p/:id",
+        "New project button -> /new"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "12"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PAG-03",
+      "name": "Settings",
+      "type": "screen",
+      "file": "src/pages/Settings.tsx",
+      "line": 39,
+      "parent": "CR-02",
+      "role": "BYOK provider config (apiKey, baseUrl) in localStorage; Save/Clear + status",
+      "stateDependencies": [
+        "localStorage via byok.ts, not QuilStore"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Save button",
+        "Clear button",
+        "apiKey/baseUrl inputs"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PAG-04",
+      "name": "Workspace",
+      "type": "screen",
+      "file": "src/pages/Workspace.tsx",
+      "line": 14,
+      "parent": "CR-02",
+      "role": "Route wrapper; validates projectId via Zod; renders <Shell key={projectId} />; invalid-id error screen",
+      "stateDependencies": [
+        "params.projectId (Zod parse-don't-validate)"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "projectId route param"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PAG-05",
+      "name": "WorkspaceInvalidId",
+      "type": "state-variant",
+      "file": "src/pages/Workspace.tsx",
+      "line": 18,
+      "parent": "PAG-04",
+      "role": "'Invalid project link' alert card when projectId fails Zod parse; no store created",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Back to projects Link"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-01",
+      "name": "Shell",
+      "type": "panel",
+      "file": "src/app/workspace/Shell.tsx",
+      "line": 62,
+      "parent": "PAG-04",
+      "role": "Outer container: TopBar + 3 resizable panels (react-resizable-panels); creates QuilStore; keyboard shortcuts (v/h / / z / shift+z)",
+      "stateDependencies": [
+        "QuilStore instance",
+        "activePageId",
+        "selectedId"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "keydown v/h deselect",
+        "keydown / add text element",
+        "keydown z undo",
+        "keydown shift+z redo"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "S4",
+        "S5",
+        "C1",
+        "C3",
+        "R3",
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-02",
+      "name": "TopBar",
+      "type": "panel",
+      "file": "src/app/workspace/TopBar.tsx",
+      "line": 62,
+      "parent": "WSL-01",
+      "role": "Fixed chrome (height 48px raw): brand, project-name pill, save-status dot, Undo/Redo/Preview/Settings buttons",
+      "stateDependencies": [
+        "QuilStore (name, saveStatus via subscribe + onSaveStatus)"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "Undo/Redo dispatch",
+        "Preview",
+        "Settings"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "I6-grouped",
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-03",
+      "name": "CanvasCol",
+      "type": "panel",
+      "file": "src/app/workspace/CanvasCol.tsx",
+      "line": 64,
+      "parent": "WSL-01",
+      "role": "Centre canvas column; subscribes full ProjectState; derives screens list + coverage; holds zoom state",
+      "stateDependencies": [
+        "QuilStore full ProjectState"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "screen tabs",
+        "zoom",
+        "canvas card"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-04",
+      "name": "CanvasCard",
+      "type": "panel",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 282,
+      "parent": "WSL-03",
+      "role": "Artboard container; recursive renderElement switch on element.kind (section/heading/text/button/card/navigation/form/image); selection outline; empty-state branches",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "pageId",
+        "selectedId",
+        "zoom"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "element click -> select",
+        "artboard click -> deselect",
+        "Generate from blueprint"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "H1",
+        "S1",
+        "S2",
+        "S3",
+        "T4",
+        "A9",
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-05",
+      "name": "CanvasCardArtboard",
+      "type": "state-variant",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 326,
+      "parent": "WSL-04",
+      "role": "Sections present: scaled artboard (transform: scale(zoom/100)) rendering sections via renderElement",
+      "stateDependencies": [
+        "sections present"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "zoom scale transform"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-06",
+      "name": "CanvasCardEmptyPage",
+      "type": "state-variant",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 301,
+      "parent": "WSL-04",
+      "role": "sections.length === 0: empty-page skeleton with optional 'Generate from blueprint' Button",
+      "stateDependencies": [
+        "empty sections",
+        "onGenerate prop"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Generate from blueprint button"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-07",
+      "name": "CanvasCardNoScreen",
+      "type": "state-variant",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 297,
+      "parent": "WSL-04",
+      "role": "page === undefined: 'No active screen' placeholder",
+      "stateDependencies": [
+        "page undefined"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-08",
+      "name": "DesignRail",
+      "type": "panel",
+      "file": "src/app/workspace/DesignRail.tsx",
+      "line": 33,
+      "parent": "WSL-01",
+      "role": "Right design rail; header + layers pane (40%) + inspector pane; conditional Inspector vs 'No element selected'",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "pageId",
+        "selectedId"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "layer tree toggle",
+        "Inspector gating"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "C2",
+        "R4",
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-09",
+      "name": "DesignRailEmptyState",
+      "type": "state-variant",
+      "file": "src/app/workspace/DesignRail.tsx",
+      "line": 46,
+      "parent": "WSL-08",
+      "role": "!selectedId: 'No element selected' hint text",
+      "stateDependencies": [
+        "selectedId null"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-10",
+      "name": "AIRail",
+      "type": "panel",
+      "file": "src/app/workspace/AIRail.tsx",
+      "line": 46,
+      "parent": "WSL-01",
+      "role": "Left AI rail; Tabs (generate/spec/decisions) + key-status footer",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "tab",
+        "pageId",
+        "targetId"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "tab switching",
+        "target selection",
+        "page selection"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [
+        "D1"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-11",
+      "name": "AIRailTabGenerate",
+      "type": "state-variant",
+      "file": "src/app/workspace/AIRail.tsx",
+      "line": 54,
+      "parent": "WSL-10",
+      "role": "Tab content: <GeneratePanel />",
+      "stateDependencies": [
+        "tab === 'generate'"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "GeneratePanel"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-12",
+      "name": "AIRailTabSpec",
+      "type": "state-variant",
+      "file": "src/app/workspace/AIRail.tsx",
+      "line": 60,
+      "parent": "WSL-10",
+      "role": "Tab content: <SpecPanel />",
+      "stateDependencies": [
+        "tab === 'spec'"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "SpecPanel"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-13",
+      "name": "AIRailTabDecisions",
+      "type": "state-variant",
+      "file": "src/app/workspace/AIRail.tsx",
+      "line": 66,
+      "parent": "WSL-10",
+      "role": "Tab content: <DecisionList />",
+      "stateDependencies": [
+        "tab === 'decisions'"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "DecisionList"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-14",
+      "name": "AIRailKeyFooter",
+      "type": "region",
+      "file": "src/app/workspace/AIRail.tsx",
+      "line": 78,
+      "parent": "WSL-10",
+      "role": "BYOK key-status dot (ok/line) + text 'AI key set' / 'No key — offline suggestions'",
+      "stateDependencies": [
+        "getStoredByokKey()"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-15",
+      "name": "ToolStrip",
+      "type": "panel",
+      "file": "src/app/workspace/ToolStrip.tsx",
+      "line": 57,
+      "parent": "WSL-03",
+      "role": "Centre-bottom tool strip (select/frame/text/insert/hand); insert -> add_element dispatch",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "activeTool",
+        "pageId"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "tool selection",
+        "insert element"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [
+        "S6",
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-16",
+      "name": "ToolStripInsertState",
+      "type": "state-variant",
+      "file": "src/app/workspace/ToolStrip.tsx",
+      "line": 102,
+      "parent": "WSL-15",
+      "role": "activeTool === 'insert': shows Insert button",
+      "stateDependencies": [
+        "activeTool === 'insert'"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Insert button -> add_element dispatch"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-17",
+      "name": "ZoomRow",
+      "type": "component-instance",
+      "file": "src/app/workspace/ZoomRow.tsx",
+      "line": 6,
+      "parent": "WSL-03",
+      "role": "Zoom out / percentage (aria-live) / zoom in / fit buttons; all variant='quiet'",
+      "stateDependencies": [
+        "zoom/onZoomChange props from CanvasCol local state"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "zoom out/in/fit"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [
+        "I6"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-18",
+      "name": "Lock",
+      "type": "component-instance",
+      "file": "src/app/workspace/Lock.tsx",
+      "line": 17,
+      "parent": "WSL-02",
+      "role": "Decision lock toggle; variant='quiet'; 20x20px emoji icon",
+      "stateDependencies": [
+        "locked/onToggle props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "toggle lock"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "9"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-19",
+      "name": "ScopePicker",
+      "type": "component-instance",
+      "file": "src/app/workspace/ScopePicker.tsx",
+      "line": 18,
+      "parent": null,
+      "role": "DEAD CODE - zero importers, not in barrel; props interface lacks store but destructures it",
+      "stateDependencies": [
+        "store prop (unused, missing from interface)"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "ToggleGroup scope selection"
+      ],
+      "tokenCompliance": "dead-code",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-20",
+      "name": "ScreenTabs",
+      "type": "component-instance",
+      "file": "src/app/workspace/ScreenTabs.tsx",
+      "line": 35,
+      "parent": "WSL-03",
+      "role": "Screen tab strip (6 visible + overflow + add button); CoverageDot per tab; colour-only coverage indicator",
+      "stateDependencies": [
+        "screens/activeScreenId/onScreenChange props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "screen tab click",
+        "overflow toggle",
+        "add screen"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "A2",
+        "A3",
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-21",
+      "name": "ScreenTabsOverflow",
+      "type": "state-variant",
+      "file": "src/app/workspace/ScreenTabs.tsx",
+      "line": 881,
+      "parent": "WSL-20",
+      "role": "overflowOpen: absolute overflow dropdown list (zIndex 50, maxHeight 200px)",
+      "stateDependencies": [
+        "overflowOpen local state"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "overflow screen selection"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-22",
+      "name": "ScreenTab",
+      "type": "component-instance",
+      "file": "src/app/workspace/ScreenTabs.tsx",
+      "line": 15,
+      "parent": "WSL-20",
+      "role": "Individual screen tab button; CoverageDot + name; active accent fill",
+      "stateDependencies": [
+        "screen/active props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "screen selection"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "A3"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSL-23",
+      "name": "CoverageDot",
+      "type": "region",
+      "file": "src/app/workspace/ScreenTabs.tsx",
+      "line": 10,
+      "parent": "WSL-22",
+      "role": "8x8px dot conveying full/half/empty via colour only (ok/accent/line)",
+      "stateDependencies": [
+        "coverage status"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "A2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-01",
+      "name": "Inspector",
+      "type": "panel",
+      "file": "src/app/workspace/Inspector.tsx",
+      "line": 300,
+      "parent": "WSL-08",
+      "role": "Per-element inspector; full-state subscription; commit flow (Zod parse -> set_property dispatch); colour/segmented/select/number controls; duplicate/delete footer",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "elementId",
+        "element",
+        "fields",
+        "applicable decisions"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "commit property",
+        "duplicate (batch)",
+        "delete (remove_element)",
+        "group collapse"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [
+        "A5",
+        "A6",
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-02",
+      "name": "InspectorEmpty",
+      "type": "state-variant",
+      "file": "src/app/workspace/Inspector.tsx",
+      "line": 132,
+      "parent": "WSP-01",
+      "role": "!element: 'No element selected'",
+      "stateDependencies": [
+        "element missing"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-03",
+      "name": "InspectorDecisionsSection",
+      "type": "region",
+      "file": "src/app/workspace/Inspector.tsx",
+      "line": 451,
+      "parent": "WSP-01",
+      "role": "Decisions applied to this element (accent-subtle card)",
+      "stateDependencies": [
+        "decisionsCount > 0"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-04",
+      "name": "InspectorColourGroup",
+      "type": "region",
+      "file": "src/app/workspace/Inspector.tsx",
+      "line": 379,
+      "parent": "WSP-01",
+      "role": "Colour swatches (target-min squares) with accent selection border",
+      "stateDependencies": [
+        "hasColourProps",
+        "colourTargets(kind)"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "colour swatch selection"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-05",
+      "name": "InspectorPropertyGroups",
+      "type": "region",
+      "file": "src/app/workspace/Inspector.tsx",
+      "line": 421,
+      "parent": "WSP-01",
+      "role": "readonly/segmented/select/number field controls per property",
+      "stateDependencies": [
+        "props per property",
+        "spec.options"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "segmented click",
+        "select change",
+        "input blur/Enter"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "A5",
+        "A6"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-06",
+      "name": "InspectorFooter",
+      "type": "region",
+      "file": "src/app/workspace/Inspector.tsx",
+      "line": 507,
+      "parent": "WSP-01",
+      "role": "Duplicate (batch) + Delete (remove_element) buttons",
+      "stateDependencies": [
+        "elementId",
+        "kind",
+        "props",
+        "parentId"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "duplicate",
+        "delete"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-07",
+      "name": "LayersPanel",
+      "type": "panel",
+      "file": "src/app/workspace/LayersPanel.tsx",
+      "line": 72,
+      "parent": "WSL-08",
+      "role": "Layer tree (depth-flattened rows); select/up/down per row; paddingLeft: depth * 12 indent",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "pageId",
+        "selectedId"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "select row",
+        "move up/down"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [
+        "D1",
+        "D2"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-08",
+      "name": "LayersPanelEmpty",
+      "type": "state-variant",
+      "file": "src/app/workspace/LayersPanel.tsx",
+      "line": 81,
+      "parent": "WSP-07",
+      "role": "rows.length === 0: 'No elements on this page'",
+      "stateDependencies": [
+        "rows empty"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-09",
+      "name": "GeneratePanel",
+      "type": "panel",
+      "file": "src/app/workspace/GeneratePanel.tsx",
+      "line": 247,
+      "parent": "WSL-11",
+      "role": "AI generation: target chips, instruction input, scope buttons, Generate button, error, stale notice, candidate trail, DecisionDock",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "instruction/candidates/activeId/scope/error/busy local state"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "generate",
+        "approve/reject/rebase/regenerate",
+        "target/scope selection"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [
+        "D1"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-10",
+      "name": "GeneratePanelDecisionDock",
+      "type": "region",
+      "file": "src/app/workspace/GeneratePanel.tsx",
+      "line": 1002,
+      "parent": "WSP-09",
+      "role": "Renders <DecisionDock /> with variants from local state",
+      "stateDependencies": [
+        "variants/activeId local state"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "DecisionDock callbacks"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-11",
+      "name": "GeneratePanelError",
+      "type": "state-variant",
+      "file": "src/app/workspace/GeneratePanel.tsx",
+      "line": 342,
+      "parent": "WSP-09",
+      "role": "error: role='alert' error box",
+      "stateDependencies": [
+        "error local state"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-12",
+      "name": "DecisionList",
+      "type": "panel",
+      "file": "src/app/workspace/DecisionList.tsx",
+      "line": 96,
+      "parent": "WSL-13",
+      "role": "Decisions + contradictions; detectContradictions memo; rows sorted newest-first (documented total order)",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "contradictions memo",
+        "rows sorted"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "applyFix (supersede/make-exception/adopt-rule/review)",
+        "row click -> onSelectElement"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [
+        "D1"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-13",
+      "name": "DecisionListContradictions",
+      "type": "region",
+      "file": "src/app/workspace/DecisionList.tsx",
+      "line": 107,
+      "parent": "WSP-12",
+      "role": "Contradiction cards with fix buttons (supersede/make-exception/adopt-rule/review)",
+      "stateDependencies": [
+        "contradictions.length > 0"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "fix button per contradiction"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-14",
+      "name": "DecisionListRows",
+      "type": "region",
+      "file": "src/app/workspace/DecisionList.tsx",
+      "line": 172,
+      "parent": "WSP-12",
+      "role": "Decision rows; opacity: dimmed ? 0.55 : 1 hardcoded; instance-scope rows selectable",
+      "stateDependencies": [
+        "rows",
+        "dimmed status"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "row click"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-15",
+      "name": "DecisionListEmpty",
+      "type": "state-variant",
+      "file": "src/app/workspace/DecisionList.tsx",
+      "line": 156,
+      "parent": "WSP-12",
+      "role": "rows.length === 0: 'No rules yet'",
+      "stateDependencies": [
+        "rows empty"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-16",
+      "name": "DecisionDock",
+      "type": "component-instance",
+      "file": "src/app/workspace/DecisionDock.tsx",
+      "line": 32,
+      "parent": "WSP-10",
+      "role": "Variant rows: Preview/Approve/Reject/Rebase/Regenerate buttons (variant='quiet' on most)",
+      "stateDependencies": [
+        "variants/activeVariantId/onPreview/onApprove/onReject/onRegenerate/onRebase props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "preview/approve/reject/rebase/regenerate per variant"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "I2-grouped",
+        "I3-grouped",
+        "I4-grouped"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-17",
+      "name": "DecisionDockVariantRow",
+      "type": "state-variant",
+      "file": "src/app/workspace/DecisionDock.tsx",
+      "line": 1073,
+      "parent": "WSP-16",
+      "role": "Per-variant row; active accent-subtle background; STALE badge; active ? Approve enabled : disabled",
+      "stateDependencies": [
+        "variant active/stale"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-18",
+      "name": "BlueprintEditor",
+      "type": "component-instance",
+      "file": "src/app/workspace/BlueprintEditor.tsx",
+      "line": 71,
+      "parent": "INT-09",
+      "role": "Blueprint skeleton editor; element rows (kind select, move up/down, remove); Approve button",
+      "stateDependencies": [
+        "elements/onChange/onApprove props",
+        "activeElementId local state"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "select element",
+        "change kind",
+        "move up/down",
+        "remove",
+        "approve"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-19",
+      "name": "BlueprintEditorElementRow",
+      "type": "component-instance",
+      "file": "src/app/workspace/BlueprintEditor.tsx",
+      "line": 24,
+      "parent": "WSP-18",
+      "role": "Per-element row: kind badge, label, move buttons, kind <select>, remove",
+      "stateDependencies": [
+        "element/active/onSelect/onChangeKind/onMoveUp/onMoveDown/onRemove props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "select",
+        "kind change",
+        "move",
+        "remove"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-20",
+      "name": "SitemapBoard",
+      "type": "component-instance",
+      "file": "src/app/workspace/SitemapBoard.tsx",
+      "line": 50,
+      "parent": null,
+      "role": "DEAD CODE - zero importers, not in workspace barrel; exists but unreachable",
+      "stateDependencies": [
+        "screens/onReorder/activeScreenId/onSelect props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "screen row click",
+        "move up/down"
+      ],
+      "tokenCompliance": "dead-code",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-21",
+      "name": "SitemapBoardScreenRow",
+      "type": "component-instance",
+      "file": "src/app/workspace/SitemapBoard.tsx",
+      "line": 23,
+      "parent": "WSP-20",
+      "role": "Per-screen row: coverage dot, name, move up/down",
+      "stateDependencies": [
+        "screen/active/onSelect/onMoveUp/onMoveDown props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "select",
+        "move up/down"
+      ],
+      "tokenCompliance": "dead-code",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "WSP-22",
+      "name": "QuestionCard",
+      "type": "component-instance",
+      "file": "src/app/workspace/QuestionCard.tsx",
+      "line": 12,
+      "parent": null,
+      "role": "DEAD CODE - zero importers, not in barrel; exists but unreachable",
+      "stateDependencies": [
+        "question/options/onAnswer/onSkip/disabled props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "option click",
+        "skip"
+      ],
+      "tokenCompliance": "dead-code",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-01",
+      "name": "IntakeFlow",
+      "type": "screen",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "line": 472,
+      "parent": "CR-02",
+      "role": "Guided intake: key -> questions -> stack -> done; creates its own temporary QuilStore (not persisted until project created)",
+      "stateDependencies": [
+        "local QuilStore",
+        "stage/session/providerError/saving/pages/editing state"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Start designing",
+        "option buttons",
+        "text input",
+        "Skip",
+        "reorder/edit/remove/add page",
+        "Approve stack"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [
+        "S7",
+        "R6"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-02",
+      "name": "IntakeFlowKeyGate",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "line": 1183,
+      "parent": "INT-01",
+      "role": "stage === 'key': provider-configured check + 'Open settings' (quiet) / 'Start designing' (accent)",
+      "stateDependencies": [
+        "stage === 'key'"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Open settings link",
+        "Start designing button"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-03",
+      "name": "IntakeFlowQuestions",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "line": 1193,
+      "parent": "INT-01",
+      "role": "stage === 'questions': Q&A with option buttons + text input + Skip",
+      "stateDependencies": [
+        "stage === 'questions'",
+        "session/currentQuestion"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "option buttons",
+        "text input",
+        "Submit",
+        "Skip"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-04",
+      "name": "IntakeFlowStack",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "line": 1212,
+      "parent": "INT-01",
+      "role": "stage === 'stack': page stack review (reorder, edit, remove, add) + 'Approve stack ->'",
+      "stateDependencies": [
+        "stage === 'stack'",
+        "pages local state"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "reorder up/down",
+        "edit",
+        "remove",
+        "add page",
+        "Approve stack"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "none",
+      "violations": [
+        "S7"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-05",
+      "name": "IntakeFlowDone",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "line": 1224,
+      "parent": "INT-01",
+      "role": "stage === 'done': 'Project ready' + 'Start over'",
+      "stateDependencies": [
+        "stage === 'done'"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Start over"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-06",
+      "name": "SpecFlow",
+      "type": "component-instance",
+      "file": "src/app/intake-flow/SpecFlow.tsx",
+      "line": 1261,
+      "parent": "WSL-12",
+      "role": "Spec flow: pick-page -> questions -> spec -> variants -> done; BlueprintEditor + DecisionDock",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "stage/selectedPageId/specDraft/variants/activeVariant/saving local state"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "page selection",
+        "Q&A",
+        "spec approve",
+        "generate variants",
+        "variant approve"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [
+        "D1"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-07",
+      "name": "SpecFlowPickPage",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/SpecFlow.tsx",
+      "line": 1263,
+      "parent": "INT-06",
+      "role": "stage === 'pick-page': page list buttons",
+      "stateDependencies": [
+        "stage === 'pick-page'",
+        "pages"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "page button click"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-08",
+      "name": "SpecFlowQuestions",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/SpecFlow.tsx",
+      "line": 1271,
+      "parent": "INT-06",
+      "role": "stage === 'questions': page Q&A form",
+      "stateDependencies": [
+        "stage === 'questions'",
+        "pageAnswerInput/pageComplete"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "text input",
+        "Submit"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-09",
+      "name": "SpecFlowSpec",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/SpecFlow.tsx",
+      "line": 1282,
+      "parent": "INT-06",
+      "role": "stage === 'spec': BlueprintEditor + approve",
+      "stateDependencies": [
+        "stage === 'spec'",
+        "specDraft"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "BlueprintEditor edits",
+        "approve spec"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-10",
+      "name": "SpecFlowVariants",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/SpecFlow.tsx",
+      "line": 1290,
+      "parent": "INT-06",
+      "role": "stage === 'variants': Generate variants + DecisionDock",
+      "stateDependencies": [
+        "stage === 'variants'",
+        "variants/activeVariant"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "generate variants",
+        "approve variant"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-11",
+      "name": "SpecFlowDone",
+      "type": "state-variant",
+      "file": "src/app/intake-flow/SpecFlow.tsx",
+      "line": 1299,
+      "parent": "INT-06",
+      "role": "stage === 'done': 'Design complete' + 'Design another page'",
+      "stateDependencies": [
+        "stage === 'done'"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "Design another page"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-12",
+      "name": "SpecPanel",
+      "type": "panel",
+      "file": "src/app/intake-flow/SpecPanel.tsx",
+      "line": 124,
+      "parent": "WSL-12",
+      "role": "Page blueprint editor: screen switcher, FrameRows, AddFrame/AddElement, quality issues, approve",
+      "stateDependencies": [
+        "QuilStore full ProjectState",
+        "editing/error local state",
+        "spec/quality"
+      ],
+      "storeSubscription": true,
+      "interactionAffordances": [
+        "page switch",
+        "edit spec",
+        "approve spec",
+        "add frame/element"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [
+        "D1"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-13",
+      "name": "SpecPanelScreenSwitcher",
+      "type": "region",
+      "file": "src/app/intake-flow/SpecPanel.tsx",
+      "line": 126,
+      "parent": "INT-12",
+      "role": "Page buttons (aria-pressed) + flexWrap wrap",
+      "stateDependencies": [
+        "pages/pageId"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "page selection"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-14",
+      "name": "SpecPanelHeaderSpec",
+      "type": "region",
+      "file": "src/app/intake-flow/SpecPanel.tsx",
+      "line": 150,
+      "parent": "INT-12",
+      "role": "Blueprint label + coverage (aria-live) + edit-toggle + approve",
+      "stateDependencies": [
+        "coverage/editing"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "edit toggle",
+        "approve"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-15",
+      "name": "SpecPanelFrameRow",
+      "type": "component-instance",
+      "file": "src/app/intake-flow/SpecPanel.tsx",
+      "line": 360,
+      "parent": "INT-14",
+      "role": "Per-section frame: purpose/layout/emphasis edits, elements toggle, move/remove",
+      "stateDependencies": [
+        "section/editing/index/total/onEdit props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "purpose blur",
+        "layout/emphasis change",
+        "move top/down",
+        "elements toggle",
+        "remove section"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-16",
+      "name": "SpecPanelAddFrame",
+      "type": "component-instance",
+      "file": "src/app/intake-flow/SpecPanel.tsx",
+      "line": 388,
+      "parent": "INT-14",
+      "role": "Add new frame (key/role/purpose inputs; width 120/minWidth 140 hardcoded)",
+      "stateDependencies": [
+        "onAdd/valid props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "key/role/purpose inputs",
+        "Add frame button"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "INT-17",
+      "name": "SpecPanelAddElement",
+      "type": "component-instance",
+      "file": "src/app/intake-flow/SpecPanel.tsx",
+      "line": 433,
+      "parent": "INT-15",
+      "role": "Add element to section (key/purpose inputs; width 120 hardcoded)",
+      "stateDependencies": [
+        "sectionKey/onAdd/valid props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "key/purpose inputs",
+        "Add element button"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-01",
+      "name": "Button",
+      "type": "primitive",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": 1,
+      "parent": null,
+      "role": "Solid-fill button; variants accent/solid/quiet/ghost; --target-min (44px); var(--*) tokens only",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "click (via props)",
+        "disabled state"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [
+        "I2",
+        "I3",
+        "I4",
+        "A4"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-02",
+      "name": "ButtonVariantAccent",
+      "type": "primitive-variant",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": 28,
+      "parent": "PRM-01",
+      "role": "background: var(--accent), color: var(--accent-text)",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "compliant",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-03",
+      "name": "ButtonVariantSolid",
+      "type": "primitive-variant",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": 30,
+      "parent": "PRM-01",
+      "role": "background: var(--surface-2), color: var(--text)",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "compliant",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-04",
+      "name": "ButtonVariantQuiet",
+      "type": "primitive-variant",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": 29,
+      "parent": "PRM-01",
+      "role": "background: transparent, border: none - prohibited by contract",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-05",
+      "name": "ButtonVariantGhost",
+      "type": "primitive-variant",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": 29,
+      "parent": "PRM-01",
+      "role": "background: transparent, border: none - prohibited by contract",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-06",
+      "name": "Card",
+      "type": "primitive",
+      "file": "src/ui/primitives/Card.tsx",
+      "line": 24,
+      "parent": null,
+      "role": "Level-based surface background (surface-1/2/3); --radius-panel; --border-1",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-07",
+      "name": "Chip",
+      "type": "primitive",
+      "file": "src/ui/primitives/Chip.tsx",
+      "line": 42,
+      "parent": null,
+      "role": "Status/default variants; --target-min; uppercase + tracking-label",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [
+        "I5"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-08",
+      "name": "ToggleGroup",
+      "type": "primitive",
+      "file": "src/ui/primitives/ToggleGroup.tsx",
+      "line": 32,
+      "parent": null,
+      "role": "role='radiogroup' / role='radio' / aria-checked; --space-0-5 + --accent-ink undefined",
+      "stateDependencies": [
+        "items/value/onChange/isDisabled props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "segment click -> onChange"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [
+        "H4",
+        "S11",
+        "T6",
+        "V2",
+        "V5"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-09",
+      "name": "Select",
+      "type": "primitive",
+      "file": "src/ui/primitives/Select.tsx",
+      "line": 27,
+      "parent": null,
+      "role": "Native <select>; all tokens; no ARIA",
+      "stateDependencies": [
+        "value/onChange/options/isDisabled props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "change -> onChange"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "non-compliant",
+      "violations": [],
+      "evidenceUncertainty": "inferred"
+    },
+    {
+      "id": "PRM-10",
+      "name": "Switch",
+      "type": "primitive",
+      "file": "src/ui/primitives/Switch.tsx",
+      "line": 23,
+      "parent": null,
+      "role": "role='switch'; hardcoded track/thumb pixels (36/20/16/2) bypass tokens",
+      "stateDependencies": [
+        "checked/onChange/isDisabled props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "toggle -> onChange"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "partial",
+      "violations": [
+        "S9",
+        "S10"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-11",
+      "name": "Tabs",
+      "type": "primitive",
+      "file": "src/ui/primitives/Tabs.tsx",
+      "line": 49,
+      "parent": null,
+      "role": "Context-based tabs; TabsContent conditional display block/none",
+      "stateDependencies": [
+        "value/onValueChange/children props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "trigger click -> onValueChange"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-12",
+      "name": "TabsList",
+      "type": "primitive",
+      "file": "src/ui/primitives/Tabs.tsx",
+      "line": 49,
+      "parent": "PRM-11",
+      "role": "Flex list with bottom border",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-13",
+      "name": "TabsTrigger",
+      "type": "primitive",
+      "file": "src/ui/primitives/Tabs.tsx",
+      "line": 76,
+      "parent": "PRM-11",
+      "role": "Active accent fill + 3px accent bottom border",
+      "stateDependencies": [
+        "value/context.value props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "click -> onValueChange"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-14",
+      "name": "TabsContent",
+      "type": "primitive",
+      "file": "src/ui/primitives/Tabs.tsx",
+      "line": 106,
+      "parent": "PRM-11",
+      "role": "Conditional display via CSS",
+      "stateDependencies": [
+        "value/context.value props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-15",
+      "name": "Popover",
+      "type": "primitive",
+      "file": "src/ui/primitives/Popover.tsx",
+      "line": 57,
+      "parent": null,
+      "role": "Inline absolute overlay (no portal); zIndex 50; no role='dialog', no focus trap, no Esc close",
+      "stateDependencies": [
+        "open/onOpenChange/children/content props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "A7"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-16",
+      "name": "Tooltip",
+      "type": "primitive",
+      "file": "src/ui/primitives/Tooltip.tsx",
+      "line": 68,
+      "parent": null,
+      "role": "Inline absolute overlay; 150ms setTimeout (not a token); no keyboard activation, no role='tooltip'",
+      "stateDependencies": [
+        "children/content/open props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "mouse enter/leave"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "A8",
+        "M1"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-17",
+      "name": "Input",
+      "type": "primitive",
+      "file": "src/ui/primitives/Input.tsx",
+      "line": 34,
+      "parent": null,
+      "role": "Native <input>; --type-base undefined; error text via --danger",
+      "stateDependencies": [
+        "maxLength/error/props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "text input (via props)"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "H2",
+        "V3"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-18",
+      "name": "Textarea",
+      "type": "primitive",
+      "file": "src/ui/primitives/Textarea.tsx",
+      "line": 36,
+      "parent": null,
+      "role": "Native <textarea>; --type-base undefined",
+      "stateDependencies": [
+        "maxLength/rows/error/props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "text input (via props)"
+      ],
+      "tokenCompliance": "non-compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "H3",
+        "V4"
+      ],
+      "evidenceUncertainty": "verified"
+    },
+    {
+      "id": "PRM-19",
+      "name": "ScrollArea",
+      "type": "primitive",
+      "file": "src/ui/primitives/ScrollArea.tsx",
+      "line": 1,
+      "parent": null,
+      "role": "overflowY: auto + custom scrollbar colours",
+      "stateDependencies": [],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "inferred"
+    },
+    {
+      "id": "PRM-20",
+      "name": "Separator",
+      "type": "primitive",
+      "file": "src/ui/primitives/Separator.tsx",
+      "line": 1,
+      "parent": null,
+      "role": "Orientation-based 1px line",
+      "stateDependencies": [
+        "orientation/className props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "none",
+      "violations": [],
+      "evidenceUncertainty": "inferred"
+    },
+    {
+      "id": "PRM-21",
+      "name": "Collapsible",
+      "type": "primitive",
+      "file": "src/ui/primitives/Collapsible.tsx",
+      "line": 1,
+      "parent": null,
+      "role": "Local open state; aria-expanded; no focus ring",
+      "stateDependencies": [
+        "defaultOpen/children props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [
+        "header click -> toggle open"
+      ],
+      "tokenCompliance": "compliant",
+      "accessibility": "non-compliant",
+      "violations": [
+        "A1"
+      ],
+      "evidenceUncertainty": "inferred"
+    },
+    {
+      "id": "PRM-22",
+      "name": "FeatherPen",
+      "type": "primitive",
+      "file": "src/ui/primitives/FeatherPen.tsx",
+      "line": 1,
+      "parent": null,
+      "role": "SVG icon; data-testid='feather-pen', aria-hidden; --text/--accent strokes",
+      "stateDependencies": [
+        "size/className/style props"
+      ],
+      "storeSubscription": false,
+      "interactionAffordances": [],
+      "tokenCompliance": "compliant",
+      "accessibility": "partial",
+      "violations": [],
+      "evidenceUncertainty": "verified"
+    }
+  ],
+  "edges": [
+    {
+      "from": "CR-01",
+      "to": "CR-02",
+      "type": "contains",
+      "evidence": "src/app/index.tsx:1"
+    },
+    {
+      "from": "CR-02",
+      "to": "PAG-01",
+      "type": "navigation",
+      "evidence": "src/router.tsx:17 path='/'"
+    },
+    {
+      "from": "CR-02",
+      "to": "PAG-02",
+      "type": "navigation",
+      "evidence": "src/router.tsx:18 path='/projects'"
+    },
+    {
+      "from": "CR-02",
+      "to": "PAG-04",
+      "type": "navigation",
+      "evidence": "src/router.tsx:19 path='/p/:projectId'"
+    },
+    {
+      "from": "CR-02",
+      "to": "PAG-03",
+      "type": "navigation",
+      "evidence": "src/router.tsx:20 path='/settings'"
+    },
+    {
+      "from": "CR-02",
+      "to": "INT-01",
+      "type": "navigation",
+      "evidence": "src/router.tsx:21 path='/new'"
+    },
+    {
+      "from": "CR-02",
+      "to": "PAG-01",
+      "type": "navigation",
+      "evidence": "src/router.tsx:22 catch-all '*' -> Navigate to '/'"
+    },
+    {
+      "from": "PAG-01",
+      "to": "PAG-02",
+      "type": "navigation",
+      "evidence": "src/pages/Landing.tsx Link to /projects"
+    },
+    {
+      "from": "PAG-01",
+      "to": "INT-01",
+      "type": "navigation",
+      "evidence": "src/pages/Landing.tsx Link to /new"
+    },
+    {
+      "from": "PAG-02",
+      "to": "INT-01",
+      "type": "navigation",
+      "evidence": "src/pages/Projects.tsx navigate('/new')"
+    },
+    {
+      "from": "PAG-02",
+      "to": "PAG-04",
+      "type": "navigation",
+      "evidence": "src/pages/Projects.tsx navigate(/p/:id)"
+    },
+    {
+      "from": "INT-01",
+      "to": "PAG-04",
+      "type": "navigation",
+      "evidence": "src/app/intake-flow/IntakeFlow.tsx:544 navigate(/p/${projectId})"
+    },
+    {
+      "from": "PAG-04",
+      "to": "WSL-01",
+      "type": "contains",
+      "evidence": "src/pages/Workspace.tsx:49 <Shell key={projectId} />"
+    },
+    {
+      "from": "WSL-01",
+      "to": "WSL-02",
+      "type": "contains",
+      "evidence": "src/app/workspace/Shell.tsx:66 <TopBar />"
+    },
+    {
+      "from": "WSL-01",
+      "to": "WSL-03",
+      "type": "contains",
+      "evidence": "src/app/workspace/Shell.tsx:152 Panel E <CanvasCol />"
+    },
+    {
+      "from": "WSL-01",
+      "to": "WSL-08",
+      "type": "contains",
+      "evidence": "src/app/workspace/Shell.tsx:167 Panel C <DesignRail />"
+    },
+    {
+      "from": "WSL-01",
+      "to": "WSL-10",
+      "type": "contains",
+      "evidence": "src/app/workspace/Shell.tsx:99 Panel B <AIRail />"
+    },
+    {
+      "from": "WSL-01",
+      "to": "CR-03",
+      "type": "data-flow",
+      "evidence": "src/app/workspace/Shell.tsx:19 new QuilStore(); store.dispatch()"
+    },
+    {
+      "from": "WSL-01",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/Shell.tsx:35-50 keydown / -> add_element; z -> undo; shift+z -> redo"
+    },
+    {
+      "from": "WSL-02",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/TopBar.tsx:21-28 store.subscribe + onSaveStatus"
+    },
+    {
+      "from": "WSL-02",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/TopBar.tsx:30-44 Undo/Redo dispatch"
+    },
+    {
+      "from": "WSL-02",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/app/workspace/TopBar.tsx:171-174 Button variant quiet/accent"
+    },
+    {
+      "from": "WSL-02",
+      "to": "PRM-22",
+      "type": "composition",
+      "evidence": "src/app/workspace/TopBar.tsx:167,171 FeatherPen size=16"
+    },
+    {
+      "from": "WSL-03",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/CanvasCol.tsx:43-46 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSL-03",
+      "to": "WSL-20",
+      "type": "contains",
+      "evidence": "src/app/workspace/CanvasCol.tsx:68 <ScreenTabs />"
+    },
+    {
+      "from": "WSL-03",
+      "to": "WSL-17",
+      "type": "contains",
+      "evidence": "src/app/workspace/CanvasCol.tsx:69 <ZoomRow />"
+    },
+    {
+      "from": "WSL-03",
+      "to": "WSL-04",
+      "type": "contains",
+      "evidence": "src/app/workspace/CanvasCol.tsx:70 <CanvasCard />"
+    },
+    {
+      "from": "WSL-03",
+      "to": "WSL-15",
+      "type": "contains",
+      "evidence": "src/app/workspace/CanvasCol.tsx:71 <ToolStrip />"
+    },
+    {
+      "from": "WSL-04",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/CanvasCard.tsx:49-52 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSL-04",
+      "to": "WSL-05",
+      "type": "contains",
+      "evidence": "src/app/workspace/CanvasCard.tsx:326 sections-present branch"
+    },
+    {
+      "from": "WSL-04",
+      "to": "WSL-06",
+      "type": "contains",
+      "evidence": "src/app/workspace/CanvasCard.tsx:301 empty-page branch"
+    },
+    {
+      "from": "WSL-04",
+      "to": "WSL-07",
+      "type": "contains",
+      "evidence": "src/app/workspace/CanvasCard.tsx:297 no-active-screen branch"
+    },
+    {
+      "from": "WSL-04",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/app/workspace/CanvasCard.tsx:319 Button variant accent data-testid=canvas-generate"
+    },
+    {
+      "from": "WSL-04",
+      "to": "WSL-04",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/CanvasCard.tsx:68-74 element click -> onSelect(id); artboard click -> onSelect(null)"
+    },
+    {
+      "from": "WSL-08",
+      "to": "WSP-07",
+      "type": "contains",
+      "evidence": "src/app/workspace/DesignRail.tsx:71 <LayersPanel /> (40% pane)"
+    },
+    {
+      "from": "WSL-08",
+      "to": "WSL-09",
+      "type": "contains",
+      "evidence": "src/app/workspace/DesignRail.tsx:46 !selectedId empty state"
+    },
+    {
+      "from": "WSL-08",
+      "to": "WSP-01",
+      "type": "contains",
+      "evidence": "src/app/workspace/DesignRail.tsx:45 selectedId -> <Inspector />"
+    },
+    {
+      "from": "WSL-08",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/DesignRail.tsx:25-28 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSL-08",
+      "to": "WSL-08",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/DesignRail.tsx:35 Design tree button onClick no-op"
+    },
+    {
+      "from": "WSL-10",
+      "to": "WSL-11",
+      "type": "contains",
+      "evidence": "src/app/workspace/AIRail.tsx:54 TabsContent generate -> GeneratePanel"
+    },
+    {
+      "from": "WSL-10",
+      "to": "WSL-12",
+      "type": "contains",
+      "evidence": "src/app/workspace/AIRail.tsx:60 TabsContent spec -> SpecPanel"
+    },
+    {
+      "from": "WSL-10",
+      "to": "WSL-13",
+      "type": "contains",
+      "evidence": "src/app/workspace/AIRail.tsx:66 TabsContent decisions -> DecisionList"
+    },
+    {
+      "from": "WSL-10",
+      "to": "WSL-14",
+      "type": "contains",
+      "evidence": "src/app/workspace/AIRail.tsx:78-101 key-status footer"
+    },
+    {
+      "from": "WSL-10",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/AIRail.tsx:27-30 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSL-10",
+      "to": "WSP-09",
+      "type": "composition",
+      "evidence": "src/app/workspace/AIRail.tsx:54 <GeneratePanel />"
+    },
+    {
+      "from": "WSL-10",
+      "to": "INT-12",
+      "type": "composition",
+      "evidence": "src/app/workspace/AIRail.tsx:61 <SpecPanel />"
+    },
+    {
+      "from": "WSL-10",
+      "to": "WSP-12",
+      "type": "composition",
+      "evidence": "src/app/workspace/AIRail.tsx:67 <DecisionList />"
+    },
+    {
+      "from": "WSL-15",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/ToolStrip.tsx:33-36 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSL-15",
+      "to": "WSL-16",
+      "type": "contains",
+      "evidence": "src/app/workspace/ToolStrip.tsx:102-128 activeTool==='insert' Insert button"
+    },
+    {
+      "from": "WSL-15",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/ToolStrip.tsx:38-54 insert -> dispatch add_element"
+    },
+    {
+      "from": "WSL-15",
+      "to": "PRM-22",
+      "type": "composition",
+      "evidence": "src/app/workspace/ToolStrip.tsx:733-736 lucide icons size=14"
+    },
+    {
+      "from": "WSL-17",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/app/workspace/ZoomRow.tsx:78-80 four Buttons variant quiet"
+    },
+    {
+      "from": "WSL-17",
+      "to": "WSL-03",
+      "type": "data-flow",
+      "evidence": "src/app/workspace/ZoomRow.tsx zoom/onZoomChange props from CanvasCol"
+    },
+    {
+      "from": "WSL-18",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/app/workspace/Lock.tsx:186 Button variant quiet"
+    },
+    {
+      "from": "WSL-20",
+      "to": "WSL-22",
+      "type": "contains",
+      "evidence": "src/app/workspace/ScreenTabs.tsx:78 visibleScreens.map -> ScreenTab"
+    },
+    {
+      "from": "WSL-20",
+      "to": "WSL-21",
+      "type": "contains",
+      "evidence": "src/app/workspace/ScreenTabs.tsx:881 overflowOpen overflow list"
+    },
+    {
+      "from": "WSL-20",
+      "to": "WSL-22",
+      "type": "composition",
+      "evidence": "src/app/workspace/ScreenTabs.tsx:78 <ScreenTab screen={screen} />"
+    },
+    {
+      "from": "WSL-22",
+      "to": "WSL-23",
+      "type": "contains",
+      "evidence": "src/app/workspace/ScreenTabs.tsx:83 <CoverageDot status={screen.coverage} />"
+    },
+    {
+      "from": "WSP-01",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/Inspector.tsx:122-125 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSP-01",
+      "to": "WSP-02",
+      "type": "contains",
+      "evidence": "src/app/workspace/Inspector.tsx:132 !element empty state"
+    },
+    {
+      "from": "WSP-01",
+      "to": "WSP-03",
+      "type": "contains",
+      "evidence": "src/app/workspace/Inspector.tsx:451 decisionsCount>0 decisions section"
+    },
+    {
+      "from": "WSP-01",
+      "to": "WSP-04",
+      "type": "contains",
+      "evidence": "src/app/workspace/Inspector.tsx:379 colour group"
+    },
+    {
+      "from": "WSP-01",
+      "to": "WSP-05",
+      "type": "contains",
+      "evidence": "src/app/workspace/Inspector.tsx:421 property groups"
+    },
+    {
+      "from": "WSP-01",
+      "to": "WSP-06",
+      "type": "contains",
+      "evidence": "src/app/workspace/Inspector.tsx:507-525 footer Duplicate/Delete"
+    },
+    {
+      "from": "WSP-01",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/Inspector.tsx:148-171 commit -> dispatch set_property; footer -> dispatch batch/remove_element"
+    },
+    {
+      "from": "WSP-07",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/LayersPanel.tsx:43-46 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSP-07",
+      "to": "WSP-08",
+      "type": "contains",
+      "evidence": "src/app/workspace/LayersPanel.tsx:81 rows.length===0 empty"
+    },
+    {
+      "from": "WSP-07",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/LayersPanel.tsx:51-67 move -> dispatch move_element; select -> onSelect"
+    },
+    {
+      "from": "WSP-09",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/GeneratePanel.tsx:75-78 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSP-09",
+      "to": "WSP-10",
+      "type": "contains",
+      "evidence": "src/app/workspace/GeneratePanel.tsx:1002 <DecisionDock />"
+    },
+    {
+      "from": "WSP-09",
+      "to": "WSP-11",
+      "type": "contains",
+      "evidence": "src/app/workspace/GeneratePanel.tsx:342-346 error alert"
+    },
+    {
+      "from": "WSP-09",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/app/workspace/GeneratePanel.tsx:999 Button variant accent data-testid=generate-run"
+    },
+    {
+      "from": "WSP-09",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/GeneratePanel.tsx:143-244 generate/approve dispatches"
+    },
+    {
+      "from": "WSP-12",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/workspace/DecisionList.tsx:31-34 useSyncExternalStore full state"
+    },
+    {
+      "from": "WSP-12",
+      "to": "WSP-13",
+      "type": "contains",
+      "evidence": "src/app/workspace/DecisionList.tsx:107 contradictions section"
+    },
+    {
+      "from": "WSP-12",
+      "to": "WSP-14",
+      "type": "contains",
+      "evidence": "src/app/workspace/DecisionList.tsx:172 rows.map"
+    },
+    {
+      "from": "WSP-12",
+      "to": "WSP-15",
+      "type": "contains",
+      "evidence": "src/app/workspace/DecisionList.tsx:156 rows.length===0 empty"
+    },
+    {
+      "from": "WSP-12",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/workspace/DecisionList.tsx:45-86 applyFix dispatches"
+    },
+    {
+      "from": "WSP-16",
+      "to": "WSP-17",
+      "type": "contains",
+      "evidence": "src/app/workspace/DecisionDock.tsx:1073 variants.map variant rows"
+    },
+    {
+      "from": "WSP-16",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/app/workspace/DecisionDock.tsx:1073 Preview/Approve/Reject/Rebase/Regenerate Buttons"
+    },
+    {
+      "from": "WSP-16",
+      "to": "WSP-10",
+      "type": "data-flow",
+      "evidence": "src/app/workspace/GeneratePanel.tsx:1002 variants/activeVariantId/callbacks props"
+    },
+    {
+      "from": "WSP-18",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/app/workspace/BlueprintEditor.tsx:1098 Button variant accent Approve"
+    },
+    {
+      "from": "WSP-18",
+      "to": "PRM-09",
+      "type": "composition",
+      "evidence": "src/app/workspace/BlueprintEditor.tsx:1100 <select> kind select"
+    },
+    {
+      "from": "WSP-18",
+      "to": "INT-06",
+      "type": "data-flow",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1287 <BlueprintEditor elements/onChange/onApprove />"
+    },
+    {
+      "from": "WSP-20",
+      "to": "WSP-21",
+      "type": "contains",
+      "evidence": "src/app/workspace/SitemapBoard.tsx:1129 screens.map -> ScreenRow"
+    },
+    {
+      "from": "INT-01",
+      "to": "INT-02",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/IntakeFlow.tsx:472 stage==='key'"
+    },
+    {
+      "from": "INT-01",
+      "to": "INT-03",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/IntakeFlow.tsx:472 stage==='questions'"
+    },
+    {
+      "from": "INT-01",
+      "to": "INT-04",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/IntakeFlow.tsx:472 stage==='stack'"
+    },
+    {
+      "from": "INT-01",
+      "to": "INT-05",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/IntakeFlow.tsx:472 stage==='done'"
+    },
+    {
+      "from": "INT-01",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/intake-flow/IntakeFlow.tsx:61-93,151-227 dispatches + writeSnapshot"
+    },
+    {
+      "from": "INT-06",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:52-55 useSyncExternalStore full state"
+    },
+    {
+      "from": "INT-06",
+      "to": "INT-07",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1263 stage==='pick-page'"
+    },
+    {
+      "from": "INT-06",
+      "to": "INT-08",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1271 stage==='questions'"
+    },
+    {
+      "from": "INT-06",
+      "to": "INT-09",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1282 stage==='spec'"
+    },
+    {
+      "from": "INT-06",
+      "to": "INT-10",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1290 stage==='variants'"
+    },
+    {
+      "from": "INT-06",
+      "to": "INT-11",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1299 stage==='done'"
+    },
+    {
+      "from": "INT-06",
+      "to": "WSP-18",
+      "type": "composition",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1287 <BlueprintEditor />"
+    },
+    {
+      "from": "INT-06",
+      "to": "WSP-16",
+      "type": "composition",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1296 <DecisionDock />"
+    },
+    {
+      "from": "INT-06",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/intake-flow/SpecFlow.tsx:1314-1322 handlePageTurn/ApproveSpec/ApproveVariant/Generate dispatches"
+    },
+    {
+      "from": "INT-12",
+      "to": "CR-03",
+      "type": "state-binding",
+      "evidence": "src/app/intake-flow/SpecPanel.tsx:79-82 useSyncExternalStore full state"
+    },
+    {
+      "from": "INT-12",
+      "to": "INT-13",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecPanel.tsx:126 screen switcher"
+    },
+    {
+      "from": "INT-12",
+      "to": "INT-14",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecPanel.tsx:150 header + edit-toggle + approve"
+    },
+    {
+      "from": "INT-12",
+      "to": "INT-15",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecPanel.tsx:356 spec.sections.map -> FrameRow"
+    },
+    {
+      "from": "INT-12",
+      "to": "INT-16",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecPanel.tsx:357 editing -> AddFrame"
+    },
+    {
+      "from": "INT-12",
+      "to": "INT-17",
+      "type": "contains",
+      "evidence": "src/app/intake-flow/SpecPanel.tsx:375 open -> AddElement"
+    },
+    {
+      "from": "INT-12",
+      "to": "CR-03",
+      "type": "event-flow",
+      "evidence": "src/app/intake-flow/SpecPanel.tsx:90-119 dispatchOps/approve dispatches"
+    },
+    {
+      "from": "PAG-01",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/pages/Landing.tsx:190-191 Button quiet/accent"
+    },
+    {
+      "from": "PAG-01",
+      "to": "PRM-22",
+      "type": "composition",
+      "evidence": "src/pages/Landing.tsx:1412 FeatherPen size=40"
+    },
+    {
+      "from": "PAG-02",
+      "to": "PRM-01",
+      "type": "composition",
+      "evidence": "src/pages/Projects.tsx:1441 Button variant accent New project"
+    },
+    {
+      "from": "PAG-02",
+      "to": "PRM-22",
+      "type": "composition",
+      "evidence": "src/pages/Projects.tsx:1438 FeatherPen size=24"
+    },
+    {
+      "from": "PAG-04",
+      "to": "PAG-05",
+      "type": "contains",
+      "evidence": "src/pages/Workspace.tsx:18-46 invalid-id branch"
+    }
+  ],
+  "violations": [
+    {
+      "id": "R1",
+      "severity": "Critical",
+      "principle": "Responsive",
+      "file": "tokens.css",
+      "line": null,
+      "issue": "No 1100px desktop or 360px mobile breakpoints",
+      "nodes": [
+        "TKN-01",
+        "WSL-01",
+        "WSL-08"
+      ]
+    },
+    {
+      "id": "R2",
+      "severity": "Critical",
+      "principle": "Responsive",
+      "file": "tokens.css",
+      "line": null,
+      "issue": "No 360px mobile breakpoint for landing/sign-in",
+      "nodes": [
+        "TKN-01",
+        "PAG-01"
+      ]
+    },
+    {
+      "id": "R3",
+      "severity": "Critical",
+      "principle": "Responsive",
+      "file": "src/app/workspace/Shell.tsx",
+      "line": "76-79",
+      "issue": "Desktop-only layout, no mobile adaptation",
+      "nodes": [
+        "WSL-01"
+      ]
+    },
+    {
+      "id": "R4",
+      "severity": "Critical",
+      "principle": "Responsive",
+      "file": "src/app/workspace/DesignRail.tsx",
+      "line": 33,
+      "issue": "Hardcoded 300px width, no mobile behavior",
+      "nodes": [
+        "WSL-08"
+      ]
+    },
+    {
+      "id": "V1",
+      "severity": "Critical",
+      "principle": "Visual consistency",
+      "file": "src/ui/tokens.css",
+      "line": "122-144",
+      "issue": "Light theme media query violates dark theme only",
+      "nodes": [
+        "TKN-01"
+      ]
+    },
+    {
+      "id": "D1",
+      "severity": "Critical",
+      "principle": "Consistency",
+      "file": "eslint.config.js",
+      "line": "45-63",
+      "issue": "Token lint excludes src/app/** and src/pages/**",
+      "nodes": [
+        "WSL-01",
+        "WSL-02",
+        "WSL-03",
+        "WSL-04",
+        "WSL-08",
+        "WSL-10",
+        "WSL-15",
+        "WSL-17",
+        "WSL-18",
+        "WSL-20",
+        "WSP-01",
+        "WSP-07",
+        "WSP-09",
+        "WSP-12",
+        "INT-12",
+        "PAG-01",
+        "PAG-02",
+        "PAG-03"
+      ]
+    },
+    {
+      "id": "I1",
+      "severity": "Critical",
+      "principle": "Interaction",
+      "file": "src/ui/base.css",
+      "line": 55,
+      "issue": "scale(0.97) press instead of translateY(3px) + 3px edge",
+      "nodes": [
+        "TKN-02",
+        "PRM-01"
+      ]
+    },
+    {
+      "id": "I2",
+      "severity": "Critical",
+      "principle": "Interaction",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": 8,
+      "issue": "quiet variant in ButtonVariant type",
+      "nodes": [
+        "PRM-04"
+      ]
+    },
+    {
+      "id": "I3",
+      "severity": "Critical",
+      "principle": "Interaction",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": "28-32",
+      "issue": "quiet/ghost variants render transparent",
+      "nodes": [
+        "PRM-04",
+        "PRM-05"
+      ]
+    },
+    {
+      "id": "I4",
+      "severity": "Critical",
+      "principle": "Interaction",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": 56,
+      "issue": "quiet/ghost have no border",
+      "nodes": [
+        "PRM-04",
+        "PRM-05"
+      ]
+    },
+    {
+      "id": "I6",
+      "severity": "Critical",
+      "principle": "Interaction",
+      "file": "src/app/workspace/ZoomRow.tsx",
+      "line": "7,9,10",
+      "issue": "Uses prohibited variant='quiet' on icon buttons",
+      "nodes": [
+        "WSL-17"
+      ]
+    },
+    {
+      "id": "H1",
+      "severity": "High",
+      "principle": "Hierarchy",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 120,
+      "issue": "All headings use --type-display regardless of level",
+      "nodes": [
+        "WSL-04"
+      ]
+    },
+    {
+      "id": "H2",
+      "severity": "High",
+      "principle": "Typography",
+      "file": "src/ui/primitives/Input.tsx",
+      "line": 41,
+      "issue": "Undefined --type-base token",
+      "nodes": [
+        "PRM-17"
+      ]
+    },
+    {
+      "id": "H3",
+      "severity": "High",
+      "principle": "Typography",
+      "file": "src/ui/primitives/Textarea.tsx",
+      "line": 44,
+      "issue": "Undefined --type-base token",
+      "nodes": [
+        "PRM-18"
+      ]
+    },
+    {
+      "id": "H4",
+      "severity": "High",
+      "principle": "Typography",
+      "file": "src/ui/primitives/ToggleGroup.tsx",
+      "line": 56,
+      "issue": "Undefined --accent-ink token",
+      "nodes": [
+        "PRM-08"
+      ]
+    },
+    {
+      "id": "S1",
+      "severity": "High",
+      "principle": "Spatial",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 113,
+      "issue": "Raw pixel minHeight 80",
+      "nodes": [
+        "WSL-04"
+      ]
+    },
+    {
+      "id": "S2",
+      "severity": "High",
+      "principle": "Spatial",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 264,
+      "issue": "Raw pixel minHeight 120",
+      "nodes": [
+        "WSL-04"
+      ]
+    },
+    {
+      "id": "S3",
+      "severity": "Medium",
+      "principle": "Spatial",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 286,
+      "issue": "Raw pixel maxWidth 1200",
+      "nodes": [
+        "WSL-04"
+      ]
+    },
+    {
+      "id": "S4",
+      "severity": "Medium",
+      "principle": "Spatial",
+      "file": "src/app/workspace/Shell.tsx",
+      "line": 80,
+      "issue": "Raw pixel paddingTop 48",
+      "nodes": [
+        "WSL-01"
+      ]
+    },
+    {
+      "id": "S5",
+      "severity": "Medium",
+      "principle": "Spatial",
+      "file": "src/app/workspace/Shell.tsx",
+      "line": 79,
+      "issue": "Raw pixel paddingTop 48 on Group",
+      "nodes": [
+        "WSL-01"
+      ]
+    },
+    {
+      "id": "S6",
+      "severity": "High",
+      "principle": "Spatial",
+      "file": "src/app/workspace/ToolStrip.tsx",
+      "line": 57,
+      "issue": "Raw pixel paddingTop 5 (not on 8px scale)",
+      "nodes": [
+        "WSL-15"
+      ]
+    },
+    {
+      "id": "S7",
+      "severity": "Medium",
+      "principle": "Spatial",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "line": 408,
+      "issue": "Raw pixel width 20 on page number badge",
+      "nodes": [
+        "INT-04"
+      ]
+    },
+    {
+      "id": "S9",
+      "severity": "High",
+      "principle": "Spatial",
+      "file": "src/ui/primitives/Switch.tsx",
+      "line": "47-54",
+      "issue": "Hardcoded switch track dimensions not token-derived",
+      "nodes": [
+        "PRM-10"
+      ]
+    },
+    {
+      "id": "S10",
+      "severity": "High",
+      "principle": "Spatial",
+      "file": "src/ui/primitives/Switch.tsx",
+      "line": "58-63",
+      "issue": "Hardcoded switch thumb dimensions not token-derived",
+      "nodes": [
+        "PRM-10"
+      ]
+    },
+    {
+      "id": "S11",
+      "severity": "High",
+      "principle": "Spatial",
+      "file": "src/ui/primitives/ToggleGroup.tsx",
+      "line": 37,
+      "issue": "Undefined --space-0-5 token",
+      "nodes": [
+        "PRM-08"
+      ]
+    },
+    {
+      "id": "S12",
+      "severity": "High",
+      "principle": "Spatial",
+      "file": "src/pages/Landing.tsx",
+      "line": 29,
+      "issue": "Undefined --space-8 token",
+      "nodes": [
+        "PAG-01"
+      ]
+    },
+    {
+      "id": "T4",
+      "severity": "Low",
+      "principle": "Typography",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": 135,
+      "issue": "Raw lineHeight 1.5",
+      "nodes": [
+        "WSL-04"
+      ]
+    },
+    {
+      "id": "T6",
+      "severity": "High",
+      "principle": "Typography",
+      "file": "src/ui/primitives/ToggleGroup.tsx",
+      "line": 56,
+      "issue": "Undefined --accent-ink token (dup of H4)",
+      "nodes": [
+        "PRM-08"
+      ]
+    },
+    {
+      "id": "A2",
+      "severity": "High",
+      "principle": "Accessibility",
+      "file": "src/app/workspace/ScreenTabs.tsx",
+      "line": "9-11",
+      "issue": "Colour-only coverage indicator",
+      "nodes": [
+        "WSL-23"
+      ]
+    },
+    {
+      "id": "A3",
+      "severity": "Medium",
+      "principle": "Accessibility",
+      "file": "src/app/workspace/ScreenTabs.tsx",
+      "line": "15-27",
+      "issue": "No aria-pressed/aria-current on screen tabs",
+      "nodes": [
+        "WSL-22"
+      ]
+    },
+    {
+      "id": "A7",
+      "severity": "High",
+      "principle": "Accessibility",
+      "file": "src/ui/primitives/Popover.tsx",
+      "line": "60-78",
+      "issue": "No role='dialog', no focus trap, no Esc close",
+      "nodes": [
+        "PRM-15"
+      ]
+    },
+    {
+      "id": "A8",
+      "severity": "High",
+      "principle": "Accessibility",
+      "file": "src/ui/primitives/Tooltip.tsx",
+      "line": "69-70",
+      "issue": "No keyboard activation, no role='tooltip'",
+      "nodes": [
+        "PRM-16"
+      ]
+    },
+    {
+      "id": "A9",
+      "severity": "High",
+      "principle": "Accessibility",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "line": "71-77",
+      "issue": "No keyboard activation on canvas elements",
+      "nodes": [
+        "WSL-04"
+      ]
+    },
+    {
+      "id": "V2",
+      "severity": "High",
+      "principle": "Visual consistency",
+      "file": "src/ui/primitives/ToggleGroup.tsx",
+      "line": 56,
+      "issue": "Undefined --accent-ink token (dup of H4/T6)",
+      "nodes": [
+        "PRM-08"
+      ]
+    },
+    {
+      "id": "V3",
+      "severity": "High",
+      "principle": "Visual consistency",
+      "file": "src/ui/primitives/Input.tsx",
+      "line": 41,
+      "issue": "Undefined --type-base token (dup of H2)",
+      "nodes": [
+        "PRM-17"
+      ]
+    },
+    {
+      "id": "V4",
+      "severity": "High",
+      "principle": "Visual consistency",
+      "file": "src/ui/primitives/Textarea.tsx",
+      "line": 44,
+      "issue": "Undefined --type-base token (dup of H3)",
+      "nodes": [
+        "PRM-18"
+      ]
+    },
+    {
+      "id": "V5",
+      "severity": "High",
+      "principle": "Visual consistency",
+      "file": "src/ui/primitives/ToggleGroup.tsx",
+      "line": 37,
+      "issue": "Undefined --space-0-5 token (dup of S11)",
+      "nodes": [
+        "PRM-08"
+      ]
+    },
+    {
+      "id": "V6",
+      "severity": "High",
+      "principle": "Visual consistency",
+      "file": "src/pages/Landing.tsx",
+      "line": 29,
+      "issue": "Undefined --space-8 token (dup of S12)",
+      "nodes": [
+        "PAG-01"
+      ]
+    },
+    {
+      "id": "V8",
+      "severity": "High",
+      "principle": "Visual consistency",
+      "file": "src/pages/Landing.tsx",
+      "line": 29,
+      "issue": "Undefined --space-8 token (dup of S12/V6)",
+      "nodes": [
+        "PAG-01"
+      ]
+    },
+    {
+      "id": "D2",
+      "severity": "High",
+      "principle": "Consistency",
+      "file": "src/app/workspace/",
+      "line": null,
+      "issue": "Inline style objects duplicate token logic",
+      "nodes": [
+        "WSL-01",
+        "WSL-02",
+        "WSL-03",
+        "WSL-04",
+        "WSL-08",
+        "WSL-10",
+        "WSL-15",
+        "WSL-17",
+        "WSL-18",
+        "WSL-20",
+        "WSP-01",
+        "WSP-07",
+        "WSP-09",
+        "WSP-12"
+      ]
+    },
+    {
+      "id": "D3",
+      "severity": "Medium",
+      "principle": "Consistency",
+      "file": "src/pages/",
+      "line": null,
+      "issue": "Pages use inline styles with tokens, no shared page layout primitives",
+      "nodes": [
+        "PAG-01",
+        "PAG-02",
+        "PAG-03"
+      ]
+    },
+    {
+      "id": "M1",
+      "severity": "Medium",
+      "principle": "Motion",
+      "file": "src/ui/primitives/Tooltip.tsx",
+      "line": "28-31",
+      "issue": "Hardcoded 150ms setTimeout, not a token",
+      "nodes": [
+        "PRM-16"
+      ]
+    },
+    {
+      "id": "C1",
+      "severity": "Medium",
+      "principle": "Composition",
+      "file": "src/app/workspace/Shell.tsx",
+      "line": 80,
+      "issue": "Raw paddingTop 48 instead of var(--topbar-height) (dup of S4)",
+      "nodes": [
+        "WSL-01"
+      ]
+    },
+    {
+      "id": "C2",
+      "severity": "Medium",
+      "principle": "Composition",
+      "file": "src/app/workspace/DesignRail.tsx",
+      "line": 33,
+      "issue": "Hardcoded width, not resizable (dup of R4)",
+      "nodes": [
+        "WSL-08"
+      ]
+    },
+    {
+      "id": "C3",
+      "severity": "Medium",
+      "principle": "Composition",
+      "file": "src/app/workspace/Shell.tsx",
+      "line": 79,
+      "issue": "Raw paddingTop 48 on Group (dup of S5)",
+      "nodes": [
+        "WSL-01"
+      ]
+    },
+    {
+      "id": "A1",
+      "severity": "Medium",
+      "principle": "Accessibility",
+      "file": "src/ui/primitives/Collapsible.tsx",
+      "line": "21-45",
+      "issue": "No focus ring on collapsible button",
+      "nodes": [
+        "PRM-21"
+      ]
+    },
+    {
+      "id": "A4",
+      "severity": "Low",
+      "principle": "Accessibility",
+      "file": "src/ui/primitives/Button.tsx",
+      "line": 43,
+      "issue": "aria-disabled redundant with disabled",
+      "nodes": [
+        "PRM-01"
+      ]
+    },
+    {
+      "id": "A5",
+      "severity": "Medium",
+      "principle": "Accessibility",
+      "file": "src/app/workspace/Inspector.tsx",
+      "line": "217-233",
+      "issue": "Select has no visible focus styling",
+      "nodes": [
+        "WSP-05"
+      ]
+    },
+    {
+      "id": "A6",
+      "severity": "Medium",
+      "principle": "Accessibility",
+      "file": "src/app/workspace/Inspector.tsx",
+      "line": "270-284",
+      "issue": "Number inputs no aria-valuemin/max/now",
+      "nodes": [
+        "WSP-05"
+      ]
+    },
+    {
+      "id": "I5",
+      "severity": "Low",
+      "principle": "Interaction",
+      "file": "src/ui/primitives/Chip.tsx",
+      "line": 46,
+      "issue": "44px target on chip may be oversized",
+      "nodes": [
+        "PRM-07"
+      ]
+    },
+    {
+      "id": "R5",
+      "severity": "High",
+      "principle": "Responsive",
+      "file": "src/pages/Landing.tsx",
+      "line": null,
+      "issue": "No media queries; may overflow at 360px",
+      "nodes": [
+        "PAG-01"
+      ]
+    },
+    {
+      "id": "R6",
+      "severity": "High",
+      "principle": "Responsive",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "line": 339,
+      "issue": "minHeight 100vh no mobile-specific layout",
+      "nodes": [
+        "INT-01"
+      ]
+    },
+    {
+      "id": "12",
+      "severity": "Low",
+      "principle": "Consistency",
+      "file": "src/pages/Projects.tsx",
+      "line": 107,
+      "issue": "Accent used for navigation 'Open' link",
+      "nodes": [
+        "PAG-02"
+      ]
+    },
+    {
+      "id": "13",
+      "severity": "Low",
+      "principle": "Motion",
+      "file": "src/ui/primitives/Tooltip.tsx",
+      "line": 28,
+      "issue": "Tooltip show delay 150ms hardcoded (dup of M1)",
+      "nodes": [
+        "PRM-16"
+      ]
+    }
+  ],
+  "coverage": {
+    "screens": [
+      "PAG-01 Landing",
+      "PAG-02 Projects",
+      "PAG-03 Settings",
+      "PAG-04 Workspace",
+      "INT-01 IntakeFlow"
+    ],
+    "stateVariants": [
+      "PAG-05 WorkspaceInvalidId",
+      "WSL-05 CanvasCardArtboard",
+      "WSL-06 CanvasCardEmptyPage",
+      "WSL-07 CanvasCardNoScreen",
+      "WSL-09 DesignRailEmptyState",
+      "WSL-11 AIRailTabGenerate",
+      "WSL-12 AIRailTabSpec",
+      "WSL-13 AIRailTabDecisions",
+      "WSL-16 ToolStripInsertState",
+      "WSL-21 ScreenTabsOverflow",
+      "WSP-02 InspectorEmpty",
+      "WSP-08 LayersPanelEmpty",
+      "WSP-11 GeneratePanelError",
+      "WSP-15 DecisionListEmpty",
+      "WSP-17 DecisionDockVariantRow",
+      "INT-02 IntakeFlowKeyGate",
+      "INT-03 IntakeFlowQuestions",
+      "INT-04 IntakeFlowStack",
+      "INT-05 IntakeFlowDone",
+      "INT-07 SpecFlowPickPage",
+      "INT-08 SpecFlowQuestions",
+      "INT-09 SpecFlowSpec",
+      "INT-10 SpecFlowVariants",
+      "INT-11 SpecFlowDone"
+    ],
+    "primitives": [
+      "PRM-01 Button",
+      "PRM-06 Card",
+      "PRM-07 Chip",
+      "PRM-08 ToggleGroup",
+      "PRM-09 Select",
+      "PRM-10 Switch",
+      "PRM-11 Tabs",
+      "PRM-15 Popover",
+      "PRM-16 Tooltip",
+      "PRM-17 Input",
+      "PRM-18 Textarea",
+      "PRM-19 ScrollArea",
+      "PRM-20 Separator",
+      "PRM-21 Collapsible",
+      "PRM-22 FeatherPen"
+    ],
+    "primitiveVariants": [
+      "PRM-02 ButtonVariantAccent",
+      "PRM-03 ButtonVariantSolid",
+      "PRM-04 ButtonVariantQuiet",
+      "PRM-05 ButtonVariantGhost"
+    ],
+    "panels": [
+      "WSL-01 Shell",
+      "WSL-02 TopBar",
+      "WSL-03 CanvasCol",
+      "WSL-04 CanvasCard",
+      "WSL-08 DesignRail",
+      "WSL-10 AIRail",
+      "WSL-15 ToolStrip",
+      "WSL-17 ZoomRow",
+      "WSL-18 Lock",
+      "WSL-19 ScopePicker",
+      "WSL-20 ScreenTabs",
+      "WSP-01 Inspector",
+      "WSP-07 LayersPanel",
+      "WSP-09 GeneratePanel",
+      "WSP-12 DecisionList",
+      "WSP-16 DecisionDock",
+      "WSP-18 BlueprintEditor",
+      "WSP-20 SitemapBoard",
+      "WSP-22 QuestionCard",
+      "INT-12 SpecPanel"
+    ],
+    "deadOrUnconnected": [
+      "WSP-20 SitemapBoard",
+      "WSP-21 SitemapBoardScreenRow",
+      "WSP-22 QuestionCard",
+      "WSL-19 ScopePicker"
+    ],
+    "violationCoverage": "All 43 constitution violations (9 Critical / 17 High / 11 Medium / 6 Low) map to at least one node; duplicate violation IDs noted where multiple IDs reference the same code defect."
+  },
+  "gaps": [
+    {
+      "id": "WSP-20",
+      "name": "SitemapBoard",
+      "type": "unconnected / dead",
+      "detail": "Zero importers; not in workspace barrel; exists but unreachable"
+    },
+    {
+      "id": "WSP-21",
+      "name": "SitemapBoardScreenRow",
+      "type": "unconnected / dead",
+      "detail": "Child of dead SitemapBoard"
+    },
+    {
+      "id": "WSP-22",
+      "name": "QuestionCard",
+      "type": "unconnected / dead",
+      "detail": "Zero importers; not in barrel"
+    },
+    {
+      "id": "WSL-19",
+      "name": "ScopePicker",
+      "type": "unconnected / dead + type bug",
+      "detail": "Zero importers; props interface lacks store but destructures it (store: any implicit)"
+    },
+    {
+      "id": "PRM-09",
+      "name": "Select",
+      "type": "defined, no confirmed consumer",
+      "detail": "Primitive exists; no workspace/page/component confirmed to import it (SpecPanel uses native <select> directly)"
+    },
+    {
+      "id": "PRM-15",
+      "name": "Popover",
+      "type": "defined, no confirmed consumer",
+      "detail": "Primitive exists; no component confirmed to render it"
+    },
+    {
+      "id": "PRM-16",
+      "name": "Tooltip",
+      "type": "defined, no confirmed consumer",
+      "detail": "Primitive exists; no component confirmed to render it"
+    },
+    {
+      "id": "PRM-19",
+      "name": "ScrollArea",
+      "type": "defined, no confirmed consumer",
+      "detail": "Primitive exists; AIRail tab content divs use inline overflowY: auto instead"
+    },
+    {
+      "id": "PRM-20",
+      "name": "Separator",
+      "type": "defined, no confirmed consumer",
+      "detail": "Primitive exists; Shell uses inline separator divs instead"
+    },
+    {
+      "id": "PRM-21",
+      "name": "Collapsible",
+      "type": "defined, no confirmed consumer",
+      "detail": "Primitive exists; no component confirmed to render it"
+    },
+    {
+      "id": "unused-fonts",
+      "name": "Unused font dependencies",
+      "type": "dependency gap",
+      "detail": "@fontsource/inter, @fontsource/archivo, @fontsource/space-mono listed in package.json but index.tsx only imports Bricolage Grotesque + Martian Mono"
+    },
+    {
+      "id": "tailwind-unused",
+      "name": "Tailwind unused",
+      "type": "config gap",
+      "detail": "tailwind.config.js + postcss exist; no component applies Tailwind utility classes; HSL tokens in tailwind.config.js not defined in tokens.css"
+    },
+    {
+      "id": "no-toast",
+      "name": "No Toast component",
+      "type": "missing surface",
+      "detail": "--toast-bg token defined but no Toast component rendered anywhere"
+    },
+    {
+      "id": "no-per-element-selectors",
+      "name": "No per-element store selectors",
+      "type": "contract gap",
+      "detail": "All 12 store-subscribing components read full ProjectState; UI contract requires narrowest slice"
+    },
+    {
+      "id": "no-abort-controller",
+      "name": "No AbortController/timeouts",
+      "type": "resilience gap",
+      "detail": "No timeout on any async boundary (AI, IndexedDB)"
+    },
+    {
+      "id": "no-click-away",
+      "name": "No click-away/Esc on overlays",
+      "type": "interaction gap",
+      "detail": "Popover/Tooltip lack click-away close and Esc handler"
+    },
+    {
+      "id": "no-portal-strategy",
+      "name": "No portal/overlay strategy",
+      "type": "architecture gap",
+      "detail": "No React.createPortal; overlays use inline absolute positioning with zIndex 50; no stacking-context strategy"
+    }
+  ]
+}

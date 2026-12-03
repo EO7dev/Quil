@@ -1,0 +1,10 @@
+// src/app/workspace/index.ts
+export { Shell } from './Shell'
+export { CanvasCol } from './CanvasCol'
+export { CanvasCard } from './CanvasCard'
+export { ZoomRow } from './ZoomRow'
+export { ScreenTabs } from './ScreenTabs'
+export { ToolStrip } from './ToolStrip'
+export { DesignRail } from './DesignRail'
+export { LayersPanel } from './LayersPanel'
+export { Inspector } from './Inspector'

@@ -1,0 +1,159 @@
+/* Quil design tokens — dark theme (void-black #010007 / porcelain #ECEBF3)
+ *
+ * Every colour, type size, space, radius, shadow and duration lives here.
+ * Components must NOT contain raw colours, font sizes or shadow values — they
+ * reference these custom properties (directly or via Tailwind theme vars).
+ *
+ * Palette: dark void-black / carbon surfaces, single arctic-blue accent (#06282F)
+ * reserved for approved decisions, selection, focus.
+ * Text intensity = colour tone + opacity of #ECEBF3 over #010007.
+ *
+ * One accent, used ONLY for approved decisions, selection, focus.
+ * Never for decoration.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Fonts ---------- */
+  --font-grotesk: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, monospace;
+
+  /* ---------- Type scale ---------- */
+  --type-display: 2.5rem;
+  --type-display-lh: 2.75rem;
+  --type-title: 1.375rem;
+  --type-title-lh: 1.75rem;
+  --type-body: 0.9375rem;
+  --type-body-lh: 1.375rem;
+  --type-control: 0.8125rem;
+  --type-control-lh: 1.125rem;
+  --type-label: 0.6875rem;
+  --type-label-lh: 1rem;
+  --type-data: 0.75rem;
+  --type-data-lh: 1.125rem;
+
+  /* ---------- Weight / tracking ---------- */
+  --weight-display: 600;
+  --weight-title: 600;
+  --weight-body: 450;
+  --weight-control: 600;
+  --weight-label: 500;
+  --tracking-label: 0.06em;
+
+  /* ---------- Backgrounds (dark theme) ---------- */
+  --bg: #010007;
+  --surface-1: #010c0d;
+  --surface-2: #021416;
+  --surface-3: #0A0E12;
+  --canvas-bg: #010007;
+
+  /* ---------- Borders ---------- */
+  --line: #1A1F28;
+  --wire: #6B665C;
+  --border-1: 1px;
+  --border-3: 3px;
+
+  /* ---------- Shadows (chrome only; user designs use their own values) ---------- */
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.55);
+
+  /* ---------- Popover ---------- */
+  --popover-min: 160px;
+
+  /* ---------- Text intensity — colour tone + opacity of #ECEBF3 over #010007 ---------- */
+  --text: #ECEBF3;
+  --text-2: rgba(236, 235, 243, 0.90);
+  --text-3: rgba(236, 235, 243, 0.70);
+  --text-4: rgba(236, 235, 243, 0.50);
+
+  /* ---------- Single accent — reserved for decisions, selection, focus ---------- */
+  --accent: #06282F;
+  --accent-hover: #09343D;
+  --accent-text: #ECEBF3;
+  --accent-subtle: rgba(6, 40, 47, 0.10);
+
+  /* ---------- Status ---------- */
+  --ok: #236C3F;
+  --warn: #BF7822;
+  --danger: #9A1616;
+
+  /* ---------- Radii (3–6px only on chrome) ---------- */
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --radius-lg: 10px;
+
+  /* ---------- Spacing (8px base) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* ---------- Easing ---------- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* ---------- Duration (120–220ms; hard cut below 50ms) ---------- */
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-slow: 220ms;
+  --duration-tooltip: 150ms;
+
+  /* ---------- Focus ---------- */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* ---------- Targets ---------- */
+  --target-min: 44px;
+  --target-icon: 40px;
+
+  /* ---------- Overlay / backdrop ---------- */
+  --overlay: rgba(0, 0, 0, 0.85);
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  /* ---------- Z-index stacking scale (chrome only) ---------- */
+  --z-tooltip: 50;
+  --z-popover: 100;
+  --z-topbar: 200;
+
+  /* ---------- Top bar height ---------- */
+  --topbar-height: 48px;
+
+  /* ---------- Toast background (card surface) ---------- */
+  --toast-bg: #010c0d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+/* Responsive breakpoints — desktop-first workspace grid (1100px+) and
+   landing/sign-in mobile adaptation (max-width 360px). */
+@media (min-width: 1100px) {
+  :root {
+    --workspace-columns: 2fr 1fr;
+    --workspace-gap: var(--space-6);
+    --panel-b-width: 320px;
+    --panel-b-max: 360px;
+    --panel-c-width: 300px;
+    --panel-c-max: 340px;
+    --canvas-min: 400px;
+  }
+}
+
+@media (max-width: 360px) {
+  :root {
+    --landing-padding: var(--space-3) var(--space-2);
+    --panel-b-width: 100vw;
+    --panel-b-max: 100vw;
+    --panel-c-width: 100vw;
+    --panel-c-max: 100vw;
+    --canvas-min: 100vw;
+  }
+}

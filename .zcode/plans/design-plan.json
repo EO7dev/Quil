@@ -1,0 +1,575 @@
+{
+  "meta": {
+    "schema": "quil-design-plan/v2",
+    "stage": 7,
+    "role": "design-plan-compiler",
+    "generatedAt": "2026-12-03",
+    "status": "ready-for-implementation-after-upstream-integrity-repair",
+    "repository": ".",
+    "visualAuthority": "design_plan (2).md",
+    "engineeringAuthority": "AGENTS.md",
+    "inputs": [
+      ".zcode/plans/repo-cartography-report.md",
+      ".zcode/plans/raw-surface-report.md",
+      ".zcode/plans/raw-surface-report.json",
+      ".zcode/plans/behaviour-state-report.md",
+      ".zcode/plans/style-layout-report.md",
+      ".zcode/plans/ui-surface-graph.md",
+      ".zcode/plans/ui-surface-graph.json",
+      ".zcode/plans/design-constitution-report.md",
+      ".zcode/plans/design-constitution-report.json"
+    ],
+    "limitations": [
+      "behaviour-state-report.json is malformed; stage 3 Markdown used",
+      "No runtime checks or screenshots are claimed by this plan"
+    ]
+  },
+  "productOutcome": {
+    "positioning": "Design a product that grows with you.",
+    "supportingPromise": "Build, refine and evolve your interface without losing its design intent.",
+    "customer": "Founders and product builders starting a new web product.",
+    "notInScope": [
+      "Production full-stack app builder positioning",
+      "Universal existing-code import",
+      "Unsupported responsive page guarantees",
+      "Unimplemented export or generation actions"
+    ],
+    "goldenPath": [
+      "Describe product",
+      "Answer useful discovery questions",
+      "Review and edit blueprint",
+      "Generate first page",
+      "Compare alternatives",
+      "Explicitly approve a candidate",
+      "Add a second page inheriting approved decisions",
+      "Change a shared rule and inspect deterministic impact"
+    ]
+  },
+  "designSystem": {
+    "theme": "Paper / Ink, light-first",
+    "palette": {
+      "shell": "#F7F7F5",
+      "panel": "#FFFFFF",
+      "canvas": "#E9EBEE",
+      "text": "#20242B",
+      "secondary": "#5E6673",
+      "border": "#DDE0E5",
+      "hover": "#F0F2F5",
+      "accent": "#2457D6",
+      "accentSoft": "#EAF0FF",
+      "danger": "#B42318",
+      "success": "#18734A"
+    },
+    "fonts": {
+      "ui": "Inter, system fallback",
+      "monospace": "IBM Plex Mono for IDs, dimensions, code"
+    },
+    "typeScale": {
+      "app": "13px/20px",
+      "secondary": "12px/18px",
+      "heading": "14px/20px medium",
+      "pageTitle": "24px/32px semibold",
+      "landingDesktop": "52px/56px",
+      "landingMobile": "36px/42px"
+    },
+    "spacingPx": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      32,
+      48
+    ],
+    "geometry": {
+      "panelPadding": 16,
+      "rowHeight": [
+        32,
+        36
+      ],
+      "inputHeight": 36,
+      "primaryButtonHeight": [
+        36,
+        40
+      ],
+      "toolbarHitArea": [
+        32,
+        36
+      ],
+      "touchTargetMin": 44,
+      "controlRadius": 6,
+      "dialogRadius": 8,
+      "artboardRadius": 4,
+      "border": 1
+    },
+    "motion": {
+      "dock": "160ms ease-out",
+      "popover": "120ms",
+      "selection": "100ms",
+      "reducedMotion": "disable nonessential movement"
+    },
+    "rules": [
+      "All chrome values via semantic CSS tokens",
+      "No chrome style leakage into generated pages",
+      "No gradients/glass/neon/ornamental cards/emoji icons/gratuitous shadows",
+      "Lucide icons with consistent 1.75–2 stroke",
+      "Visible labels for important actions; tooltip and accessible name for icon-only actions"
+    ]
+  },
+  "layout": {
+    "desktop1440": {
+      "header": 52,
+      "activityStrip": 48,
+      "leftNavigation": 272,
+      "canvas": 788,
+      "rightDock": 332,
+      "gutter": "separators only"
+    },
+    "breakpoints": [
+      {
+        "range": "1280px",
+        "behavior": "Collapse inspector by default"
+      },
+      {
+        "range": "below 1100px",
+        "behavior": "One dock at a time as overlay"
+      },
+      {
+        "range": "below 768px",
+        "behavior": "Browsing, blueprint and review supported; sheet-based editing; do not claim precision desktop editing"
+      }
+    ],
+    "shellRules": [
+      "Use minmax(0,1fr), min-height:0, and 100dvh",
+      "Canvas has 40px inner breathing room and independent scrolling",
+      "No horizontal overflow in chrome",
+      "Header is in document layout, not overlaying content",
+      "Persist panel preferences separately from project state"
+    ],
+    "regions": {
+      "left": "Pages, Layers, Rules",
+      "center": "Blueprint, Design canvas, Review",
+      "right": "Contextual Build and Inspect dock"
+    }
+  },
+  "screenPlans": [
+    {
+      "screen": "Landing /",
+      "requirements": [
+        "64px slim header with wordmark, Projects, Start designing",
+        "Max-width 1120 hero, 44% copy / 56% authentic workspace fixture",
+        "Three steps and one shared-rule change example",
+        "No fabricated testimonials, customer counts, or logos",
+        "Mobile stack"
+      ],
+      "states": [
+        "default",
+        "mobile",
+        "navigation"
+      ]
+    },
+    {
+      "screen": "Projects /projects",
+      "requirements": [
+        "Max-width 1120; title, New project, search, compact project list",
+        "Name, updated date, open action",
+        "Delete only when repository supports it and require confirmation"
+      ],
+      "states": [
+        "loading",
+        "empty",
+        "populated",
+        "no-results",
+        "error/retry"
+      ]
+    },
+    {
+      "screen": "Discovery /new",
+      "requirements": [
+        "Centered 680px conversation; optional 300px brief summary on wide screens",
+        "One useful question per turn; 2–5 choices when schema permits; custom answer; skip optional; back/edit facts",
+        "Separate confirmed facts from inferred assumptions",
+        "Preserve draft text and support cancel/retry"
+      ],
+      "states": [
+        "initial",
+        "question",
+        "loading",
+        "error",
+        "cancelled",
+        "complete"
+      ]
+    },
+    {
+      "screen": "Blueprint",
+      "requirements": [
+        "Left page list with real add/rename/delete/start-page commands",
+        "Center document with page purpose, section rows, element purpose and draft copy",
+        "Right summary of requirements and unresolved assumptions",
+        "Draft/Approved derived from actual spec status",
+        "Approval per page; edits to approved specs mark candidates stale rather than deleting rendered nodes"
+      ],
+      "states": [
+        "empty",
+        "draft",
+        "editing",
+        "approved",
+        "invalid",
+        "generation-error",
+        "stale"
+      ]
+    },
+    {
+      "screen": "Design",
+      "requirements": [
+        "Left Pages and Layers; active page and selected node are shared state",
+        "Actual rendered page and coordinate-consistent selection overlays",
+        "Fit/zoom/pan and viewport preview; do not imply responsive correctness beyond renderer",
+        "Right Build/Inspect tabs; prompt draft retained per target",
+        "Inspector groups Content, Layout, Appearance, Rules; edit through validated commands"
+      ],
+      "states": [
+        "empty-page",
+        "populated",
+        "selected",
+        "editing-text",
+        "preview",
+        "no-selection",
+        "loading",
+        "error",
+        "read-only"
+      ]
+    },
+    {
+      "screen": "Review",
+      "requirements": [
+        "Compare candidates against current baseline; use side-by-side only when readable",
+        "Shared zoom and viewport; candidate rationale and validation result",
+        "Selecting candidate previews only",
+        "Approval scope sheet shows affected nodes, future inheritance, overrides, and deterministic diff",
+        "Stale candidates disabled until explicit rebase/regeneration"
+      ],
+      "states": [
+        "no-candidates",
+        "comparison",
+        "scope-confirmation",
+        "stale",
+        "approved",
+        "rejected"
+      ]
+    },
+    {
+      "screen": "Rules",
+      "requirements": [
+        "Searchable table: property, value, scope, source, affected count",
+        "Filters by page, scope, conflict",
+        "Details show effective precedence, overrides, impacted pages",
+        "Only expose supported edit/revoke commands; preview in isolated state then atomic approval"
+      ],
+      "states": [
+        "empty",
+        "list",
+        "filtered",
+        "detail",
+        "conflict",
+        "preview"
+      ]
+    },
+    {
+      "screen": "Settings and recovery",
+      "requirements": [
+        "Provider configuration and model choices from actual config",
+        "Connection test only if implemented",
+        "Never expose keys in logs/screenshots/prompts or project documents",
+        "Save state from actual repository; recovery retry reruns load",
+        "Read-only banner blocks mutations, not navigation"
+      ],
+      "states": [
+        "default",
+        "provider-error",
+        "save-error",
+        "recovering",
+        "read-only"
+      ]
+    }
+  ],
+  "surfaceAssignments": {
+    "leftNavigation": [
+      "Pages list and page actions",
+      "Layers tree for active page",
+      "Rules entry/search"
+    ],
+    "center": [
+      "Blueprint document",
+      "Canvas and overlays",
+      "Review comparison",
+      "Rules table/detail"
+    ],
+    "rightDock": [
+      "Build target, supported generation stages, constraints, prompt composer",
+      "Inspect selected node or page properties"
+    ],
+    "header": [
+      "Project menu",
+      "Mode switch Blueprint/Design/Review",
+      "Actual save state",
+      "Undo/redo",
+      "Preview"
+    ]
+  },
+  "controllerContract": {
+    "owner": "Single workspace controller",
+    "state": [
+      "activePageId",
+      "selectedId",
+      "mode",
+      "dockVisibility",
+      "zoom",
+      "tool",
+      "previewCandidate",
+      "requestState"
+    ],
+    "invariants": [
+      "Project document state remains in QuilStore",
+      "Transient gesture state remains local/ephemeral",
+      "All document mutations through store.dispatch",
+      "Selecting a node does not switch tabs while typing",
+      "Keep active page and valid selection across modes",
+      "No full-project render on pointer movement"
+    ]
+  },
+  "aiAndProposalLifecycle": {
+    "stages": [
+      "structure/skeleton",
+      "layout",
+      "component appearance",
+      "refinement"
+    ],
+    "enablement": "Map each stage to existing runtime schemas, commands, validators and renderer before enabling; current archive evidence confirms targeted variant generation and spec skeleton commands, not arbitrary progressive page generation.",
+    "rules": [
+      "AI output is proposal-only and untrusted",
+      "Validate exact runtime schema; no arbitrary HTML/CSS/JS execution",
+      "Bound prompt and output sizes, retries and provider calls",
+      "Track target and base revision; ignore late or stale responses",
+      "Provide cancel only where underlying operation can be cancelled",
+      "Preview must not change project revision",
+      "Approval is explicit, scoped, deterministic, atomic, and undoable only if supported",
+      "If only element variants exist, label Generate as Generate alternatives and do not imply full-page generation"
+    ]
+  },
+  "interactionAndAccessibility": {
+    "keyboard": [
+      "Cmd/Ctrl+K command palette only if implemented",
+      "Undo/redo",
+      "V select",
+      "H hand",
+      "Space temporary pan",
+      "Escape cancel then clear selection",
+      "Delete selected node with safeguards",
+      "Ignore shortcuts in editable fields"
+    ],
+    "accessibility": [
+      "WCAG 2.2 AA contrast and keyboard operation",
+      "Visible focus",
+      "No colour-only state",
+      "44px touch target where touch is expected",
+      "Dialog focus trap and restoration",
+      "Menu keyboard navigation",
+      "Tooltip keyboard activation and aria-describedby",
+      "Canvas elements keyboard activation and semantic roles",
+      "Polite async status; assertive critical errors",
+      "prefers-reduced-motion support",
+      "Labels and accessible names for icon-only controls"
+    ]
+  },
+  "motionSpecification": {
+    "principle": "Motion communicates state, never decorates",
+    "tokens": [
+      {
+        "surface": "Dock transition",
+        "duration": "160ms",
+        "easing": "ease-out"
+      },
+      {
+        "surface": "Popover",
+        "duration": "120ms",
+        "easing": "tokenized"
+      },
+      {
+        "surface": "Selection feedback",
+        "duration": "100ms",
+        "easing": "tokenized"
+      }
+    ],
+    "rules": [
+      "Respect prefers-reduced-motion",
+      "No layout animation on every canvas node",
+      "No pointer-following decorative motion",
+      "Do not use arbitrary timers for animation",
+      "Gesture updates remain ephemeral; coalesce one document command on release"
+    ]
+  },
+  "implementationPhases": [
+    {
+      "phase": 0,
+      "name": "Baseline and repository safety",
+      "owners": [
+        "orchestrator",
+        "architecture-guardian"
+      ],
+      "tasks": [
+        "Inspect working tree and preserve uncommitted changes",
+        "Record baseline typecheck/lint/test/bench and screenshot availability",
+        "Repair malformed stage 3 JSON before JSON-only orchestration",
+        "Resolve route/store/provider correctness findings before visual work"
+      ],
+      "gate": "Existing project identity, recovery, persistence and provider behavior understood; baseline failures recorded"
+    },
+    {
+      "phase": 1,
+      "name": "Correctness and domain integration",
+      "owners": [
+        "architecture-guardian",
+        "discovery-engineer"
+      ],
+      "tasks": [
+        "Workspace loads requested project ID and constructs store from loaded state",
+        "Missing/error IDs show explicit not-found/recovery; no demo fallback",
+        "Read-only leadership blocks dispatch before state mutation",
+        "Provider selection injected; mock/demo explicitly labeled",
+        "Test two-project isolation, retry, save failure, stale revision and tab ownership"
+      ],
+      "gate": "Golden persistence and identity tests pass"
+    },
+    {
+      "phase": 2,
+      "name": "Tokens, primitives, shell and controller",
+      "owners": [
+        "shell-engineer",
+        "canvas-engineer"
+      ],
+      "tasks": [
+        "Implement Paper/Ink semantic tokens and typography/spacing scales",
+        "Map existing Radix primitives to design system; avoid dependency additions unless approved",
+        "Build responsive shell with left navigation, center modes and right Build/Inspect dock",
+        "Create single controller contract",
+        "Reuse existing editor controller, renderer, gestures, zoom, selection and undo/redo",
+        "Fix focus, overlay, tooltip, keyboard and reduced-motion behavior"
+      ],
+      "gate": "Real page renders and selection/undo/redo work at desktop and narrow widths"
+    },
+    {
+      "phase": 3,
+      "name": "Landing, projects, discovery and blueprint",
+      "owners": [
+        "discovery-engineer",
+        "blueprint-engineer"
+      ],
+      "tasks": [
+        "Implement landing and real projects list states",
+        "Connect discovery to runtime schema and provider lifecycle",
+        "Blueprint editing and per-page approval through existing commands",
+        "Mark stale generated candidates when approved specs change"
+      ],
+      "gate": "Intake-to-project-to-blueprint journey works without mock success claims"
+    },
+    {
+      "phase": 4,
+      "name": "Build, Inspect, Review and Rules",
+      "owners": [
+        "ai-engineer",
+        "governance-engineer"
+      ],
+      "tasks": [
+        "Targeted generation and variant proposals with cancel/error/stale states",
+        "Inspector only exposes supported properties and commands",
+        "Review candidate baseline and explicit scope approval",
+        "Deterministic impact/inheritance and conflict handling",
+        "Rules UI only exposes supported commands"
+      ],
+      "gate": "Preview does not mutate; approval validates, scopes, applies atomically and supports undo where available"
+    },
+    {
+      "phase": 5,
+      "name": "Visual, accessibility and performance hardening",
+      "owners": [
+        "design-director",
+        "performance-engineer",
+        "qa-engineer"
+      ],
+      "tasks": [
+        "Capture screenshots at 1440x900, 1280x800, 1920x1080, 390x844",
+        "Audit hierarchy, typography, spacing, alignment, density, canvas prominence, focus, contrast and responsive behavior",
+        "Run keyboard-only and reduced-motion checks",
+        "Profile large fixture, pointer interaction and resolver; narrow subscriptions",
+        "Run typecheck, lint, full tests and benchmark; document all failures"
+      ],
+      "gate": "No regression against baseline; no zero in visual scorecard; all critical correctness/accessibility defects resolved"
+    }
+  ],
+  "agentOwnership": {
+    "architecture-guardian": "Read-only correctness, core/store/persistence/routes/provider contracts and required tests",
+    "design-director": "Read-only screenshot review against canonical sections 3–5",
+    "shell-engineer": "Tokens, primitives, shell, shared controller contract and responsive layout",
+    "discovery-engineer": "Landing, Projects, discovery, Settings and route links",
+    "blueprint-engineer": "Blueprint UI and spec command adapters",
+    "canvas-engineer": "Renderer, selection, gestures, layers, inspector and toolbar",
+    "ai-engineer": "Provider injection, generation prompts and proposal lifecycle",
+    "governance-engineer": "Rules, scope preview, review/approval and deterministic impact",
+    "performance-engineer": "Profile render and resolver hot paths",
+    "qa-engineer": "Integration/e2e, screenshot, accessibility and regression tests"
+  },
+  "verification": {
+    "commands": [
+      "npm run typecheck",
+      "npm run lint",
+      "npm test",
+      "npm run bench"
+    ],
+    "screenshotMatrix": [
+      "1440x900",
+      "1280x800",
+      "1920x1080",
+      "390x844"
+    ],
+    "requiredFlows": [
+      "Create project A via intake",
+      "Edit and approve blueprint",
+      "Instantiate supported skeleton",
+      "Generate supported candidate",
+      "Preview without revision change",
+      "Approve scoped decision",
+      "Create second page and verify inheritance/exception",
+      "Undo/redo",
+      "Reload same project ID",
+      "Open project B and verify isolation",
+      "Reject stale candidate",
+      "Test provider failure/cancel and read-only tab"
+    ],
+    "visualScorecard": {
+      "dimensions": [
+        "hierarchy",
+        "typography",
+        "spacing",
+        "alignment",
+        "density",
+        "consistency",
+        "canvas prominence",
+        "interaction clarity",
+        "accessibility",
+        "responsive behavior"
+      ],
+      "score": "0–2 per dimension",
+      "minimum": "18/20 and no zero",
+      "note": "Heuristic only; not proof of usability"
+    },
+    "honesty": "If a tool or environment is unavailable, report it. Do not fabricate screenshots, test results, timings, or completion."
+  },
+  "unresolvedDecisions": [
+    "Repair stage 3 JSON companion before downstream JSON-only automation.",
+    "Confirm whether missing progressive generation stages are in current implementation scope; do not expose until schema/commands/renderer exist.",
+    "Confirm availability and behavior of export, project delete, rename, connection test, and rule revocation before adding UI.",
+    "Resolve any canonical design spec ambiguity before changing its content; current Stage 7 treats design_plan (2).md §§1–9 as controlling."
+  ]
+}

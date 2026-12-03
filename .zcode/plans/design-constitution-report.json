@@ -1,0 +1,334 @@
+{
+  "schema": "quil-design-constitution/v2",
+  "generatedAt": "2026-12-03",
+  "repository": ".",
+  "stage": 6,
+  "role": "design-principles-architect",
+  "status": "current",
+  "visualAuthority": "design_plan (2).md",
+  "engineeringAuthority": "AGENTS.md",
+  "inputs": [
+    {
+      "stage": 1,
+      "artifact": ".zcode/plans/repo-cartography-report.md",
+      "status": "available"
+    },
+    {
+      "stage": 2,
+      "artifact": ".zcode/plans/raw-surface-report.md",
+      "status": "available",
+      "json": ".zcode/plans/raw-surface-report.json"
+    },
+    {
+      "stage": 3,
+      "artifact": ".zcode/plans/behaviour-state-report.md",
+      "status": "available",
+      "json": ".zcode/plans/behaviour-state-report.json",
+      "limitation": "JSON companion is malformed; this stage uses the Markdown report and records the integrity blocker."
+    },
+    {
+      "stage": 4,
+      "artifact": ".zcode/plans/style-layout-report.md",
+      "status": "available"
+    },
+    {
+      "stage": 5,
+      "artifact": ".zcode/plans/ui-surface-graph.md",
+      "status": "available",
+      "json": ".zcode/plans/ui-surface-graph.json"
+    },
+    {
+      "canonical": "design_plan (2).md",
+      "status": "available"
+    },
+    {
+      "engineering": "AGENTS.md",
+      "status": "available"
+    }
+  ],
+  "productPrinciples": [
+    {
+      "id": "P01",
+      "name": "Design intent persists",
+      "rule": "Approved decisions must survive generation, page creation, and later edits; shared rules are explicit and scoped.",
+      "priority": "foundational",
+      "evidence": "design_plan (2).md §1; decision and inheritance surfaces in stage 5"
+    },
+    {
+      "id": "P02",
+      "name": "Human approval is explicit",
+      "rule": "AI output remains a proposal until the user previews and approves it. Never silently approve or mutate canonical project state.",
+      "priority": "foundational",
+      "evidence": "design_plan (2).md §§1,5,6,7"
+    },
+    {
+      "id": "P03",
+      "name": "The product is a design workspace",
+      "rule": "Position Quil around coherent multi-page product design and evolving design intent, not a full-stack app builder or universal code importer.",
+      "priority": "foundational",
+      "evidence": "design_plan (2).md §1"
+    },
+    {
+      "id": "P04",
+      "name": "The artwork is primary",
+      "rule": "Workspace chrome supports the actual rendered page; avoid ornamental UI, fake browser frames, and decorative visual noise.",
+      "priority": "high",
+      "evidence": "design_plan (2).md §§3–5"
+    },
+    {
+      "id": "P05",
+      "name": "Capability honesty",
+      "rule": "Expose only behavior supported by schemas, commands, renderer, and provider lifecycle. Label unavailable generation stages honestly.",
+      "priority": "foundational",
+      "evidence": "design_plan (2).md §§2,5,7,9; AGENTS.md"
+    }
+  ],
+  "visualPrinciples": [
+    {
+      "id": "V01",
+      "name": "Paper / Ink visual language",
+      "rule": "Light-first, warm neutral chrome, near-black ink, restrained cobalt accent; dark mode is deferred until light mode is complete.",
+      "tokens": {
+        "shell": "#F7F7F5",
+        "panel": "#FFFFFF",
+        "canvas": "#E9EBEE",
+        "text": "#20242B",
+        "secondary": "#5E6673",
+        "border": "#DDE0E5",
+        "hover": "#F0F2F5",
+        "accent": "#2457D6",
+        "accentSoft": "#EAF0FF",
+        "danger": "#B42318",
+        "success": "#18734A"
+      },
+      "source": "design_plan (2).md §3"
+    },
+    {
+      "id": "V02",
+      "name": "Semantic token system",
+      "rule": "Centralize chrome colours, typography, spacing, radii, shadows, focus, and motion in semantic CSS variables. Keep generated page styles isolated from Quil chrome.",
+      "source": "design_plan (2).md §§3,6; AGENTS.md UI contract"
+    },
+    {
+      "id": "V03",
+      "name": "Typography hierarchy",
+      "rule": "Inter with system fallback; IBM Plex Mono only for IDs, dimensions, and code. App 13/20, secondary 12/18, headings 14/20 medium, page title 24/32 semibold, landing 52/56 desktop and 36/42 mobile.",
+      "source": "design_plan (2).md §3"
+    },
+    {
+      "id": "V04",
+      "name": "Measured spacing and geometry",
+      "rule": "Use 4, 8, 12, 16, 20, 24, 32, 48px scale; panel padding 16; 32–36px rows; 36px inputs; 36–40px primary controls; 32–36px toolbar hit areas with 44px touch targets; 6px controls, 8px dialogs, 4px artboard radius.",
+      "source": "design_plan (2).md §3"
+    },
+    {
+      "id": "V05",
+      "name": "Quiet surfaces, restrained elevation",
+      "rule": "1px separators; shadows only on floating menus/dialogs and artboard; no gradients, glass, neon, ornamental cards, giant headings, emoji icons, or gratuitous shadows.",
+      "source": "design_plan (2).md §3"
+    },
+    {
+      "id": "V06",
+      "name": "Consistent iconography",
+      "rule": "Use Lucide consistently at 1.75–2 stroke; icon-only actions need tooltips and accessible names; important actions retain visible labels.",
+      "source": "design_plan (2).md §3"
+    },
+    {
+      "id": "V07",
+      "name": "Responsive by mode",
+      "rule": "1440 desktop uses header 52, activity strip 48, left 272, flexible canvas 788, right 332; at 1280 collapse inspector by default; below 1100 use one dock at a time; below 768 use sheets for editing and do not claim precision desktop editing.",
+      "source": "design_plan (2).md §4"
+    }
+  ],
+  "interactionPrinciples": [
+    {
+      "id": "I01",
+      "name": "Single workspace controller",
+      "rule": "One controller owns active page, selection, mode, dock visibility, zoom, tool, candidate preview, and request state; transient UI state remains separate from project state.",
+      "source": "design_plan (2).md §§5–6"
+    },
+    {
+      "id": "I02",
+      "name": "Command-bus integrity",
+      "rule": "All document mutations pass through typed QuilStore commands; preserve IDs, base revision, command ID, validation, atomic batches, and undo/redo.",
+      "source": "AGENTS.md; design_plan (2).md §6"
+    },
+    {
+      "id": "I03",
+      "name": "Deterministic scope and impact",
+      "rule": "Approval scope is explicit; impacted nodes and inheritance are computed from the deterministic resolver, never estimated by AI.",
+      "source": "design_plan (2).md §§5,6"
+    },
+    {
+      "id": "I04",
+      "name": "Accessible state communication",
+      "rule": "Keyboard operation, visible focus, no colour-only state, focus-managed dialogs, polite async announcements, assertive critical errors, and reduced-motion support are mandatory.",
+      "source": "design_plan (2).md §§3,6,9; AGENTS.md"
+    },
+    {
+      "id": "I05",
+      "name": "Honest async lifecycle",
+      "rule": "Requests expose real pending, cancel, error, retry, stale, and success states; bound inputs, validate provider output, abort/cancel where supported, and ignore late responses.",
+      "source": "design_plan (2).md §§5,7; AGENTS.md"
+    },
+    {
+      "id": "I06",
+      "name": "No dead controls",
+      "rule": "Every visible action must map to a real supported command or navigation. Unsupported actions are omitted or visibly unavailable with an explanation.",
+      "source": "design_plan (2).md §§2,5,9"
+    }
+  ],
+  "motionPrinciples": [
+    {
+      "id": "M01",
+      "name": "Motion communicates state",
+      "rule": "Use motion for dock transitions, popovers, selection, candidate changes, and explicit state feedback; do not animate for decoration."
+    },
+    {
+      "id": "M02",
+      "name": "Short and restrained",
+      "rule": "Dock 160ms ease-out; popover 120ms; selection 100ms. Tokenize durations/easing and disable nonessential movement for prefers-reduced-motion."
+    },
+    {
+      "id": "M03",
+      "name": "Protect canvas performance",
+      "rule": "No layout animation on every canvas node or pointer movement; preserve ephemeral gesture state and commit one coalesced command on release."
+    }
+  ],
+  "architecturePrinciples": [
+    {
+      "id": "A01",
+      "rule": "Preserve core/modules/persistence/app/ui dependency boundaries; core remains pure."
+    },
+    {
+      "id": "A02",
+      "rule": "Structured project state is the source of truth; canvas is a view."
+    },
+    {
+      "id": "A03",
+      "rule": "AI output is untrusted data; validate against runtime schemas and apply only through supported commands."
+    },
+    {
+      "id": "A04",
+      "rule": "UI chrome must not trigger canvas-wide re-renders; use narrow subscriptions/selectors and profile hot paths."
+    },
+    {
+      "id": "A05",
+      "rule": "Do not persist provider secrets in project state, logs, screenshots, or prompts."
+    }
+  ],
+  "explicitConflictResolutions": [
+    {
+      "conflict": "Legacy dark-only / violet / mechanical-button guidance in historical docs and old constitution",
+      "resolution": "Superseded. Follow Paper / Ink and control geometry in design_plan (2).md §§3–6."
+    },
+    {
+      "conflict": "Old three-panel left-AI/right-design layout",
+      "resolution": "Superseded. Left is project navigation; right is contextual Build/Inspect; Blueprint and Review occupy the center."
+    },
+    {
+      "conflict": "Canonical document's final OpenCode prompt says read design_plan.md",
+      "resolution": "The active canonical file is design_plan (2).md. Stage 7 must reference that exact filename; correct the stale prompt reference."
+    },
+    {
+      "conflict": "Stage 3 JSON companion is malformed",
+      "resolution": "Use stage 3 Markdown as the available behavioral source for this regeneration; mark JSON integrity as an upstream blocker and do not claim full machine-readable provenance."
+    }
+  ],
+  "sourceAuditSummary": {
+    "graphNodeCount": 94,
+    "graphEdgeCount": 111,
+    "graphViolationCount": 54,
+    "screens": [
+      "PAG-01 Landing",
+      "PAG-02 Projects",
+      "PAG-03 Settings",
+      "PAG-04 Workspace",
+      "INT-01 IntakeFlow"
+    ],
+    "observedGaps": [
+      "WSP-20",
+      "WSP-21",
+      "WSP-22",
+      "WSL-19",
+      "PRM-09",
+      "PRM-15",
+      "PRM-16",
+      "PRM-19",
+      "PRM-20",
+      "PRM-21",
+      "unused-fonts",
+      "tailwind-unused",
+      "no-toast",
+      "no-per-element-selectors",
+      "no-abort-controller",
+      "no-click-away",
+      "no-portal-strategy"
+    ],
+    "notableFindings": [
+      "94 surface graph nodes and 111 edges",
+      "All 43 source-audit violations mapped to graph nodes according to stage 5 coverage",
+      "All 12 store-subscribing components were reported as reading full ProjectState",
+      "Dead/unconnected SitemapBoard, SitemapBoardScreenRow, QuestionCard, and ScopePicker",
+      "Undefined token references: --space-0-5, --accent-ink, --space-8, --type-base",
+      "Popover and Tooltip lack complete keyboard/focus/overlay behavior",
+      "Stage 3 JSON is malformed and must be repaired before automated JSON-only orchestration"
+    ]
+  },
+  "priorityOrder": [
+    {
+      "priority": 1,
+      "name": "Correctness and data integrity",
+      "items": [
+        "Load the requested project ID into the store; no demo fallback on missing/error",
+        "Verify read-only leadership before dispatch",
+        "Preserve save queue, retry, stale revision, and recovery behavior",
+        "Inject real provider selection; clearly mark demo/offline behavior"
+      ]
+    },
+    {
+      "priority": 2,
+      "name": "One functional workspace controller and shell",
+      "items": [
+        "Single responsive shell and one controller",
+        "Reuse existing editor behavior rather than duplicate it",
+        "Actual canvas renderer and selection/gesture coordinate system",
+        "Build/Inspect right dock and navigation left dock"
+      ]
+    },
+    {
+      "priority": 3,
+      "name": "Design system and accessibility",
+      "items": [
+        "Implement Paper/Ink tokens and map primitives",
+        "Resolve undefined tokens and raw style violations",
+        "Keyboard/focus/ARIA/overlay/reduced-motion requirements",
+        "Responsive modes and touch-safe targets"
+      ]
+    },
+    {
+      "priority": 4,
+      "name": "Product flow and governance",
+      "items": [
+        "Landing and Projects",
+        "Discovery and blueprint",
+        "Proposal preview and deterministic approval",
+        "Rules, inheritance, review and stale candidate handling"
+      ]
+    },
+    {
+      "priority": 5,
+      "name": "Verification and performance",
+      "items": [
+        "Golden lifecycle integration test",
+        "Screenshot matrix and accessibility audit",
+        "Typecheck, lint, tests, benchmark, regression report"
+      ]
+    }
+  ],
+  "statusNotes": [
+    "This is a design/engineering constitution, not evidence that the UI has been implemented.",
+    "Do not mechanically port legacy violations that contradict the canonical Paper/Ink specification.",
+    "Stage 3 JSON integrity remains an upstream blocker; repair it before automated consumers rely on it."
+  ]
+}

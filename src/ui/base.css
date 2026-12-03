@@ -1,0 +1,77 @@
+/* Quil base layer.
+ *
+ * Element-level rules live here; tokens stay pure in tokens.css.
+ * Every value below references a token — no raw colours, sizes or shadows.
+ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-grotesk);
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+  font-weight: var(--weight-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-grotesk);
+  font-weight: var(--weight-display);
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--type-display);
+  line-height: var(--type-display-lh);
+}
+
+a {
+  color: inherit;
+}
+
+/* Buttons: solid fill, mechanical press — hard 3px edge that collapses on
+ * :active with translateY(3px). Declared globally so inline-styled buttons
+ * inherit the same feel. */
+button:not(:disabled) {
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+  border-bottom: var(--border-3) solid var(--line);
+}
+
+button:not(:disabled):active {
+  transform: translateY(3px);
+  border-bottom: none;
+}
+
+button:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active {
+    transform: none;
+    border-bottom: var(--border-3) solid var(--line);
+  }
+}

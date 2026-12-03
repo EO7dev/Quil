@@ -1,0 +1,165 @@
+import { describe, expect, it, afterEach } from 'vitest'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
+import { QuilStore } from '../../src/app/store'
+import { newCommandId } from '../../src/app/command-id'
+import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
+
+afterEach(() => cleanup())
+
+function buildStoreWithButton() {
+  const state = createProjectState('proj-gen' as ProjectId, 'GeneratePanel')
+  const store = new QuilStore(state)
+
+  const pageId = 'page-home' as PageId
+  const sectionId = 'sec-home' as ElementId
+  const buttonId = 'el-cta' as ElementId
+
+  store.dispatch({
+    type: 'add_page', commandId: newCommandId('p') as never, baseRev: store.getState().rev, pageId, name: 'Home',
+  })
+  store.dispatch({
+    type: 'add_section', commandId: newCommandId('s') as never, baseRev: store.getState().rev, sectionId, pageId,
+    props: { bgColor: '#101014', padding: { value: 24 } },
+  })
+  store.dispatch({
+    type: 'add_element', commandId: newCommandId('e') as never, baseRev: store.getState().rev, elementId: buttonId, parentId: sectionId,
+    kind: 'button', props: { label: 'Go', bgColor: '#1C1C1A', textColor: '#F5F3EC' },
+  })
+
+  return { store, pageId, sectionId, buttonId }
+}
+
+function buildStoreWithSectionOnly() {
+  const state = createProjectState('proj-gen-sec' as ProjectId, 'GeneratePanel Section')
+  const store = new QuilStore(state)
+
+  const pageId = 'page-home' as PageId
+
+  store.dispatch({
+    type: 'add_page', commandId: newCommandId('p') as never, baseRev: store.getState().rev, pageId, name: 'Home',
+  })
+  // No sections at all: nothing targetable.
+
+  return { store, pageId }
+}
+
+describe('GeneratePanel - variant generation dock', () => {
+  it('renders Generate header, target chips, Generate button, instruction input, and scope row', () => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+
+    expect(screen.getByTestId('generate-panel')).toBeTruthy()
+    expect(screen.getAllByText('Generate').length).toBe(2) // header label + run button
+    expect(screen.getByRole('button', { name: 'Generate' })).toBeTruthy() // run button
+    expect(screen.getByTestId(`generate-target-${buttonId}`)).toBeTruthy()
+    expect(screen.getByTestId('generate-instruction')).toBeTruthy()
+    expect(screen.getByTestId('generate-scope-instance')).toBeTruthy()
+    expect(screen.getByTestId('generate-scope-screen')).toBeTruthy()
+    expect(screen.getByTestId('generate-scope-global')).toBeTruthy()
+  })
+
+  it('shows no-targets message when the page has no frames or buttons', () => {
+    const { store, pageId } = buildStoreWithSectionOnly()
+    render(<GeneratePanel store={store} pageId={pageId} targetId={null} onTargetChange={() => {}} />)
+
+    expect(screen.getByText('No frames or buttons on this screen yet. Approve a blueprint first.')).toBeTruthy()
+    const runButton = screen.getByRole('button', { name: 'Generate' })
+    expect(runButton.getAttribute('disabled')).toBe('')
+  })
+
+  it('generates candidates via the mock provider and shows them in the tray', async () => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/2 variants/)).toBeTruthy()
+    })
+    expect(screen.getByText(/2\/3/)).toBeTruthy()
+  })
+
+  it('switches target when a different target chip is clicked', () => {
+    const { store, pageId, sectionId, buttonId } = buildStoreWithButton()
+    const changed: ElementId[] = []
+    render(
+      <GeneratePanel
+        store={store}
+        pageId={pageId}
+        targetId={buttonId as ElementId}
+        onTargetChange={(id) => { if (id) changed.push(id) }}
+      />
+    )
+
+    fireEvent.click(screen.getByTestId(`generate-target-${sectionId}`))
+    expect(changed).toContain(sectionId as ElementId)
+  })
+
+  it('approving a candidate applies it via apply_candidate and creates a decision', async () => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/2 variants/)).toBeTruthy()
+    })
+
+    // Only the active variant's Approve button is enabled.
+    const approveButtons = screen.getAllByRole('button', { name: 'Approve' })
+    const enabledApprove = approveButtons.find((b) => !b.hasAttribute('disabled'))
+    expect(enabledApprove).toBeDefined()
+    fireEvent.click(enabledApprove!)
+
+    await waitFor(() => {
+      expect(screen.getByText(/Trail · \d+/)).toBeTruthy()
+    })
+
+    // A decision was created at instance scope for the button.
+    const decisions = [...store.getState().decisions.values()]
+    const instDec = decisions.find((d) => d.scope.kind === 'instance' && d.scope.elementId === buttonId && d.status === 'approved')
+    expect(instDec).toBeDefined()
+  })
+
+  it('rejecting a candidate records a rejected outcome and removes it from the tray', async () => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/2 variants/)).toBeTruthy()
+    })
+
+    // Reject buttons exist for every variant; click the first.
+    const rejectButtons = screen.getAllByRole('button', { name: 'Reject' })
+    expect(rejectButtons.length).toBeGreaterThan(0)
+    fireEvent.click(rejectButtons[0]!)
+
+    await waitFor(() => {
+      expect(screen.getByText(/1 variant/)).toBeTruthy()
+    })
+  })
+
+  it('shows stale count when a candidate predates the current document rev', async () => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/2 variants/)).toBeTruthy()
+    })
+
+    // Bump the document rev so candidates become stale (baseRev < node.rev).
+    store.dispatch({
+      type: 'set_property', commandId: newCommandId('bump') as never, baseRev: store.getState().rev, targetId: buttonId,
+      property: 'label', value: 'Touched',
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText(/2 candidates/)).toBeTruthy()
+    })
+  })
+})

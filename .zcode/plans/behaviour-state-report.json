@@ -1,0 +1,708 @@
+{
+  "report": "behaviour-state-report",
+  "sourceRepo": ".",
+  "generatedFrom": "raw-surface-report.md + source reads",
+  "areas": [
+    {
+      "id": "store",
+      "file": "src/app/store.ts",
+      "name": "QuilStore — command bus, dispatch, init, persistence flush",
+      "stateDependencies": [
+        "this.state: ProjectState (line 6)",
+        "projectRepository: persistence layer (line 3)",
+        "pendingOps: array of awaited commands (line 8)",
+        "flushTimer: 300ms debounce handle (line 9)"
+      ],
+      "eventHandlers": [
+        {
+          "name": "dispatch(command)",
+          "location": "store.ts:65",
+          "behaviour": "Runs applyCommand, on failure returns {ok:false,error} with state untouched. On success pushes to pendingOps, schedules 300ms debounced flush, mutates this.state, calls all listeners, returns ApplyResult."
+        },
+        {
+          "name": "init()",
+          "location": "store.ts:17",
+          "behaviour": "Awaits projectRepository.init(), ensureLeader(projectId) (multi-tab write lock), load(projectId). If saved exists restores it and notifies listeners; else writeSnapshot. Sets initialized=true."
+        },
+        {
+          "name": "flush()",
+          "location": "store.ts:97",
+          "behaviour": "Drains pendingOps, calls projectRepository.appendOps. On catch: re-queues pending ops at head and logs error."
+        }
+      ],
+      "interactionFlows": [
+        "command > applyCommand (validate + baseRev check + leaf reducer + invariant check) > state mutation > listeners notify > scheduleFlush (300ms debounce) > persistence appendOps"
+      ],
+      "conditionalVisibility": [],
+      "asyncTransitions": [
+        {"operation": "init()", "details": "Awaits projectRepository.init/ensureLeader/load/writeSnapshot", "location": "store.ts:17-31"},
+        {"operation": "flush()", "details": "Awaits projectRepository.appendOps with try/catch + re-queue", "location": "store.ts:97-113"}
+      ],
+      "optimisticVsDeferred": {
+        "immediate": "State mutation is synchronous on dispatch; listeners fire before persistence.",
+        "deferred": "Persistence is 300ms debounced flush (scheduleFlush at store.ts:89-95). Write-behind, never on interaction path."
+      },
+      "storeSubscriptions": [
+        "Store IS the subscription source; components use useSyncExternalStore((cb) => store.subscribe(cb), () => store.getSnapshot())"
+      ],
+      "knownGaps": [
+        "No AbortController or timeout on init/load/writeSnapshot/appendOps.",
+        "Flush failure re-queues but no retry with backoff."
+      ]
+    },
+    {
+      "id": "router",
+      "file": "src/router.tsx + src/pages/Workspace.tsx",
+      "name": "Client-side router + invalid-project-id guard",
+      "stateDependencies": [],
+      "eventHandlers": [
+        {"name": "React Router route matching", "location": "router.tsx:17-30", "behaviour": "Static routes: / Landing, /projects Projects, /p/:projectId Workspace, /settings Settings, /new IntakeFlow, catch-all * → Navigate to / replace."}
+      ],
+      "interactionFlows": [
+        "URL /p/:projectId → Workspace reads useParams() → projectIdSchema.safeParse() → invalid → inline error screen; valid → Shell with fresh store"
+      ],
+      "conditionalVisibility": [
+        {"condition": "projectIdSchema.safeParse fails", "render": "Invalid project link screen (role=alert, data-testid=workspace-invalid-id)", "location": "Workspace.tsx:18-46"},
+        {"condition": "parse succeeds", "render": "<Shell key={projectId} projectId={projectId} />", "location": "Workspace.tsx:49"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "Route validation is synchronous; invalid id fails closed immediately.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [],
+      "knownGaps": []
+    },
+    {
+      "id": "shell",
+      "file": "src/app/workspace/Shell.tsx",
+      "name": "Workspace shell — TopBar + 3 resizable panels + keyboard shortcuts",
+      "stateDependencies": [
+        "[store] = useState(() => new QuilStore(createProjectState(projectId, 'Untitled Project'))) (line 19)",
+        "[activePageId, setActivePageId] = useState(null) (line 20)",
+        "[selectedId, setSelectedId] = useState(null) (line 21)"
+      ],
+      "eventHandlers": [
+        {"name": "window keydown", "location": "Shell.tsx:25-55", "behaviour": "v/V → setSelectedId(null); h/H → setSelectedId(null); / → store.dispatch(add_element text into first section); z → store.dispatch(undo); shift+z → store.dispatch(redo). Ignores input/textarea targets."},
+        {"name": "store.init()", "location": "Shell.tsx:57-59", "behaviour": "useEffect calls void store.init() on mount."}
+      ],
+      "interactionFlows": [
+        "Click element on canvas → CanvasCard clickProps.onSelect(element.id) → Shell setSelectedId → DesignRail shows Inspector → Inspector reads state.nodes.get(elementId)"
+      ],
+      "conditionalVisibility": [],
+      "asyncTransitions": [
+        {"operation": "store.init()", "details": "void store.init(), unhandled rejection possible", "location": "Shell.tsx:57-59"}
+      ],
+      "optimisticVsDeferred": {
+        "immediate": "All keyboard shortcuts dispatch synchronously through store.",
+        "deferred": "Persistence via store flush (300ms debounce)."
+      },
+      "storeSubscriptions": ["None direct — creates QuilStore, passes down to children."],
+      "knownGaps": ["store.init() is void-ed, no error handling."]
+    },
+    {
+      "id": "canvasCol",
+      "file": "src/app/workspace/CanvasCol.tsx",
+      "name": "Canvas column — screen tabs, zoom row, artboard card, tool strip",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 43-46)",
+        "activePageId prop from Shell",
+        "selectedId prop from Shell",
+        "[zoom, setZoom] = useState(100) local state (line 61)"
+      ],
+      "eventHandlers": [],
+      "interactionFlows": [
+        "Store change → CanvasCol re-renders → passes activePageId/selectedId to CanvasCard and ToolStrip"
+      ],
+      "conditionalVisibility": [
+        {"condition": "activePageId not in state.pages", "effect": "setOnScreenChange(first page key)", "location": "CanvasCol.tsx:49-53"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "Zoom is local React state, immediate.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (CanvasCol.tsx:43-46)"
+      ],
+      "knownGaps": ["Subscribes to full state, not a narrow slice."]
+    },
+    {
+      "id": "canvasCard",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "name": "CanvasCard — scrollable artboard, renderElement recursive renderer, click selection",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 49-52)",
+        "pageId prop → state.pages.get(pageId) (line 58)",
+        "selectedId prop → element.id === selectedId comparison (line 68)",
+        "zoom prop → transform scale (line 329)",
+        "memo = useMemo(createResolverMemo, []) (line 53), cache cleared on state change (lines 54-56)"
+      ],
+      "eventHandlers": [
+        {"name": "Artboard onClick", "location": "CanvasCard.tsx:295", "behaviour": "onSelect(null) — deselect all."},
+        {"name": "Per-element onClick via clickProps", "location": "CanvasCard.tsx:71-77", "behaviour": "e.stopPropagation(); onSelect(element.id). Selected gets var(--focus-width) solid var(--accent) outline."},
+        {"name": "Empty page Generate button", "location": "CanvasCard.tsx:320", "behaviour": "onClick={onGenerate} (only rendered when onGenerate prop supplied)."}
+      ],
+      "interactionFlows": [
+        "Click element → stopPropagation → onSelect(id) → Shell setSelectedId → DesignRail Inspector renders for that element → CanvasCard re-renders with outline on selected element"
+      ],
+      "conditionalVisibility": [
+        {"condition": "page === undefined", "render": 'No active screen', "location": "CanvasCard.tsx:297-300"},
+        {"condition": "sections.length === 0", "render": "Empty page skeleton + optional Generate button", "location": "CanvasCard.tsx:301-325"},
+        {"condition": "sections present", "render": "Scaled artboard with sections", "location": "CanvasCard.tsx:326-343"},
+        {"condition": "onGenerate prop", "render": "Generate from blueprint button", "location": "CanvasCard.tsx:319-323"},
+        {"condition": "element.childIds.length === 0", "render": "Empty section placeholder", "location": "CanvasCard.tsx:100-113"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "Selection is synchronous onClick → setSelectedId → re-render.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (CanvasCard.tsx:49-52)"
+      ],
+      "knownGaps": [
+        "No drag/resize/scrub ephemeral interaction state found.",
+        "renderElement default case returns null for unknown kinds (no error boundary)."
+      ]
+    },
+    {
+      "id": "toolStrip",
+      "file": "src/app/workspace/ToolStrip.tsx",
+      "name": "ToolStrip — select/frame/text/insert/hand tool strip",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 33-36)",
+        "[activeTool, setActiveTool] = useState('select') (line 32)"
+      ],
+      "eventHandlers": [
+        {"name": "Tool button onClick", "location": "ToolStrip.tsx:75", "behaviour": "setActiveTool(tool.id)"},
+        {"name": "Insert button onClick", "location": "ToolStrip.tsx:106", "behaviour": "insertElement('text') — only when activeTool === 'insert'"}
+      ],
+      "interactionFlows": [
+        "Click Insert tool → setActiveTool('insert') → Insert button appears → click Insert → insertElement validates kind against insertableKinds, finds insertParent, gets defaultPropsFor, store.dispatch(add_element)"
+      ],
+      "conditionalVisibility": [
+        {"condition": "activeTool === 'insert'", "render": "Insert button", "location": "ToolStrip.tsx:102-128"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "add_element dispatch is immediate.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (ToolStrip.tsx:33-36)"
+      ],
+      "knownGaps": []
+    },
+    {
+      "id": "topBar",
+      "file": "src/app/workspace/TopBar.tsx",
+      "name": "TopBar — fixed 48px header, save status, undo/redo, preview",
+      "stateDependencies": [
+        "[projectName, setProjectName] = useState(store.getState().name) (line 18)",
+        "[saveStatus, setSaveStatus] = useState(store.getSaveStatus()) (line 19)",
+        "useEffect subscribes store.subscribe for name + store.onSaveStatus for saveStatus (lines 21-28)",
+        "useParams() reads projectId (line 17)"
+      ],
+      "eventHandlers": [
+        {"name": "handleUndo", "location": "TopBar.tsx:30-37", "behaviour": "store.dispatch({type:'undo', commandId: newCommandId('undo')}) — no baseRev field on undo/redo schemas."},
+        {"name": "handleRedo", "location": "TopBar.tsx:39-44", "behaviour": "store.dispatch({type:'redo', commandId: newCommandId('redo')})"}
+      ],
+      "interactionFlows": [
+        "Click Undo/Redo → store.dispatch → applyCommand undo/redo (apply.ts:1408-1496) → state mutation → listeners notify → TopBar re-renders via saveStatus/name subscription"
+      ],
+      "conditionalVisibility": [
+        {"condition": "saveStatus value", "effect": "statusText/statusIcon chosen by object lookup (saved/saving/unsaved/error)", "location": "TopBar.tsx:46-58"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "Undo/redo dispatch is immediate.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Hybrid: useState init + store.subscribe for name + store.onSaveStatus for saveStatus (TopBar.tsx:21-28)"
+      ],
+      "knownGaps": ["undo/redo schemas have no baseRev (commented at TopBar.tsx:31-32)."]
+    },
+    {
+      "id": "designRail",
+      "file": "src/app/workspace/DesignRail.tsx",
+      "name": "DesignRail — layer tree + inspector for one selected element",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 25-28)",
+        "pageId prop → page name from state.pages.get(pageId) (line 30)",
+        "selectedId prop → gates Inspector vs empty state (line 45)"
+      ],
+      "eventHandlers": [
+        {"name": "Design tree button onClick", "location": "DesignRail.tsx:35", "behaviour": "onClick={() => {}} — no-op placeholder."}
+      ],
+      "interactionFlows": [
+        "selectedId changes → DesignRail re-renders → shows Inspector or 'No element selected' empty state"
+      ],
+      "conditionalVisibility": [
+        {"condition": "pageName truthy", "render": "page name span", "location": "DesignRail.tsx:38"},
+        {"condition": "selectedId", "render": "<Inspector store={store} elementId={selectedId} />", "location": "DesignRail.tsx:45"},
+        {"condition": "!selectedId", "render": 'No element selected' empty div", "location": "DesignRail.tsx:46-51"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "None.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (DesignRail.tsx:25-28)"
+      ],
+      "knownGaps": []
+    },
+    {
+      "id": "airRail",
+      "file": "src/app/workspace/AIRail.tsx",
+      "name": "AIRail — Generate / Spec / Decisions tabs",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 27-30)",
+        "[tab, setTab] = useState('spec') (line 32)",
+        "[pageId, setPageId] = useState(null) (line 33)",
+        "[targetId, setTargetId] = useState(null) (line 34)",
+        "hasKey = getStoredByokKey() !== null (line 43)"
+      ],
+      "eventHandlers": [
+        {"name": "Tabs onValueChange", "location": "AIRail.tsx:47", "behaviour": "setTab(v as RailTab) — switches between generate/spec/decisions"}
+      ],
+      "interactionFlows": [
+        "Tab switch → conditional TabsContent renders GeneratePanel / SpecPanel / DecisionList",
+        "DecisionList onSelectElement → setTargetId → GeneratePanel target changes",
+        "SpecPanel onApproved → setTab('generate')"
+      ],
+      "conditionalVisibility": [
+        {"condition": "tab === 'generate'", "render": "GeneratePanel", "location": "AIRail.tsx:54-58"},
+        {"condition": "tab === 'spec'", "render": "SpecPanel", "location": "AIRail.tsx:60-64"},
+        {"condition": "tab === 'decisions'", "render": "DecisionList", "location": "AIRail.tsx:66-73"},
+        {"condition": "hasKey", "render": "ok dot + 'AI key set'", "location": "AIRail.tsx:90-100"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "Tab switching is local React state.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (AIRail.tsx:27-30)"
+      ],
+      "knownGaps": []
+    },
+    {
+      "id": "generatePanel",
+      "file": "src/app/workspace/GeneratePanel.tsx",
+      "name": "GeneratePanel — target chip, prompt box, variant tray, candidate trail",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 75-78)",
+        "[instruction, setInstruction] = useState('') (line 80)",
+        "[candidates, setCandidates] = useState([]) (line 81)",
+        "[activeId, setActiveId] = useState(null) (line 82)",
+        "[scope, setScope] = useState('instance') (line 83)",
+        "[error, setError] = useState(null) (line 84)",
+        "[busy, setBusy] = useState(false) (line 85)",
+        "targets memo — sections and buttons on page (lines 91-103)",
+        "stale count — candidates with missing target or baseRev !== node.rev (lines 107-110)"
+      ],
+      "eventHandlers": [
+        {"name": "Target button onClick", "location": "GeneratePanel.tsx:272", "behaviour": "onTargetChange(id)"},
+        {"name": "Instruction input onChange", "location": "GeneratePanel.tsx:301", "behaviour": "setInstruction(e.target.value.slice(0, MAX_INSTRUCTION_CHARS)) — capped at 280 chars"},
+        {"name": "Scope button onClick", "location": "GeneratePanel.tsx:314", "behaviour": "setScope(choice)"},
+        {"name": "Generate button onClick", "location": "GeneratePanel.tsx:336", "behaviour": "generate() async"},
+        {"name": "DecisionDock onApprove", "location": "GeneratePanel.tsx:364", "behaviour": "approve(id) async"},
+        {"name": "DecisionDock onReject", "location": "GeneratePanel.tsx:365-368", "behaviour": "recordOutcome(candidate, 'rejected') + filter candidate"},
+        {"name": "DecisionDock onRegenerate/onRebase", "location": "GeneratePanel.tsx:370-371", "behaviour": "generate()"}
+      ],
+      "interactionFlows": [
+        "generate() → setFrameStatus('generating') via edit_page_spec → buildVariantContext → proposeVariants() async → recordOutcome('proposed') × N → setCandidates → setFrameStatus('needs-approval')",
+        "approve(candidateId) → scopeFor() → store.dispatch(apply_candidate) → recordOutcome('approved') → setFrameStatus('approved') → filter candidate from list"
+      ],
+      "conditionalVisibility": [
+        {"condition": "targets.length === 0", "render": 'No frames or buttons...', "location": "GeneratePanel.tsx:259-262"},
+        {"condition": "error", "render": "<div role='alert'>", "location": "GeneratePanel.tsx:342-346"},
+        {"condition": "stale > 0", "render": 'stale candidates warning', "location": "GeneratePanel.tsx:348-352"},
+        {"condition": "state.candidateTrail.length > 0", "render": "Trail section", "location": "GeneratePanel.tsx:375-387"}
+      ],
+      "asyncTransitions": [
+        {"operation": "generate()", "details": "proposeVariants() async; setBusy(true/false); try/catch/finally", "location": "GeneratePanel.tsx:143-193"},
+        {"operation": "approve()", "details": "apply_candidate dispatch; setBusy(true/false)", "location": "GeneratePanel.tsx:195-244"}
+      ],
+      "optimisticVsDeferred": {
+        "immediate": "record_candidate dispatch immediate; apply_candidate dispatch immediate.",
+        "deferred": "provider.proposeVariants() is async with busy state."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (GeneratePanel.tsx:75-78)"
+      ],
+      "knownGaps": ["No AbortController or timeout on proposeVariants()."]
+    },
+    {
+      "id": "decisionList",
+      "file": "src/app/workspace/DecisionList.tsx",
+      "name": "DecisionList — browsable decision registry + contradictions",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 31-34)",
+        "contradictions = useMemo(detectContradictions(state), [state]) (line 36)",
+        "rows = [...state.decisions.values()].sort((a,b) => b.seq - a.seq) (line 90)",
+        "approvedCount = rows.filter(d => d.status === 'approved').length (line 91)"
+      ],
+      "eventHandlers": [
+        {"name": "Contradiction fix button onClick", "location": "DecisionList.tsx:134", "behaviour": "applyFix(c) — dispatches supersede_decision / set_property / calls onReviewSpec()"},
+        {"name": "Decision row onClick", "location": "DecisionList.tsx:169-170", "behaviour": "if instance scope → onSelectElement(decision.scope.elementId)"}
+      ],
+      "interactionFlows": [
+        "Click contradiction fix → applyFix → store.dispatch (supersede_decision or set_property) → state mutation → listeners notify → re-render",
+        "Click decision row (instance scope) → onSelectElement → Shell setSelectedId → DesignRail Inspector"
+      ],
+      "conditionalVisibility": [
+        {"condition": "contradictions.length > 0", "render": "Needs attention section with fix buttons", "location": "DecisionList.tsx:107-154"},
+        {"condition": "rows.length === 0", "render": 'No rules yet...', "location": "DecisionList.tsx:156-160"},
+        {"condition": "decision.status === 'orphaned'", "render": 'orphaned' span", "location": "DecisionList.tsx:193-195"},
+        {"condition": "decision.status !== 'approved'", "render": "dimmed opacity 0.55", "location": "DecisionList.tsx:182"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "All contradiction fix dispatches are immediate.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (DecisionList.tsx:31-34)"
+      ],
+      "knownGaps": []
+    },
+    {
+      "id": "inspector",
+      "file": "src/app/workspace/Inspector.tsx",
+      "name": "Inspector — per-kind property controls (Content/Colour/Type/Space)",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 122-125)",
+        "[error, setError] = useState(null) (line 126)",
+        "[collapsed, setCollapsed] = useState({}) per-group collapse (line 127)",
+        "element = state.nodes.get(elementId) (line 128)",
+        "fields = shapeFor(kind) (line 130)",
+        "applicableDecisions(state, element), decisionsCount (lines 140-141)"
+      ],
+      "eventHandlers": [
+        {"name": "commit(property, value)", "location": "Inspector.tsx:148-171", "behaviour": "Zod safeParse per property → store.dispatch(set_property) → on error setError"},
+        {"name": "Segmented control onClick", "location": "Inspector.tsx:196", "behaviour": "commit(property, buildValue(property, option, 'px'))"},
+        {"name": "Select onChange", "location": "Inspector.tsx:223", "behaviour": "commit(property, buildValue(property, e.currentTarget.value, 'px'))"},
+        {"name": "Input onBlur", "location": "Inspector.tsx:276-277", "behaviour": "commit(property, buildValue(property, e.currentTarget.value, unit))"},
+        {"name": "Input onKeyDown Enter", "location": "Inspector.tsx:277-279", "behaviour": "e.currentTarget.blur()"},
+        {"name": "Duplicate footer onClick", "location": "Inspector.tsx:489-506", "behaviour": "store.dispatch(batch: add_element dup-${elementId})"},
+        {"name": "Delete footer onClick", "location": "Inspector.tsx:527-534", "behaviour": "store.dispatch(remove_element)"},
+        {"name": "Group toggle onClick", "location": "Inspector.tsx:387,429", "behaviour": "toggle(group) → setCollapsed"}
+      ],
+      "interactionFlows": [
+        "Edit property → commit → Zod validate → store.dispatch(set_property) → applySetPropertyIn: if scope → upsertDecision; else → node.props[property] = value → state mutation → listeners notify → re-render"
+      ],
+      "conditionalVisibility": [
+        {"condition": "!element", "render": "inspector-empty div", "location": "Inspector.tsx:132-137"},
+        {"condition": "decisionsCount > 0", "render": "decision count badge in header", "location": "Inspector.tsx:363-374"},
+        {"condition": "group.id === 'colour' && !hasColourProps", "render": "null (skip group)", "location": "Inspector.tsx:380-381"},
+        {"condition": "group.id === 'colour' && !isCollapsed", "render": "colour swatches", "location": "Inspector.tsx:393-417"},
+        {"condition": "other group && props.length === 0", "render": "null", "location": "Inspector.tsx:422"},
+        {"condition": "other group && !isCollapsed", "render": "property fields via renderField", "location": "Inspector.tsx:435-447"},
+        {"condition": "decisionsCount > 0", "render": "inspector-decisions section", "location": "Inspector.tsx:451-469"},
+        {"condition": "error", "render": "inline-error div role=alert", "location": "Inspector.tsx:471-475"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "Property edits dispatch immediately on blur/Enter/click.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (Inspector.tsx:122-125)"
+      ],
+      "knownGaps": ["Colour swatches render but have no click handler to dispatch a colour change."]
+    },
+    {
+      "id": "layersPanel",
+      "file": "src/app/workspace/LayersPanel.tsx",
+      "name": "LayersPanel — page outline, select and reorder siblings",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 43-46)",
+        "page = state.pages.get(pageId) (line 48)",
+        "rows = flatten(state, page.sectionIds) recursive depth-first (line 49)"
+      ],
+      "eventHandlers": [
+        {"name": "Layer select onClick", "location": "LayersPanel.tsx:97", "behaviour": "onSelect(row.id)"},
+        {"name": "Layer up onClick", "location": "LayersPanel.tsx:117", "behaviour": "move(row.id, -1)"},
+        {"name": "Layer down onClick", "location": "LayersPanel.tsx:131", "behaviour": "move(row.id, 1)"}
+      ],
+      "interactionFlows": [
+        "Click up/down → move(id, delta) → bounds-check siblings → store.dispatch(move_element) → state mutation → re-render"
+      ],
+      "conditionalVisibility": [
+        {"condition": "rows.length === 0", "render": 'No elements on this page', "location": "LayersPanel.tsx:81-83"},
+        {"condition": "node missing", "render": "null (skip row)", "location": "LayersPanel.tsx:85-86"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "move_element dispatch is immediate.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (LayersPanel.tsx:43-46)"
+      ],
+      "knownGaps": []
+    },
+    {
+      "id": "scopePicker",
+      "file": "src/app/workspace/ScopePicker.tsx",
+      "name": "ScopePicker — Instance/Screen/Global scope selector",
+      "stateDependencies": [
+        "[scope, setScope] = useState('instance') (line 15)",
+        "store prop accepted but unused in render (signature mismatch — declared interface omits store)"
+      ],
+      "eventHandlers": [
+        {"name": "ToggleGroup onChange", "location": "ScopePicker.tsx:29", "behaviour": "setScope(v as 'instance'|'screen'|'global')"}
+      ],
+      "interactionFlows": [
+        "ToggleGroup segment click → setScope → local state only (no store dispatch)"
+      ],
+      "conditionalVisibility": [],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "Local state only.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": ["None."],
+      "knownGaps": ["store prop accepted but never used to dispatch; interface signature mismatch."]
+    },
+    {
+      "id": "specFlow",
+      "file": "src/app/intake-flow/SpecFlow.tsx",
+      "name": "SpecFlow — page picker → questions → spec → variants → done (AI rail)",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 52-55)",
+        "[stage, setStage] = useState('pick-page') (line 57)",
+        "[selectedPageId, setSelectedPageId] (line 58)",
+        "[pageAnswers, setPageAnswers] Map (line 59)",
+        "[pageComplete, setPageComplete] (line 61)",
+        "[providerError, setProviderError] (line 62)",
+        "[suggestedSpec, setSuggestedSpec] (line 63)",
+        "[specDraft, setSpecDraft] (line 64)",
+        "[variants, setVariants] (line 65)",
+        "[activeVariant, setActiveVariant] (line 66)",
+        "[saving, setSaving] (line 67)",
+        "[pageIntakeSession, setPageIntakeSession] (line 68)",
+        "[pageAnswerInput, setPageAnswerInput] (line 71)",
+        "[generationTarget, setGenerationTarget] (line 74)",
+        "pages = useMemo([...state.pages.values()], [state]) (line 83)"
+      ],
+      "eventHandlers": [
+        {"name": "Page button onClick (pick-page)", "location": "SpecFlow.tsx:392-395", "behaviour": "handlePickPage(page.id)"},
+        {"name": "Form onSubmit (questions)", "location": "SpecFlow.tsx:450", "behaviour": "handlePageTurn(pageAnswerInput)"},
+        {"name": "BlueprintEditor onApprove (spec)", "location": "SpecFlow.tsx:480", "behaviour": "handleApproveSpec()"},
+        {"name": "Generate button onClick (variants)", "location": "SpecFlow.tsx:503", "behaviour": "handleGenerate()"},
+        {"name": "DecisionDock onApprove (variants)", "location": "SpecFlow.tsx:513", "behaviour": "handleApproveVariant(variantId)"},
+        {"name": "Done button onClick", "location": "SpecFlow.tsx:530", "behaviour": "setStage('pick-page')"}
+      ],
+      "interactionFlows": [
+        "handlePickPage → if existing approved spec + skeleton → jump to variants; else → questions + createIntakeSession()",
+        "handlePageTurn → step() async → scoped command dispatch → if done → setStage('spec') + suggestSpec()",
+        "handleApproveSpec → set_page_spec → approve_page_spec (STALE_SPEC guard) → instantiate_spec_skeleton → setStage('variants')",
+        "handleGenerate → buildVariantContext → proposeVariants() → setVariants + setGenerationTarget",
+        "handleApproveVariant → apply_candidate dispatch (instance scope) → setStage('done')"
+      ],
+      "conditionalVisibility": [
+        {"condition": "stage === 'pick-page'", "render": "page list", "location": "SpecFlow.tsx:384-421"},
+        {"condition": "stage === 'questions'", "render": "question form", "location": "SpecFlow.tsx:423-466"},
+        {"condition": "stage === 'spec'", "render": "BlueprintEditor", "location": "SpecFlow.tsx:468-490"},
+        {"condition": "stage === 'variants'", "render": "Generate button + DecisionDock", "location": "SpecFlow.tsx:492-525"},
+        {"condition": "stage === 'done'", "render": 'Design complete', "location": "SpecFlow.tsx:527-534"},
+        {"condition": "providerError", "render": "spec-error div", "location": "SpecFlow.tsx:440-444, 483-487, 518-522"},
+        {"condition": "pageComplete", "render": '✓ Page answers confirmed', "location": "SpecFlow.tsx:446-448"}
+      ],
+      "asyncTransitions": [
+        {"operation": "handlePageTurn", "details": "step() intake orchestrator async", "location": "SpecFlow.tsx:111-142"},
+        {"operation": "suggestSpec", "details": "intakeProvider.generatePageSpec() async", "location": "SpecFlow.tsx:144-210"},
+        {"operation": "handleApproveSpec", "details": "3 sequential store.dispatch (set_page_spec, approve_page_spec, instantiate_spec_skeleton)", "location": "SpecFlow.tsx:223-284"},
+        {"operation": "handleGenerate", "details": "buildVariantContext + variantProvider.proposeVariants() async", "location": "SpecFlow.tsx:288-345"},
+        {"operation": "handleApproveVariant", "details": "store.dispatch(apply_candidate)", "location": "SpecFlow.tsx:347-380"}
+      ],
+      "optimisticVsDeferred": {
+        "immediate": "Spec edits via BlueprintEditor onChange → setSpecDraft (local state only).",
+        "deferred": "Approval and generation dispatch through store immediately; provider calls are async with saving state."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (SpecFlow.tsx:52-55)"
+      ],
+      "knownGaps": ["None observed."]
+    },
+    {
+      "id": "specPanel",
+      "file": "src/app/intake-flow/SpecPanel.tsx",
+      "name": "SpecPanel — editable page blueprint, per-frame status, section/element editing",
+      "stateDependencies": [
+        "useSyncExternalStore<ProjectState> full state (line 79-82)",
+        "[editing, setEditing] = useState(false) (line 83)",
+        "[error, setError] = useState(null) (line 84)",
+        "pages = [...state.pages.values()] (line 86)",
+        "spec = state.pageSpecs.get(pageId) (line 87)",
+        "quality = useMemo(assessSpecQuality(spec), [spec]) (line 88)"
+      ],
+      "eventHandlers": [
+        {"name": "Screen button onClick", "location": "SpecPanel.tsx:131", "behaviour": "onPageChange(page.id)"},
+        {"name": "Edit toggle onClick", "location": "SpecPanel.tsx:176", "behaviour": "setEditing(!editing)"},
+        {"name": "Approve button onClick", "location": "SpecPanel.tsx:179", "behaviour": "approve() → store.dispatch(approve_page_spec) → onApproved()"},
+        {"name": "Purpose input onBlur", "location": "SpecPanel.tsx:288-291", "behaviour": "if changed → onEdit([{op:'update_section', patch:{purpose}}])"},
+        {"name": "Layout select onChange", "location": "SpecPanel.tsx:298-300", "behaviour": "onEdit([{op:'update_section', patch:{layout}}])"},
+        {"name": "Emphasis select onChange", "location": "SpecPanel.tsx:311-313", "behaviour": "onEdit([{op:'update_section', patch:{emphasis}}])"},
+        {"name": "MiniButton move top/down", "location": "SpecPanel.tsx:325-327", "behaviour": "onEdit([{op:'move_section', ...}])"},
+        {"name": "MiniButton elements toggle", "location": "SpecPanel.tsx:327", "behaviour": "setOpen(!open)"},
+        {"name": "MiniButton remove section", "location": "SpecPanel.tsx:328", "behaviour": "onEdit([{op:'remove_section', key}])"},
+        {"name": "Required toggle", "location": "SpecPanel.tsx:339", "behaviour": "onEdit([{op:'update_element', patch:{required: !required}}])"},
+        {"name": "Remove element", "location": "SpecPanel.tsx:342", "behaviour": "onEdit([{op:'remove_element', ...}])"},
+        {"name": "AddFrame onAdd", "location": "SpecPanel.tsx:207-228", "behaviour": "dispatchOps([{op:'add_section', ...}])"},
+        {"name": "AddElement onAdd", "location": "SpecPanel.tsx:345-348", "behaviour": "dispatchOps([{op:'add_element', ...}])"}
+      ],
+      "interactionFlows": [
+        "Edit spec field → dispatchOps → store.dispatch(edit_page_spec, baseSpecVersion: spec.version) → STALE_SPEC check → applySpecOps → state mutation → listeners notify → re-render",
+        "Approve → store.dispatch(approve_page_spec) → STALE_SPEC check → validatePageSpec → instantiate_spec_skeleton (idempotent) → onApproved() → AIRail sets tab to 'generate'"
+      ],
+      "conditionalVisibility": [
+        {"condition": "error", "render": "spec-panel-error div role=alert", "location": "SpecPanel.tsx:161-165"},
+        {"condition": "!spec", "render": 'No blueprint for this screen yet', "location": "SpecPanel.tsx:167-171"},
+        {"condition": "quality.length > 0", "render": "quality issues list", "location": "SpecPanel.tsx:184-191"},
+        {"condition": "editing", "render": "AddFrame component", "location": "SpecPanel.tsx:205-229"},
+        {"condition": "!editing", "render": "purpose span", "location": "SpecPanel.tsx:280"},
+        {"condition": "editing", "render": "inline editors for purpose/layout/emphasis", "location": "SpecPanel.tsx:282-352"},
+        {"condition": "open", "render": "elements list with required toggle/remove", "location": "SpecPanel.tsx:331-350"},
+        {"condition": "element.required", "render": "'required' label", "location": "SpecPanel.tsx:338"}
+      ],
+      "asyncTransitions": [],
+      "optimisticVsDeferred": {
+        "immediate": "All spec edits dispatch immediately through store.",
+        "deferred": "None."
+      },
+      "storeSubscriptions": [
+        "Full ProjectState via useSyncExternalStore (SpecPanel.tsx:79-82)"
+      ],
+      "knownGaps": ["None observed."]
+    },
+    {
+      "id": "intakeFlow",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "name": "IntakeFlow — BYOK gate → questions → page stack → project creation",
+      "stateDependencies": [
+        "[stage, setStage] = useState('key') FlowStage (line 28)",
+        "[session, setSession] = useState(createIntakeSession()) (line 29)",
+        "[providerError, setProviderError] (line 30)",
+        "[saving, setSaving] (line 31)",
+        "[pages, setPages] local page stack (line 32)",
+        "[editingName, editingPurpose, editIndex] page editing (lines 33-35)",
+        "[currentQuestion, setCurrentQuestion] (line 38)",
+        "[answerInput, setAnswerInput] (line 39)",
+        "provider = useMemo(resolveIntakeProvider, []) (line 43)",
+        "store = useMemo(() => new QuilStore(createProjectState('proj-intake', 'Intake')), []) temporary store (line 46)"
+      ],
+      "eventHandlers": [
+        {"name": "handleStart", "location": "IntakeFlow.tsx:57-59", "behaviour": "setStage('questions')"},
+        {"name": "handleUserTurn", "location": "IntakeFlow.tsx:61-93", "behaviour": "step() async → setSession → if command → store.dispatch → if done → setStage('stack') + suggestPages()"},
+        {"name": "Option button onClick", "location": "IntakeFlow.tsx:242", "behaviour": "handleUserTurn(option)"},
+        {"name": "Form onSubmit", "location": "IntakeFlow.tsx:264-269", "behaviour": "handleUserTurn(answerInput); setAnswerInput('')"},
+        {"name": "handleSkipQuestion", "location": "IntakeFlow.tsx:101-104", "behaviour": "setSession; if complete → setStage('stack')"},
+        {"name": "Page stack buttons (reorder/edit/remove/add)", "location": "IntakeFlow.tsx:416-440", "behaviour": "local pages state only, no store dispatch until approve"},
+        {"name": "handleApproveStack", "location": "IntakeFlow.tsx:151-227", "behaviour": "applyCommand × (set_intake_slot + N×add_page + confirm_intake) → writeSnapshot → navigate(/p/:id)"}
+      ],
+      "interactionFlows": [
+        "Start designing → questions stage → each answer → step() → store.dispatch(command) → done → stack stage → approve stack → create project state → persist → navigate to workspace",
+        "Page stack edits are local React state; only handleApproveStack dispatches to store and persists"
+      ],
+      "conditionalVisibility": [
+        {"condition": "stage === 'key'", "render": "key gate (renderKeyGate)", "location": "IntakeFlow.tsx:312-336"},
+        {"condition": "stage === 'questions'", "render": "questions form (renderQuestions)", "location": "IntakeFlow.tsx:338-376"},
+        {"condition": "stage === 'stack'", "render": "page stack (renderStack)", "location": "IntakeFlow.tsx:378-458"},
+        {"condition": "stage === 'done'", "render": 'Project ready', "location": "IntakeFlow.tsx:460-470"},
+        {"condition": "session.complete", "render": "Approve stack footer button", "location": "IntakeFlow.tsx:368-374"},
+        {"condition": "providerError", "render": "intake-error / stack-error div", "location": "IntakeFlow.tsx:354-358, 386-390"}
+      ],
+      "asyncTransitions": [
+        {"operation": "handleUserTurn", "details": "step() intake orchestrator async; provider.suggestPages() async", "location": "IntakeFlow.tsx:61-93"},
+        {"operation": "handleApproveStack", "details": "applyCommand × (1 + N + 1); projectRepository.init(); writeSnapshot; navigate", "location": "IntakeFlow.tsx:151-227"}
+      ],
+      "optimisticVsDeferred": {
+        "immediate": "Page stack add/edit/remove/reorder are local React state only.",
+        "deferred": "Project creation persists via writeSnapshot then navigates."
+      },
+      "storeSubscriptions": ["None — creates its own QuilStore, does not subscribe."],
+      "knownGaps": ["None observed."]
+    },
+    {
+      "id": "primitives",
+      "file": "src/ui/primitives/",
+      "name": "UI primitives with behaviour (event handlers, local state)",
+      "components": [
+        {
+          "id": "ToggleGroup",
+          "file": "src/ui/primitives/ToggleGroup.tsx",
+          "eventHandlers": ["onClick={() => onChange(item.value)} per segment (line 136)"],
+          "aria": ["role=radiogroup, aria-label=Scope, role=radio, aria-checked"],
+          "storeSubscriptions": "None (parent owns state)"
+        },
+        {
+          "id": "Select",
+          "file": "src/ui/primitives/Select.tsx",
+          "eventHandlers": ["onChange={(e) => onChange(e.target.value as T)} (line 163)"],
+          "storeSubscriptions": "None"
+        },
+        {
+          "id": "Switch",
+          "file": "src/ui/primitives/Switch.tsx",
+          "eventHandlers": ["onChange={(e) => onChange?.(e.target.checked)} on input role=switch (line 190)"],
+          "storeSubscriptions": "None"
+        },
+        {
+          "id": "Tabs",
+          "file": "src/ui/primitives/Tabs.tsx",
+          "eventHandlers": ["TabsTrigger onClick={() => context.onValueChange(value)} (line 227)"],
+          "conditionalRendering": ["TabsContent display: value === context.value ? 'block' : 'none' (line 228)"],
+          "storeSubscriptions": "None (React context)"
+        },
+        {
+          "id": "Popover",
+          "file": "src/ui/primitives/Popover.tsx",
+          "conditionalRendering": ["{open && <div>content</div>} inline, NOT a portal (line 253)"],
+          "async": ["useEffect computes x/y from getBoundingClientRect, clamps to viewport (line 257)"],
+          "knownGaps": ["No click-away close; no Esc handler (comment mentions but not implemented)"]
+        },
+        {
+          "id": "Tooltip",
+          "file": "src/ui/primitives/Tooltip.tsx",
+          "eventHandlers": ["onMouseEnter=showTooltip, onMouseLeave=hideTooltip (line 286)"],
+          "conditionalRendering": ["{isOpen && show && <div>} (line 290)"],
+          "async": ["setTimeout delay 150ms (line 284) — hardcoded, not a token"],
+          "storeSubscriptions": "None (local useState/useRef/useEffect)"
+        },
+        {
+          "id": "Input/Textarea",
+          "file": "src/ui/primitives/Input.tsx, Textarea.tsx",
+          "eventHandlers": ["None internal; ...props spreads onChange/onBlur from caller"],
+          "storeSubscriptions": "None"
+        },
+        {
+          "id": "Collapsible",
+          "file": "src/ui/primitives/Collapsible.tsx",
+          "eventHandlers": ["onClick={() => setOpen((o) => !o)} on header button (line 417)"],
+          "conditionalRendering": ["{open && <div>content</div>} (line 411)"],
+          "storeSubscriptions": "None (local useState)"
+        },
+        {
+          "id": "Button",
+          "file": "src/ui/primitives/Button.tsx",
+          "eventHandlers": ["None internal; passes ...props"],
+          "storeSubscriptions": "None"
+        }
+      ]
+    }
+  ],
+  "crossCutting": {
+    "storeSubscriptionPattern": "All 12 store-consuming components use useSyncExternalStore((cb) => store.subscribe(cb), () => store.getSnapshot()) subscribing to the FULL ProjectState — no narrow per-element selectors despite UI contract.",
+    "commandBusFlow": "component event → store.dispatch(command) → applyCommand (Zod validate → baseRev check → Immer leaf reducer → invariant check) → state mutation → listeners notify → re-render → 300ms debounced flush to IndexedDB.",
+    "asyncGaps": ["No AbortController or timeout on any async boundary (AI, IndexedDB).", "Shell store.init() is void-ed (unhandled rejection possible)."],
+    "ephemeralInteractionState": "No drag/resize/scrub ephemeral interaction patterns found — all gestures commit immediately via single commands.",
+    "overlays": ["No React.createPortal. Popover/Tooltip/ScreenTabs overflow use absolute positioning with zIndex: 50 inline (not portals). No modals, dialogs, or focus traps."],
+    "invalidIdGuard": "Workspace.tsx:16-46 — projectIdSchema.safeParse fails closed with inline role=alert error screen; no store created."
+  }
+}
