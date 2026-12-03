@@ -5,6 +5,7 @@
     "role": "design-plan-compiler",
     "generatedAt": "2026-12-03",
     "status": "ready-for-implementation-after-upstream-integrity-repair",
+    "SUPERSEDED": "2026-12-03: layout, surfaceAssignments, and tab naming in this plan are SUPERSEDED by .zcode/workspace/WORKSPACE_SPEC.json (canonical workspace specification). Retained: controller contract, screen plans, implementation gating on real command support.",
     "repository": ".",
     "visualAuthority": "design_plan (2).md",
     "engineeringAuthority": "AGENTS.md",

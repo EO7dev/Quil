@@ -1,5 +1,7 @@
 # Quil Design Plan — Compiled Implementation Specification
 
+> **SUPERSEDED in part (2026-12-03):** the workspace composition reported here (left Pages/Layers/Rules, centre Blueprint/Design/Review modes, right Build/Inspect dock, AI composer in the right dock) is superseded by `.zcode/workspace/WORKSPACE_SPEC.json` (canonical): centre = Generation Stage / Design Canvas / persistent Generation Box; right = tabs Decisions (default) / Page Spec / Inspect. Retained: approval lifecycle, capability gating on real command support, Paper/Ink visual direction pending theme approval.
+
 **Stage:** 7 — Design Plan Compiler  
 **Status:** Regenerated; ready for implementation after upstream JSON integrity repair  
 **Visual authority:** `design_plan (2).md`  

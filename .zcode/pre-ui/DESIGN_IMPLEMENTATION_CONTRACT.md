@@ -1,6 +1,6 @@
 # Design Implementation Contract — Quil UI
 
-**Status:** authoritative UI specification for the Stage 7 build, derived from `design_plan (2).md` (canonical, per its own header and `AGENTS.md` §UI contract, `.zcode/plans/PIPELINE.md`, and `PRODUCT.md`'s subordination note). This contract resolves the specification conflict found in the repository; it does **not** implement the interface.
+**Status:** authoritative UI specification for the Stage 7 build. **2026-12-03 amendment:** workspace composition, surface naming, and tab ordering are now governed by `.zcode/workspace/WORKSPACE_SPEC.json` / `.md` (canonical workspace specification), which supersedes the composition mandated by `design_plan (2).md` §4 and the earlier revision of this contract (§2 "Workspace regions", §3 rows referencing Build/Inspect tabs and Blueprint/Design/Review centre modes). This contract retains binding authority over visual direction, tokens, typography, accessibility, motion, and the implementation gates. It does **not** implement the interface.
 
 ---
 
@@ -8,8 +8,8 @@
 
 | Question | Authority | Evidence |
 |---|---|---|
-| Visual direction (light Paper/Ink vs dark monochrome) | **`design_plan (2).md` §3 wins** | Its header: "Supersedes previous visual, positioning and workspace instructions, including conflicting UI sections in AGENTS.md, PRODUCT.md…". `AGENTS.md` §UI contract names it canonical. `PRODUCT.md` line 3 defers to it. `PIPELINE.md` §Canonical design authority confirms. |
-| Workspace composition (AI-rail-left vs Pages-left/Build-right) | **`design_plan (2).md` §4 wins** ("a deliberate departure from the old layout") | Existing code (`src/app/workspace/Shell.tsx`: AI rail left, canvas center, design rail right) is the *old* layout and will be restructured during the UI build — documented here as target, not implemented. |
+| Workspace composition, surface naming, tab order, generation surfaces | **`.zcode/workspace/WORKSPACE_SPEC.json` / `.md` wins** | Consolidated 2026-12-03 after repository-wide reconciliation of all competing specs (see the supersession table in the spec). Left = Pages/Layers/Rules; centre = Generation Stage + canvas + persistent Generation Box; right = tabs Decisions / Page Spec / Inspect (default Decisions). |
+| Visual direction (light Paper/Ink vs dark monochrome) | **`design_plan (2).md` §3, pending explicit product approval** | Its header: "Supersedes previous visual, positioning and workspace instructions, including conflicting UI sections in AGENTS.md, PRODUCT.md…". The actually implemented `tokens.css` is a third dark palette matching neither authority; the theme is an explicit approval gate (WORKSPACE_SPEC §6, contract §4.1). No theme switch may be implemented silently. |
 | Button pressed-state treatment | **`design_plan (2).md` §3 wins** ("No previous violet/mechanical-button requirement") | `src/ui/base.css` lines 47–77 (`translateY(3px)` press, 3px border-bottom) conflict and must be replaced in the tokens migration. |
 | Historical docs (`design_plan.md`, `UI_DESIGN_PLAN.md`, `UX_redesign (1).md`, `design/`, `spec/`, `MVP_distill_plan.md`, etc.) | Retained as history; **must not override** the canonical spec | PIPELINE.md artifact-integrity rule. |
 
@@ -46,8 +46,9 @@ Accent is reserved for approved decisions, selection, and focus — never decora
 - Motion: dock transitions 160 ms ease-out; popover 120 ms; selection 100 ms; reduced-motion disables movement. No layout animation on drag or canvas nodes.
 - Icons: Lucide consistently, stroke 1.75–2, no mixed emoji/Unicode glyph icons. Tooltips for icon-only actions; visible labels for important actions.
 
-### Workspace regions (1440×900 reference)
-52 px header · 48 px activity strip · 272 px left panel · flexible canvas · 332 px right panel; no gutters between regions, separators only. **Left = project navigation (Pages, Layers, Rules). Center = Blueprint / Design / Review modes. Right = contextual work (Build, Inspect); AI composer lives here.** Canvas top bar: page name, viewport, zoom fit/100%, preview; floating bottom toolbar: Select, Hand, Insert. One controller owns `activePageId, selectedId, mode, dock visibility, zoom, tool, preview candidate, request state`.
+### Workspace regions (1440×900 reference) — per WORKSPACE_SPEC.json §layout/§regions, 2026-12-03
+
+Header · left sidebar (240–360px) · flexible central workspace · right sidebar (280–400px); no gutters between regions, separators only. **Left = navigation and organization: Project header, Pages, Layers, Rules. Central workspace = workspace header · Generation Stage · Design Canvas · persistent Generation Box (canvas receives the largest uninterrupted area). Right = AI decision transparency and contextual inspection, tabs in this exact order: Decisions (default), Page Spec, Inspect.** Header: project breadcrumb, current page, save status, undo/redo, Preview (inert), Export (inert), workspace menu. Surface naming uses only the canonical terms (Decisions, Page Spec, Inspect, Pages, Layers, Rules, Generation Stage, Generation Box, Design Canvas); "AI Rail", "Design Rail", "Blueprint", "Review", "Build" are not retained as surface names. The Generation Stage derives its display from real execution state only — never fabricated progress or simulated stages (WORKSPACE_STATE_CONTRACT §5.2). One controller owns `activePageId, selectedId, tab, sidebar visibility, zoom, tool, preview candidate, request state`.
 
 ### Accessibility (non-negotiable, AGENTS UI contract)
 WCAG 2.2 AA: keyboard operable, visible focus (2 px accent ring with offset), no colour-only state, async status announced (`aria-live`), reduced motion respected, focus trap/restore in dialogs, keyboard operable resize handles, shortcuts ignored in editable fields. Canvas elements derive accessible names from content — container kinds get explicit labels (the pre-UI audit fixed the masking bug; keep it fixed).
@@ -55,17 +56,22 @@ WCAG 2.2 AA: keyboard operable, visible focus (2 px accent ring with offset), no
 ### Responsive
 1280: collapse inspector by default. <1100: one dock at a time, as overlay. <768: page browsing, blueprint, review with sheet-based editing — no claim of full precision desktop editing on touch. Left dock 240–360 px, right 280–400 px, keyboard-resizable; preferences persisted separately from project state. No horizontal overflow in chrome.
 
-## 3. Component disposition (existing → target)
+## 3. Component disposition (existing → target; full detail in `.zcode/workspace/COMPONENT_MAPPING.md`)
 
 | Existing | Disposition |
 |---|---|
-| `src/app/workspace/Shell.tsx` (3-panel AI/canvas/design) | **Replace composition** with header + activity strip + left nav + center mode + right dock. Reuse its store lifecycle screens (loading/not-found/error/read-only banner) — they are layout-independent. |
-| `src/app/workspace/TopBar.tsx` | Restructure to design_plan header (project menu, mode tabs, save state, undo/redo, preview). Keep save-status subscription pattern. |
-| `src/app/workspace/CanvasCard.tsx`, `CanvasCol.tsx` | Preserve renderer behaviour and a11y model; move to design mode center; add real fit/zoom transform sharing with overlays. |
-| `src/app/workspace/AIRail.tsx`, `GeneratePanel.tsx`, `DecisionDock.tsx` | Consolidate into the right dock (Build) + Review mode. Preserve proposal lifecycle (`record_candidate` → preview → approve/reject). |
-| `src/app/workspace/DesignRail.tsx`, `Inspector.tsx`, `ScopePicker.tsx` | Inspector moves to right dock "Inspect"; preserve validated-command editing, scope semantics, inherited-source display. |
+| `src/app/workspace/Shell.tsx` (3-panel AI/canvas/design) | **Replace composition** with header + left nav (Project header/Pages/Layers/Rules) + central workspace (Generation Stage, canvas, Generation Box) + right tabs (Decisions/Page Spec/Inspect). Reuse its store lifecycle screens (loading/not-found/error/read-only banner) — they are layout-independent. |
+| `src/app/workspace/TopBar.tsx` | Restructure to the canonical header (breadcrumb, current page, save state, undo/redo, inert Preview, inert Export, workspace menu). Keep save-status subscription pattern. |
+| `src/app/workspace/CanvasCard.tsx`, `CanvasCol.tsx` | Preserve renderer behaviour and a11y model; keep as the Design Canvas projection in the central workspace (ScreenTabs moves out to the left Pages section). |
+| `src/app/workspace/AIRail.tsx` | Dissolve as a container. GeneratePanel logic → Generation Box; SpecPanel → Page Spec tab; DecisionList → Decisions tab. |
+| `src/app/workspace/GeneratePanel.tsx`, `DecisionDock.tsx` | GeneratePanel's engine (targeted candidates, scope, stale handling, AbortController) becomes the **Generation Box** (persistent, centre bottom). DecisionDock stays the proposal preview tray. Preserve the proposal lifecycle (`record_candidate` → preview → approve/reject); targeted hero/button generation only — full-page generation does not exist. |
+| `src/app/workspace/DecisionList.tsx` | Becomes the **Decisions** tab (right sidebar, default): unresolved-first, pending counts, contradiction fix actions preserved. |
+| `src/app/workspace/DesignRail.tsx` | Dissolve as a container; LayersPanel → left sidebar, Inspector → Inspect tab. |
+| `src/app/workspace/Inspector.tsx`, `ScopePicker.tsx` | Inspector becomes right-sidebar tab 3 (Inspect, secondary, selection-driven); preserve validated-command editing, scope semantics, inherited-source display. ScopePicker stays dormant (unused; local-only choice). |
 | `src/app/workspace/LayersPanel.tsx` | Moves to left nav under Layers; keep stable-snapshot subscription pattern. |
-| `src/app/workspace/SpecPanel.tsx`, `SpecFlow.tsx`, `IntakeFlow.tsx` | Become Blueprint mode and the `/new` discovery flow; keep `edit_page_spec`/`approve_page_spec` command adapters and real-button semantics. |
+| `src/app/workspace/ScreenTabs.tsx` | Seeds the left-sidebar **Pages** section (list form; fix or remove the handlerless "+"). |
+| `src/app/intake-flow/SpecPanel.tsx`, `SpecFlow.tsx`, `IntakeFlow.tsx` | SpecPanel is re-hosted as the **Page Spec** tab (status + version always visible). SpecFlow/IntakeFlow remain the `/new` discovery flow; keep `edit_page_spec`/`approve_page_spec` command adapters and real-button semantics. |
+| `src/app/workspace/BlueprintEditor.tsx`, `Lock.tsx`, `QuestionCard.tsx`, `SitemapBoard.tsx` | Dormant scaffolding; no workspace role. Leave unchanged. |
 | `src/ui/primitives/*` (Button, Card, Input, …) | Restyle via token migration only; keep APIs and a11y fixes. Replace the mechanical pressed-state in `base.css`. |
 | `src/app/editor.tsx` | Reuse its tested selection/zoom/pan/gesture behaviour; never fork a second editor. |
 | `src/pages/Landing.tsx`, `Projects.tsx` | Redesign per §5 of design_plan (slim header, hero, projects list with search/empty/error/confirmed-delete). Projects currently has no delete UI — repository supports `delete()`. |
@@ -74,15 +80,19 @@ WCAG 2.2 AA: keyboard operable, visible focus (2 px accent ring with offset), no
 
 None of these may be decided silently by the UI implementer:
 
-1. **Dark theme shipping order.** design_plan §3 makes light mode the launch target with "Dark (later)" tokens specified. The existing dark tokens are preserved in code until the tokens migration. *Decision needed:* confirm light-first launch and dark-mode phase, before any token file is rewritten.
+1. **Theme confirmation (approval gate).** Three palettes coexist: dark espresso (functionality JSON / redesign doc), light Paper/Ink (this contract's mandated direction), and the shipped dark near-black `tokens.css` (#010007 / #06282F) that matches neither. Per WORKSPACE_SPEC §6: no silent theme switch; product must confirm light-first Paper/Ink (recommended) or another direction **before any token file is rewritten or any surface is built against tokens**.
 2. **BYOK key storage.** AGENTS.md forbids plaintext storage of BYOK keys; today the key sits in plaintext `localStorage` (`quil.provider`). Options: session-only storage, OS-level keystore where available, or a documented acceptance of the conflict. *Decision needed before Settings UI is built; until then the Settings screen must not present key storage as "secure".*
 3. **Stale-tab refresh behaviour.** A non-leader tab is read-only but holds stale state after another tab writes (broadcast sets status `unsaved` only). *Decision needed:* auto-reload vs. banner + manual reload prompt.
 4. **Project deletion UX.** `projectRepository.delete()` exists but no UI uses it; design_plan requires confirmed delete. *Decision needed:* where delete lives (Projects list actions) and its confirmation pattern.
-5. **Progressive page generation scope.** design_plan §7: "archive has targeted variant generation and spec skeleton commands"; full progressive page generation does not exist. *Decision needed:* ship "Generate alternatives" (element variants) and mark page generation unavailable, vs. implementing missing stage contracts first (domain work, not UI).
-6. **Persistence of workspace layout preferences** (dock widths, collapsed state) separately from project state — mechanism (localStorage key vs. settings record) is undecided.
+5. **Progressive page generation scope.** The archive has targeted variant generation (hero/button) and deterministic spec-skeleton commands; full page generation does not exist. *Decision needed:* ship targeted generation in the Generation Box and mark page generation unavailable, vs. implementing the missing stage engine first (domain work, not UI). The Generation Stage strip must use the honest derivation (WORKSPACE_STATE_CONTRACT §5.2) until a real engine exists.
+6. **Persistence of workspace layout preferences** (sidebar widths, collapsed state) separately from project state — mechanism (localStorage key vs. settings record) is undecided.
+7. **Decision-model extension scope.** Implemented decision states are `approved/superseded/orphaned` + candidate outcomes `proposed/approved/rejected/stale`; target states add Proposed/Awaiting review/Modified/Deferred/rationale/defer action. *Decision needed:* extend the model now (schema migration + new commands) or ship the Decisions tab against the implemented lifecycle first (IMPLEMENTATION_SEQUENCE Phase 0.2).
+8. **Inert controls policy.** Hide controls with no backing capability (ToolStrip frame/text/hand, Preview, Export, ScreenTabs "+" if left unimplemented) vs render them disabled. *Decision needed:* affects capability-honesty presentation across every toolbar (IMPLEMENTATION_SEQUENCE Phase 0.3).
 
-## 5. Implementation gates (from design_plan §9, binding)
+## 5. Implementation gates (binding, updated 2026-12-03)
 
-1. Baseline correctness first (done in pre-UI phase). 2. Tokens + shell/controller; render existing fixture, connect selection and undo. 3. Landing/projects/discovery/blueprint. 4. Build/inspect/review/rules with real proposal lifecycle. 5. Missing progressive stages only after domain contracts and tests. 6. Polish, a11y, performance, regression, release report.
+1. Baseline correctness first (done in pre-UI phase). 2. Tokens (after theme approval) + shell re-composition per WORKSPACE_SPEC layout; render existing fixture, connect selection and undo. 3. Landing/projects/discovery. 4. Primary surfaces: Decisions tab, Page Spec tab, Inspect tab, Generation Stage strip, Generation Box — real proposal lifecycle and honest stage derivation. 5. Secondary surfaces (Rules, canvas toolbar consolidation, inspector provenance). 6. Missing progressive stages only after domain contracts and tests (IMPLEMENTATION_SEQUENCE Phase 5). 7. Polish, a11y, performance, regression, release report.
+
+The detailed execution order, reuse list, and missing-capability register are `.zcode/workspace/IMPLEMENTATION_SEQUENCE.md`; the state rules are `.zcode/workspace/WORKSPACE_STATE_CONTRACT.md`.
 
 Screenshot matrix 1440×900 / 1280×800 / 1920×1080 / 390×844; review heuristic ≥18/20 with no zero. Functional golden test flow per design_plan §9 (create → approve → inherit → reload → isolation → stale rejection → read-only tab). `npm run typecheck`, `npm run lint`, `npm test`, `npm run bench` must be green; no fabricated screenshots or results.

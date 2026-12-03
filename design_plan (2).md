@@ -1,5 +1,7 @@
 # Quil — definitive product and interface redesign
 
+> **PARTIALLY SUPERSEDED (2026-12-03):** §4 workspace composition (Build/Inspect right dock, Blueprint/Design/Review centre modes) is superseded by `.zcode/workspace/WORKSPACE_SPEC.json` (canonical): left = Project header/Pages/Layers/Rules; centre = Generation Stage / Design Canvas / persistent Generation Box; right = tabs Decisions (default) / Page Spec / Inspect. §3 visual direction (Paper/Ink) remains the mandated direction pending explicit product theme approval (WORKSPACE_SPEC §6). Product principles, approval scoping, and capability-honesty rules remain binding.
+
 **Status:** implementation specification. Supersedes previous visual, positioning and workspace instructions, including conflicting UI sections in AGENTS.md, PRODUCT.md, design/DESIGN.md and spec/workspace.md. Preserve correctness, security and persistence contracts unless a tested migration explicitly replaces them. This is a plan, not a claim that implementation has been completed.
 
 ## 1. Product direction
