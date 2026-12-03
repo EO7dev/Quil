@@ -1,0 +1,1334 @@
+{
+ "schema": "quil-design-system/implementation-backlog/v1",
+ "generated": "2026-12-03",
+ "statusVocabulary": [
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "BLOCKED",
+  "NEEDS_REVIEW",
+  "APPROVED",
+  "COMPLETED",
+  "DEFERRED"
+ ],
+ "tasks": [
+  {
+   "id": "IMP-001",
+   "title": "Decision gate and authority amendments",
+   "objective": "Obtain user sign-off on DEC-002/003/004/014/018 and amend the five authority documents per DECISION-AND-RISK-REGISTER section 2 so Dark Technical Studio is the single source of truth.",
+   "sourceFiles": [
+    ".zcode/design-system/DECISION-AND-RISK-REGISTER.md",
+    "design_plan (2).md",
+    ".zcode/plans/design-plan-report.md",
+    ".zcode/plans/design-constitution-report.md",
+    ".zcode/pre-ui/DESIGN_IMPLEMENTATION_CONTRACT.md",
+    ".zcode/workspace/WORKSPACE_SPEC.md"
+   ],
+   "changes": "Document amendments only; no code.",
+   "constraints": [
+    "Originals untouched until approval",
+    "amendments executed exactly as registered"
+   ],
+   "tests": [
+    "TST-001"
+   ],
+   "acceptance": [
+    "all five decisions APPROVED; authority docs amended"
+   ],
+   "failureModes": [
+    "partial amendments leave two competing visual truths"
+   ],
+   "debugging": [
+    "diff register vs docs"
+   ],
+   "rollback": [
+    "revert doc amendments",
+    "re-open decisions"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-001",
+     "DEC-002",
+     "DEC-003",
+     "DEC-004",
+     "DEC-013",
+     "DEC-014",
+     "DEC-018"
+    ],
+    "components": [],
+    "screens": [],
+    "tokens": [],
+    "interactions": []
+   },
+   "dependsOn": [],
+   "risk": "blocker",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-002",
+   "title": "Token sheet migration (Dark Technical Studio)",
+   "objective": "Re-issue src/ui/tokens.css and src/ui/base.css to the validated Dark Technical Studio token set; fix the four undefined-token usages; remove the mechanical press; remove the light media block.",
+   "sourceFiles": [
+    "src/ui/tokens.css",
+    "src/ui/base.css",
+    "src/ui/primitives/ToggleGroup.tsx",
+    "src/ui/primitives/Input.tsx",
+    "src/pages/Landing.tsx",
+    "src/pages/Projects.tsx",
+    "src/pages/Settings.tsx",
+    "src/app/intake-flow/IntakeFlow.tsx"
+   ],
+   "changes": "Token values per 01 sections 5-8; base.css press removal; undefined-token fixes.",
+   "constraints": [
+    "No component API changes",
+    "reduced-motion block preserved",
+    "single atomic commit"
+   ],
+   "tests": [
+    "TST-001",
+    "TST-002"
+   ],
+   "acceptance": [
+    "token lint green; contrast script passes; typecheck/lint/test green"
+   ],
+   "failureModes": [
+    "missed raw-value consumer breaks a surface"
+   ],
+   "debugging": [
+    "grep var(--) and raw hex around the break"
+   ],
+   "rollback": [
+    "git revert the single token commit"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-002",
+     "DEC-003",
+     "DEC-004",
+     "DEC-014",
+     "DEC-015",
+     "DEC-016",
+     "DEC-017"
+    ],
+    "components": [],
+    "screens": [],
+    "tokens": [
+     "TOK-001",
+     "TOK-021",
+     "TOK-030",
+     "TOK-039",
+     "TOK-040",
+     "TOK-057",
+     "TOK-060",
+     "TOK-066"
+    ],
+    "interactions": []
+   },
+   "dependsOn": [
+    "IMP-001"
+   ],
+   "risk": "high",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-003",
+   "title": "Token lint and Tailwind mapping",
+   "objective": "Fail lint on undefined var(--) references and raw hex in src/ui, src/app, src/pages; map or prune the shadcn HSL block in tailwind.config.js.",
+   "sourceFiles": [
+    "tailwind.config.js",
+    "eslint config"
+   ],
+   "changes": "New lint rules + Tailwind theme mapping.",
+   "constraints": [
+    "seeded violation must fail CI"
+   ],
+   "tests": [
+    "TST-002"
+   ],
+   "acceptance": [
+    "lint fails on seeded violation; passes on tree"
+   ],
+   "failureModes": [
+    "over-broad rule false positives"
+   ],
+   "debugging": [
+    "run rule on one file"
+   ],
+   "rollback": [
+    "disable rule, file issue"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-002"
+    ],
+    "components": [],
+    "screens": [],
+    "tokens": [
+     "TOK-001",
+     "TOK-021"
+    ],
+    "interactions": []
+   },
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-004",
+   "title": "Shell grid re-composition",
+   "objective": "Rebuild Shell.tsx layout to the authoritative grid: 52px header, 48px strip, 272px left, flexible centre, 332px right; separators not gutters; 40px canvas breathing; independent scrolling.",
+   "sourceFiles": [
+    "src/app/workspace/Shell.tsx"
+   ],
+   "changes": "Grid structure; remove double offsets and 20px gaps.",
+   "constraints": [
+    "layout numbers within 2px",
+    "no absolute structural positioning"
+   ],
+   "tests": [
+    "TST-012"
+   ],
+   "acceptance": [
+    "DOM measurements and screenshot match"
+   ],
+   "failureModes": [
+    "double offsets or gaps persist"
+   ],
+   "debugging": [
+    "inspect computed grid"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-011"
+    ],
+    "components": [
+     "CMP-001",
+     "CMP-008",
+     "CMP-009",
+     "CMP-010",
+     "CMP-013"
+    ],
+    "screens": [
+     "SCR-005"
+    ],
+    "tokens": [
+     "TOK-043",
+     "TOK-050"
+    ],
+    "interactions": [
+     "INT-019"
+    ]
+   },
+   "dependsOn": [
+    "IMP-002",
+    "IMP-003"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-005",
+   "title": "Header decomposition",
+   "objective": "TopBar becomes AppHeader hosting ModeSwitch, ProjectMenu, SaveStateChip, UndoRedoControls and inert Preview; un-fix positioning; capability-honest controls only.",
+   "sourceFiles": [
+    "src/app/workspace/TopBar.tsx"
+   ],
+   "changes": "Header parts extraction; mode switch wiring; hit areas per DEC-004.",
+   "constraints": [
+    "save status from repository only",
+    "no export action"
+   ],
+   "tests": [
+    "TST-013",
+    "TST-019"
+   ],
+   "acceptance": [
+    "header fields match authority; no no-op controls"
+   ],
+   "failureModes": [
+    "no-op control ships"
+   ],
+   "debugging": [
+    "capability-honesty audit"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-004",
+     "DEC-005"
+    ],
+    "components": [
+     "CMP-002",
+     "CMP-003",
+     "CMP-004",
+     "CMP-005",
+     "CMP-006"
+    ],
+    "screens": [
+     "SCR-005"
+    ],
+    "tokens": [
+     "TOK-054",
+     "TOK-055"
+    ],
+    "interactions": [
+     "INT-001",
+     "INT-013",
+     "INT-014"
+    ]
+   },
+   "dependsOn": [
+    "IMP-004"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-006",
+   "title": "Workspace controller contract",
+   "objective": "Consolidate activePageId, selectedId, mode, dockVisibility, zoom, tool, candidatePreview, requestState into one Shell-level controller with Object.is-stable selector hooks; absorb AIRail/CanvasCol local state.",
+   "sourceFiles": [
+    "src/app/workspace/Shell.tsx",
+    "src/app/workspace/CanvasCol.tsx",
+    "src/app/workspace/AIRail.tsx"
+   ],
+   "changes": "Controller object + hooks; local state removal.",
+   "constraints": [
+    "No second controller",
+    "no document copies in component state",
+    "stable selectors only"
+   ],
+   "tests": [
+    "TST-012",
+    "TST-014",
+    "TST-016"
+   ],
+   "acceptance": [
+    "single-ownership grep passes; selection/zoom behaviour preserved"
+   ],
+   "failureModes": [
+    "infinite re-render from fresh-allocation selector (PRE_UI_AUDIT C1 pattern)"
+   ],
+   "debugging": [
+    "React profile + selector memo check"
+   ],
+   "rollback": [
+    "revert controller; restore local state"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-011"
+    ],
+    "components": [
+     "CMP-001"
+    ],
+    "screens": [
+     "SCR-004",
+     "SCR-005",
+     "SCR-006"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-001",
+     "INT-002",
+     "INT-004"
+    ]
+   },
+   "dependsOn": [
+    "IMP-004"
+   ],
+   "risk": "high",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-007",
+   "title": "Left panel composition",
+   "objective": "PagesList from ScreenTabs with real page commands and coverage text semantics; LayersTree re-parent; Rules entry; fix or remove the handlerless '+'; active row selected semantics.",
+   "sourceFiles": [
+    "src/app/workspace/ScreenTabs.tsx",
+    "src/app/workspace/LayersPanel.tsx",
+    "src/app/workspace/Shell.tsx"
+   ],
+   "changes": "Re-parenting and re-composition.",
+   "constraints": [
+    "Only real commands surfaced",
+    "no duplicate page state"
+   ],
+   "tests": [
+    "TST-014",
+    "TST-015"
+   ],
+   "acceptance": [
+    "F-03, F-12 preserved; pages list complete"
+   ],
+   "failureModes": [
+    "duplicate page state appears"
+   ],
+   "debugging": [
+    "grep useState page"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-005"
+    ],
+    "components": [
+     "CMP-008",
+     "CMP-014",
+     "CMP-015",
+     "CMP-016"
+    ],
+    "screens": [
+     "SCR-004"
+    ],
+    "tokens": [
+     "TOK-012"
+    ],
+    "interactions": [
+     "INT-002",
+     "INT-003"
+    ]
+   },
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-008",
+   "title": "Right dock composition",
+   "objective": "Build/Inspect tabs host GeneratePanel and Inspector engines; DesignRail dissolved; no-op 'Design tree' button removed; width contract 280-400px.",
+   "sourceFiles": [
+    "src/app/workspace/GeneratePanel.tsx",
+    "src/app/workspace/Inspector.tsx",
+    "src/app/workspace/DesignRail.tsx",
+    "src/app/workspace/Shell.tsx"
+   ],
+   "changes": "Re-hosting engines; container dissolution.",
+   "constraints": [
+    "Proposal lifecycle unchanged (F-13)",
+    "Zod commit path unchanged (F-10)"
+   ],
+   "tests": [
+    "TST-023",
+    "TST-024",
+    "TST-025"
+   ],
+   "acceptance": [
+    "dock authoritative; engines behave identically"
+   ],
+   "failureModes": [
+    "silent error swallow"
+   ],
+   "debugging": [
+    "assert ApplyResult handling"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-005"
+    ],
+    "components": [
+     "CMP-010",
+     "CMP-012",
+     "CMP-027",
+     "CMP-028"
+    ],
+    "screens": [
+     "SCR-005"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-010",
+     "INT-015"
+    ]
+   },
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-009",
+   "title": "Activity strip (honest derivation)",
+   "objective": "Implement the 48px strip whose AI status derives strictly from the 7-row priority table in WORKSPACE_STATE_CONTRACT 5.2; aria-live announcements.",
+   "sourceFiles": [
+    "new component",
+    "src/app/workspace/Shell.tsx"
+   ],
+   "changes": "Strip component + derivation.",
+   "constraints": [
+    "Contents beyond AI status per DEC-007",
+    "never shrinks canvas",
+    "no fabricated progress"
+   ],
+   "tests": [
+    "TST-021"
+   ],
+   "acceptance": [
+    "each priority row maps to a reachable UI state in tests"
+   ],
+   "failureModes": [
+    "fabricated status appears"
+   ],
+   "debugging": [
+    "trace signal source"
+   ],
+   "rollback": [
+    "remove strip; modes still functional"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-007"
+    ],
+    "components": [
+     "CMP-007"
+    ],
+    "screens": [
+     "SCR-005"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-012"
+    ]
+   },
+   "dependsOn": [
+    "IMP-004",
+    "IMP-006"
+   ],
+   "risk": "medium",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-010",
+   "title": "Responsive behaviour and focus mode",
+   "objective": "Breakpoints: 1280 inspector collapsed; <1100 one dock overlay; <768 sheets + honest limited canvas; coarse-pointer target promotion; focus mode hides docks + strip, Escape restores.",
+   "sourceFiles": [
+    "src/app/workspace/Shell.tsx",
+    "src/ui/tokens.css"
+   ],
+   "changes": "Media query hook + layout variants.",
+   "constraints": [
+    "No false mobile-precision claims",
+    "no horizontal chrome overflow"
+   ],
+   "tests": [
+    "TST-012",
+    "TST-027"
+   ],
+   "acceptance": [
+    "viewport matrix 1920/1440/1280/1024/768/390 clean"
+   ],
+   "failureModes": [
+    "breakpoint thrash"
+   ],
+   "debugging": [
+    "resize screenshots"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-004",
+     "DEC-011"
+    ],
+    "components": [
+     "CMP-008",
+     "CMP-010"
+    ],
+    "screens": [
+     "SCR-001",
+     "SCR-005"
+    ],
+    "tokens": [
+     "TOK-054",
+     "TOK-055"
+    ],
+    "interactions": [
+     "INT-019",
+     "INT-020"
+    ]
+   },
+   "dependsOn": [
+    "IMP-004"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-011",
+   "title": "Narrow full-state subscriptions",
+   "objective": "Convert the 12 full ProjectState subscriptions (behaviour section 22 list) to subscribeSlice selectors during each surface's re-composition.",
+   "sourceFiles": [
+    "CanvasCol.tsx",
+    "CanvasCard.tsx",
+    "DesignRail.tsx",
+    "AIRail.tsx",
+    "ToolStrip.tsx",
+    "Inspector.tsx",
+    "LayersPanel.tsx",
+    "GeneratePanel.tsx",
+    "DecisionList.tsx",
+    "SpecFlow.tsx",
+    "SpecPanel.tsx",
+    "TopBar.tsx"
+   ],
+   "changes": "Selector conversion per file.",
+   "constraints": [
+    "Stable selectors",
+    "no render-timing regressions"
+   ],
+   "tests": [
+    "TST-028"
+   ],
+   "acceptance": [
+    "0 full-state subscriptions outside the root consumer"
+   ],
+   "failureModes": [
+    "stale UI from too-narrow selector"
+   ],
+   "debugging": [
+    "state-vs-UI diff"
+   ],
+   "rollback": [
+    "revert file"
+   ],
+   "trace": {
+    "decisions": [],
+    "components": [
+     "CMP-001"
+    ],
+    "screens": [],
+    "tokens": [],
+    "interactions": []
+   },
+   "dependsOn": [],
+   "risk": "high",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-012",
+   "title": "Primitive restyle pass",
+   "objective": "Retire Button quiet/ghost variants; tokenize Switch; fix Tooltip delay token; add Esc/click-away to Popover; first-use Select/Dialog/Collapsible; icon system enforcement.",
+   "sourceFiles": [
+    "src/ui/primitives/"
+   ],
+   "changes": "Variant and a11y updates.",
+   "constraints": [
+    "Keep API-level a11y fixes",
+    "verify icon exports (ASM-001)"
+   ],
+   "tests": [
+    "TST-003",
+    "TST-022"
+   ],
+   "acceptance": [
+    "keyboard + focus tests pass; no quiet/ghost remain"
+   ],
+   "failureModes": [
+    "variant consumers break"
+   ],
+   "debugging": [
+    "typecheck"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-004",
+     "DEC-014",
+     "DEC-016"
+    ],
+    "components": [
+     "CMP-012",
+     "CMP-018",
+     "CMP-029",
+     "CMP-030",
+     "CMP-031",
+     "CMP-032",
+     "CMP-033",
+     "CMP-036",
+     "CMP-037",
+     "CMP-039"
+    ],
+    "screens": [],
+    "tokens": [
+     "TOK-060",
+     "TOK-063"
+    ],
+    "interactions": [
+     "INT-007",
+     "INT-009"
+    ]
+   },
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-013",
+   "title": "Landing redesign (SCR-001)",
+   "objective": "Implement the authority positioning, hero split, three steps, shared-rule example; fixture marked; no fabricated proof.",
+   "sourceFiles": [
+    "src/pages/Landing.tsx"
+   ],
+   "changes": "Copy and layout per 04 section 2.",
+   "constraints": [
+    "No fabricated metrics/testimonials/logos"
+   ],
+   "tests": [
+    "TST-004"
+   ],
+   "acceptance": [
+    "SCR-001 acceptance criteria pass"
+   ],
+   "failureModes": [
+    "marketing drift"
+   ],
+   "debugging": [
+    "copy audit"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-003"
+    ],
+    "components": [
+     "CMP-034"
+    ],
+    "screens": [
+     "SCR-001"
+    ],
+    "tokens": [
+     "TOK-038"
+    ],
+    "interactions": []
+   },
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-014",
+   "title": "Projects screen (SCR-002)",
+   "objective": "Five required states; search; honest delete gating per DEC-009; no create-on-visit.",
+   "sourceFiles": [
+    "src/pages/Projects.tsx"
+   ],
+   "changes": "States + confirmation dialog.",
+   "constraints": [
+    "Delete only per DEC-009"
+   ],
+   "tests": [
+    "TST-005"
+   ],
+   "acceptance": [
+    "all five states tested"
+   ],
+   "failureModes": [
+    "create-on-visit regression"
+   ],
+   "debugging": [
+    "route test"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-009"
+    ],
+    "components": [
+     "CMP-034",
+     "CMP-046"
+    ],
+    "screens": [
+     "SCR-002"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-009"
+    ]
+   },
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-015",
+   "title": "Discovery screen (SCR-003)",
+   "objective": "Confirmed vs inferred semantics; provider-failure honesty; draft preservation; persist-before-navigate preserved.",
+   "sourceFiles": [
+    "src/app/intake-flow/IntakeFlow.tsx",
+    "src/app/intake-flow/SpecFlow.tsx"
+   ],
+   "changes": "UI semantics on existing engine.",
+   "constraints": [
+    "F-15 preserved",
+    "never silently fake results"
+   ],
+   "tests": [
+    "TST-006"
+   ],
+   "acceptance": [
+    "SCR-003 acceptance criteria pass"
+   ],
+   "failureModes": [
+    "data loss on back/edit"
+   ],
+   "debugging": [
+    "state snapshot test"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [],
+    "components": [
+     "CMP-030",
+     "CMP-033"
+    ],
+    "screens": [
+     "SCR-003"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-010"
+    ]
+   },
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-016",
+   "title": "Blueprint mode (SCR-004)",
+   "objective": "SpecPanel re-hosted as central document with page list, draft/approved status, stale surfacing, keyboard move alternatives.",
+   "sourceFiles": [
+    "src/app/intake-flow/SpecPanel.tsx",
+    "new centre layout"
+   ],
+   "changes": "Re-host + new layout.",
+   "constraints": [
+    "Spec-op guards unchanged (F-14)"
+   ],
+   "tests": [
+    "TST-007"
+   ],
+   "acceptance": [
+    "SCR-004 acceptance criteria pass"
+   ],
+   "failureModes": [
+    "STALE_SPEC mishandled"
+   ],
+   "debugging": [
+    "error-code assertion"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-006"
+    ],
+    "components": [
+     "CMP-026",
+     "CMP-033"
+    ],
+    "screens": [
+     "SCR-004"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-006",
+     "INT-010"
+    ]
+   },
+   "dependsOn": [
+    "IMP-006",
+    "IMP-007"
+   ],
+   "risk": "medium",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-017",
+   "title": "Canvas chrome and selection layer",
+   "objective": "Canvas top bar, floating toolbar wired/trimmed per DEC-005, SelectionLayer overlay with shared transform, keyboard-operable canvas, heading-level fix.",
+   "sourceFiles": [
+    "src/app/workspace/CanvasCol.tsx",
+    "src/app/workspace/CanvasCard.tsx",
+    "src/app/workspace/ZoomRow.tsx",
+    "src/app/workspace/ToolStrip.tsx"
+   ],
+   "changes": "Chrome re-composition + overlay.",
+   "constraints": [
+    "Renderer purity",
+    "coordinate consistency",
+    "no decorative handles"
+   ],
+   "tests": [
+    "TST-008",
+    "TST-016"
+   ],
+   "acceptance": [
+    "SCR-005 acceptance + F-05/F-06/F-09 preserved"
+   ],
+   "failureModes": [
+    "overlay drift at zoom extremes"
+   ],
+   "debugging": [
+    "transform audit at 25/200%"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-005",
+     "DEC-015"
+    ],
+    "components": [
+     "CMP-020",
+     "CMP-021",
+     "CMP-022",
+     "CMP-023",
+     "CMP-024"
+    ],
+    "screens": [
+     "SCR-005"
+    ],
+    "tokens": [
+     "TOK-013",
+     "TOK-042"
+    ],
+    "interactions": [
+     "INT-004",
+     "INT-008"
+    ]
+   },
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "medium",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-018",
+   "title": "Inspect panel (SCR-005 right)",
+   "objective": "Inspector re-hosted with Content/Layout/Appearance/Rules groups, provenance under value, change-rule vs override, honest unavailable values.",
+   "sourceFiles": [
+    "src/app/workspace/Inspector.tsx"
+   ],
+   "changes": "Re-host + grouping + provenance rendering.",
+   "constraints": [
+    "Omit interactions/responsive fields",
+    "colour swatch dispatch fixed or omitted"
+   ],
+   "tests": [
+    "TST-023"
+   ],
+   "acceptance": [
+    "provenance matches resolver output"
+   ],
+   "failureModes": [
+    "provenance invented"
+   ],
+   "debugging": [
+    "resolver cross-check"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-006"
+    ],
+    "components": [
+     "CMP-028",
+     "CMP-029"
+    ],
+    "screens": [
+     "SCR-005"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-010",
+     "INT-011"
+    ]
+   },
+   "dependsOn": [
+    "IMP-006",
+    "IMP-008"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-019",
+   "title": "Build panel (SCR-005 right)",
+   "objective": "GeneratePanel re-hosted: breadcrumb, stage list from actual capabilities, constraints collapsed, composer 3-6 lines, per-target draft, cancellation affordance, 'Generate alternatives' label.",
+   "sourceFiles": [
+    "src/app/workspace/GeneratePanel.tsx"
+   ],
+   "changes": "Re-host + composition.",
+   "constraints": [
+    "Hero/button only",
+    "request state in controller",
+    "no fake streaming"
+   ],
+   "tests": [
+    "TST-024"
+   ],
+   "acceptance": [
+    "honest stage list; lifecycle preserved"
+   ],
+   "failureModes": [
+    "page generation implied"
+   ],
+   "debugging": [
+    "copy + capability audit"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-012"
+    ],
+    "components": [
+     "CMP-027",
+     "CMP-019"
+    ],
+    "screens": [
+     "SCR-005"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-012",
+     "INT-015"
+    ]
+   },
+   "dependsOn": [
+    "IMP-006",
+    "IMP-008"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-020",
+   "title": "Review mode with scope approval (SCR-006)",
+   "objective": "Centre comparison with baseline; CandidateTray re-hosted; ScopeSheet (element/page/project) with resolver-computed impact; stale gating; reject/dismiss non-mutating.",
+   "sourceFiles": [
+    "src/app/workspace/DecisionDock.tsx",
+    "src/app/workspace/DecisionList.tsx",
+    "new centre layout"
+   ],
+   "changes": "Re-host + new ScopeSheet/ImpactDiff.",
+   "constraints": [
+    "Preview never mutates",
+    "resolver-only impact",
+    "stale cannot approve"
+   ],
+   "tests": [
+    "TST-025"
+   ],
+   "acceptance": [
+    "SCR-006 acceptance criteria pass"
+   ],
+   "failureModes": [
+    "silent stale approval"
+   ],
+   "debugging": [
+    "rev assertions in test"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-006"
+    ],
+    "components": [
+     "CMP-040",
+     "CMP-041",
+     "CMP-042",
+     "CMP-043"
+    ],
+    "screens": [
+     "SCR-006"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-016",
+     "INT-017",
+     "INT-018"
+    ]
+   },
+   "dependsOn": [
+    "IMP-019"
+   ],
+   "risk": "high",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-021",
+   "title": "Rules surface (SCR-007)",
+   "objective": "Searchable table with property/value/scope/source/affected-count, filters, precedence detail, contradiction fix actions.",
+   "sourceFiles": [
+    "new component",
+    "src/core/contradictions.ts (data)"
+   ],
+   "changes": "New UI over existing data.",
+   "constraints": [
+    "Edit only via supported commands",
+    "revocation control per DEF-001/DEC-005"
+   ],
+   "tests": [
+    "TST-009"
+   ],
+   "acceptance": [
+    "SCR-007 acceptance criteria pass"
+   ],
+   "failureModes": [
+    "precedence mis-rendered"
+   ],
+   "debugging": [
+    "resolver diff"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-005"
+    ],
+    "components": [
+     "CMP-016"
+    ],
+    "screens": [
+     "SCR-007"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-007"
+    ]
+   },
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-022",
+   "title": "Settings and recovery (SCR-008)",
+   "objective": "Honest provider config, no fake connection test, storage conflict labelled (DEC-010), recovery retry, read-only/unsaved banner behaviour.",
+   "sourceFiles": [
+    "src/pages/Settings.tsx",
+    "src/app/workspace/Shell.tsx"
+   ],
+   "changes": "Honest capability pass.",
+   "constraints": [
+    "Keys never in logs/screenshots",
+    "block mutations not navigation"
+   ],
+   "tests": [
+    "TST-010"
+   ],
+   "acceptance": [
+    "SCR-008 acceptance criteria pass"
+   ],
+   "failureModes": [
+    "key leakage"
+   ],
+   "debugging": [
+    "grep logs"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [
+     "DEC-008",
+     "DEC-010"
+    ],
+    "components": [
+     "CMP-013",
+     "CMP-030",
+     "CMP-046"
+    ],
+    "screens": [
+     "SCR-008"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-010"
+    ]
+   },
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-023",
+   "title": "Command palette and keyboard completion",
+   "objective": "Cmd/Ctrl+K palette over real commands; Space pan; Escape cancel; Delete with safeguards; full keyboard map.",
+   "sourceFiles": [
+    "src/app/workspace/Shell.tsx",
+    "new CMP-044"
+   ],
+   "changes": "Keyboard layer.",
+   "constraints": [
+    "Real commands only",
+    "ignored in editable fields"
+   ],
+   "tests": [
+    "TST-011",
+    "TST-021"
+   ],
+   "acceptance": [
+    "keyboard-only flow possible"
+   ],
+   "failureModes": [
+    "shortcut conflicts"
+   ],
+   "debugging": [
+    "keymap table"
+   ],
+   "rollback": [
+    "git revert"
+   ],
+   "trace": {
+    "decisions": [],
+    "components": [
+     "CMP-044"
+    ],
+    "screens": [
+     "SCR-005"
+    ],
+    "tokens": [],
+    "interactions": [
+     "INT-008"
+    ]
+   },
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  },
+  {
+   "id": "IMP-024",
+   "title": "Hardening and release gates",
+   "objective": "Screenshot matrix (1440x900, 1280x800, 1920x1080, 390x844), reduced-motion, contrast, keyboard-only, golden flow, typecheck/lint/test/bench.",
+   "sourceFiles": [
+    "all"
+   ],
+   "changes": "Verification only.",
+   "constraints": [
+    "No fabricated screenshots or numbers"
+   ],
+   "tests": [
+    "TST-001",
+    "TST-002",
+    "TST-003",
+    "TST-004",
+    "TST-005",
+    "TST-006",
+    "TST-007",
+    "TST-008",
+    "TST-009",
+    "TST-010",
+    "TST-011",
+    "TST-012",
+    "TST-013",
+    "TST-014",
+    "TST-015",
+    "TST-016",
+    "TST-017",
+    "TST-018",
+    "TST-019",
+    "TST-020",
+    "TST-021",
+    "TST-022",
+    "TST-023",
+    "TST-024",
+    "TST-025",
+    "TST-026",
+    "TST-027",
+    "TST-028"
+   ],
+   "acceptance": [
+    "visual review >= 18/20 no zero; golden flow green; no baseline regressions"
+   ],
+   "failureModes": [
+    "any gate red"
+   ],
+   "debugging": [
+    "per-defect protocol (06 section 6)"
+   ],
+   "rollback": [
+    "per-task reverts"
+   ],
+   "trace": {
+    "decisions": [],
+    "components": [],
+    "screens": [
+     "SCR-001",
+     "SCR-002",
+     "SCR-003",
+     "SCR-004",
+     "SCR-005",
+     "SCR-006",
+     "SCR-007",
+     "SCR-008"
+    ],
+    "tokens": [],
+    "interactions": []
+   },
+   "dependsOn": [
+    "IMP-013",
+    "IMP-014",
+    "IMP-015",
+    "IMP-016",
+    "IMP-017",
+    "IMP-018",
+    "IMP-019",
+    "IMP-020",
+    "IMP-021",
+    "IMP-022",
+    "IMP-023"
+   ],
+   "risk": "normal",
+   "status": "NOT_STARTED"
+  }
+ ]
+}
