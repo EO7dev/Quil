@@ -1,215 +1,185 @@
-# Quil Workspace Specification — Canonical
+# Quil Workspace Specification — corrected to conform to the seven-agent compiled design
 
-**Schema:** `quil-workspace-spec/v1` · **Status:** canonical · **Date:** 2026-12-03
+**Schema:** `quil-workspace-spec/v2` · **Status:** canonical-conforming · **Date:** 2026-12-03
 **Machine-readable twin:** `.zcode/workspace/WORKSPACE_SPEC.json` — this document and the JSON must agree; the JSON is the parseable source of record.
 
 ---
 
-## 0. Authority rule
+## 0. Authority
 
-This document is the **single authoritative workspace specification** for Quil. Where any other document describes workspace composition, surface naming, tab ordering, or the position of generation controls, **this document wins**. Useful architectural and visual principles from earlier documents are explicitly retained (listed below); everything else in them about workspace arrangement is superseded.
+The **seven-agent compiled reports are the sole authoritative source** for Quil's UI architecture and design implementation. This document conforms to them and adds no new architectural requirements. Implementation details recorded here are evidence from the stage reports or actual source — never inventions.
 
-### Documents superseded by this specification
+| Rank | Document | Authority |
+|---|---|---|
+| 1 | `.zcode/plans/design-plan-report.md` | Workspace architecture, screen responsibilities, layout, implementation phases |
+| 2 | `.zcode/plans/design-constitution-report.md` | Design principles, visual system, interaction rules, responsive behaviour, architectural invariants |
+| 3 | `.zcode/plans/ui-surface-graph.md` | UI surface inventory and dependency relationships |
+| 4 | `.zcode/plans/behaviour-state-report.md` | Existing behaviour, state transitions, component responsibilities |
+| 5 | `.zcode/plans/style-layout-report.md` | Styling and layout implementation evidence |
+| 6 | `.zcode/plans/repo-cartography-report.md` | Repository and module-boundary evidence |
+| 7 | `.zcode/plans/PIPELINE.md` + compiled outputs | The seven-agent pipeline and its compiled outputs |
 
-| Document | Superseded claim | What is retained |
-| --- | --- | --- |
-| `quil-workspace-functionality (1).json` | AI-left / canvas-centre / inspector-right three-column model; rail tabs Generate/Spec/Decisions on the left | Decision registry discipline, scope semantics (instance/screen/global), stale-base handling, candidate preview-then-approve flow |
-| `workspace redesign.md` | AI rail left + DesignRail right; third stage vocabulary (project-intake / pick-start-page / page-intake / spec-review / design) | Tokens-only styling rule, intake-inside-workspace principle |
-| `design_plan (2).md` | Right dock tabs Build\|Inspect; centre modes Blueprint/Design/Review; AI composer in the right dock | Visual-direction candidate (Paper/Ink), capability honesty, approval scoping, "never silently approve an AI proposal" |
-| `.zcode/plans/design-plan.json` | Same composition as design_plan (2).md | Controller contract, screen plans, implementation gated on real command support |
-| `.zcode/plans/design-plan-report.md` | Same composition | Same retainments |
-| `.zcode/plans/design-constitution-report.md` | §4 layout constitution (Build/Inspect right dock, centre modes) | Product principles, visual tokens, motion, accessibility — binding until the theme decision is resolved |
-| `.zcode/pre-ui/DESIGN_IMPLEMENTATION_CONTRACT.md` | §1–3 surface composition (Build/Inspect tabs, centre modes) — the contract itself is updated in this change-set to match | Token, accessibility, motion, and architecture rules |
+Conforming (must not contradict the above): this document set (`.zcode/workspace/*`), `.zcode/pre-ui/DESIGN_IMPLEMENTATION_CONTRACT.md`, `.zcode/pre-ui/ARCHITECTURE_CONTRACT.md`. Archived (non-authoritative, in `.zcode/archive/`): `quil-workspace-functionality (1).json`, `workspace redesign.md`.
+
+**Correction note:** v2 corrects the v1 consolidation merged as PR #1. The v1 hierarchy (right tabs Decisions / Page Spec / Inspect with Decisions default; centre workspace-header / Generation Stage / Design Canvas / Generation Box) is **withdrawn**. Those surfaces map into the authoritative modes and dock as documented in §3 (migrated surfaces). If two primary documents conflict, the conflict is recorded, inspected against the supporting reports, and resolved using the documented product principles and implementation evidence — never silently.
 
 ## 1. Product direction
 
-Quil is an AI-assisted design environment where users **guide, inspect, approve, and enforce** design decisions during interface generation.
+**Positioning:** "Design a product that grows with you." **Supporting promise:** "Build, refine and evolve your interface without losing its design intent."
 
-**Core differentiation:** AI proposes. Users decide. Approved decisions become durable, enforceable design constraints.
+Quil serves founders and product builders starting a web product. It produces a coherent multi-page design and preserves approved design intent as pages are added and shared rules change. Not a production full-stack app builder; not a universal code importer (no existing-code import in this release); governance is experienced through ordinary editing, not mandatory bureaucracy.
 
-The workspace prioritizes transparency and user control over AI generation. It must **not** become a conventional chat interface with a canvas attached. Users must always understand:
+**Golden path:** describe product → answer useful discovery questions → review blueprint → generate first page → compare alternatives → explicitly approve → add a second page inheriting decisions → change a shared rule and inspect affected pages.
 
-1. What the AI is currently doing.
-2. Which design decisions the AI has proposed.
-3. Which decisions require their approval.
-4. What the current page specification requires.
-5. How the generated output relates to approved decisions.
-6. What stage of generation is currently running.
-7. How they can direct or refine generation.
+**Product principles (constitution §2, binding):**
+1. **Design intent persists** — approved choices carry across generation, page creation, and later edits; shared rules have explicit scope and inheritance.
+2. **Human approval is explicit** — AI output is a proposal; preview is not approval; rejection does not mutate canonical state; approval is an explicit, validated command.
+3. **Quil is a design workspace**, not an app builder.
+4. **The artwork is primary** — the rendered page is the visual center; chrome is restrained and functional.
+5. **Capability honesty** — every visible action maps to a real command, renderer capability, or provider lifecycle.
 
-**Non-goal / architectural invariant:** the AI never mutates the document directly. Only explicit user approval does — enforced by the existing separation of `record_candidate` (proposal only) and `apply_candidate` (approval).
+## 2. Workspace architecture (authoritative)
 
-## 2. Information hierarchy
+**Left region — navigation:** **Pages, Layers, Rules** (272px at 1440×900, resizable 240–360px).
 
-### 2.1 Primary — core design workflow
+**Centre region — three modes:** **Blueprint, Design canvas, Review** (788px flexible canvas at 1440×900). These are three distinct central working modes, **not** tabs of one generic workspace view:
+- **Blueprint** — full central working mode for defining and approving page structure: page list, purpose/section/element editing, assumptions, draft/approved status, per-page approval. Page-spec editing lives here.
+- **Design** — the central canvas editing mode: real renderer, page/layer navigation, coordinate-consistent selection, zoom/pan, with Build/Inspect docked right.
+- **Review** — full central working mode for evaluating generated candidates and their impact: comparison with baseline, preview-only selection, validation, explicit scope sheet, deterministic impact and stale handling.
 
-**A. Decision Review ("Decisions")** — Right sidebar, tab 1, **default tab**. Quil's most important differentiating feature.
+**Right region — contextual dock (332px at 1440×900, resizable 280–400px):**
+- **Build** — contextual right-rail activity: target breadcrumb (page/section/element), explicit target selector, stage list from actual supported capabilities, active constraints collapsed with count and expandable source, prompt composer 3–6 lines, optional variant count 1–3, Generate primary button. **The AI composer lives here.**
+- **Inspect** — contextual editing of the selected element: groups Content, Layout, Appearance, Rules; property rows label left, control right, inherited source under value; edit via validated command.
 
-- **Categories:** Layout, Color, Typography, Spacing, Component selection, Visual hierarchy, Interaction, Responsive behavior, Content structure.
-- **Each decision shows:** proposed value, explanation or rationale, affected elements, visual preview where applicable, decision status, and the actions Approve / Modify / Reject / Defer.
-- **Target states:** Proposed, Awaiting review, Approved, Modified, Rejected, Deferred, Superseded.
-- **Implemented today (honest accounting):** candidates carry outcomes `proposed | approved | rejected | stale`; the decision registry carries `approved | superseded | orphaned`. Proposed / Awaiting review / Modified / Deferred as first-class decision states do **not** exist yet — they are a future model extension (see §7 and `IMPLEMENTATION_SEQUENCE.md`).
-- **Requirements:** unresolved decisions displayed prominently; pending decision counts; decisions linked to affected canvas elements (computed via the resolver/dependency index today); decision history preserved (superseded decisions retained, never deleted); AI suggestions distinguished from user-approved constraints; **no silent conversion** of proposals into approved rules; users can inspect approved decisions and their resulting rules.
+**Header:** project menu (Projects, rename if supported, settings), **mode switch (Blueprint | Design | Review)**, actual save state (from the repository, never UI-tracked), undo/redo, Preview. Header is not fixed over content. No export action until supported.
 
-**B. Page Specification ("Page Spec")** — Right sidebar, tab 2, one interaction away from the canvas.
+**Layout at 1440×900:** 52px header + 48px activity strip + 272px left + 788px flexible canvas + 332px right (sum 1440). Regions meet at separators, not gutters; 40px canvas inner breathing room; independent scrolling; grid `minmax(0,1fr)`, `min-height:0`, `100dvh`; no horizontal chrome overflow; header not fixed over content. At 1280px collapse the inspector by default; below 1100px show one dock at a time as an overlay; below 768px use sheets for editing, supporting browsing, blueprint, and review without claiming precision desktop editing. Left resizable 240–360px, right 280–400px, keyboard-operable handles; preferences persisted separately from project state. Focus mode hides both docks and the activity strip; Escape restores. Do not invent fixed canvas widths or shrink the canvas to accommodate additional permanent panels.
 
-- **Sections:** page identity and purpose, target audience, page structure, section hierarchy and ordering, layout requirements, design requirements, interaction requirements, responsive behavior, approved constraints, inherited project rules, page-specific rules, prohibited patterns.
-- **Requirements:** accessible throughout generation; shows specification status and version (`PageSpec` carries `version` + `status: draft|approved`); distinguishes inherited rules from page-specific rules; links requirements to generated canvas elements (spec elements carry `elementId` links today); highlights missing or conflicting requirements (`validatePageSpec` + `assessSpecQuality` exist); allows editing and regeneration of sections (`edit_page_spec` ops + `instantiate_spec_skeleton`).
-- **Reality note:** a complete spec editing UI already exists (`src/app/intake-flow/SpecPanel.tsx`, rendered today inside the left AI rail's Spec tab). It **moves** to this tab; it is not rebuilt.
+**Screen responsibilities (design-plan-report §4):**
 
-**C. Generation Stage** — Top of the central workspace, clearly visible.
+| Screen | Required behavior | Required states |
+|---|---|---|
+| Landing `/` | Slim header, 44/56 hero split, authentic workspace fixture, three steps, shared-rule example; no fabricated proof | desktop, mobile |
+| Projects `/projects` | Search, create, compact real project list, open action; delete only if supported | loading, empty, populated, no-results, error/retry |
+| Discovery `/new` | One useful question per turn, schema-bound choices, custom answer, skip optional, back/edit, confirmed vs inferred facts | initial, question, loading, error, cancelled, complete |
+| Blueprint | Page list, purpose/section/element editing, assumptions, draft/approved status, per-page approval | empty, draft, editing, approved, invalid, error, stale |
+| Design | Real renderer, page/layer navigation, coordinate-consistent selection, zoom/pan, Build/Inspect, supported inspector properties | empty, populated, selected, editing, preview, error, read-only |
+| Review | Compare with baseline, preview-only selection, validation, explicit scope sheet, deterministic impact and stale handling | no-candidates, comparison, scope, stale, approved, rejected |
+| Rules | Searchable property/value/scope/source/impact table; effective precedence and overrides | empty, list, filtered, detail, conflict, preview |
+| Settings/recovery | Real provider config, honest connection status, save/recovery state, read-only banner | default, provider-error, save-error, recovering, read-only |
 
-- **Stages (product target):** 1 Understanding · 2 Planning · 3 Design Decisions · 4 Page Specification · 5 Generating · 6 Validation · 7 Review · 8 Completed.
-- **States:** Idle, Queued, Running, Waiting for user, Paused, Failed, Completed, Cancelled.
-- **Requirements:** show current and completed stages; explain what the AI is doing; show when user intervention is required; distinguish waiting from active generation; display recoverable errors; **never fabricate progress percentages**; **derive stage information from real application execution state only**.
-- **Reality note:** there is **no global generation stage machine** in the code. What exists: per-spec-section `FrameStatus` (`pending | generating | needs-approval | approved | spec-changed`), candidate outcomes, in-flight provider requests (AbortController), store lifecycle, and save status. Until a real stage engine exists, the surface presents a **derived status strip** — the exhaustive honest mapping is in the JSON (`components.generationStage.honestDerivation`): Idle (no in-flight request, no generating frames), Running/Design Decisions (variant request in flight), Running/Generating (frames in `generating`), Waiting for user/Review (`needs-approval` frames or `proposed` candidates), Waiting for user/Page Specification (draft spec), Failed (request error or save status `error`), Completed (all frames approved, no unresolved candidates). Simulated stage numbers and percentage progress are forbidden.
+**No visible action may be a no-op.** Unsupported export, rename, delete, rule revocation, page generation, or provider test must not be represented as working until a real implementation exists.
 
-**D. Design Canvas** — Central workspace.
+## 3. Migrated surfaces (where the v1 proposal's surfaces now live)
 
-- **Capabilities:** render the current page; select and inspect elements; show decision highlights; show specification relationships; preview responsive layouts; zoom and pan; navigate between pages; show generation changes; highlight specification mismatches.
-- **Requirements:** structured project state remains the source of truth — the canvas is a **projection** of project state (the existing `resolveElement` render path already works this way); all mutations go through the typed command architecture; decisions and spec items link to relevant canvas elements; **never create a second canvas or editor**.
-- **Existing:** `CanvasCard` (projection of 9 element kinds through the decision resolver), `CanvasCol` (ScreenTabs + ZoomRow + CanvasCard + ToolStrip), pan/gesture/resize modules.
+| v1 surface (withdrawn) | Authoritative home |
+|---|---|
+| Decisions tab (right sidebar, default) | **Review mode** (centre) for candidate evaluation and scoped approval; decision history/contradictions surface via **Rules** |
+| Page Spec tab (right sidebar) | **Blueprint mode** (centre) — page structure definition and per-page approval |
+| Generation Box (persistent centre bottom) | **Build tab** (right dock contextual composer) — same engine, re-hosted per `design_plan (2).md` §5 Build specification |
+| Generation Stage strip (top of centre) | **Activity strip** (48px) AI status + Build tab running/cancel/error states. The honest-derivation contract (real state only, no fabricated progress) is retained as an implementation decision; the activity strip's exact contents are an implementation decision where the reports are silent |
+| Inspect tab | Unchanged as a concept — Inspect tab of the right dock |
 
-**E. Generation Box** — Persistent bottom region of the central workspace.
+The 48px activity strip's contents beyond AI status are **not specified** in the reports — recorded as an implementation decision, not an architectural requirement.
 
-- **Input modes:** Generate, Refine, Modify selection, Regenerate section, Ask about design.
-- **Context inputs:** current project, current page, selected element, page specification, approved decisions, pending decisions, active generation stage.
-- **Requirements:** persistent visibility regardless of right-sidebar tab; draft input preserved; active context shown; follow-up instructions supported; duplicate submissions prevented; submission feedback shown; cancellation supported when available; errors surfaced clearly; **not an ordinary chat window** — generation actions are first-class, no chat transcript as primary content.
-- **Reality note:** `GeneratePanel.tsx` already implements the hard parts (target resolution, instruction input, scope selection, `record_candidate`/`apply_candidate`, 30s AbortController timeout, stale warnings, error display). Its logic seeds the Generation Box; the surface **moves** from the left rail to the bottom of the centre column. Draft persistence, "Ask about design", and "Regenerate section" as distinct modes do not exist yet.
+## 4. Component inventory (existing implementation mapped)
 
-### 2.2 Secondary — workspace organization and refinement
+Importance: **primary** = Blueprint, Design, Review, Build, Inspect; **secondary** = Pages, Layers, Rules, canvas top bar, floating toolbar; **tertiary** = generation history, version history, settings, export, keyboard shortcuts, notifications, integrations.
 
-**A. Pages** — Left sidebar. List / create / rename / duplicate / delete / reorder / switch pages; display page name, generation status, pending-decision indicator, specification status. *Today:* `add_page` / `remove_page` / `rename_page` / `set_starting_page` commands exist; `ScreenTabs` shows pages with coverage dots but sits in the canvas column and its "+" is unhandled. Duplicate and reorder commands do not exist.
-
-**B. Layers** — Left sidebar. Element hierarchy; select, rename, reorder, visibility toggle, lock. *Today:* `LayersPanel` provides outline, select, and reorder (`move_element`). Rename, visibility, and locking do not exist.
-
-**C. Rules** — Left sidebar. Global project rules, page-level rules, component rules, approved decisions, prohibited patterns; show rule source, scope, status, inheritance, conflicts, related decisions; distinguish user-authored rules from AI-generated suggestions. *Today:* rules **are** approved decisions (`scope: page | global`); registry, scope ranking (instance > page > global), and contradiction detection with fix actions exist; there is **no** Rules surface, no authorship field, no prohibited-patterns model.
-
-**D. Inspector ("Inspect")** — Right sidebar, tab 3, secondary tab responding to canvas selection. Layout, spacing, typography, color, appearance, interactions, responsive behavior; show inherited vs overridden values and link properties to rules. *Today:* `Inspector.tsx` is a full property editor (grouped fields, Zod-validated `set_property`, duplicate/delete, `applicableDecisions` count); inherited provenance is computed by the resolver but not rendered; interactions/responsive fields have no data model.
-
-**E. Responsive Preview** — Canvas toolbar. Presets: Mobile, Tablet, Desktop, Custom. *Does not exist today.*
-
-**F. Canvas Controls** — Canvas toolbar. Zoom, fit to screen, undo, redo, preview mode, selection mode. *Today:* `ZoomRow` (25–200% + fit) and `ToolStrip` exist; undo/redo live in the header; Preview is inert; only the insert tool has real behavior.
-
-### 2.3 Tertiary — project utilities
-
-Accessible via the workspace menu; must not consume the main workspace.
-
-- **Generation History** — previous runs, inputs, outputs, decision changes, timestamps, restore/compare. *Data-only today:* `candidateTrail` (cap 200) and `turnRecords` exist; no run-records model, no UI.
-- **Version History** — snapshots, compare, restore. *Does not exist:* persistence keeps snapshot + op-log with checksums, but there is no user-facing snapshot/restore; undo/redo (max 200 entries) is the only rollback.
-- **Project Settings** — general, metadata, generation preferences, export preferences, permissions. *Minimal:* TopBar settings link; project name is display-only (no `rename_project` command).
-- **Integrations** — GitHub, development environments, deployment platforms. *Does not exist.* BYOK AI-provider key storage (`src/app/byok.ts`) is the only external integration today.
-- **Export** — project source, design tokens, page specifications, assets. *Does not exist.* The header Export control ships **inert/disabled** until a real capability exists.
-- **Keyboard Shortcuts** — reference surface. *Partial:* `v`/`h` clear selection, `/` add element, `z`/`Shift+z` undo/redo.
-- **Notifications** — toast layer; must not replace generation stage information or hide pending decisions. *Partial:* saving/error toasts exist.
-
-## 3. Workspace layout
-
-**Left sidebar — navigation and organization:** 1. Project header, 2. Pages, 3. Layers, 4. Rules. Compact and resizable (240–360px), sections collapsible.
-
-**Central workspace — visual design and generation:** 1. Workspace header, 2. Generation Stage, 3. Design Canvas, 4. Persistent Generation Box. The canvas receives the largest uninterrupted area. The Generation Box remains accessible regardless of the selected right-sidebar tab.
-
-**Right sidebar — AI decision transparency and contextual inspection.** Tabs in this exact order: **1. Decisions, 2. Page Spec, 3. Inspect.** Default tab: **Decisions**. Unresolved decisions display prominently. Page Spec stays one interaction away from the canvas. Inspect responds to the current selection and is never the default experience.
-
-**Header:** project breadcrumb (project > page), current page, save status (from `store.getSaveStatus()` — never UI-tracked), undo/redo, Preview, Export, workspace menu. Do not overload the header with controls available elsewhere.
-
-**Responsive behavior:**
-- **Desktop:** three-region layout, persistent sidebars, fluid canvas.
-- **Tablet:** collapsible left navigation; right sidebar becomes a contextual panel; Generation Stage and Generation Box preserved.
-- **Mobile:** canvas-first; left navigation becomes a drawer; right sidebar becomes a separate drawer or panel; Decision review and Page Spec remain accessible; the Generation Box remains reachable; never compress the three-column desktop layout into narrow columns.
-- **Small-screen priority order:** 1. Generation Stage, 2. Canvas, 3. Decision Review, 4. Page Specification, 5. Generation Box.
-
-## 4. Naming standard
-
-User-facing surfaces use exactly these terms: **Decisions, Page Spec, Inspect, Pages, Layers, Rules, Generation Stage, Generation Box, Design Canvas.**
-
-Competing labels — **AI Rail, Design Rail, Blueprint, Review, Build, Generate (as a tab name)** — are not retained as names for primary workspace surfaces. Internal code names (e.g. `DesignRail.tsx`, `AIRail.tsx`) may remain where renaming introduces unnecessary risk; see `COMPONENT_MAPPING.md`.
+- **Blueprint** — *mostly exists.* Spec editing engine complete: `src/app/intake-flow/SpecPanel.tsx` (edit_page_spec/approve_page_spec/set_page_spec, validatePageSpec, assessSpecQuality), `SpecFlow.tsx` (/new journey), `BlueprintEditor.tsx` (SpecFlow's list editor), `src/core/specs.ts` and `src/core/spec-ops.ts`. Gaps: central 720px document layout with requirements/assumptions summary is new UI; in-mode page list is new UI (commands exist); stale-candidate surfacing on approved-spec changes is new UI.
+- **Design** — *mostly exists.* `CanvasCol`/`CanvasCard` (projection through `resolveElement`, 9 element kinds), `ZoomRow`, `ToolStrip`, pan/gesture/resize modules. Gaps: ScreenTabs moves to left-nav Pages; canvas top bar composition is new UI.
+- **Review** — *partial.* `DecisionDock` (candidate tray: preview/approve/reject/rebase/regenerate, STALE badge, approve only when active), `DecisionList` (decisions, contradictions with four fix actions, scope chips, affected counts), registry/resolver (deterministic impact, scope rank instance > page > global). Gaps: central comparison layout, scope sheet, impact diff are new UI; decision model lacks rationale/defer/modified (implementation decision pending).
+- **Build** — *engine complete.* `GeneratePanel.tsx` (target resolution hero/button via targetDefs, instruction ≤280 chars, scope selection, record_candidate/apply_candidate, 30s AbortController, stale warnings, errors). Only hero and button are generatable today. Gaps: right-dock composition (breadcrumb, constraint list), per-target draft, cancellation affordance are new UI; additional targets are future domain work.
+- **Inspect** — *mostly exists.* `Inspector.tsx` (fieldSpecs groups, Zod-validated set_property, duplicate/delete, applicableDecisions count); resolver computes inherited provenance. Gaps: provenance rendering and per-property rule links are new UI; interactions/responsive fields have no data model — omit, do not stub.
+- **Pages** — *partial.* `add_page`/`remove_page`/`rename_page`/`set_starting_page` commands exist; `ScreenTabs` shows coverage dots but lives in the canvas column; its "+" is unhandled (fix or remove). Page duplicate/reorder have no commands — future domain work, not claimed.
+- **Layers** — *partial.* `LayersPanel` (depth-flattened outline, select, move_element reorder). Rename/visibility/lock have no commands — do not surface.
+- **Rules** — *data-only.* Rules ARE approved decisions (scope page|global); deterministic precedence (instance(3) > page(2) > global(1), ties by seq desc then id asc); contradiction detection with fix kinds (remove-rule / make-exception / adopt-rule / review). Entire Rules surface is new UI; rule revocation has no command — design a tested domain command or omit.
+- **Canvas top bar** — page name, viewport, zoom fit/100%, preview (`ZoomRow` provides −/+/Fit 25–200% step 25). Composition is new UI.
+- **Floating bottom toolbar** — Select, Hand, Insert (optionally Text if functional). `ToolStrip`: only insert dispatches (`add_element` via `insertParent`/`defaultPropsFor`); wire actual tools or omit unsupported ones.
+- **Tertiary:** generation history (data-only: candidateTrail cap 200, turnRecords; no run model/UI); version history (absent; snapshot+op-log exist but no restore; undo/redo max 200 is the only rollback); settings (`/settings` route exists; project rename has no command; connection test only if implemented); export (absent; omit until supported); keyboard shortcuts (v/V select, h/H hand, `/` insert text, z/shift+z undo/redo; ignored in editable fields; Cmd/Ctrl+K palette, Space pan, Escape cancel, Delete-with-safeguards are targets); notifications (no Toast component despite `--toast-bg` token); integrations (absent; BYOK key storage is the only external integration).
 
 ## 5. Interaction and state contracts
 
 ### Decision flow
 
-AI proposes decision → decision becomes visible → user reviews proposal → user approves, modifies, rejects, or defers → approved decision becomes a structured constraint where applicable → constraint is traceable to the originating decision → relevant canvas output reflects the constraint.
+AI proposes → candidate visible (Build/Review) → user reviews (Review mode comparison) → approve (explicit scope sheet: element / page / project) or reject → approved decision becomes a structured constraint → deterministic impact via resolver → canvas reflects the constraint.
 
 | Step | Mechanism | Status |
-| --- | --- | --- |
-| Propose | Provider returns candidates; `record_candidate` stores outcome `proposed`; document **not** mutated | exists |
-| Visibility | Candidate in DecisionDock tray; pending decisions in Decisions tab | exists (prominence/counts weak) |
-| Review | Canvas overlay preview (no revision change); explanation inspectable | exists |
-| Approve | `apply_candidate` with explicit scope (instance/page/global) creates an approved decision; matching earlier decisions superseded | exists |
-| Modify | Today: `set_property` edits; earlier decision superseded. First-class "Modified" status is future work | partial |
+|---|---|---|
+| Propose | Provider returns 1–3 candidates; `record_candidate` stores outcome `proposed`; document NOT mutated | exists |
+| Review | Candidate selection previews only; preview must not change project revision | exists |
+| Approve | `apply_candidate` with explicit scope (instance/page/global); registry upsert; matching earlier decisions superseded; atomic | exists |
 | Reject | `record_candidate` outcome `rejected`; feeds generation context; never mutates canonical state | exists |
-| Defer | **Not implemented anywhere**; requires a new status. Future work; must not be simulated | missing |
-| Constraint | Approved decisions consumed by `core/decisions/resolver` (scope rank instance > page > global); every canvas render projects them | exists |
-| Traceability | `candidateTrail` keeps explanation/outcome/baseRev; decisions keep id/scope/status/seq; superseded retained | partial (no explicit decisionId-on-candidate link) |
+| Stale | Candidates carry `baseRev`; stale candidates cannot be approved without explicit rebase/regeneration | exists |
+| Constraint | Structured decision records consumed by the resolver (instance(3) > page(2) > global(1), ties seq desc then id asc) | exists |
+| Impact | Deterministic resolver / dependency index — never an AI estimate | exists |
 
-**Staleness:** candidates carry `baseRev`; `baseRev !== node.rev` marks the candidate STALE — rebase or regenerate, never apply silently.
-**Invariants:** no silent approval — `record_candidate` never touches the document; rejection and preview never mutate canonical state; superseded decisions stay in history; deleting elements marks dependent decisions orphaned.
+**Implemented vs target states (honest accounting):** candidates carry `proposed | approved | rejected | stale`; the decision registry carries `approved | superseded | orphaned`. A rationale field, defer status, and first-class modified status do **not** exist — recorded implementation decisions, never presented as existing.
+
+**Invariants:** never silently approve an AI proposal (`record_candidate` never touches the document); preview and rejection never mutate canonical state; superseded and orphaned decisions are retained for history; decisions are structured records, not prompt context.
 
 ### Specification flow
 
-Page requirements (intake brief + facts) → Page specification (`PageSpec` v4: version, status, 15 section roles, per-section FrameStatus, element links) → user review (`validatePageSpec` + `assessSpecQuality`) → approval (`approve_page_spec`) → generation uses specification (`instantiate_spec_skeleton` deterministic fill; targeted hero/button variants refine sections) → validation checks generated output against specification (per-constraint candidate validation: WCAG AA contrast 4.5:1, finite/positive numbers, dedupe). Editing an approved frame's content auto-flips it to `spec-changed`.
+Requirements (intake) → Blueprint editing → per-page approval → generation uses specification → validation. `PageSpec` (version, status draft|approved, 15 section roles, per-section FrameStatus, element links) via `set_page_spec`/`edit_page_spec` (≤20 ops, `baseSpecVersion` guard, `STALE_SPEC`); `validatePageSpec` + `assessSpecQuality`; `approve_page_spec` per page, separately from design approval; changes to approved specs show revision and possible stale candidates, never silently delete rendered nodes; `instantiate_spec_skeleton` deterministically fills the page (idempotent, only creates missing nodes); targeted variant generation refines sections through FrameStatus pending → generating → needs-approval → approved, with approved-frame content edits flipping to spec-changed; `validateCandidate` per-constraint checks (contrast WCAG AA 4.5:1, finite/positive numbers, dedupe).
 
 ### Generation flow
 
-User submits instruction → Understanding → Planning → Design decisions → Specification → Generation → Validation → Review → Completion. **Honesty note: there is NO full-page AI generation and NO multi-stage pipeline in the code.** The only generation capabilities are targeted hero/button variant generation and deterministic `instantiate_spec_skeleton` fill; the 8-stage pipeline is the product target. Implementation **must support** waiting for user input, failure, cancellation, and retry, and **must not assume a strictly linear path**:
+**Honesty rule (binding):** current source evidence supports targeted variant generation (hero/button) and spec skeleton commands. **Do not claim general progressive page generation exists.** Potential stages (structure/skeleton, layout, component appearance, refinement) may be enabled only after each maps to runtime schema, command, validator, and renderer. If only element variants exist, label the action **"Generate alternatives"** and mark page generation unavailable.
 
-- **Waiting for user** exists naturally — `needs-approval` frames and `proposed` candidates are explicit approval pauses.
-- **Failure** — provider requests have AbortController timeouts (30s) and error display; persistence has bounded retries; the store has an error lifecycle state.
-- **Cancellation** — in-flight provider requests are cancellable; there is no persisted queue to cancel.
-- **Retry** — regenerate is available per candidate; persistence flush retries with backoff exist.
-- **Legitimate branching** — approval pauses branch to Review and return; validation failure returns to proposal (regenerate); spec edits during review flip frames to `spec-changed` and re-enter generation. **Parallel per-section generation** is a future capability once a stage engine exists — documented as such, not simulated.
+AI output is untrusted proposal data: validate against exact runtime schemas; never execute arbitrary HTML/CSS/JS; track target and base revision; bound input/output/retries; cancel where supported; ignore late responses. No fake streaming or invented progress. Preview must not change project revision.
 
-### Context flow (Generation Box)
+The implementation must support waiting for user input, failure, cancellation, and retry, and must not assume a strictly linear path: approval pauses branch to Review and return; validation failure returns to proposal; spec edits during review flip frames to spec-changed and re-enter generation. Parallel per-section generation is possible only after a stage engine exists — an implementation decision, not a current capability.
 
-The Generation Box resolves context from the single store and shell selection state; it never keeps a duplicate copy of project state.
+### Context flow (Build tab)
+
+Context is resolved from the single store and the workspace controller; no duplicate copies of project state:
 
 | Context input | Source |
-| --- | --- |
+|---|---|
+| Target breadcrumb | controller `selectedId` (page/section/element) with explicit target selector; nearest generatable ancestor fallback |
 | Project context | store state root (`projectId`, `name`, brief via `renderBrief`) |
-| Page context | Shell `activePageId` (React state) + `state.pages.get(activePageId)` |
-| Selection context | Shell `selectedId`; GeneratePanel's separate `targetId` consolidates into selection-driven targeting |
-| Specification context | `state.pageSpecs.get(activePageId)` (status, version, section roles) |
-| Approved decisions | `state.decisions` filtered by scope page\|global + `applicableDecisions(selectedId)` |
+| Page context | controller `activePageId` + `state.pages.get(activePageId)` |
+| Specification context | `state.pageSpecs.get(activePageId)`: status, version, section roles |
+| Approved decisions (active constraints) | `state.decisions` by scope + `applicableDecisions(selectedId)`; collapsed with count, expandable source |
 | Pending decisions | `candidateTrail` outcome `proposed` + frames in `needs-approval` |
-| Active stage | honest derivation (see §2.1 C) |
+| Request state | controller request state: request ID and revision tracked internally; running/cancel/error/empty states |
 
-**Subscription rule:** read via `store.subscribeSlice` with referentially stable selectors (a fresh-allocation selector caused an infinite re-render — PRE_UI_AUDIT C1). Roots may use `useSyncExternalStore` on whole state.
+**Subscription rule:** narrowest slice subscriptions; 12 components currently read full ProjectState (behaviour-state §22) — narrowing is a priority per the constitution's invariants, not an optional improvement.
 
-## 6. Visual direction — UNRESOLVED, explicit product decision required
+## 6. Visual direction — Paper / Ink (authoritative, not ambiguous)
 
-Three palettes coexist in the repository:
+Light-first professional workspace: warm neutral chrome, near-black ink, restrained cobalt accent. **Dark mode is deferred until light mode is complete.** Palette: shell `#F7F7F5`, panel `#FFFFFF`, canvas `#E9EBEE`, text `#20242B`, secondary `#5E6673`, border `#DDE0E5`, hover `#F0F2F5`, accent `#2457D6`, accent-soft `#EAF0FF`, danger `#B42318`, success `#18734A`.
 
-1. **Dark "porcelain-on-espresso"** (`#15100d` / `#f5f0f0`) — described in `quil-workspace-functionality (1).json` and `workspace redesign.md`.
-2. **Light "Paper/Ink"** (`#F7F7F5` shell, `#2457D6` accent, Inter + IBM Plex Mono) — mandated by `design_plan (2).md`, the design constitution, and the pre-UI contract.
-3. **The actually implemented dark near-black palette** in `src/ui/tokens.css` (`#010007` background, `#06282F` accent) — matches **neither** authority.
-
-**Rules:** do not silently switch between dark and light themes; do not implement a new theme as part of the workspace-spec task. The theme must be **confirmed by product** before workspace UI implementation begins. (Recommendation on record: adopt Paper/Ink light per the two binding contracts, treating `tokens.css` as scheduled for rewrite — but this is an approval gate, not a decision.)
-
-**Invariants regardless of theme:** accent reserved for approved decisions, selection, and focus — never decoration; no second accent; all chrome via semantic tokens, no inline hex; generated page content never inherits chrome styles. Typography: Inter + IBM Plex Mono, 13/20 app text, 24/32 page title. Spacing 4/8/12/16/20/24/32/48; radii 6/8/4; 1px borders; shadows only for floating menus/dialogs and the artboard. Lucide icons only, 1.75–2 stroke.
+- Typography: Inter + system fallback; IBM Plex Mono only for IDs, dimensions, code. App text 13/20; secondary 12/18; headings 14/20 medium; page title 24/32 semibold; landing headline 52/56 desktop, 36/42 mobile; tabular numerals.
+- Spacing/geometry: 4/8/12/16/20/24/32/48; panel padding 16; rows 32–36; inputs 36; primary buttons 36–40; toolbar hit areas 32–36, touch 44. Radii 6/8/4. Borders 1px. Shadows only for floating menus/dialogs and artboard.
+- Icons: Lucide only, 1.75–2 stroke. No gradients, glass, neon, ornamental cards, emoji icons, giant headings, gratuitous shadows, mixed Unicode glyph iconography, fake-browser-frame screenshots.
+- Token rules: semantic CSS variables as the single source of truth; accent reserved for decisions/selection/focus — never decoration; no second accent; generated page styles never inherit Quil chrome. Undefined tokens found in source (`--space-0-5`, `--accent-ink`, `--type-base`, `--space-8`) are removed or defined only where the canonical design needs them — no speculative aliases.
+- **Migration note:** the implemented `src/ui/tokens.css` is a dark near-black palette; the `prefers-color-scheme: light` block (tokens.css:122-144) is a recorded violation (style-layout §12). The Paper/Ink token migration is Phase 2 of the authoritative implementation phases. The theme direction is **not** ambiguous under the authoritative design: Paper/Ink light-first is mandated by the constitution and `design_plan (2).md` §3.
 
 ## 7. Accessibility and motion
 
-**Accessibility (WCAG 2.2 AA, non-negotiable):** 2px accent focus ring; `aria-live` for stage changes and errors; focus traps in dialogs/drawers; keyboard reachability for all tabs, sidebar sections, the Generation Box, and canvas tools; keyboard-resizable panels (left 240–360px, right 280–400px); `prefers-reduced-motion` honoured.
+**Accessibility (WCAG 2.2 AA, non-negotiable):** keyboard operation; visible focus; no colour-only state (CoverageDot and the AIRail key-status dot are recorded violations); focus trap/restore for dialogs; keyboard menus; Escape closes/cancels; tooltip keyboard activation and `aria-describedby`; keyboard-operable canvas elements; 44px touch targets where applicable; polite async announcements; assertive critical errors; keyboard-operable resize handles (left 240–360, right 280–400).
 
-**Motion — "motion communicates state, not decoration":** dock 160ms ease-out, popover 120ms, selection 100ms; tokenized durations only; one coalesced command per gesture (`gestureId` on `set_property`).
+**Motion:** dock transitions 160ms ease-out; popovers 120ms; selection feedback 100ms; durations/easing tokenized; `prefers-reduced-motion` respected; no pointer-following decoration or layout animation on every canvas node; coalesce gesture changes into one document command on release (`gestureId` on `set_property`).
 
 ## 8. Implementation constraints (binding)
 
-1. **Single store** — one `QuilStore` per workspace owning `ProjectState`; never a second project store or a copy of document state in component state.
-2. **Typed command architecture** — every mutation is a Zod-validated `DesignCommand` via `store.dispatch(command)` with `commandId` + `baseRev`; handle `ApplyResult` errors (`READ_ONLY`, `BLOCKED`, `STALE_BASE`/`STALE_SPEC`, `CONFLICT_NEEDS_CONFIRMATION`, `PROPERTY_INVALID`, `BOUNDS_EXCEEDED`, `INVARIANT_VIOLATION`).
-3. **Lifecycle gating** — `uninitialized | initializing | ready | not-found | error` gates rendering; project identity from route `/p/:projectId` validated by `projectIdSchema`; the UI never creates a project by visiting a URL; no demo fallback on failed loads.
-4. **Single writer** — Web Locks (`quil-<projectId>`); non-leader tabs read-only (`READ_ONLY` fail-closed before state change); stale-tab reload prompt is a UI obligation.
-5. **Persistence** — write-behind only (300ms debounce, atomic snapshot+op-log with checksums, 5 bounded retries 0.5s→8s); never on the interaction path; no localStorage mirrors of project state; delete requires confirmed-delete UX.
-6. **AI boundary** — provider output schema-validated; `record_candidate` never touches the document; only `apply_candidate` creates decisions at explicit scope; stale candidates marked and not applied.
-7. **Decision rules are structured decision records** (registry + resolver), not prompt context. Do not weaken this.
-8. **No second editor** — the canvas is a projection, not a parallel source of truth.
-9. **Subscriptions** — `useSyncExternalStore` for roots; `subscribeSlice` selectors must return referentially/primitively stable values.
-10. **Cleanup** — unsubscribe everything in effect cleanup; `store.dispose()` on unmount; timeouts + AbortController on every boundary-crossing await.
-11. **Capability honesty** — every visible control maps to a real command; planned functionality is labelled as planned, never presented as implemented.
+1. Preserve `core/`, `modules/`, `persistence/`, `app/`, `ui/` boundaries; `core/` stays pure (verified: zero cross-boundary imports).
+2. Single store: one `QuilStore` per workspace owning `ProjectState` (schemaVersion 4); no second project store; no document state in component state.
+3. Typed command bus: every mutation is a Zod-validated `DesignCommand` via `store.dispatch` with `commandId` + `baseRev`; handle the 23 `ApplyResult` error codes; preserve IDs, base revision, command ID, validation, atomic batches, undo/redo, deterministic resolution.
+4. No component writes document state directly (verified). Never mutate Maps directly.
+5. Reuse the tested editor behaviour; never maintain two editors. The renderer resolves effective properties; preview must not persist.
+6. Lifecycle gating: `uninitialized | initializing | ready | not-found | error`; project identity from route `/p/:projectId` validated by `projectIdSchema`; never create demo data as a fallback for failed user data.
+7. Single writer via Web Locks (`quil-<projectId>`); non-leader tabs read-only; `READ_ONLY` fails closed before state change; save status derives from the actual repository.
+8. Persistence: write-behind only (300ms debounce flush, atomic snapshot+op-log with FNV-1a checksums, snapshot every 50 ops, bounded retries, ops re-queued on failure); never on the interaction path; allowed repository calls: `listProjects / load / writeSnapshot (creation only) / delete / flush / subscribe`.
+9. AI boundary: provider output schema-validated; `record_candidate` never touches the document; only `apply_candidate` creates decisions at explicit scope; stale candidates marked and not applied; provider secrets never enter project documents, logs, screenshots, or prompts.
+10. UI chrome must not trigger canvas-wide re-renders; narrow subscriptions/selectors are a priority (12 full-state subscriptions recorded).
+11. No schema expansion without migration and adversarial tests.
+12. Capability honesty: every visible control maps to a real command; planned functionality is labelled as such.
 
 ## 9. Companion documents
 
-- `.zcode/workspace/COMPONENT_MAPPING.md` — existing components mapped to this hierarchy (keep / move / consolidate / replace / defer).
+- `.zcode/workspace/COMPONENT_MAPPING.md` — existing components mapped to the authoritative architecture (reuse / reorganize / merge / retire).
 - `.zcode/workspace/WORKSPACE_STATE_CONTRACT.md` — state ownership, decision lifecycle, specification lifecycle, generation stages, context resolution, command flow.
-- `.zcode/workspace/IMPLEMENTATION_SEQUENCE.md` — implementation order for the frontend agent: reuse, adapt, new surfaces, missing capabilities, dependencies.
+- `.zcode/workspace/IMPLEMENTATION_SEQUENCE.md` — implementation order aligned to the authoritative phases.
+- `.zcode/workspace/AUTHORITY_RECONCILIATION_REPORT.md` — the reconciliation record: conflicts found, corrections made, documents archived, validation results.

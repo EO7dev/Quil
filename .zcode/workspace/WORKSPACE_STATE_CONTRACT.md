@@ -1,7 +1,8 @@
 # Quil Workspace State Contract
 
-**Date:** 2026-12-03 · **Authority:** `.zcode/workspace/WORKSPACE_SPEC.json` / `.md`
-**Relationship to ARCHITECTURE_CONTRACT:** this document specializes `.zcode/pre-ui/ARCHITECTURE_CONTRACT.md` to the workspace surfaces. Where both speak, the architecture contract's rules are binding; this document adds the workspace-level ownership, lifecycle, and flow definitions. Verified against the actual source (`src/core/*`, `src/app/store.ts`, `src/persistence/*`) on branch `workspace-spec-consolidation`.
+**Date:** 2026-12-03 · **Authority:** the seven-agent compiled reports (`.zcode/plans/design-plan-report.md`, `design-constitution-report.md`, `ui-surface-graph.md`, `behaviour-state-report.md`, `style-layout-report.md`, `repo-cartography-report.md`, `PIPELINE.md`); conforming detail in `.zcode/workspace/WORKSPACE_SPEC.json` / `.md`.
+**Relationship to ARCHITECTURE_CONTRACT:** this document specializes `.zcode/pre-ui/ARCHITECTURE_CONTRACT.md` to the workspace surfaces. Where both speak, the architecture contract's rules are binding; this document adds the workspace-level ownership, lifecycle, and flow definitions. Verified against the actual source (`src/core/*`, `src/app/store.ts`, `src/persistence/*`) and the behaviour-state report.
+**Composition reference:** the authoritative workspace composition — left navigation Pages/Layers/Rules, centre modes Blueprint/Design/Review, right dock tabs Build/Inspect, header with project menu/mode switch/save state/undo/redo/preview — is defined by the seven-agent compiled design and WORKSPACE_SPEC §2; this document governs the state rules behind those surfaces.
 
 ---
 
@@ -15,8 +16,8 @@
 | Store lifecycle | `QuilStore` | `uninitialized \| initializing \| ready \| not-found \| error` | `init()` / internal transitions |
 | Save status | Persistence layer (via store) | `saved \| saving \| unsaved \| error` | flush lifecycle; UI reads, never writes |
 | Write leadership | Web Locks (`quil-<projectId>`) | browser lock manager | election; non-leader tabs are read-only (`READ_ONLY`, rule `single-writer`) |
-| Workspace UI state (active page, selection, tab, zoom, tool, panel sizes) | Shell-level controller state | React state / panel state in `Shell.tsx` (today: `activePageId`, `selectedId` local state) | UI event handlers; **never** a copy of document state |
-| Generation Box draft text | Generation Box component | local state (must survive tab/stage switches) | input handlers |
+| Workspace UI state (the one workspace controller) | Shell-level controller | `activePageId, selectedId, mode (Blueprint\|Design\|Review), dock visibility, zoom, tool, candidate preview, request state` — React state in `Shell.tsx` (today: `activePageId`, `selectedId` local state) | UI event handlers; **never** a copy of document state; the active page and valid selection persist across modes |
+| Build composer draft text | Build tab component | local state (must survive mode/tab switches, per target) | input handlers |
 | AI provider requests | Module layer (`src/modules/variants`) | AbortController per request | propose/reject/regenerate |
 
 **Prohibitions:** no second project store; no document state copied into component state or context; no localStorage mirrors of project state; selection overlays must not re-render canvas content.
@@ -134,17 +135,17 @@ intake facts/brief → set_page_spec (creates draft, version 1)
        → candidate review via DecisionDock → approved (or spec-changed on further spec edits)
 ```
 
-**Status and version must always be visible** on the Page Spec surface; inherited (project/global decisions) vs page-specific (page scope + spec sections) distinctions are derivable from decision scope and must be rendered, not merged.
+**Status and version must always be visible** on the Blueprint surface (draft/approved per page); inherited (project/global decisions) vs page-specific (page scope + spec sections) distinctions are derivable from decision scope and must be rendered, not merged.
 
 ## 5. Generation stages
 
 ### 5.1 Reality
 
-There is **no global stage machine**. The only stage-like state: per-section `FrameStatus`, candidate outcomes, in-flight provider requests (AbortController, 30s timeout), store lifecycle, save status.
+There is **no global stage machine**. The only stage-like state: per-section `FrameStatus`, candidate outcomes, in-flight provider requests (AbortController, 30s timeout), store lifecycle, save status. The authoritative design does not include a standalone "Generation Stage" surface; generation status is communicated through the 48px activity strip and the Build tab's running/cancel/error/empty states (design_plan (2).md §5).
 
-### 5.2 Honest derivation contract (for the Generation Stage strip)
+### 5.2 Honest derivation contract (for activity-strip AI status and Build tab states)
 
-The strip derives a single displayed state from these real signals, in priority order:
+The displayed status derives from these real signals, in priority order:
 
 | Priority | Display | Condition |
 | --- | --- | --- |
@@ -156,7 +157,7 @@ The strip derives a single displayed state from these real signals, in priority 
 | 6 | Completed | all frames `approved` and no unresolved candidates on the active page |
 | 7 | Idle | none of the above |
 
-Rules: never fabricate percentages; never display stage numbers 1–8 for stages that have no engine; distinguish "waiting" from "running" visually; `aria-live` announce transitions; explain what the AI is doing using the actual operation (e.g. "generating hero variants", not "understanding your project").
+Rules: never fabricate percentages; never display stage numbers for stages that have no engine; distinguish "waiting" from "running" visually; `aria-live` announce transitions; explain what the AI is doing using the actual operation (e.g. "generating hero alternatives", not "understanding your project"). If only element variants are supported, the action is labelled **"Generate alternatives"** and page generation is marked unavailable — per design-plan-report §5.
 
 ### 5.3 Flow properties (must be preserved by any future stage engine)
 
@@ -165,19 +166,19 @@ Rules: never fabricate percentages; never display stage numbers 1–8 for stages
 - **Cancellation** uses AbortController on provider requests.
 - **Branching is legitimate:** approval pauses branch to Review and return; validation failure returns to proposal; spec edits during review flip frames to `spec-changed` and re-enter generation. A future stage engine must model this as a state machine with re-entry, not a linear checklist. Parallel per-section generation is possible once a stage engine exists — until then, do not present parallelism.
 
-## 6. Context resolution (Generation Box)
+## 6. Context resolution (Build tab)
 
-Resolved fresh from the store each render cycle via stable selectors; never cached copies of document state:
+Resolved fresh from the store and the one workspace controller each render cycle via stable selectors; never cached copies of document state:
 
 | Context | Source | Notes |
 | --- | --- | --- |
+| Target breadcrumb | Controller `selectedId` (page/section/element) + explicit target selector | GeneratePanel's separate `targetId` consolidates into selection-driven targeting; when a non-generatable element is selected, target falls back to its nearest generatable ancestor |
 | Project | state root: `projectId`, `name`, `renderBrief(brief, intakeAnswers, facts)` | brief only, no raw intake dump |
-| Page | Shell `activePageId` → `pages.get(activePageId)` | shell state, single source |
-| Selection | Shell `selectedId` | GeneratePanel's separate `targetId` consolidates here; when a non-generatable element is selected, target falls back to its nearest generatable ancestor |
+| Page | Controller `activePageId` → `pages.get(activePageId)` | persists across modes when valid |
 | Spec | `pageSpecs.get(activePageId)` → status, version, section roles | summary, not full text |
-| Approved decisions | `decisions` with scope `page\|global` (+ `applicableDecisions(selectedId)`) | scope-labelled |
-| Pending decisions | `candidateTrail` outcome `proposed` + frames `needs-approval` | drives the pending count |
-| Stage | §5.2 derivation | shared function with the Generation Stage strip (one implementation, two consumers) |
+| Approved decisions | `decisions` with scope `page\|global` (+ `applicableDecisions(selectedId)`) | shown collapsed with count, expandable source |
+| Pending decisions | `candidateTrail` outcome `proposed` + frames in `needs-approval` | drives waiting-for-user status |
+| Request state | Controller request state (request ID + revision) | running/cancel/error/empty; no fake streaming or invented progress |
 
 **Submission rules:** disable submit while a request is in flight (prevents duplicates); show queued/accepted/failed feedback; cancellation available while in flight; errors rendered inline; draft text preserved across tab and stage changes.
 

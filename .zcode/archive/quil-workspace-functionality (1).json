@@ -4,7 +4,7 @@
     "artifact": "Workspace functionality inventory — every tool, flow and state needed to rebuild the UI",
     "version": "1.0",
     "date": "2026-11-05",
-    "SUPERSEDED": "2026-12-03: workspace layout, region placement, and surface naming in this inventory are SUPERSEDED by .zcode/workspace/WORKSPACE_SPEC.json (canonical). Its AI-left/canvas-centre/design-right composition and Generate/Spec/Decisions left-rail tabs are no longer authoritative. Retained as history: decision registry discipline, candidate scope semantics (instance/screen/global), stale-base handling, and the preview-then-approve flow.",
+    "SUPERSEDED": "2026-12-03: ARCHIVED — this inventory's AI-left/canvas-centre/design-right composition, Generate/Spec/Decisions left-rail tabs, and its claim to be the single source of truth are superseded by the seven-agent compiled design (.zcode/plans/design-plan-report.md, .zcode/plans/design-constitution-report.md and the stage 1-5 reports), which derive from design_plan (2).md. Retained as history: decision registry discipline, candidate scope semantics (instance/screen/global), stale-base handling, and the preview-then-approve flow. Do not implement from this file.",
     "positioning": "Quil is frontend UI/UX design software for technical developers — NOT a website builder. Core theory: 'Zero Design Drift'. AI only proposes; nothing becomes design truth until the user approves it, and every approval is a scoped, undoable decision.",
     "intended_use": "Hand this file to a frontend designer as the single source of truth for rebuilding the workspace UI. Pair it with the visual reference (quil-workspace-mockup.html) and the rationale doc (quil-redesign-spec.md).",
     "companion_files": [

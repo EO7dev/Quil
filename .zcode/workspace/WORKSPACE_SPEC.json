@@ -1,577 +1,319 @@
 {
-  "schema": "quil-workspace-spec/v1",
-  "title": "Quil Workspace Specification — Canonical",
-  "status": "canonical",
+  "schema": "quil-workspace-spec/v2",
+  "title": "Quil Workspace Specification — corrected to conform to the seven-agent compiled design",
+  "status": "canonical-conforming",
   "date": "2026-12-03",
+  "correctionNote": "Version 2 corrects the v1 consolidation (merged as PR #1): the seven-agent compiled design is the sole authority. Every layout, region, mode, and naming requirement below is derived from design-plan-report.md §3–§5, design-constitution-report.md §4–§5, and design_plan (2).md §4–§5. Verified implementation facts (state model, commands, decision lifecycle) are retained unchanged.",
   "authority": {
-    "rule": "This document is the single authoritative workspace specification for Quil. Where any other document describes workspace composition, surface naming, tab ordering, or the position of generation controls, THIS document wins.",
-    "supersedes": [
-      {
-        "document": "quil-workspace-functionality (1).json",
-        "conflict": "Old AI-left / canvas-centre / inspector-right three-column model with rail tabs Generate/Spec/Decisions on the left. Superseded for layout and naming. Retained: decision registry discipline, scope semantics (instance/screen/global), stale-base handling, candidate preview-then-approve flow."
-      },
-      {
-        "document": "workspace redesign.md",
-        "conflict": "Incremental shell rebuild plan keeping AI rail left and DesignRail right, with a third stage vocabulary (project-intake/pick-start-page/page-intake/spec-review/design). Superseded for layout, naming, and stage model. Retained: tokens-only styling rule, intake-inside-workspace principle."
-      },
-      {
-        "document": "design_plan (2).md",
-        "conflict": "Prescribes right dock tabs Build|Inspect and centre modes Blueprint/Design/Review, and places the AI prompt composer in the right dock. Superseded for workspace composition and naming. Retained: visual direction candidate (Paper/Ink light), capability honesty, approval scoping rules, 'never silently approve an AI proposal'."
-      },
-      {
-        "document": ".zcode/plans/design-plan.json",
-        "conflict": "Compiled Stage 7 plan inherits design_plan (2).md layout (Build/Inspect right dock, centre modes). Superseded for workspace composition. Retained: controller contract, screen plans, implementation gating on real command support."
-      },
-      {
-        "document": ".zcode/plans/design-plan-report.md",
-        "conflict": "Same composition claims as design-plan.json. Superseded for workspace composition."
-      },
-      {
-        "document": ".zcode/plans/design-constitution-report.md",
-        "conflict": "Section 4 layout constitution (Build/Inspect right dock, centre modes) is superseded. Sections on product principles, visual tokens, motion, and accessibility remain binding until the theme decision below is resolved."
-      },
-      {
-        "document": ".zcode/pre-ui/DESIGN_IMPLEMENTATION_CONTRACT.md",
-        "conflict": "Sections 1-3 mandate Build|Inspect right tabs and Blueprint/Design/Review centre modes. Superseded by this specification; the contract has been updated in the same change-set to match. Token, accessibility, motion, and architecture rules remain binding."
-      }
-    ]
+    "rule": "The seven-agent compiled reports are the sole authoritative source for Quil's UI architecture and design implementation. This document conforms to them and adds no new architectural requirements. Where it records an implementation detail, it is evidence from the stage reports or actual source — never an invention.",
+    "precedence": [
+      { "rank": 1, "document": ".zcode/plans/design-plan-report.md", "authority": "workspace architecture, screen responsibilities, layout, implementation phases" },
+      { "rank": 2, "document": ".zcode/plans/design-constitution-report.md", "authority": "design principles, visual system, interaction rules, responsive behaviour, architectural invariants" },
+      { "rank": 3, "document": ".zcode/plans/ui-surface-graph.md", "authority": "UI surface inventory and dependency relationships" },
+      { "rank": 4, "document": ".zcode/plans/behaviour-state-report.md", "authority": "existing behaviour, state transitions, component responsibilities" },
+      { "rank": 5, "document": ".zcode/plans/style-layout-report.md", "authority": "styling and layout implementation evidence" },
+      { "rank": 6, "document": ".zcode/plans/repo-cartography-report.md", "authority": "repository and module-boundary evidence" },
+      { "rank": 7, "document": ".zcode/plans/PIPELINE.md and compiled outputs", "authority": "the seven-agent pipeline and its compiled outputs" }
+    ],
+    "conforming": [".zcode/pre-ui/DESIGN_IMPLEMENTATION_CONTRACT.md", ".zcode/workspace/*", ".zcode/pre-ui/ARCHITECTURE_CONTRACT.md"],
+    "archived": [".zcode/archive/quil-workspace-functionality (1).json", ".zcode/archive/workspace redesign.md"],
+    "supersedes": "The v1 workspace hierarchy (right tabs Decisions / Page Spec / Inspect with Decisions default; centre workspace-header / Generation Stage / Design Canvas / Generation Box) recorded in PR #1 is withdrawn. Those surfaces map into the authoritative modes and dock as documented under components.migratedSurfaces.",
+    "conflictRule": "If two primary documents conflict, the conflict is recorded, inspected against the supporting reports, and resolved using the documented product principles and implementation evidence. The one primary-level conflict found and its resolution are recorded in AUTHORITY_RECONCILIATION_REPORT.md §conflicts."
   },
   "product": {
-    "purpose": "Quil is an AI-assisted design environment where users guide, inspect, approve, and enforce design decisions during interface generation.",
-    "differentiation": "AI proposes. Users decide. Approved decisions become durable, enforceable design constraints.",
+    "positioning": "Design a product that grows with you.",
+    "supportingPromise": "Build, refine and evolve your interface without losing its design intent.",
+    "purpose": "Quil serves founders and product builders starting a web product. It produces a coherent multi-page design and preserves approved design intent as they add pages and change shared rules.",
     "nonGoals": [
-      "The workspace must not become a conventional chat interface with a canvas attached.",
-      "The AI never mutates the document directly; only explicit user approval does (enforced by record_candidate / apply_candidate separation)."
+      "Not a production full-stack app builder.",
+      "Not a universal code importer; no existing-code import in this release.",
+      "Governance is experienced through ordinary editing, not mandatory bureaucracy."
     ],
-    "transparencyRequirements": [
-      "Users always know what the AI is currently doing.",
-      "Users always know which design decisions the AI has proposed.",
-      "Users always know which decisions require their approval.",
-      "Users always know what the current page specification requires.",
-      "Users always see how the generated output relates to approved decisions.",
-      "Users always know what stage of generation is currently running.",
-      "Users always know how they can direct or refine generation."
+    "goldenPath": "describe product → answer useful discovery questions → review blueprint → generate first page → compare alternatives → explicitly approve → add a second page inheriting decisions → change a shared rule and inspect affected pages",
+    "productPrinciples": [
+      "Design intent persists: approved choices carry across generation, page creation, and later edits; shared rules have explicit scope and inheritance.",
+      "Human approval is explicit: AI output is a proposal; preview is not approval; rejection does not mutate canonical state; approval is an explicit, validated command.",
+      "Quil is a design workspace, not an app builder.",
+      "The artwork is primary: the rendered page is the visual center; chrome is restrained and functional.",
+      "Capability honesty: every visible action maps to a real command, renderer capability, or provider lifecycle."
     ]
   },
-  "importanceLevels": {
-    "primary": ["decisionReview", "pageSpecification", "generationStage", "designCanvas", "generationBox"],
-    "secondary": ["pages", "layers", "rules", "inspector", "responsivePreview", "canvasControls"],
-    "tertiary": ["generationHistory", "versionHistory", "projectSettings", "integrations", "export", "keyboardShortcuts", "notifications"]
-  },
-  "layout": {
-    "desktop": {
-      "regions": ["header", "leftSidebar", "centralWorkspace", "rightSidebar"],
-      "notes": "Three-region body plus header. Left and right sidebars persistent and resizable. Central canvas receives the largest uninterrupted area. Separators, not gutters."
+  "workspaceArchitecture": {
+    "source": "design-plan-report.md §3; design-constitution-report.md §4; design_plan (2).md §4",
+    "leftRegion": { "owns": ["Pages", "Layers", "Rules"], "width": "272px at 1440×900, resizable 240–360px" },
+    "centreRegion": {
+      "modes": ["Blueprint", "Design", "Review"],
+      "definitions": {
+        "Blueprint": "A full central working mode for defining and approving page structure: page list, purpose/section/element editing, assumptions, draft/approved status, per-page approval. Page-spec editing lives here.",
+        "Design": "The central canvas editing mode: real renderer, page/layer navigation, coordinate-consistent selection, zoom/pan, with Build/Inspect docked right.",
+        "Review": "A full central working mode for evaluating generated candidates and their impact: comparison with baseline, preview-only selection, validation, explicit scope sheet, deterministic impact and stale handling."
+      },
+      "canvasWidth": "788px flexible at 1440×900"
     },
-    "tablet": {
-      "leftSidebar": "collapsible navigation",
-      "rightSidebar": "contextual panel",
-      "preserved": ["generation stage", "generation box"]
-    },
-    "mobile": {
-      "pattern": "canvas-first",
-      "leftSidebar": "drawer",
-      "rightSidebar": "separate drawer or panel",
-      "constraints": [
-        "Decision review and Page Spec remain accessible.",
-        "Generation box remains reachable.",
-        "Never compress the three-column desktop layout into narrow columns."
-      ],
-      "smallScreenPriority": ["generationStage", "designCanvas", "decisionReview", "pageSpecification", "generationBox"]
-    },
-    "resize": {
-      "leftSidebar": { "min": 240, "max": 360, "unit": "px", "keyboardResizable": true },
-      "rightSidebar": { "min": 280, "max": 400, "unit": "px", "keyboardResizable": true },
-      "canvas": "flexible remainder, minimum uninterrupted"
-    }
-  },
-  "regions": {
-    "leftSidebar": {
-      "responsibility": "Navigation and organization.",
-      "sections": [
-        { "name": "Project header", "content": "Project identity and project-level entry points; compact." },
-        { "name": "Pages", "component": "pages" },
-        { "name": "Layers", "component": "layers" },
-        { "name": "Rules", "component": "rules" }
-      ],
-      "behavior": "Compact and resizable; sections collapsible."
-    },
-    "centralWorkspace": {
-      "responsibility": "Visual design and generation.",
-      "sections": [
-        { "name": "Workspace header" },
-        { "name": "Generation Stage", "component": "generationStage" },
-        { "name": "Design Canvas", "component": "designCanvas" },
-        { "name": "Generation Box", "component": "generationBox" }
-      ],
-      "constraints": [
-        "The canvas must receive the largest uninterrupted area.",
-        "The generation box must remain accessible regardless of the selected right-sidebar tab."
-      ]
-    },
-    "rightSidebar": {
-      "responsibility": "AI decision transparency and contextual inspection.",
-      "tabs": ["Decisions", "Page Spec", "Inspect"],
-      "tabComponents": ["decisionReview", "pageSpecification", "inspector"],
-      "defaultTab": "Decisions",
-      "rules": [
-        "The Decisions tab displays unresolved decisions prominently.",
-        "The Page Spec tab remains one interaction away from the canvas.",
-        "Inspect is secondary and responds to the current canvas selection.",
-        "The Inspector must not be the default right-sidebar experience."
-      ]
+    "rightRegion": {
+      "tabs": ["Build", "Inspect"],
+      "width": "332px at 1440×900, resizable 280–400px",
+      "definitions": {
+        "Build": "A contextual right-rail activity: target breadcrumb (page/section/element), explicit target selector, stage list from actual supported capabilities, active constraints collapsed with count and expandable source, prompt composer 3–6 lines, optional variant count 1–3, Generate primary button. The AI composer lives here, not in a left rail or centre strip.",
+        "Inspect": "Contextual editing of the selected element: groups Content, Layout, Appearance, Rules; property rows label left, control right, inherited source under value; edit via validated command."
+      }
     },
     "header": {
-      "items": [
-        "Project breadcrumb (project > page)",
-        "Current page indicator",
-        "Save status (from store save-status, never UI-tracked)",
-        "Undo/redo",
-        "Preview (inert until a preview capability exists)",
-        "Export (inert until an export capability exists)",
-        "Workspace menu (history, versions, settings, integrations, shortcuts)"
-      ],
-      "rule": "Do not overload the header with controls already available elsewhere."
+      "items": ["Project menu (Projects, rename if supported, settings)", "Mode switch (Blueprint | Design | Review)", "Actual save state (from the repository, never UI-tracked)", "Undo/redo", "Preview"],
+      "notes": "Header is not fixed over content. No export action until supported."
+    },
+    "controller": {
+      "owns": ["activePageId", "selectedId", "mode", "dock visibility", "zoom", "tool", "candidate preview", "request state"],
+      "rules": [
+        "One workspace controller; transient interaction state is not project state.",
+        "The active page and valid selection persist across modes.",
+        "Selecting a node must not unexpectedly switch tabs while the user is typing.",
+        "Focus mode hides both docks and the activity strip; Escape restores."
+      ]
+    },
+    "layoutNumbers": {
+      "at1440x900": { "header": 52, "activityStrip": 48, "left": 272, "canvas": 788, "right": 332 },
+      "rules": [
+        "At 1440×900: 52px header + 48px activity strip + 272px left + 788px flexible canvas + 332px right (sum 1440).",
+        "Regions meet at separators, not gutters.",
+        "40px canvas inner breathing room; independent scrolling.",
+        "grid minmax(0,1fr); min-height:0; 100dvh; no horizontal chrome overflow.",
+        "At 1280px collapse the inspector by default.",
+        "Below 1100px show one dock at a time as an overlay.",
+        "Below 768px use sheets for editing; support browsing, blueprint, and review without claiming precision desktop editing.",
+        "Left 240–360px, right 280–400px; persist preferences separately from project state.",
+        "Do not invent fixed canvas widths or shrink the canvas to accommodate additional permanent panels."
+      ]
+    },
+    "canvasChrome": {
+      "topBar": "Page name, viewport, zoom fit/100%, preview.",
+      "bottomToolbar": "Select, Hand, Insert — optionally Text if functional. Do not expose a freeform frame tool if the model cannot represent it."
     }
   },
+  "screenRequirements": {
+    "source": "design-plan-report.md §4",
+    "screens": [
+      { "screen": "Landing /", "behaviour": "Slim header, 44/56 hero split, authentic workspace fixture, three steps, shared-rule example; no fabricated proof", "states": ["desktop", "mobile"] },
+      { "screen": "Projects /projects", "behaviour": "Search, create, compact real project list, open action; delete only if supported", "states": ["loading", "empty", "populated", "no-results", "error/retry"] },
+      { "screen": "Discovery /new", "behaviour": "One useful question per turn, schema-bound choices, custom answer, skip optional, back/edit, confirmed vs inferred facts", "states": ["initial", "question", "loading", "error", "cancelled", "complete"] },
+      { "screen": "Blueprint", "behaviour": "Page list, purpose/section/element editing, assumptions, draft/approved status, per-page approval", "states": ["empty", "draft", "editing", "approved", "invalid", "error", "stale"] },
+      { "screen": "Design", "behaviour": "Real renderer, page/layer navigation, coordinate-consistent selection, zoom/pan, Build/Inspect, supported inspector properties", "states": ["empty", "populated", "selected", "editing", "preview", "error", "read-only"] },
+      { "screen": "Review", "behaviour": "Compare with baseline, preview-only selection, validation, explicit scope sheet, deterministic impact and stale handling", "states": ["no-candidates", "comparison", "scope", "stale", "approved", "rejected"] },
+      { "screen": "Rules", "behaviour": "Searchable property/value/scope/source/impact table; effective precedence and overrides", "states": ["empty", "list", "filtered", "detail", "conflict", "preview"] },
+      { "screen": "Settings/recovery", "behaviour": "Real provider config, honest connection status, save/recovery state, read-only banner", "states": ["default", "provider-error", "save-error", "recovering", "read-only"] }
+    ],
+    "honestyRule": "No visible action may be a no-op. Unsupported export, rename, delete, rule revocation, page generation, or provider test must not be represented as working until a real implementation exists."
+  },
+  "importanceLevels": {
+    "primary": ["blueprintMode", "designMode", "reviewMode", "buildTab", "inspectTab"],
+    "secondary": ["pages", "layers", "rules", "canvasTopBar", "floatingToolbar"],
+    "tertiary": ["generationHistory", "versionHistory", "settings", "export", "keyboardShortcuts", "notifications", "integrations"]
+  },
   "components": {
-    "decisionReview": {
-      "label": "Decisions",
+    "blueprintMode": {
+      "label": "Blueprint",
       "importance": "primary",
-      "position": "Right sidebar, tab 1, default tab.",
-      "purpose": "Expose AI design decisions and give users direct control over them. This is Quil's most important differentiating feature.",
-      "decisionCategories": [
-        "Layout", "Color", "Typography", "Spacing", "Component selection",
-        "Visual hierarchy", "Interaction", "Responsive behavior", "Content structure"
-      ],
-      "perDecision": [
-        "Proposed value", "Explanation or rationale", "Affected elements",
-        "Visual preview where applicable", "Decision status",
-        "Approve", "Modify", "Reject", "Defer"
-      ],
-      "targetStates": ["Proposed", "Awaiting review", "Approved", "Modified", "Rejected", "Deferred", "Superseded"],
-      "implementedStates": {
-        "candidates": ["proposed", "approved", "rejected", "stale"],
-        "decisions": ["approved", "superseded", "orphaned"],
-        "note": "Decision registry statuses in code today are approved/superseded/orphaned; proposal-side statuses live on the candidate trail (record_candidate outcomes). Proposed/Awaiting review/Modified/Deferred as first-class decision states are a future model extension (see gaps)."
-      },
-      "requirements": [
-        "Display unresolved decisions prominently.",
-        "Show pending decision counts.",
-        "Link decisions to affected canvas elements (today computed via resolver/dependency index, not stored).",
-        "Preserve decision history (superseded decisions are retained, never deleted).",
-        "Distinguish AI suggestions from user-approved constraints.",
-        "Never silently convert proposals into approved rules (enforced: record_candidate never touches the document; apply_candidate is the only approval path).",
-        "Allow users to inspect approved decisions and their resulting rules."
-      ],
-      "currentImplementation": {
-        "exists": "partial",
-        "files": ["src/app/workspace/DecisionList.tsx", "src/app/workspace/DecisionDock.tsx"],
-        "notes": "DecisionList renders decisions, contradiction cards with fix actions, scope chips, affected counts, orphaned/superseded dimming. DecisionDock is the variant preview tray with approve/reject/regenerate/rebase."
-      },
-      "gaps": [
-        "No rationale field on decisions (only candidate explanation).",
-        "No Proposed/Awaiting review/Modified/Deferred decision statuses.",
-        "No pending-count model beyond the 'N active' list count.",
-        "No visual preview of a decision outside the candidate tray.",
-        "No per-decision defer action anywhere in the codebase."
-      ]
+      "position": "Central region, mode 1.",
+      "purpose": "Define and approve page structure before generation.",
+      "capabilities": ["Page list with add/rename/delete/start page (real commands)", "Purpose/section/element editing", "Assumptions", "Draft/approved status", "Per-page approval", "Instantiate skeleton via existing command with real coverage"],
+      "currentImplementation": { "exists": "mostly", "files": ["src/app/intake-flow/SpecPanel.tsx", "src/app/intake-flow/SpecFlow.tsx", "src/app/workspace/BlueprintEditor.tsx", "src/core/specs.ts", "src/core/spec-ops.ts"], "notes": "SpecPanel provides the full editing surface (edit_page_spec/approve_page_spec/set_page_spec, validatePageSpec, assessSpecQuality); SpecFlow is the /new discovery journey; BlueprintEditor is SpecFlow's simple list editor." },
+      "gaps": ["Central 720px document layout with right requirements/assumptions summary is new UI", "Page list with add/rename/delete/start page in-mode is new UI (commands exist)", "Revision and stale-candidate surfacing on approved-spec changes is new UI (state exists)"]
     },
-    "pageSpecification": {
-      "label": "Page Spec",
+    "designMode": {
+      "label": "Design",
       "importance": "primary",
-      "position": "Right sidebar, tab 2 (next to Decisions).",
-      "purpose": "Expose the blueprint governing the current page.",
-      "sections": [
-        "Page identity and purpose", "Target audience", "Page structure",
-        "Section hierarchy and ordering", "Layout requirements", "Design requirements",
-        "Interaction requirements", "Responsive behavior", "Approved constraints",
-        "Inherited project rules", "Page-specific rules", "Prohibited patterns"
-      ],
-      "requirements": [
-        "Accessible throughout generation.",
-        "Show specification status and version (PageSpec carries version + status draft|approved).",
-        "Distinguish inherited rules from page-specific rules.",
-        "Link specification requirements to generated canvas elements (spec sections carry elementId links today).",
-        "Highlight missing or conflicting requirements (validatePageSpec + assessSpecQuality exist).",
-        "Allow editing and regeneration of relevant sections (edit_page_spec ops + instantiate_spec_skeleton)."
-      ],
-      "currentImplementation": {
-        "exists": "mostly",
-        "files": ["src/app/intake-flow/SpecPanel.tsx", "src/app/workspace/BlueprintEditor.tsx", "src/core/specs.ts", "src/core/spec-ops.ts"],
-        "notes": "Full spec editing UI exists in intake-flow/SpecPanel.tsx (rendered inside the left AI rail's Spec tab today). PageSpec model with 15 section roles, per-section FrameStatus, validation and quality warnings all exist."
-      },
-      "gaps": [
-        "Spec UI must move from the left AI rail to the right sidebar Page Spec tab.",
-        "No target-audience or responsive-behaviour fields on PageSpec (brief/intake facts cover audience partially).",
-        "No approved-constraints / inherited-rules / prohibited-patterns rendering on the spec surface (data exists as decisions).",
-        "BlueprintEditor.tsx in workspace/ is a simpler list editor used only by SpecFlow; do not treat it as the spec surface."
-      ]
+      "position": "Central region, mode 2 — the canvas.",
+      "purpose": "Render and edit the generated page.",
+      "capabilities": ["Real renderer", "Page/layer navigation", "Coordinate-consistent selection", "Zoom/pan", "Build/Inspect docked right", "Supported inspector properties", "Preview disables editing overlays, not governance"],
+      "currentImplementation": { "exists": "mostly", "files": ["src/app/workspace/CanvasCol.tsx", "src/app/workspace/CanvasCard.tsx", "src/app/workspace/ZoomRow.tsx", "src/app/workspace/ToolStrip.tsx", "src/app/pan.ts", "src/app/gestures.ts", "src/app/resize.ts", "src/app/overlay-box.ts"], "notes": "CanvasCard resolves props through resolveElement (decision-first model) before rendering 9 element kinds; selection, gesture coalescing, pan and resize exist. CanvasCol composes ScreenTabs + ZoomRow + CanvasCard + ToolStrip." },
+      "gaps": ["ScreenTabs moves to left-nav Pages; canvas top bar per authoritative chrome is new composition", "Double-click text editing and device presets are implementation decisions (see gaps in design_plan (2).md §5)"]
     },
-    "generationStage": {
-      "label": "Generation Stage",
+    "reviewMode": {
+      "label": "Review",
       "importance": "primary",
-      "position": "Top of the central workspace, clearly visible.",
-      "purpose": "Communicate the actual stage of generation.",
-      "stages": [
-        { "id": 1, "name": "Understanding" },
-        { "id": 2, "name": "Planning" },
-        { "id": 3, "name": "Design Decisions" },
-        { "id": 4, "name": "Page Specification" },
-        { "id": 5, "name": "Generating" },
-        { "id": 6, "name": "Validation" },
-        { "id": 7, "name": "Review" },
-        { "id": 8, "name": "Completed" }
-      ],
-      "states": ["Idle", "Queued", "Running", "Waiting for user", "Paused", "Failed", "Completed", "Cancelled"],
-      "requirements": [
-        "Show the current stage and completed stages.",
-        "Explain what the AI is doing.",
-        "Show when user intervention is required.",
-        "Distinguish waiting from active generation.",
-        "Display recoverable errors.",
-        "Never fabricate progress percentages.",
-        "Derive stage information from real application execution state only."
-      ],
-      "currentImplementation": {
-        "exists": "data-only",
-        "files": ["src/core/specs.ts", "src/core/state.ts", "src/app/workspace/GeneratePanel.tsx"],
-        "notes": "There is NO global generation stage machine. What exists: per-spec-section FrameStatus (pending|generating|needs-approval|approved|spec-changed), candidate outcomes, in-flight provider requests (AbortController in GeneratePanel), store lifecycle, and save status."
-      },
-      "honestDerivation": {
-        "rule": "Until a real stage engine exists, the surface must present itself as a derived status strip, not a fake pipeline. Derived mapping (exhaustive, no invented states):",
-        "mapping": [
-          { "display": "Idle", "when": "no in-flight provider request, no frames in 'generating'" },
-          { "display": "Running (Design Decisions)", "when": "variant provider request in flight (AbortController active) for a targeted candidate" },
-          { "display": "Running (Generating)", "when": "spec sections in FrameStatus 'generating' (instantiate_spec_skeleton or section generation)" },
-          { "display": "Waiting for user (Review)", "when": "any frame in 'needs-approval' or any candidate outcome 'proposed' awaiting action" },
-          { "display": "Waiting for user (Page Specification)", "when": "page spec status 'draft' with unconfirmed sections" },
-          { "display": "Failed", "when": "provider request errored or store save status 'error'; show recoverable error and retry affordance" },
-          { "display": "Completed", "when": "all page frames 'approved' and no unresolved candidates for the active page" }
-        ],
-        "forbidden": ["percentage progress", "stage numbers for stages that have no engine", "simulated multi-stage transitions"]
-      },
-      "gaps": [
-        "No stage persistence, cancellation, pause/resume, or queue.",
-        "The 8-stage pipeline is a product target; implementing it requires backend/orchestrator work (see IMPLEMENTATION_SEQUENCE.md) and must not be simulated in UI."
-      ]
+      "position": "Central region, mode 3.",
+      "purpose": "Evaluate generated candidates and their impact; explicit scoped approval.",
+      "capabilities": ["Compare with baseline", "Side-by-side candidates or single candidate with thumbnail strip", "Shared zoom and viewport", "Candidate name and concise rationale", "Constraint validation result", "Preview-only selection", "Approve opens scope sheet (element / page / project scope)", "Deterministic impact from the resolver — never an AI estimate", "Stale handling: disable approval, regenerate/rebase explicitly", "Reject/dismiss does not mutate canonical state"],
+      "currentImplementation": { "exists": "partial", "files": ["src/app/workspace/DecisionDock.tsx", "src/app/workspace/DecisionList.tsx", "src/core/decisions/registry.ts", "src/core/decisions/resolver.ts", "src/core/contradictions.ts"], "notes": "DecisionDock is the candidate tray (preview/approve/reject/rebase/regenerate, STALE badge, approve only when active); DecisionList renders decisions, contradictions with four fix actions, scope chips, affected counts; resolver computes deterministic impact with scope rank instance > page > global." },
+      "gaps": ["Full central comparison layout, scope sheet, and impact diff view are new UI", "Decision model lacks rationale field, defer status, and first-class modified status (implementation decision pending; see IMPLEMENTATION_SEQUENCE.md)"]
     },
-    "designCanvas": {
-      "label": "Design Canvas",
+    "buildTab": {
+      "label": "Build",
       "importance": "primary",
-      "position": "Central workspace.",
-      "purpose": "Primary visual environment for inspecting and refining the generated page.",
-      "capabilities": [
-        "Render the current page", "Select elements", "Inspect elements",
-        "Show decision highlights", "Show specification relationships",
-        "Preview responsive layouts", "Zoom and pan", "Navigate between pages",
-        "Show generation changes", "Highlight specification mismatches"
-      ],
-      "requirements": [
-        "Structured project state remains the source of truth; the canvas is a projection of project state (resolveElement projection already works this way).",
-        "All mutations use the existing typed command architecture (store.dispatch).",
-        "Decisions and specification items link to relevant canvas elements.",
-        "Do not create a second canvas or editor."
-      ],
-      "currentImplementation": {
-        "exists": "mostly",
-        "files": ["src/app/workspace/CanvasCol.tsx", "src/app/workspace/CanvasCard.tsx", "src/app/workspace/ScreenTabs.tsx", "src/app/workspace/ToolStrip.tsx", "src/app/pan.ts", "src/app/gestures.ts", "src/app/resize.ts", "src/app/overlay-box.ts"],
-        "notes": "CanvasCard resolves decisions through core/decisions/resolver before rendering 9 element kinds; selection, gesture coalescing (gestureId), pan and resize exist. CanvasCol composes ScreenTabs + ZoomRow + CanvasCard + ToolStrip."
-      },
-      "gaps": [
-        "No decision-highlight overlay or spec-mismatch highlight.",
-        "No responsive preview presets (canvas width is fixed per layout).",
-        "No generation-change visualization beyond frame status dots.",
-        "ScreenTabs '+' button has no handler; CanvasCard onGenerate prop is never supplied.",
-        "ToolStrip tools other than insert are visual-only."
-      ]
+      "position": "Right dock, contextual tab 1.",
+      "purpose": "Direct targeted AI generation for the current target.",
+      "capabilities": ["Target breadcrumb (page/section/element)", "Explicit target selector", "Stage list from actual supported capabilities", "Active constraints collapsed with count and expandable source", "Prompt composer 3–6 lines", "Optional variant count 1–3", "Generate primary button", "Running/cancel/error/empty states, request ID and revision tracked internally", "No fake streaming or invented progress", "Label 'Generate alternatives' if only element variants are supported; page generation marked unavailable until implemented"],
+      "currentImplementation": { "exists": "engine-complete", "files": ["src/app/workspace/GeneratePanel.tsx", "src/modules/variants/", "src/core/generation.ts"], "notes": "GeneratePanel already implements target resolution (hero/button targetDefs), instruction input (≤280 chars), scope selection, record_candidate/apply_candidate dispatch, 30s AbortController timeout, stale-candidate warnings, and error display. Only hero and button are generatable today." },
+      "gaps": ["Right-dock composition with breadcrumb and constraint list is new UI", "Composer draft per target and cancellation affordance are new UI", "Additional generatable targets beyond hero/button are future domain work"]
     },
-    "generationBox": {
-      "label": "Generation Box",
+    "inspectTab": {
+      "label": "Inspect",
       "importance": "primary",
-      "position": "Persistent bottom region of the central workspace.",
-      "purpose": "Allow users to direct and refine AI generation without losing workspace context.",
-      "inputModes": ["Generate", "Refine", "Modify selection", "Regenerate section", "Ask about design"],
-      "contextInputs": [
-        "Current project", "Current page", "Selected element", "Page specification",
-        "Approved decisions", "Pending decisions", "Active generation stage"
-      ],
-      "requirements": [
-        "Persistent visibility regardless of right-sidebar tab.",
-        "Preserve draft input across tab switches and stage changes.",
-        "Show active context (project, page, selection, mode).",
-        "Support follow-up instructions.",
-        "Prevent duplicate submissions while a request is in flight.",
-        "Show submission feedback (queued / accepted / failed).",
-        "Support cancellation when available (AbortController pattern exists).",
-        "Surface errors clearly.",
-        "Do not turn this into an ordinary chat window: no chat transcript as primary content; generation actions are first-class."
-      ],
-      "currentImplementation": {
-        "exists": "partial-logic",
-        "files": ["src/app/workspace/GeneratePanel.tsx", "src/modules/variants/"],
-        "notes": "GeneratePanel already implements the hard parts: target resolution, instruction input, scope selection, record_candidate/apply_candidate dispatch, 30s AbortController timeout, stale-candidate warnings, error display. Its logic is the seed for the Generation Box; the surface moves from the left rail to the bottom of the centre column."
-      },
-      "gaps": [
-        "No draft persistence (input resets on unmount).",
-        "No 'Ask about design' mode (no Q&A capability in the engine).",
-        "No 'Regenerate section' mode distinct from retargeting a section.",
-        "Only hero and button are generatable targets today (targetDefs)."
-      ]
+      "position": "Right dock, contextual tab 2.",
+      "purpose": "Contextual editing of the selected element.",
+      "capabilities": ["Selection title and kind", "Groups Content, Layout, Appearance, Rules", "Property rows label left, control right, inherited source under value", "Edit via validated command", "No unsupported sliders; mixed/unavailable values shown honestly", "'Change shared rule' and 'Override here' as separate actions", "No selection shows page properties/coverage and a useful next step"],
+      "currentImplementation": { "exists": "mostly", "files": ["src/app/workspace/Inspector.tsx", "src/app/workspace/DesignRail.tsx"], "notes": "Inspector is a full property editor (fieldSpecs groups, Zod-validated set_property commits, duplicate/delete via batch/remove_element, applicableDecisions count). resolveElement computes inherited provenance." },
+      "gaps": ["Inherited-vs-overridden provenance rendering and per-property rule links are new UI (resolver provides the data)", "Interactions/responsive property fields have no data model — omit, do not stub"]
     },
     "pages": {
       "label": "Pages",
       "importance": "secondary",
-      "position": "Left sidebar.",
-      "responsibilities": ["List project pages", "Create pages", "Rename pages", "Duplicate pages", "Delete pages", "Reorder pages", "Switch pages"],
-      "display": ["Page name", "Page generation status", "Pending decision indicator", "Specification status"],
-      "currentImplementation": {
-        "exists": "partial",
-        "files": ["src/app/workspace/ScreenTabs.tsx", "src/core/state.ts"],
-        "notes": "Commands add_page / remove_page / rename_page / set_starting_page exist with validation; ScreenTabs shows pages with derived coverage dots but lives in the canvas column and its '+' is unhandled."
-      },
-      "gaps": ["No duplicate-page or reorder-pages commands", "No pending-decision or spec-status indicator per page", "ScreenTabs must move to the left sidebar as the Pages section"]
+      "position": "Left navigation.",
+      "capabilities": ["List project pages", "Search", "Create", "Rename", "Delete", "Start page", "Switch"],
+      "currentImplementation": { "exists": "partial", "files": ["src/app/workspace/ScreenTabs.tsx", "src/core/state.ts"], "notes": "Commands add_page / remove_page / rename_page / set_starting_page exist; ScreenTabs shows pages with derived coverage dots but lives in the canvas column; its '+' is unhandled." },
+      "gaps": ["Left-nav composition is new UI; fix or remove the handlerless '+' (capability honesty); page duplicate/reorder have no commands (future domain work, not claimed)"]
     },
     "layers": {
       "label": "Layers",
       "importance": "secondary",
-      "position": "Left sidebar.",
-      "responsibilities": ["Display the page element hierarchy", "Select elements", "Rename layers", "Reorder layers", "Toggle visibility", "Lock elements"],
-      "currentImplementation": {
-        "exists": "partial",
-        "files": ["src/app/workspace/LayersPanel.tsx"],
-        "notes": "Outline of page sections + children with select and reorder (move_element) exists."
-      },
-      "gaps": ["No rename-layer command (element naming)", "No visibility toggle state", "No element locking"]
+      "position": "Left navigation (tree follows active page and selected node).",
+      "capabilities": ["Element hierarchy", "Select", "Reorder (keyboard + dnd-kit only where the command supports it)", "Indent 12px with disclosure and kind icon", "Rename only if supported"],
+      "currentImplementation": { "exists": "partial", "files": ["src/app/workspace/LayersPanel.tsx"], "notes": "Depth-flattened outline with select and move_element reorder exists." },
+      "gaps": ["Rename/visibility/lock have no commands (future domain work; do not surface)"]
     },
     "rules": {
       "label": "Rules",
       "importance": "secondary",
-      "position": "Left sidebar.",
-      "responsibilities": ["Display global project rules", "Display page-level rules", "Display component rules", "Display approved decisions", "Display prohibited patterns"],
-      "show": ["Rule source", "Rule scope", "Rule status", "Inheritance", "Conflicts", "Related decisions"],
-      "rule": "Distinguish user-authored rules from AI-generated suggestions.",
-      "currentImplementation": {
-        "exists": "data-only",
-        "files": ["src/core/decisions/registry.ts", "src/core/contradictions.ts"],
-        "notes": "Rules ARE approved decisions (scope page|global). Registry, scope ranking (instance > page > global), contradiction detection with fix kinds (remove-rule / make-exception / adopt-rule / review) all exist. No dedicated Rules UI."
-      },
-      "gaps": ["No Rules surface", "No authorship field distinguishing user-authored from AI-derived rules", "No prohibited-patterns representation in the data model"]
+      "position": "Left navigation entry; opens a searchable central table (or left list with detail) — not a fourth dock.",
+      "capabilities": ["Searchable property/value/scope/source/impact table", "Filters by page, scope, conflict", "Effective precedence and overrides detail", "Edit only through supported commands", "Empty state: 'Approve a shared design choice to reuse it on future pages.'"],
+      "currentImplementation": { "exists": "data-only", "files": ["src/core/decisions/registry.ts", "src/core/decisions/resolver.ts", "src/core/contradictions.ts"], "notes": "Rules ARE approved decisions (scope page|global); deterministic precedence rank instance(3) > page(2) > global(1), ties by seq desc then id asc; contradiction detection with fix kinds exists. No Rules UI." },
+      "gaps": ["Entire Rules surface is new UI; rule removal/revocation has no command — design a tested domain command or omit (never fake)"]
     },
-    "inspector": {
-      "label": "Inspect",
+    "canvasTopBar": {
+      "label": "Canvas top bar",
       "importance": "secondary",
-      "position": "Right sidebar, tab 3 (secondary tab).",
-      "responsibilities": ["Inspect selected element", "Layout properties", "Spacing", "Typography", "Color", "Appearance", "Interactions", "Responsive behavior"],
-      "requirement": "Show inherited and overridden values and link properties to relevant rules.",
-      "currentImplementation": {
-        "exists": "mostly",
-        "files": ["src/app/workspace/Inspector.tsx", "src/app/workspace/DesignRail.tsx"],
-        "notes": "Inspector is a full property editor (Content/Colour/Type/Space & shape groups, Zod-validated set_property commits, duplicate/delete, applicableDecisions count). resolveElement already computes inherited provenance."
-      },
-      "gaps": [
-        "Inherited-vs-overridden provenance is not rendered (resolver provides it).",
-        "No interactions or responsive-behaviour fields (no data model).",
-        "No per-property rule links in the UI.",
-        "Moves from the right DesignRail (currently alongside Layers) to right-sidebar tab 3; DesignRail as a container is dissolved."
+      "position": "Top of the canvas region.",
+      "content": ["Page name", "Viewport", "Zoom fit/100%", "Preview"],
+      "currentImplementation": { "exists": "partial", "files": ["src/app/workspace/ZoomRow.tsx"], "notes": "ZoomRow provides −/+/Fit (25–200%, step 25)." },
+      "gaps": ["Composition into a canvas top bar is new UI"]
+    },
+    "floatingToolbar": {
+      "label": "Floating bottom toolbar",
+      "importance": "secondary",
+      "position": "Bottom of the canvas region.",
+      "content": ["Select", "Hand", "Insert", "Optionally Text if functional"],
+      "currentImplementation": { "exists": "partial", "files": ["src/app/workspace/ToolStrip.tsx"], "notes": "ToolStrip has select/frame/text/insert/hand; ONLY insert dispatches (add_element via insertParent/defaultPropsFor). Others are visual-only." },
+      "gaps": ["Wire actual tools or omit unsupported ones (hand/frame have no real behaviour today); capability honesty applies"]
+    },
+    "migratedSurfaces": {
+      "note": "Where the v1 consolidation's surfaces now live under the authoritative architecture.",
+      "mapping": [
+        { "v1Surface": "Decisions tab (right sidebar default)", "authoritativeHome": "Review mode (centre) for candidate evaluation and scoped approval; decision history/contradictions surface via Rules" },
+        { "v1Surface": "Page Spec tab (right sidebar)", "authoritativeHome": "Blueprint mode (centre) — page structure definition and per-page approval" },
+        { "v1Surface": "Generation Box (persistent centre bottom)", "authoritativeHome": "Build tab (right dock contextual composer) — same engine, re-hosted per design_plan (2).md §5 Build specification" },
+        { "v1Surface": "Generation Stage strip (top of centre)", "authoritativeHome": "Activity strip (48px) AI status + Build tab running/cancel/error states. The honest derivation contract (real state only, no fabricated progress) is retained as an implementation decision; the activity strip's exact contents are an implementation decision where the reports are silent." },
+        { "v1Surface": "Inspect tab", "authoritativeHome": "Unchanged as a concept — Inspect tab of the right dock" }
       ]
     },
-    "responsivePreview": {
-      "label": "Responsive Preview",
-      "importance": "secondary",
-      "position": "Canvas toolbar.",
-      "presets": ["Mobile", "Tablet", "Desktop", "Custom"],
-      "currentImplementation": { "exists": false, "files": [] },
-      "gaps": ["Entirely new; requires canvas width override support"]
-    },
-    "canvasControls": {
-      "label": "Canvas Controls",
-      "importance": "secondary",
-      "position": "Canvas toolbar.",
-      "controls": ["Zoom", "Fit to screen", "Undo", "Redo", "Preview mode", "Selection mode"],
-      "currentImplementation": {
-        "exists": "partial",
-        "files": ["src/app/workspace/ZoomRow.tsx", "src/app/workspace/ToolStrip.tsx", "src/app/workspace/TopBar.tsx"],
-        "notes": "ZoomRow (zoom 25-200% + fit) and ToolStrip (select/frame/text/insert/hand) exist; undo/redo live in TopBar; Preview is inert."
-      },
-      "gaps": ["Preview mode non-functional", "Only the insert tool has real behavior"]
-    },
-    "generationHistory": {
-      "label": "Generation History",
-      "importance": "tertiary",
-      "position": "Workspace menu (utility surface).",
-      "content": ["Previous generation runs", "Inputs", "Outputs", "Decision changes", "Timestamps", "Restore or compare versions"],
-      "currentImplementation": {
-        "exists": "data-only",
-        "files": ["src/core/state.ts"],
-        "notes": "candidateTrail (capped 200) and turnRecords exist in state; no UI."
-      },
-      "gaps": ["No run-records model (inputs/outputs/stage timeline)", "No UI"]
-    },
-    "versionHistory": {
-      "label": "Version History",
-      "importance": "tertiary",
-      "position": "Workspace menu (utility surface).",
-      "content": ["Project snapshots", "Compare versions", "Restore versions"],
-      "currentImplementation": {
-        "exists": false,
-        "files": ["src/persistence/indexeddb-repository.ts"],
-        "notes": "Persistence keeps snapshot + op-log with checksums (snapshot every 50 ops) but no user-facing snapshot/restore concept."
-      },
-      "gaps": ["No snapshot model, comparison, or restore; undo/redo (max 200 history entries) is the only rollback today"]
-    },
-    "projectSettings": {
-      "label": "Project Settings",
-      "importance": "tertiary",
-      "position": "Workspace menu.",
-      "content": ["General", "Metadata", "Generation preferences", "Export preferences", "Permissions"],
-      "currentImplementation": {
-        "exists": "minimal",
-        "files": ["src/app/workspace/TopBar.tsx"],
-        "notes": "TopBar has a settings link; project name is display-only (no rename_project command exists)."
-      },
-      "gaps": ["No settings surface, no project rename/metadata commands"]
-    },
-    "integrations": {
-      "label": "Integrations",
-      "importance": "tertiary",
-      "position": "Workspace menu.",
-      "candidates": ["GitHub", "Development environments", "Deployment platforms"],
-      "currentImplementation": { "exists": false, "files": [] },
-      "gaps": ["Entirely future scope; BYOK AI-provider key storage (src/app/byok.ts) is the only external integration today"]
-    },
-    "export": {
-      "label": "Export",
-      "importance": "tertiary",
-      "position": "Header (inert) and Workspace menu.",
-      "content": ["Project source", "Design tokens", "Page specifications", "Assets"],
-      "currentImplementation": { "exists": false, "files": [] },
-      "gaps": ["No export capability; header Export control ships inert/disabled until a real capability exists"]
-    },
-    "keyboardShortcuts": {
-      "label": "Keyboard Shortcuts",
-      "importance": "tertiary",
-      "position": "Workspace menu (reference surface).",
-      "currentImplementation": {
-        "exists": "partial",
-        "files": ["src/app/workspace/Shell.tsx"],
-        "notes": "Existing: v/h clear selection, / opens add-element, z / Shift+z undo/redo."
-      },
-      "gaps": ["No shortcut reference surface; no shortcuts for tab switching or generation submission"]
-    },
-    "notifications": {
-      "label": "Notifications",
-      "importance": "tertiary",
-      "position": "Toast layer; must not replace generation stage information or hide pending decisions.",
-      "currentImplementation": {
-        "exists": "partial",
-        "files": ["src/app/workspace/TopBar.tsx"],
-        "notes": "Toast on saving/error states exists."
-      },
-      "gaps": ["No general notification model"]
+    "tertiaryUtilities": {
+      "generationHistory": { "exists": "data-only", "files": ["src/core/state.ts"], "notes": "candidateTrail (cap 200) and turnRecords exist; no run-record model or UI." },
+      "versionHistory": { "exists": false, "notes": "Persistence keeps snapshot + op-log with checksums; no user-facing snapshot/restore. Undo/redo (max 200 entries) is the only rollback." },
+      "settings": { "exists": "minimal", "files": ["src/pages/Settings.tsx"], "notes": "Settings screen exists (provider config, storage explanation). Project rename has no command; connection test only if implemented." },
+      "export": { "exists": false, "notes": "No export capability; no export action until supported (header and menus omit it)." },
+      "keyboardShortcuts": { "exists": "partial", "files": ["src/app/workspace/Shell.tsx"], "notes": "Existing: v/V select, h/H hand, / insert text element, z undo, shift+z redo; ignored in editable fields. Target additions: Cmd/Ctrl+K palette, Space temporary pan, Escape cancel, Delete with safeguards." },
+      "notifications": { "exists": "minimal", "notes": "No Toast component despite --toast-bg token; status announcements planned per a11y constitution." },
+      "integrations": { "exists": false, "notes": "BYOK AI-provider key storage (src/app/byok.ts) is the only external integration." }
     }
   },
-  "naming": {
-    "canonicalTerms": [
-      "Decisions", "Page Spec", "Inspect", "Pages", "Layers", "Rules",
-      "Generation Stage", "Generation Box", "Design Canvas"
-    ],
-    "forbiddenAsSurfaceNames": ["AI Rail", "Design Rail", "Blueprint", "Review", "Build", "Generate (as a tab name)"],
-    "rule": "User-facing terminology must use the canonical terms exclusively. Internal code names (DesignRail.tsx, AIRail.tsx, etc.) may remain if renaming introduces unnecessary risk; see COMPONENT_MAPPING.md."
-  },
   "decisionFlow": {
-    "summary": "AI proposes decision -> Decision becomes visible -> User reviews proposal -> User approves, modifies, rejects, or defers -> Approved decision becomes a structured constraint where applicable -> Constraint is traceable to the originating decision -> Relevant canvas output reflects the constraint.",
-    "steps": [
-      { "step": "propose", "mechanism": "Provider returns candidates; record_candidate stores outcome 'proposed' on the candidate trail. The document is NOT mutated.", "status": "exists" },
-      { "step": "visibility", "mechanism": "Candidate appears in the DecisionDock variant tray and pending decisions appear in the Decisions tab.", "status": "exists", "gap": "pending-decision prominence and counts are weak today" },
-      { "step": "review", "mechanism": "User previews the variant on canvas (overlay preview, no revision change) and inspects explanation.", "status": "exists" },
-      { "step": "approve", "mechanism": "apply_candidate with explicit scope (instance | page | global) creates an approved decision via registry upsert; matching earlier decisions are superseded.", "status": "exists" },
-      { "step": "modify", "mechanism": "Today: user edits via set_property (optionally decision-scoped); a modified constraint supersedes the earlier decision. A first-class 'Modified' status is future work.", "status": "partial" },
-      { "step": "reject", "mechanism": "record_candidate outcome 'rejected'; rejection history feeds generation context (rejected history <= 5). Rejection never mutates canonical state.", "status": "exists" },
-      { "step": "defer", "mechanism": "NOT implemented anywhere. Requires a new candidate/decision status. Future work; must not be simulated.", "status": "missing" },
-      { "step": "constraint", "mechanism": "Approved decisions are structured constraint records consumed by core/decisions/resolver (scope rank instance > page > global); every canvas render projects them.", "status": "exists" },
-      { "step": "traceability", "mechanism": "candidateTrail keeps CandidateRecord (explanation, outcome, baseRev); decisions keep id/scope/status/seq; superseded decisions are retained for history.", "status": "partial", "gap": "no explicit decisionId-on-candidate link field" }
+    "summary": "AI proposes → candidate visible (Build/Review) → user reviews (Review mode comparison) → approve (explicit scope sheet: element / page / project) or reject → approved decision becomes a structured constraint → deterministic impact via resolver → canvas reflects the constraint.",
+    "mechanism": [
+      { "step": "propose", "detail": "Provider returns 1–3 candidates; record_candidate stores outcome 'proposed' on the candidate trail (cap 200). The document is NOT mutated.", "status": "exists" },
+      { "step": "review", "detail": "Candidate selection previews only; preview must not change project revision.", "status": "exists" },
+      { "step": "approve", "detail": "apply_candidate with explicit scope (instance | page | global) creates an approved decision via registry upsert; matching earlier decisions superseded; atomic, undoable where the command supports it.", "status": "exists" },
+      { "step": "reject", "detail": "record_candidate outcome 'rejected'; rejection history feeds generation context; never mutates canonical state.", "status": "exists" },
+      { "step": "stale", "detail": "Candidates carry baseRev (element rev); stale candidates cannot be approved without explicit rebase or regeneration.", "status": "exists" },
+      { "step": "constraint", "detail": "Approved decisions are structured decision records consumed by the resolver: precedence rank instance(3) > page(2) > global(1), ties by seq desc then id asc; every canvas render projects them.", "status": "exists" },
+      { "step": "impact", "detail": "Impact comes from the deterministic resolver / dependency index (buildDependencyIndex), never an AI estimate.", "status": "exists" }
     ],
-    "staleness": "Candidates carry baseRev; a candidate whose baseRev !== node.rev is STALE and must be rebased or regenerated, never applied silently.",
+    "targetStatesVsImplemented": {
+      "implemented": { "candidates": ["proposed", "approved", "rejected", "stale"], "decisions": ["approved", "superseded", "orphaned"] },
+      "notImplemented": ["rationale field", "defer status", "first-class modified status"],
+      "rule": "These are recorded implementation decisions (see IMPLEMENTATION_SEQUENCE.md); the UI must not present them as existing."
+    },
     "invariants": [
-      "No silent approval: record_candidate never touches the document.",
-      "Rejection and preview do not mutate canonical state.",
-      "Superseded decisions stay in history.",
-      "Deleting elements marks dependent decisions orphaned (existing behaviour)."
+      "Never silently approve an AI proposal: record_candidate never touches the document.",
+      "Preview and rejection do not mutate canonical state.",
+      "Superseded and orphaned decisions are retained for history.",
+      "Decisions are structured records, not prompt context; do not weaken this."
     ]
   },
   "specificationFlow": {
-    "summary": "Page requirements -> Page specification -> User review -> Approval -> Generation uses specification -> Validation checks generated output against specification.",
-    "steps": [
-      { "step": "requirements", "mechanism": "Intake brief + facts (src/core/intake-schema.ts) provide page requirements.", "status": "exists" },
-      { "step": "specification", "mechanism": "PageSpec (pageId, name, purpose, version, status draft|approved, sections with 15 roles, per-section FrameStatus, elements with elementId links) built via set_page_spec and edited via edit_page_spec ops (add/remove/move/update section|element).", "status": "exists" },
-      { "step": "review", "mechanism": "validatePageSpec (structural rules) + assessSpecQuality (soft warnings: repetitive-layout, section-no-required-element, adjacent-duplicate-role).", "status": "exists" },
-      { "step": "approval", "mechanism": "approve_page_spec flips status draft -> approved; editing an approved frame's content auto-flips it to spec-changed.", "status": "exists" },
-      { "step": "generation", "mechanism": "instantiate_spec_skeleton deterministically fills the page from the approved spec; targeted variant generation (hero/button) refines sections via edit_page_spec op update_section status transitions.", "status": "exists" },
-      { "step": "validation", "mechanism": "validateCandidate per-constraint checks (contrast WCAG AA 4.5:1, finite/positive numbers, near-identical dedupe) for generated candidates; frame-level validation via status machine.", "status": "exists", "gap": "no output-vs-spec structural validator" }
+    "summary": "Requirements (intake) → Blueprint editing → per-page approval → generation uses specification → validation.",
+    "mechanism": [
+      { "step": "requirements", "detail": "Intake facts/brief via IntakeFlow (/new) and the intake orchestrator; confirmed vs inferred facts distinguished.", "status": "exists" },
+      { "step": "specification", "detail": "PageSpec (pageId, name, purpose, version, status draft|approved, sections with roles, per-section FrameStatus, element links) via set_page_spec; edited via edit_page_spec ops (≤20, baseSpecVersion guard, STALE_SPEC).", "status": "exists" },
+      { "step": "review", "detail": "validatePageSpec structural rules + assessSpecQuality soft warnings (repetitive-layout, section-no-required-element, adjacent-duplicate-role).", "status": "exists" },
+      { "step": "approval", "detail": "approve_page_spec flips status draft → approved, per page, separately from design approval. Changes to approved specs show revision and possible stale candidates; no silent deletion of rendered nodes.", "status": "exists" },
+      { "step": "generation", "detail": "instantiate_spec_skeleton deterministically fills the page ('idempotent, only creates missing nodes'); targeted variant generation (hero/button) refines sections with FrameStatus transitions pending → generating → needs-approval → approved; content edits to approved frames flip to spec-changed.", "status": "exists" },
+      { "step": "validation", "detail": "validateCandidate per-constraint checks (contrast WCAG AA 4.5:1, finite/positive numbers, dedupe); apply_candidate re-validates at apply time (AI output untrusted).", "status": "exists" }
     ]
   },
   "generationFlow": {
-    "summary": "User submits instruction -> Understanding -> Planning -> Design decisions -> Specification -> Generation -> Validation -> Review -> Completion.",
-    "honesty": "The 8-stage pipeline is the product target. Today only 'Design decisions' (variant proposal) and 'Generating' (deterministic spec skeleton + status transitions) have engines. There is NO full-page AI generation and NO multi-stage pipeline: the only generation capabilities are targeted hero/button variant generation and deterministic instantiate_spec_skeleton fill. The Generation Stage surface derives honest stages from execution state (see components.generationStage.honestDerivation) and must never fabricate the rest.",
+    "summary": "Targeted variant generation and deterministic skeleton fill exist; general progressive page generation does NOT exist.",
+    "honesty": "Current source evidence supports targeted variant generation (hero/button via targetDefs) and spec skeleton commands. Do not claim general progressive page generation exists. Potential stages (structure/skeleton, layout, component appearance, refinement) may be enabled only after each maps to runtime schema, command, validator, and renderer. If only element variants exist, label the action 'Generate alternatives' and mark page generation unavailable.",
+    "aiBoundary": "AI output is untrusted proposal data: validate against exact runtime schemas, never execute arbitrary HTML/CSS/JS, track target and base revision, bound input/output/retries, cancel where supported, ignore late responses. No fake streaming or invented progress. Preview must not change project revision.",
     "executionSupport": {
-      "waitingForUser": "exists naturally: frames in needs-approval and candidates outcome 'proposed' are explicit user-approval pauses.",
-      "failure": "provider requests have AbortController timeouts (30s) and error display; persistence has bounded retries; store lifecycle has an error state.",
-      "cancellation": "in-flight provider requests are cancellable via AbortController; no persisted queue to cancel.",
-      "retry": "regenerate is available per candidate; persistence flush retries with backoff exist.",
-      "branching": "Generation is not strictly linear today and must not be forced to be: approval pauses branch to Review and return; validation failure returns to proposal (regenerate); spec edits during review flip frames to spec-changed and re-enter generation. Parallelism: per-section generation could run independently once a stage engine exists; document as future capability, not current."
+      "waitingForUser": "exists naturally: frames in needs-approval and candidates outcome 'proposed' are explicit approval pauses.",
+      "failure": "provider requests have AbortController timeouts (30s) and error display; persistence has bounded retries; store lifecycle has error states.",
+      "cancellation": "in-flight provider requests are cancellable via AbortController.",
+      "retry": "regenerate per candidate; persistence flush retries with backoff.",
+      "branching": "Generation is not strictly linear and must not be forced to be: approval pauses branch to Review and return; validation failure returns to proposal; spec edits during review flip frames to spec-changed and re-enter generation. Parallel per-section generation is possible only after a stage engine exists — an implementation decision, not a current capability."
     }
   },
   "contextFlow": {
-    "summary": "The Generation Box resolves context from the single store and shell selection state; it must never keep a duplicate copy of project state.",
+    "summary": "Build tab context is resolved from the single store and the workspace controller; no duplicate copies of project state.",
     "resolution": [
+      { "input": "Target breadcrumb", "source": "controller selectedId (page/section/element) with explicit target selector; nearest generatable ancestor fallback for non-generatable kinds" },
       { "input": "Project context", "source": "store state root (projectId, name, brief via renderBrief)" },
-      { "input": "Page context", "source": "Shell activePageId (React state) + state.pages.get(activePageId)" },
-      { "input": "Selection context", "source": "Shell selectedId (React state) shared to the box; Generation Panel's separate targetId consolidates into selection-driven targeting" },
-      { "input": "Specification context", "source": "state.pageSpecs.get(activePageId) (summary: status, version, section roles)" },
-      { "input": "Approved decisions", "source": "state.decisions filtered by scope page|global + applicableDecisions(selectedId)" },
-      { "input": "Pending decisions", "source": "state.candidateTrail outcome 'proposed' + frames with FrameStatus 'needs-approval'" },
-      { "input": "Active generation stage", "source": "honest derivation per components.generationStage.honestDerivation" }
+      { "input": "Page context", "source": "controller activePageId + state.pages.get(activePageId)" },
+      { "input": "Specification context", "source": "state.pageSpecs.get(activePageId): status, version, section roles" },
+      { "input": "Approved decisions (active constraints)", "source": "state.decisions by scope + applicableDecisions(selectedId); shown collapsed with count and expandable source" },
+      { "input": "Pending decisions", "source": "candidateTrail outcome 'proposed' + frames with FrameStatus 'needs-approval'" },
+      { "input": "Request state", "source": "controller request state: request ID and revision tracked internally; running/cancel/error/empty states shown" }
     ],
-    "subscriptionRule": "Read via store.subscribeSlice with referentially stable selectors (a fresh-allocation selector caused an infinite re-render: PRE_UI_AUDIT C1). Roots may use useSyncExternalStore on whole state."
+    "subscriptionRule": "Narrowest slice subscriptions; 12 components currently read full ProjectState (behaviour-state §22) — narrowing is a priority per the constitution's invariant, not an optional improvement."
   },
   "visualDirection": {
-    "status": "UNRESOLVED — explicit product decision required",
-    "situation": "Three palettes coexist: (1) dark 'porcelain-on-espresso' (#15100d / #f5f0f0) described in quil-workspace-functionality (1).json and workspace redesign.md; (2) light 'Paper/Ink' (#F7F7F5 shell, #2457D6 accent, Inter + IBM Plex Mono) mandated by design_plan (2).md, the design constitution, and the pre-UI contract; (3) the actually implemented dark near-black palette in src/ui/tokens.css (#010007 bg, #06282F accent, 320px/300px panel widths) which matches neither authority.",
-    "rule": "Do not silently switch between dark and light themes. Do not implement a new theme as part of the workspace-spec task. The theme must be confirmed by product before workspace UI implementation begins.",
-    "recommendation": "Adopt Paper/Ink light as mandated by the two binding contracts (constitution + pre-UI contract), treating tokens.css as scheduled-for-rewrite; but because the shipped tokens are dark and no approval exists on record, this remains an explicit approval gate.",
-    "invariantRegardlessOfTheme": "Accent is reserved for approved decisions, selection, and focus — never decoration. No second accent. All chrome via semantic tokens; no inline hex. Generated page content must not inherit chrome styles.",
-    "typography": "Inter (UI) + IBM Plex Mono (ids, dimensions, code); 13/20 app text, 24/32 page title — per the design constitution.",
-    "spacingAndRadius": "Spacing scale 4/8/12/16/20/24/32/48; radii 6/8/4; 1px borders; shadows only for floating menus/dialogs and the artboard.",
-    "icons": "Lucide only, 1.75-2 stroke; no emoji icons."
+    "source": "design-constitution-report.md §3; design_plan (2).md §3",
+    "direction": "Paper / Ink — quiet, light-first professional editor: warm neutral chrome, near-black ink, restrained cobalt accent. Dark mode is deferred until light mode is complete.",
+    "palette": { "shell": "#F7F7F5", "panel": "#FFFFFF", "canvas": "#E9EBEE", "text": "#20242B", "secondary": "#5E6673", "border": "#DDE0E5", "hover": "#F0F2F5", "accent": "#2457D6", "accentSoft": "#EAF0FF", "danger": "#B42318", "success": "#18734A" },
+    "typography": "Inter with system fallback; IBM Plex Mono only for IDs, dimensions, code. App text 13/20; secondary 12/18; headings 14/20 medium; page title 24/32 semibold; landing headline 52/56 desktop, 36/42 mobile; tabular numerals for dimensions.",
+    "spacingGeometry": "Spacing 4/8/12/16/20/24/32/48; panel padding 16; rows 32–36; inputs 36; primary buttons 36–40; toolbar hit areas 32–36, touch 44. Radii 6 controls, 8 dialogs, 4 artboard. Borders 1px. Shadows only for floating menus/dialogs and artboard.",
+    "icons": "Lucide only, 1.75–2 stroke. No gradients, glass, neon, ornamental cards, emoji icons, giant headings, gratuitous shadows, mixed Unicode glyph iconography, or fake-browser-frame screenshots.",
+    "tokenRules": "Semantic CSS variables as single source of truth; accent reserved for decisions/selection/focus — never decoration; no second accent; generated page styles must not inherit Quil chrome. Undefined tokens found in source (--space-0-5, --accent-ink, --type-base, --space-8) must be removed or defined only where the canonical design needs them; no speculative aliases.",
+    "migrationNote": "The implemented src/ui/tokens.css is a dark near-black palette (style-layout-report §11); the light theme block at tokens.css:122-144 is a recorded violation. The Paper/Ink migration is Phase 2 of the authoritative implementation phases — the theme direction itself is not ambiguous under the authoritative design."
   },
   "accessibility": {
-    "standard": "WCAG 2.2 AA (non-negotiable per design constitution)",
+    "source": "design-plan-report.md §6; design-constitution-report.md §5",
+    "standard": "WCAG 2.2 AA",
     "requirements": [
-      "2px accent focus ring on interactive elements",
-      "aria-live regions for generation stage changes and errors",
-      "Focus trap in dialogs and drawers",
-      "Keyboard-reachable: all tabs, sidebar sections, generation box, canvas tools",
-      "Keyboard-resizable panels (left 240-360px, right 280-400px)",
-      "prefers-reduced-motion honoured (see motion)"
+      "Keyboard operation; visible focus; no colour-only state (CoverageDot and key-status dot are recorded colour-only violations)",
+      "Focus trap/restore for dialogs; keyboard menus; Escape closes/cancels",
+      "Tooltip keyboard activation and aria-describedby; keyboard-operable canvas elements",
+      "44px touch targets where applicable",
+      "Polite async announcements; assertive critical errors",
+      "Keyboard-operable resize handles (left 240–360, right 280–400)"
     ]
   },
   "motion": {
+    "source": "design-plan-report.md §6; design-constitution-report.md §6",
     "principle": "Motion communicates state, not decoration.",
     "durations": { "dock": "160ms ease-out", "popover": "120ms", "selection": "100ms" },
-    "rules": ["Tokenized durations only", "prefers-reduced-motion support", "One coalesced command per gesture (gestureId on set_property)"]
+    "rules": ["Tokenized durations/easing", "prefers-reduced-motion respected", "No pointer-following decoration or layout animation on every canvas node", "Coalesce gesture changes into one document command on release (gestureId on set_property)"]
   },
   "implementationConstraints": [
-    "Single store: one QuilStore per workspace owning ProjectState; never a second project store or a copy of document state in component state.",
-    "Typed command architecture: every mutation is a Zod-validated DesignCommand via store.dispatch(command) with commandId + baseRev; handle ApplyResult errors (READ_ONLY, BLOCKED, STALE_BASE/STALE_SPEC, CONFLICT_NEEDS_CONFIRMATION, PROPERTY_INVALID, BOUNDS_EXCEEDED, INVARIANT_VIOLATION).",
-    "Lifecycle gating: uninitialized | initializing | ready | not-found | error gates rendering; project identity comes from route /p/:projectId validated by projectIdSchema; the UI must never create a project by visiting a URL; no demo fallback on failed loads.",
-    "Single writer: leadership via Web Locks (quil-<projectId>); non-leader tabs are read-only (READ_ONLY fail-closed before state change); stale-tab 'project changed in another tab' prompt is a UI obligation.",
-    "Persistence: write-behind only (300ms debounce flush, atomic snapshot+op-log with checksums, bounded retries 5 attempts 0.5s->8s); persistence never on the interaction path; no localStorage mirrors of project state; delete requires confirmed-delete UX.",
-    "AI boundary: provider output schema-validated; record_candidate never touches the document; only apply_candidate creates decisions at explicit scope; candidates carry baseRev; stale candidates are marked and not applied.",
-    "Decision rules are structured decision records (registry + resolver), not prompt context. Do not weaken this.",
-    "No second editor: reuse the existing editor behaviour; the canvas is a projection, not a parallel source of truth.",
-    "Subscriptions: useSyncExternalStore for roots; subscribeSlice selectors must return referentially/primitively stable values.",
-    "Cleanup: unsubscribe everything in effect cleanup; store.dispose() on unmount; timeouts + AbortController on every boundary-crossing await.",
-    "Capability honesty: every visible control maps to a real command; planned functionality is labelled as such, never presented as implemented."
+    "Preserve core/, modules/, persistence/, app/, ui/ boundaries; core/ stays pure (verified: zero cross-boundary imports).",
+    "Single store: one QuilStore per workspace owning ProjectState (schemaVersion 4); no second project store, no document state in component state.",
+    "Typed command bus: every mutation is a Zod-validated DesignCommand via store.dispatch with commandId + baseRev; handle the 23 ApplyResult error codes; preserve IDs, base revision, command ID, validation, atomic batches, undo/redo, deterministic resolution.",
+    "No component writes document state directly (verified). Never mutate Maps directly.",
+    "Reuse the tested editor behaviour; never maintain two editors. Renderer resolves effective properties; preview must not persist.",
+    "Lifecycle gating: uninitialized | initializing | ready | not-found | error; project identity from route /p/:projectId validated by projectIdSchema; never create demo data as a fallback for failed user data.",
+    "Single writer via Web Locks (quil-<projectId>); non-leader tabs read-only; READ_ONLY fails closed before state change; save status derives from the actual repository.",
+    "Persistence: write-behind only (300ms debounce flush, atomic snapshot+op-log with FNV-1a checksums, snapshot every 50 ops, bounded retries, ops re-queued on failure); never on the interaction path; allowed repository calls: listProjects / load / writeSnapshot (creation only) / delete / flush / subscribe.",
+    "AI boundary: provider output schema-validated; record_candidate never touches the document; only apply_candidate creates decisions at explicit scope; stale candidates marked and not applied; provider secrets never enter project documents, logs, screenshots, or prompts.",
+    "UI chrome must not trigger canvas-wide re-renders; narrow subscriptions/selectors are a priority (12 full-state subscriptions recorded).",
+    "No schema expansion without migration and adversarial tests.",
+    "Capability honesty: every visible control maps to a real command; planned functionality is labelled as such."
   ]
 }
