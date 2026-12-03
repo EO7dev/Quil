@@ -232,12 +232,38 @@ class DexieProjectRepository implements ProjectRepository {
   private broadcastChannels = new Map<string, BroadcastChannel>()
   private pageVisibilityHandler: (() => void) | null = null
   private pageHideHandler: (() => void) | null = null
+  private initPromise: Promise<void> | null = null
+  /** Projects with an in-flight flush, so flush is never re-entered concurrently. */
+  private flushing = new Set<string>()
+  /** Consecutive failed flush attempts per project (bounded retry). */
+  private flushRetries = new Map<string, number>()
+  private retryTimers = new Map<string, ReturnType<typeof setTimeout>>()
+
+  static readonly MAX_FLUSH_RETRIES = 5
+  static readonly RETRY_BASE_MS = 500
+  static readonly RETRY_MAX_MS = 8000
 
   constructor(snapshotEvery = SNAPSHOT_EVERY) {
     this.snapshotEvery = snapshotEvery
   }
 
   async init(): Promise<void> {
+    // Idempotent: several stores (and remounts) share this singleton. Opening
+    // the DB twice is harmless, but the document-level flush listeners would
+    // be registered twice and flush every project twice.
+    if (!this.initPromise) {
+      this.initPromise = this.doInit()
+    }
+    await this.initPromise
+    // The underlying connection can be closed externally (a versionchange, or
+    // a deleteDatabase from another connection, as tests do). Reopen it so
+    // subsequent operations succeed instead of failing with DataError.
+    if (this.db && !this.db.isOpen()) {
+      await this.db.open()
+    }
+  }
+
+  private async doInit(): Promise<void> {
     this.db = new Dexie(DB_NAME) as QuilDB
     this.db.version(DB_VERSION).stores({
       projects: 'id',
@@ -296,6 +322,12 @@ class DexieProjectRepository implements ProjectRepository {
       clearTimeout(timer)
       this.flushTimers.delete(projectId)
     }
+    const retryTimer = this.retryTimers.get(projectId)
+    if (retryTimer) {
+      clearTimeout(retryTimer)
+      this.retryTimers.delete(projectId)
+    }
+    this.flushRetries.delete(projectId)
     this.pendingOps.delete(projectId)
     this.listeners.delete(projectId)
     const bc = this.broadcastChannels.get(projectId)
@@ -546,27 +578,58 @@ class DexieProjectRepository implements ProjectRepository {
       return
     }
 
-    const pending = this.pendingOps.get(projectId) ?? []
-    pending.push(...ops)
-    this.pendingOps.set(projectId, pending)
-    this.setStatus(projectId, 'saving')
-    this.scheduleFlush(projectId)
+    try {
+      const pending = this.pendingOps.get(projectId) ?? []
+      pending.push(...ops)
+      this.pendingOps.set(projectId, pending)
+      this.setStatus(projectId, 'saving')
+      this.scheduleFlush(projectId)
 
-    // If this is the first flush for this project and we have a base state,
-    // write the initial snapshot immediately so subsequent flushes have a base.
-    const snapExists = (await this.db.projects.get(projectId)) !== undefined
-    if (!snapExists && baseState) {
-      await this.writeSnapshot(projectId, baseState)
+      // If this is the first flush for this project and we have a base state,
+      // write the initial snapshot immediately so subsequent flushes have a base.
+      const snapExists = (await this.db.projects.get(projectId)) !== undefined
+      if (!snapExists && baseState) {
+        await this.writeSnapshot(projectId, baseState)
+      }
+    } catch (err) {
+      // Surface the failure in save status even when appendOps itself rejects
+      // (before the debounced flush could run): an inaccurate 'saving' would
+      // hide data that was never written.
+      this.setStatus(projectId, 'error')
+      throw err
     }
   }
 
   private scheduleFlush(projectId: string): void {
-    if (this.flushTimers.has(projectId)) return
+    // A flush that just failed schedules its own bounded retry; don't stack a
+    // debounced flush on top of it (the retry reads the same queue).
+    if (this.flushTimers.has(projectId) || this.retryTimers.has(projectId)) return
     const timer = setTimeout(() => {
       this.flushTimers.delete(projectId)
-      this.flush(projectId).catch(() => this.setStatus(projectId, 'error'))
+      this.flush(projectId).catch(() => this.scheduleFlushRetry(projectId))
     }, 300)
     this.flushTimers.set(projectId, timer)
+  }
+
+  /** Bounded, back-off retry after a failed flush. Retained ops stay queued. */
+  private scheduleFlushRetry(projectId: string): void {
+    const attempts = (this.flushRetries.get(projectId) ?? 0) + 1
+    this.flushRetries.set(projectId, attempts)
+    if (attempts > DexieProjectRepository.MAX_FLUSH_RETRIES) {
+      // Stop the loop: status stays 'error', ops stay queued for the next
+      // explicit flush (dispatch, visibilitychange, pagehide).
+      return
+    }
+    if (this.retryTimers.has(projectId)) return
+    const delay = Math.min(
+      DexieProjectRepository.RETRY_BASE_MS * 2 ** (attempts - 1),
+      DexieProjectRepository.RETRY_MAX_MS
+    )
+    const timer = setTimeout(() => {
+      this.retryTimers.delete(projectId)
+      this.flush(projectId).catch(() => this.scheduleFlushRetry(projectId))
+    }, delay)
+    this.retryTimers.set(projectId, timer)
   }
 
   private async flushAll(): Promise<void> {
@@ -575,10 +638,24 @@ class DexieProjectRepository implements ProjectRepository {
   }
 
   async flush(projectId: string): Promise<void> {
+    // Never re-enter: a visibility flush racing the debounced flush would
+    // otherwise apply the same queue twice or interleave writes.
+    if (this.flushing.has(projectId)) return
     const pending = this.pendingOps.get(projectId)
     if (!pending || pending.length === 0) return
     const batch = pending.splice(0, pending.length)
+    this.flushing.add(projectId)
 
+    try {
+      await this.flushBatch(projectId, batch)
+      this.flushRetries.set(projectId, 0)
+    } finally {
+      this.flushing.delete(projectId)
+    }
+  }
+
+  /** Apply one batch to the stored snapshot and persist ops + new snapshot. */
+  private async flushBatch(projectId: string, batch: CommittedOp[]): Promise<void> {
     const snap = await this.db.projects.get(projectId)
     if (!snap) {
       this.setStatus(projectId, 'error')
@@ -669,8 +746,12 @@ class DexieProjectRepository implements ProjectRepository {
       this.broadcastFlush(projectId)
     } catch (err) {
       this.setStatus(projectId, 'error')
-      // Re-queue unflushed ops
-      pending.unshift(...batch.filter((_, i) => i >= opsToStore.length))
+      // The transaction failed, so NOTHING was committed: requeue the whole
+      // batch (ops already folded into the failed transaction included), or
+      // those edits would exist in memory but be lost on reload.
+      const pendingQueue = this.pendingOps.get(projectId) ?? []
+      pendingQueue.unshift(...batch)
+      this.pendingOps.set(projectId, pendingQueue)
       throw err
     }
   }
@@ -710,6 +791,10 @@ class DexieProjectRepository implements ProjectRepository {
     const timer = this.flushTimers.get(projectId)
     if (timer) clearTimeout(timer)
     this.flushTimers.delete(projectId)
+    const retryTimer = this.retryTimers.get(projectId)
+    if (retryTimer) clearTimeout(retryTimer)
+    this.retryTimers.delete(projectId)
+    this.flushRetries.delete(projectId)
     this.pendingOps.delete(projectId)
     this.releaseLock(projectId)
   }
