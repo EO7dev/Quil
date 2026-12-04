@@ -1,0 +1,1101 @@
+{
+ "schema": "quil-design-system/traceability-matrix/v1",
+ "generated": "2026-12-03",
+ "entities": {
+  "decisions": [
+   "DEC-001",
+   "DEC-002",
+   "DEC-003",
+   "DEC-004",
+   "DEC-005",
+   "DEC-006",
+   "DEC-007",
+   "DEC-008",
+   "DEC-009",
+   "DEC-010",
+   "DEC-011",
+   "DEC-012",
+   "DEC-013",
+   "DEC-014",
+   "DEC-015",
+   "DEC-016",
+   "DEC-017",
+   "DEC-018"
+  ],
+  "tokens": {
+   "colour": [
+    "TOK-001",
+    "TOK-002",
+    "TOK-003",
+    "TOK-004",
+    "TOK-005",
+    "TOK-006",
+    "TOK-007",
+    "TOK-008",
+    "TOK-009",
+    "TOK-010",
+    "TOK-011",
+    "TOK-012",
+    "TOK-013",
+    "TOK-014",
+    "TOK-015",
+    "TOK-016",
+    "TOK-017",
+    "TOK-018",
+    "TOK-019",
+    "TOK-020",
+    "TOK-021"
+   ],
+   "typography": [
+    "TOK-030",
+    "TOK-031",
+    "TOK-032",
+    "TOK-033",
+    "TOK-034",
+    "TOK-035",
+    "TOK-036",
+    "TOK-037",
+    "TOK-038",
+    "TOK-039"
+   ],
+   "geometry": [
+    "TOK-040",
+    "TOK-041",
+    "TOK-042",
+    "TOK-043",
+    "TOK-044",
+    "TOK-045",
+    "TOK-046",
+    "TOK-047",
+    "TOK-048",
+    "TOK-049",
+    "TOK-050",
+    "TOK-051",
+    "TOK-052",
+    "TOK-053",
+    "TOK-054",
+    "TOK-055",
+    "TOK-056",
+    "TOK-057"
+   ],
+   "motion": [
+    "TOK-060",
+    "TOK-061",
+    "TOK-062",
+    "TOK-063",
+    "TOK-064",
+    "TOK-065",
+    "TOK-066"
+   ]
+  },
+  "components": [
+   "CMP-001",
+   "CMP-002",
+   "CMP-003",
+   "CMP-004",
+   "CMP-005",
+   "CMP-006",
+   "CMP-007",
+   "CMP-008",
+   "CMP-009",
+   "CMP-010",
+   "CMP-011",
+   "CMP-012",
+   "CMP-013",
+   "CMP-014",
+   "CMP-015",
+   "CMP-016",
+   "CMP-017",
+   "CMP-018",
+   "CMP-019",
+   "CMP-020",
+   "CMP-021",
+   "CMP-022",
+   "CMP-023",
+   "CMP-024",
+   "CMP-025",
+   "CMP-026",
+   "CMP-027",
+   "CMP-028",
+   "CMP-029",
+   "CMP-030",
+   "CMP-031",
+   "CMP-032",
+   "CMP-033",
+   "CMP-034",
+   "CMP-035",
+   "CMP-036",
+   "CMP-037",
+   "CMP-038",
+   "CMP-039",
+   "CMP-040",
+   "CMP-041",
+   "CMP-042",
+   "CMP-043",
+   "CMP-044",
+   "CMP-045",
+   "CMP-046"
+  ],
+  "screens": [
+   "SCR-001",
+   "SCR-002",
+   "SCR-003",
+   "SCR-004",
+   "SCR-005",
+   "SCR-006",
+   "SCR-007",
+   "SCR-008"
+  ],
+  "interactions": [
+   "INT-001",
+   "INT-002",
+   "INT-003",
+   "INT-004",
+   "INT-005",
+   "INT-006",
+   "INT-007",
+   "INT-008",
+   "INT-009",
+   "INT-010",
+   "INT-011",
+   "INT-012",
+   "INT-013",
+   "INT-014",
+   "INT-015",
+   "INT-016",
+   "INT-017",
+   "INT-018",
+   "INT-019",
+   "INT-020"
+  ],
+  "functionalPreservation": [
+   "F-01",
+   "F-02",
+   "F-03",
+   "F-04",
+   "F-05",
+   "F-06",
+   "F-07",
+   "F-08",
+   "F-09",
+   "F-10",
+   "F-11",
+   "F-12",
+   "F-13",
+   "F-14",
+   "F-15",
+   "F-16",
+   "F-17",
+   "F-18"
+  ],
+  "tasks": [
+   "IMP-001",
+   "IMP-002",
+   "IMP-003",
+   "IMP-004",
+   "IMP-005",
+   "IMP-006",
+   "IMP-007",
+   "IMP-008",
+   "IMP-009",
+   "IMP-010",
+   "IMP-011",
+   "IMP-012",
+   "IMP-013",
+   "IMP-014",
+   "IMP-015",
+   "IMP-016",
+   "IMP-017",
+   "IMP-018",
+   "IMP-019",
+   "IMP-020",
+   "IMP-021",
+   "IMP-022",
+   "IMP-023",
+   "IMP-024"
+  ],
+  "tests": [
+   "TST-001",
+   "TST-002",
+   "TST-003",
+   "TST-004",
+   "TST-005",
+   "TST-006",
+   "TST-007",
+   "TST-008",
+   "TST-009",
+   "TST-010",
+   "TST-011",
+   "TST-012",
+   "TST-013",
+   "TST-014",
+   "TST-015",
+   "TST-016",
+   "TST-017",
+   "TST-018",
+   "TST-019",
+   "TST-020",
+   "TST-021",
+   "TST-022",
+   "TST-023",
+   "TST-024",
+   "TST-025",
+   "TST-026",
+   "TST-027",
+   "TST-028"
+  ],
+  "assumptions": [
+   "ASM-001",
+   "ASM-002",
+   "ASM-003",
+   "ASM-004",
+   "ASM-005",
+   "ASM-006"
+  ],
+  "conflicts": [
+   "CNF-001",
+   "CNF-002",
+   "CNF-003",
+   "CNF-004",
+   "CNF-005",
+   "CNF-006",
+   "CNF-007",
+   "CNF-008",
+   "CNF-009",
+   "CNF-010"
+  ],
+  "deferred": [
+   "DEF-001",
+   "DEF-002",
+   "DEF-003",
+   "DEF-004",
+   "DEF-005",
+   "DEF-006",
+   "DEF-007",
+   "DEF-008",
+   "DEF-009",
+   "DEF-010",
+   "DEF-011",
+   "DEF-012",
+   "DEF-013",
+   "DEF-014",
+   "DEF-015",
+   "DEF-016"
+  ],
+  "risks": [
+   "RSK-001",
+   "RSK-002",
+   "RSK-003",
+   "RSK-004",
+   "RSK-005",
+   "RSK-006",
+   "RSK-007",
+   "RSK-008"
+  ]
+ },
+ "tests": [
+  {
+   "id": "TST-001",
+   "name": "Token contrast + sheet validation",
+   "level": "L1/L4",
+   "validates": [
+    "DEC-002",
+    "DEC-013",
+    "TOK-001",
+    "TOK-021"
+   ],
+   "exercisedBy": [
+    "IMP-002"
+   ]
+  },
+  {
+   "id": "TST-002",
+   "name": "Token lint (undefined refs, raw hex)",
+   "level": "L1",
+   "validates": [
+    "DEC-017",
+    "DEC-002"
+   ],
+   "exercisedBy": [
+    "IMP-002",
+    "IMP-003"
+   ]
+  },
+  {
+   "id": "TST-003",
+   "name": "Primitive keyboard/a11y/variants",
+   "level": "L2",
+   "validates": [
+    "DEC-004",
+    "DEC-016",
+    "CMP-029",
+    "CMP-036"
+   ],
+   "exercisedBy": [
+    "IMP-012"
+   ]
+  },
+  {
+   "id": "TST-004",
+   "name": "Landing acceptance",
+   "level": "L3",
+   "validates": [
+    "SCR-001"
+   ],
+   "exercisedBy": [
+    "IMP-013"
+   ]
+  },
+  {
+   "id": "TST-005",
+   "name": "Projects five states",
+   "level": "L3",
+   "validates": [
+    "SCR-002",
+    "DEC-009"
+   ],
+   "exercisedBy": [
+    "IMP-014"
+   ]
+  },
+  {
+   "id": "TST-006",
+   "name": "Discovery round-trip + provider honesty",
+   "level": "L3",
+   "validates": [
+    "SCR-003",
+    "F-15"
+   ],
+   "exercisedBy": [
+    "IMP-015"
+   ]
+  },
+  {
+   "id": "TST-007",
+   "name": "Blueprint lifecycle + stale surfacing",
+   "level": "L3",
+   "validates": [
+    "SCR-004",
+    "F-14"
+   ],
+   "exercisedBy": [
+    "IMP-016"
+   ]
+  },
+  {
+   "id": "TST-008",
+   "name": "Canvas chrome + insert + empty states",
+   "level": "L3",
+   "validates": [
+    "SCR-005",
+    "F-05",
+    "F-09"
+   ],
+   "exercisedBy": [
+    "IMP-017"
+   ]
+  },
+  {
+   "id": "TST-009",
+   "name": "Rules precedence + fixes",
+   "level": "L3",
+   "validates": [
+    "SCR-007"
+   ],
+   "exercisedBy": [
+    "IMP-021"
+   ]
+  },
+  {
+   "id": "TST-010",
+   "name": "Settings/recovery + read-only",
+   "level": "L3",
+   "validates": [
+    "SCR-008",
+    "F-02",
+    "F-03",
+    "F-16",
+    "DEC-008",
+    "DEC-010"
+   ],
+   "exercisedBy": [
+    "IMP-022"
+   ]
+  },
+  {
+   "id": "TST-011",
+   "name": "Command palette + shortcut map",
+   "level": "L3",
+   "validates": [
+    "INT-008"
+   ],
+   "exercisedBy": [
+    "IMP-023"
+   ]
+  },
+  {
+   "id": "TST-012",
+   "name": "Shell layout numbers + no overflow",
+   "level": "L3/L4",
+   "validates": [
+    "CMP-001",
+    "F-01"
+   ],
+   "exercisedBy": [
+    "IMP-004",
+    "IMP-010"
+   ]
+  },
+  {
+   "id": "TST-013",
+   "name": "Header composition",
+   "level": "L3",
+   "validates": [
+    "CMP-002",
+    "CMP-003",
+    "CMP-004"
+   ],
+   "exercisedBy": [
+    "IMP-005"
+   ]
+  },
+  {
+   "id": "TST-014",
+   "name": "Pages/selection controller sync",
+   "level": "L3",
+   "validates": [
+    "INT-002",
+    "CMP-014"
+   ],
+   "exercisedBy": [
+    "IMP-006",
+    "IMP-007"
+   ]
+  },
+  {
+   "id": "TST-015",
+   "name": "Page command error paths",
+   "level": "L3",
+   "validates": [
+    "INT-003",
+    "F-18"
+   ],
+   "exercisedBy": [
+    "IMP-007"
+   ]
+  },
+  {
+   "id": "TST-016",
+   "name": "Selection/zoom coordinate consistency",
+   "level": "L3",
+   "validates": [
+    "INT-004",
+    "F-05",
+    "F-06"
+   ],
+   "exercisedBy": [
+    "IMP-006",
+    "IMP-017"
+   ]
+  },
+  {
+   "id": "TST-017",
+   "name": "Reorder/drag bounds + keyboard",
+   "level": "L3",
+   "validates": [
+    "INT-006",
+    "F-12"
+   ],
+   "exercisedBy": [
+    "IMP-007"
+   ]
+  },
+  {
+   "id": "TST-018",
+   "name": "Context menu keyboard",
+   "level": "L2/L3",
+   "validates": [
+    "INT-007"
+   ],
+   "exercisedBy": [
+    "IMP-012"
+   ]
+  },
+  {
+   "id": "TST-019",
+   "name": "Save status + undo/redo",
+   "level": "L3",
+   "validates": [
+    "INT-013",
+    "INT-014",
+    "F-07",
+    "F-08"
+   ],
+   "exercisedBy": [
+    "IMP-005"
+   ]
+  },
+  {
+   "id": "TST-020",
+   "name": "Mode switch + dock tabs",
+   "level": "L3",
+   "validates": [
+    "INT-001",
+    "CMP-003",
+    "CMP-012"
+   ],
+   "exercisedBy": [
+    "IMP-005",
+    "IMP-008"
+   ]
+  },
+  {
+   "id": "TST-021",
+   "name": "Activity strip honest derivation + shortcuts",
+   "level": "L3",
+   "validates": [
+    "INT-012",
+    "DEC-007",
+    "F-04"
+   ],
+   "exercisedBy": [
+    "IMP-009",
+    "IMP-023"
+   ]
+  },
+  {
+   "id": "TST-022",
+   "name": "Dialog focus trap/restore",
+   "level": "L2",
+   "validates": [
+    "INT-009",
+    "CMP-039"
+   ],
+   "exercisedBy": [
+    "IMP-012"
+   ]
+  },
+  {
+   "id": "TST-023",
+   "name": "Form validation + property commit",
+   "level": "L2/L3",
+   "validates": [
+    "INT-010",
+    "INT-011",
+    "F-10",
+    "F-11",
+    "CMP-028"
+   ],
+   "exercisedBy": [
+    "IMP-008",
+    "IMP-018"
+   ]
+  },
+  {
+   "id": "TST-024",
+   "name": "Async lifecycle (timeout, cancel, stale warning)",
+   "level": "L3",
+   "validates": [
+    "INT-012",
+    "INT-015",
+    "F-13"
+   ],
+   "exercisedBy": [
+    "IMP-008",
+    "IMP-019"
+   ]
+  },
+  {
+   "id": "TST-025",
+   "name": "Decision lifecycle (propose/approve/reject/stale)",
+   "level": "L3",
+   "validates": [
+    "INT-016",
+    "INT-017",
+    "INT-018",
+    "F-13",
+    "DEC-006"
+   ],
+   "exercisedBy": [
+    "IMP-020"
+   ]
+  },
+  {
+   "id": "TST-026",
+   "name": "Panel resize/collapse + focus mode",
+   "level": "L3",
+   "validates": [
+    "INT-019",
+    "INT-020",
+    "DEC-011"
+   ],
+   "exercisedBy": [
+    "IMP-010"
+   ]
+  },
+  {
+   "id": "TST-027",
+   "name": "Visual matrix 4 viewports + reduced motion",
+   "level": "L4",
+   "validates": [
+    "DEC-001",
+    "DEC-014",
+    "SCR-001",
+    "SCR-008"
+   ],
+   "exercisedBy": [
+    "IMP-010",
+    "IMP-024"
+   ]
+  },
+  {
+   "id": "TST-028",
+   "name": "Subscription narrowing + persistence regression",
+   "level": "L3/L5",
+   "validates": [
+    "F-01",
+    "F-17"
+   ],
+   "exercisedBy": [
+    "IMP-011",
+    "IMP-024"
+   ]
+  }
+ ],
+ "taskTrace": {
+  "IMP-001": {
+   "decisions": [
+    "DEC-001",
+    "DEC-002",
+    "DEC-003",
+    "DEC-004",
+    "DEC-013",
+    "DEC-014",
+    "DEC-018"
+   ],
+   "components": [],
+   "screens": [],
+   "tokens": [],
+   "interactions": []
+  },
+  "IMP-002": {
+   "decisions": [
+    "DEC-002",
+    "DEC-003",
+    "DEC-004",
+    "DEC-014",
+    "DEC-015",
+    "DEC-016",
+    "DEC-017"
+   ],
+   "components": [],
+   "screens": [],
+   "tokens": [
+    "TOK-001",
+    "TOK-021",
+    "TOK-030",
+    "TOK-039",
+    "TOK-040",
+    "TOK-057",
+    "TOK-060",
+    "TOK-066"
+   ],
+   "interactions": []
+  },
+  "IMP-003": {
+   "decisions": [
+    "DEC-002"
+   ],
+   "components": [],
+   "screens": [],
+   "tokens": [
+    "TOK-001",
+    "TOK-021"
+   ],
+   "interactions": []
+  },
+  "IMP-004": {
+   "decisions": [
+    "DEC-011"
+   ],
+   "components": [
+    "CMP-001",
+    "CMP-008",
+    "CMP-009",
+    "CMP-010",
+    "CMP-013"
+   ],
+   "screens": [
+    "SCR-005"
+   ],
+   "tokens": [
+    "TOK-043",
+    "TOK-050"
+   ],
+   "interactions": [
+    "INT-019"
+   ]
+  },
+  "IMP-005": {
+   "decisions": [
+    "DEC-004",
+    "DEC-005"
+   ],
+   "components": [
+    "CMP-002",
+    "CMP-003",
+    "CMP-004",
+    "CMP-005",
+    "CMP-006"
+   ],
+   "screens": [
+    "SCR-005"
+   ],
+   "tokens": [
+    "TOK-054",
+    "TOK-055"
+   ],
+   "interactions": [
+    "INT-001",
+    "INT-013",
+    "INT-014"
+   ]
+  },
+  "IMP-006": {
+   "decisions": [
+    "DEC-011"
+   ],
+   "components": [
+    "CMP-001"
+   ],
+   "screens": [
+    "SCR-004",
+    "SCR-005",
+    "SCR-006"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-001",
+    "INT-002",
+    "INT-004"
+   ]
+  },
+  "IMP-007": {
+   "decisions": [
+    "DEC-005"
+   ],
+   "components": [
+    "CMP-008",
+    "CMP-014",
+    "CMP-015",
+    "CMP-016"
+   ],
+   "screens": [
+    "SCR-004"
+   ],
+   "tokens": [
+    "TOK-012"
+   ],
+   "interactions": [
+    "INT-002",
+    "INT-003"
+   ]
+  },
+  "IMP-008": {
+   "decisions": [
+    "DEC-005"
+   ],
+   "components": [
+    "CMP-010",
+    "CMP-012",
+    "CMP-027",
+    "CMP-028"
+   ],
+   "screens": [
+    "SCR-005"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-010",
+    "INT-015"
+   ]
+  },
+  "IMP-009": {
+   "decisions": [
+    "DEC-007"
+   ],
+   "components": [
+    "CMP-007"
+   ],
+   "screens": [
+    "SCR-005"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-012"
+   ]
+  },
+  "IMP-010": {
+   "decisions": [
+    "DEC-004",
+    "DEC-011"
+   ],
+   "components": [
+    "CMP-008",
+    "CMP-010"
+   ],
+   "screens": [
+    "SCR-001",
+    "SCR-005"
+   ],
+   "tokens": [
+    "TOK-054",
+    "TOK-055"
+   ],
+   "interactions": [
+    "INT-019",
+    "INT-020"
+   ]
+  },
+  "IMP-011": {
+   "decisions": [],
+   "components": [
+    "CMP-001"
+   ],
+   "screens": [],
+   "tokens": [],
+   "interactions": []
+  },
+  "IMP-012": {
+   "decisions": [
+    "DEC-004",
+    "DEC-014",
+    "DEC-016"
+   ],
+   "components": [
+    "CMP-012",
+    "CMP-018",
+    "CMP-029",
+    "CMP-030",
+    "CMP-031",
+    "CMP-032",
+    "CMP-033",
+    "CMP-036",
+    "CMP-037",
+    "CMP-039"
+   ],
+   "screens": [],
+   "tokens": [
+    "TOK-060",
+    "TOK-063"
+   ],
+   "interactions": [
+    "INT-007",
+    "INT-009"
+   ]
+  },
+  "IMP-013": {
+   "decisions": [
+    "DEC-003"
+   ],
+   "components": [
+    "CMP-034"
+   ],
+   "screens": [
+    "SCR-001"
+   ],
+   "tokens": [
+    "TOK-038"
+   ],
+   "interactions": []
+  },
+  "IMP-014": {
+   "decisions": [
+    "DEC-009"
+   ],
+   "components": [
+    "CMP-034",
+    "CMP-046"
+   ],
+   "screens": [
+    "SCR-002"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-009"
+   ]
+  },
+  "IMP-015": {
+   "decisions": [],
+   "components": [
+    "CMP-030",
+    "CMP-033"
+   ],
+   "screens": [
+    "SCR-003"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-010"
+   ]
+  },
+  "IMP-016": {
+   "decisions": [
+    "DEC-006"
+   ],
+   "components": [
+    "CMP-026",
+    "CMP-033"
+   ],
+   "screens": [
+    "SCR-004"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-006",
+    "INT-010"
+   ]
+  },
+  "IMP-017": {
+   "decisions": [
+    "DEC-005",
+    "DEC-015"
+   ],
+   "components": [
+    "CMP-020",
+    "CMP-021",
+    "CMP-022",
+    "CMP-023",
+    "CMP-024"
+   ],
+   "screens": [
+    "SCR-005"
+   ],
+   "tokens": [
+    "TOK-013",
+    "TOK-042"
+   ],
+   "interactions": [
+    "INT-004",
+    "INT-008"
+   ]
+  },
+  "IMP-018": {
+   "decisions": [
+    "DEC-006"
+   ],
+   "components": [
+    "CMP-028",
+    "CMP-029"
+   ],
+   "screens": [
+    "SCR-005"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-010",
+    "INT-011"
+   ]
+  },
+  "IMP-019": {
+   "decisions": [
+    "DEC-012"
+   ],
+   "components": [
+    "CMP-027",
+    "CMP-019"
+   ],
+   "screens": [
+    "SCR-005"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-012",
+    "INT-015"
+   ]
+  },
+  "IMP-020": {
+   "decisions": [
+    "DEC-006"
+   ],
+   "components": [
+    "CMP-040",
+    "CMP-041",
+    "CMP-042",
+    "CMP-043"
+   ],
+   "screens": [
+    "SCR-006"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-016",
+    "INT-017",
+    "INT-018"
+   ]
+  },
+  "IMP-021": {
+   "decisions": [
+    "DEC-005"
+   ],
+   "components": [
+    "CMP-016"
+   ],
+   "screens": [
+    "SCR-007"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-007"
+   ]
+  },
+  "IMP-022": {
+   "decisions": [
+    "DEC-008",
+    "DEC-010"
+   ],
+   "components": [
+    "CMP-013",
+    "CMP-030",
+    "CMP-046"
+   ],
+   "screens": [
+    "SCR-008"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-010"
+   ]
+  },
+  "IMP-023": {
+   "decisions": [],
+   "components": [
+    "CMP-044"
+   ],
+   "screens": [
+    "SCR-005"
+   ],
+   "tokens": [],
+   "interactions": [
+    "INT-008"
+   ]
+  },
+  "IMP-024": {
+   "decisions": [],
+   "components": [],
+   "screens": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003",
+    "SCR-004",
+    "SCR-005",
+    "SCR-006",
+    "SCR-007",
+    "SCR-008"
+   ],
+   "tokens": [],
+   "interactions": []
+  }
+ },
+ "doc": "TRACEABILITY-MATRIX.md"
+}

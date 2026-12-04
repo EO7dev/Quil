@@ -1,0 +1,316 @@
+{
+ "schema": "quil-design-system/dependency-graph/v1",
+ "generated": "2026-12-03",
+ "stages": [
+  {
+   "id": "S1",
+   "name": "Visual Constitution",
+   "doc": "01-VISUAL-CONSTITUTION-PLAN.md",
+   "dependsOn": []
+  },
+  {
+   "id": "S2",
+   "name": "Component System",
+   "doc": "02-COMPONENT-SYSTEM-PLAN.md",
+   "dependsOn": [
+    "S1"
+   ]
+  },
+  {
+   "id": "S3",
+   "name": "Workspace Shell",
+   "doc": "03-WORKSPACE-SHELL-PLAN.md",
+   "dependsOn": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "S4",
+   "name": "Screen Specifications",
+   "doc": "04-SCREEN-SPECIFICATIONS-PLAN.md",
+   "dependsOn": [
+    "S1",
+    "S2",
+    "S3"
+   ]
+  },
+  {
+   "id": "S5",
+   "name": "Interaction and Motion",
+   "doc": "05-INTERACTION-AND-MOTION-PLAN.md",
+   "dependsOn": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+   ]
+  },
+  {
+   "id": "S6",
+   "name": "Implementation Handoff",
+   "doc": "06-IMPLEMENTATION-HANDOFF.md",
+   "dependsOn": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "IMP-001",
+   "dependsOn": [],
+   "risk": "blocker",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-002",
+   "dependsOn": [
+    "IMP-001"
+   ],
+   "risk": "high",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-003",
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-004",
+   "dependsOn": [
+    "IMP-002",
+    "IMP-003"
+   ],
+   "risk": "normal",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-005",
+   "dependsOn": [
+    "IMP-004"
+   ],
+   "risk": "normal",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-006",
+   "dependsOn": [
+    "IMP-004"
+   ],
+   "risk": "high",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-007",
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "normal",
+   "parallelGroup": 7
+  },
+  {
+   "id": "IMP-008",
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "normal",
+   "parallelGroup": 7
+  },
+  {
+   "id": "IMP-009",
+   "dependsOn": [
+    "IMP-004",
+    "IMP-006"
+   ],
+   "risk": "medium",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-010",
+   "dependsOn": [
+    "IMP-004"
+   ],
+   "risk": "normal",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-011",
+   "dependsOn": [],
+   "risk": "high",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-012",
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-013",
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "parallelGroup": 13
+  },
+  {
+   "id": "IMP-014",
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "parallelGroup": 13
+  },
+  {
+   "id": "IMP-015",
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "parallelGroup": 13
+  },
+  {
+   "id": "IMP-016",
+   "dependsOn": [
+    "IMP-006",
+    "IMP-007"
+   ],
+   "risk": "medium",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-017",
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "medium",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-018",
+   "dependsOn": [
+    "IMP-006",
+    "IMP-008"
+   ],
+   "risk": "normal",
+   "parallelGroup": 18
+  },
+  {
+   "id": "IMP-019",
+   "dependsOn": [
+    "IMP-006",
+    "IMP-008"
+   ],
+   "risk": "normal",
+   "parallelGroup": 18
+  },
+  {
+   "id": "IMP-020",
+   "dependsOn": [
+    "IMP-019"
+   ],
+   "risk": "high",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-021",
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "normal",
+   "parallelGroup": 21
+  },
+  {
+   "id": "IMP-022",
+   "dependsOn": [
+    "IMP-002"
+   ],
+   "risk": "normal",
+   "parallelGroup": 21
+  },
+  {
+   "id": "IMP-023",
+   "dependsOn": [
+    "IMP-006"
+   ],
+   "risk": "normal",
+   "parallelGroup": null
+  },
+  {
+   "id": "IMP-024",
+   "dependsOn": [
+    "IMP-013",
+    "IMP-014",
+    "IMP-015",
+    "IMP-016",
+    "IMP-017",
+    "IMP-018",
+    "IMP-019",
+    "IMP-020",
+    "IMP-021",
+    "IMP-022",
+    "IMP-023"
+   ],
+   "risk": "normal",
+   "parallelGroup": null
+  }
+ ],
+ "agentOwnership": {
+  "shell-engineer": [
+   "IMP-002",
+   "IMP-003",
+   "IMP-004",
+   "IMP-005",
+   "IMP-006",
+   "IMP-009",
+   "IMP-010",
+   "IMP-011",
+   "IMP-012",
+   "IMP-023"
+  ],
+  "discovery-engineer": [
+   "IMP-013",
+   "IMP-014",
+   "IMP-015",
+   "IMP-022"
+  ],
+  "blueprint-engineer": [
+   "IMP-016"
+  ],
+  "canvas-engineer": [
+   "IMP-007",
+   "IMP-008",
+   "IMP-017",
+   "IMP-018"
+  ],
+  "ai-engineer": [
+   "IMP-019"
+  ],
+  "governance-engineer": [
+   "IMP-020",
+   "IMP-021"
+  ],
+  "qa-engineer": [
+   "IMP-024"
+  ],
+  "architecture-guardian": [
+   "read-only audits at each phase gate"
+  ],
+  "design-director": [
+   "read-only screenshot reviews at each phase gate"
+  ],
+  "performance-engineer": [
+   "bench support for IMP-006/011/017/024"
+  ]
+ },
+ "maxActiveImplementationAgents": 3
+}

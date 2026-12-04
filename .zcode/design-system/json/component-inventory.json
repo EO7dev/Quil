@@ -1,0 +1,675 @@
+{
+ "schema": "quil-design-system/component-inventory/v1",
+ "generated": "2026-12-03",
+ "contractNote": "Full contracts (props/variants/keyboard/responsive/a11y/preserve) for CMP-001/002/014/022/026/027/028/040/042/043 are carried by 02-COMPONENT-SYSTEM-PLAN.md sections plus the referenced source-verified responsibilities in .zcode/workspace/COMPONENT_MAPPING.md; this JSON is the canonical machine index.",
+ "components": [
+  {
+   "id": "CMP-001",
+   "name": "WorkspaceShell",
+   "category": "A-workspace-shell",
+   "disposition": "reuse-recomposed",
+   "sourceFile": "src/app/workspace/Shell.tsx",
+   "purpose": "Root composition; hosts the single workspace controller, store lifecycle gating, read-only banner, keyboard shortcuts",
+   "states": [
+    "loading",
+    "ready",
+    "not-found",
+    "error",
+    "read-only"
+   ]
+  },
+  {
+   "id": "CMP-002",
+   "name": "AppHeader",
+   "category": "A-workspace-shell",
+   "disposition": "reuse-recomposed",
+   "sourceFile": "src/app/workspace/TopBar.tsx",
+   "purpose": "Project menu + mode switch + save state + undo/redo + Preview (inert); 52px, not fixed over content",
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "active",
+    "selected",
+    "disabled"
+   ]
+  },
+  {
+   "id": "CMP-003",
+   "name": "ModeSwitch",
+   "category": "A-workspace-shell",
+   "disposition": "create-from-primitive",
+   "sourceFile": null,
+   "purpose": "Blueprint | Design | Review segmented control wired to controller mode",
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "active",
+    "selected"
+   ]
+  },
+  {
+   "id": "CMP-004",
+   "name": "ProjectMenu",
+   "category": "A-workspace-shell",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Dropdown: Projects, rename (only if command exists \u2014 none today), Settings; no export",
+   "states": [
+    "open",
+    "closed",
+    "focus"
+   ]
+  },
+  {
+   "id": "CMP-005",
+   "name": "SaveStateChip",
+   "category": "A-workspace-shell",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/app/workspace/TopBar.tsx",
+   "purpose": "saved|saving|unsaved|error from repository via store.onSaveStatus; text+icon semantics",
+   "states": [
+    "saved",
+    "saving",
+    "unsaved",
+    "error"
+   ]
+  },
+  {
+   "id": "CMP-006",
+   "name": "UndoRedoControls",
+   "category": "A-workspace-shell",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/app/workspace/TopBar.tsx",
+   "purpose": "undo/redo dispatch; disabled at EMPTY_HISTORY/EMPTY_REDO; 32px hit areas",
+   "states": [
+    "default",
+    "disabled",
+    "focus"
+   ]
+  },
+  {
+   "id": "CMP-007",
+   "name": "ActivityStrip",
+   "category": "A-workspace-shell",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "48px AI status strip; honest derivation (7-row priority table); DEC-007 contents",
+   "states": [
+    "failed",
+    "waiting-review",
+    "waiting-spec",
+    "running-variants",
+    "running-generating",
+    "completed",
+    "idle"
+   ]
+  },
+  {
+   "id": "CMP-008",
+   "name": "LeftPanel",
+   "category": "A-workspace-shell",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Pages/Layers/Rules navigation container; resizable 240-360px",
+   "states": [
+    "default",
+    "collapsed",
+    "overlay"
+   ]
+  },
+  {
+   "id": "CMP-009",
+   "name": "CentreModeRegion",
+   "category": "A-workspace-shell",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Renders active centre mode; minmax(0,1fr); no fixed width",
+   "states": [
+    "blueprint",
+    "design",
+    "review"
+   ]
+  },
+  {
+   "id": "CMP-010",
+   "name": "RightDock",
+   "category": "A-workspace-shell",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Build|Inspect contextual dock; 280-400px; overlay below 1100px",
+   "states": [
+    "build",
+    "inspect",
+    "collapsed",
+    "overlay"
+   ]
+  },
+  {
+   "id": "CMP-011",
+   "name": "PanelResizeHandle",
+   "category": "A-workspace-shell",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Keyboard-operable resize handles",
+   "states": [
+    "default",
+    "focus",
+    "dragging"
+   ]
+  },
+  {
+   "id": "CMP-012",
+   "name": "DockTabs",
+   "category": "A-workspace-shell",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/ui/primitives/Tabs.tsx",
+   "purpose": "Build/Inspect and left-section tabs; no no-op handlers",
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "active",
+    "empty"
+   ]
+  },
+  {
+   "id": "CMP-013",
+   "name": "ReadOnlyBanner",
+   "category": "A-workspace-shell",
+   "disposition": "reuse",
+   "sourceFile": "src/app/workspace/Shell.tsx",
+   "purpose": "Non-leader tab banner; blocks mutations, not navigation",
+   "states": [
+    "visible",
+    "hidden"
+   ]
+  },
+  {
+   "id": "CMP-014",
+   "name": "PagesList",
+   "category": "B-navigation",
+   "disposition": "reuse-recomposed",
+   "sourceFile": "src/app/workspace/ScreenTabs.tsx",
+   "purpose": "Searchable page list; real add/rename/delete/start-page commands; coverage text semantics; active row selected fill + accent edge",
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "selected",
+    "empty",
+    "error"
+   ]
+  },
+  {
+   "id": "CMP-015",
+   "name": "LayersTree",
+   "category": "B-navigation",
+   "disposition": "reuse-reparented",
+   "sourceFile": "src/app/workspace/LayersPanel.tsx",
+   "purpose": "Depth-flattened outline; select; move_element reorder with keyboard alternatives",
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "selected",
+    "empty",
+    "expanded",
+    "collapsed"
+   ]
+  },
+  {
+   "id": "CMP-016",
+   "name": "RulesTable",
+   "category": "B-navigation",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Searchable property/value/scope/source/impact table over decisions data; precedence detail; contradiction fixes",
+   "states": [
+    "empty",
+    "list",
+    "filtered",
+    "detail",
+    "conflict",
+    "preview",
+    "loading",
+    "error"
+   ]
+  },
+  {
+   "id": "CMP-017",
+   "name": "ProjectSwitcher",
+   "category": "B-navigation",
+   "disposition": "merge",
+   "sourceFile": null,
+   "purpose": "Merged into CMP-004 ProjectMenu",
+   "states": []
+  },
+  {
+   "id": "CMP-018",
+   "name": "ExpandCollapse",
+   "category": "B-navigation",
+   "disposition": "create-from-primitive",
+   "sourceFile": "src/ui/primitives/Collapsible.tsx",
+   "purpose": "Accessible disclosure (first use of installed Radix Collapsible)",
+   "states": [
+    "expanded",
+    "collapsed"
+   ]
+  },
+  {
+   "id": "CMP-019",
+   "name": "Breadcrumb",
+   "category": "B-navigation",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Build target breadcrumb page/section/element from controller selectedId with nearest-generatable fallback",
+   "states": [
+    "default",
+    "focus"
+   ]
+  },
+  {
+   "id": "CMP-020",
+   "name": "CanvasTopBar",
+   "category": "C-design-tools",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/app/workspace/ZoomRow.tsx",
+   "purpose": "Page name, viewport label, zoom -/+/Fit/100% (25-200 step 25), preview",
+   "states": [
+    "default",
+    "disabled",
+    "focus"
+   ]
+  },
+  {
+   "id": "CMP-021",
+   "name": "FloatingToolbar",
+   "category": "C-design-tools",
+   "disposition": "reuse-wired-or-trimmed",
+   "sourceFile": "src/app/workspace/ToolStrip.tsx",
+   "purpose": "Select/Hand/Insert floating toolbar; wire real behaviour or omit per DEC-005; drop frame",
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "active",
+    "selected",
+    "disabled"
+   ]
+  },
+  {
+   "id": "CMP-022",
+   "name": "Artboard",
+   "category": "C-design-tools",
+   "disposition": "reuse",
+   "sourceFile": "src/app/workspace/CanvasCard.tsx",
+   "purpose": "Renderer: resolveElement projection; selection outlines; memoized; keyboard operability added; no fake onGenerate",
+   "states": [
+    "empty-page",
+    "populated",
+    "selected",
+    "editing",
+    "preview"
+   ]
+  },
+  {
+   "id": "CMP-023",
+   "name": "SelectionLayer",
+   "category": "C-design-tools",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Overlay selection outline + handles sharing coordinate transform; never re-renders content",
+   "states": [
+    "none",
+    "single",
+    "preview"
+   ]
+  },
+  {
+   "id": "CMP-024",
+   "name": "ZoomControls",
+   "category": "C-design-tools",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/app/workspace/ZoomRow.tsx",
+   "purpose": "Zoom buttons + aria-live display; quiet-variant violation resolved",
+   "states": [
+    "default",
+    "disabled",
+    "focus"
+   ]
+  },
+  {
+   "id": "CMP-025",
+   "name": "MeasurementIndicator",
+   "category": "C-design-tools",
+   "disposition": "deferred",
+   "sourceFile": null,
+   "purpose": "DEF-015: no coordinate data model; do not fake a ruler",
+   "states": []
+  },
+  {
+   "id": "CMP-026",
+   "name": "BlueprintMode",
+   "category": "D-information-editing",
+   "disposition": "reuse-recomposed",
+   "sourceFile": "src/app/intake-flow/SpecPanel.tsx",
+   "purpose": "Central 720px spec document; section rows; draft/approved status; per-page approval; stale surfacing",
+   "states": [
+    "empty",
+    "draft",
+    "editing",
+    "approved",
+    "invalid",
+    "error",
+    "stale"
+   ]
+  },
+  {
+   "id": "CMP-027",
+   "name": "BuildPanel",
+   "category": "D-information-editing",
+   "disposition": "reuse-recomposed",
+   "sourceFile": "src/app/workspace/GeneratePanel.tsx",
+   "purpose": "Target breadcrumb, stage list from real capabilities, constraints collapsed, composer 3-6 lines, variants 1-3, running/cancel/error/empty",
+   "states": [
+    "default",
+    "running",
+    "cancelled",
+    "error",
+    "empty",
+    "stale-warning",
+    "disabled"
+   ]
+  },
+  {
+   "id": "CMP-028",
+   "name": "InspectPanel",
+   "category": "D-information-editing",
+   "disposition": "reuse-recomposed",
+   "sourceFile": "src/app/workspace/Inspector.tsx",
+   "purpose": "Content/Layout/Appearance/Rules groups; provenance under value; change-rule vs override; Zod-validated set_property",
+   "states": [
+    "default",
+    "focus",
+    "invalid",
+    "readonly",
+    "no-selection"
+   ]
+  },
+  {
+   "id": "CMP-029",
+   "name": "PropertyRow",
+   "category": "D-information-editing",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/app/workspace/Inspector.tsx",
+   "purpose": "Label-left/control-right 32px row; inline role=alert validation",
+   "states": [
+    "default",
+    "focus",
+    "invalid",
+    "disabled"
+   ]
+  },
+  {
+   "id": "CMP-030",
+   "name": "TextInput",
+   "category": "D-information-editing",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/ui/primitives/Input.tsx",
+   "purpose": "Fixes undefined --type-base; commit-on-blur/Enter at app level",
+   "states": [
+    "default",
+    "focus",
+    "invalid",
+    "disabled",
+    "readonly"
+   ]
+  },
+  {
+   "id": "CMP-031",
+   "name": "SelectMenu",
+   "category": "D-information-editing",
+   "disposition": "create-from-primitive",
+   "sourceFile": "src/ui/primitives/Select.tsx",
+   "purpose": "Enum properties; keyboard accessible (Radix)",
+   "states": [
+    "default",
+    "open",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "id": "CMP-032",
+   "name": "ToggleControl",
+   "category": "D-information-editing",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/ui/primitives/Switch.tsx",
+   "purpose": "Hardcoded px replaced with tokens (style V9)",
+   "states": [
+    "on",
+    "off",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "id": "CMP-033",
+   "name": "StatusBadge",
+   "category": "D-information-editing",
+   "disposition": "create-from-primitive",
+   "sourceFile": "src/ui/primitives/Chip.tsx",
+   "purpose": "Draft/Approved/STALE/spec-changed/needs-approval; text+colour, never colour-only",
+   "states": [
+    "draft",
+    "approved",
+    "stale",
+    "spec-changed",
+    "needs-approval",
+    "pending",
+    "generating"
+   ]
+  },
+  {
+   "id": "CMP-034",
+   "name": "EmptyState",
+   "category": "D-information-editing",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Title + one-line explanation + one action max",
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "CMP-035",
+   "name": "LoadingState",
+   "category": "D-information-editing",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Determinate where real signals exist; honest indeterminate otherwise; no fake percentages",
+   "states": [
+    "determinate",
+    "indeterminate"
+   ]
+  },
+  {
+   "id": "CMP-036",
+   "name": "Tooltip",
+   "category": "E-feedback-overlays",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/ui/primitives/Tooltip.tsx",
+   "purpose": "Keyboard activation + aria-describedby; tokenize 150ms delay",
+   "states": [
+    "hidden",
+    "visible",
+    "focus"
+   ]
+  },
+  {
+   "id": "CMP-037",
+   "name": "Popover",
+   "category": "E-feedback-overlays",
+   "disposition": "reuse-modified",
+   "sourceFile": "src/ui/primitives/Popover.tsx",
+   "purpose": "Add Esc-close + click-away (missing today); Radix migration option",
+   "states": [
+    "closed",
+    "open",
+    "focus"
+   ]
+  },
+  {
+   "id": "CMP-038",
+   "name": "ContextMenu",
+   "category": "E-feedback-overlays",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Layers/section-row menus; keyboard accessible",
+   "states": [
+    "closed",
+    "open"
+   ]
+  },
+  {
+   "id": "CMP-039",
+   "name": "Dialog",
+   "category": "E-feedback-overlays",
+   "disposition": "create-from-primitive",
+   "sourceFile": null,
+   "purpose": "Radix Dialog first use; focus trap/restore; 8px radius",
+   "states": [
+    "closed",
+    "open"
+   ]
+  },
+  {
+   "id": "CMP-040",
+   "name": "ScopeSheet",
+   "category": "E-feedback-overlays",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Approval scope: element/page/project from actual scope schema; affected nodes, inheritance, overrides, deterministic diff",
+   "states": [
+    "closed",
+    "open",
+    "confirming",
+    "stale-locked"
+   ]
+  },
+  {
+   "id": "CMP-041",
+   "name": "ImpactDiff",
+   "category": "E-feedback-overlays",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Deterministic impact diff from resolver/dependency index \u2014 never AI estimate",
+   "states": [
+    "empty",
+    "diff",
+    "error"
+   ]
+  },
+  {
+   "id": "CMP-042",
+   "name": "CandidateTray",
+   "category": "E-feedback-overlays",
+   "disposition": "reuse",
+   "sourceFile": "src/app/workspace/DecisionDock.tsx",
+   "purpose": "Preview/Approve/Reject/Regenerate/Rebase; STALE badge; approve-only-when-active; presentational",
+   "states": [
+    "default",
+    "active",
+    "stale",
+    "approved",
+    "rejected"
+   ]
+  },
+  {
+   "id": "CMP-043",
+   "name": "ReviewMode",
+   "category": "E-feedback-overlays",
+   "disposition": "reuse+create",
+   "sourceFile": "src/app/workspace/DecisionList.tsx",
+   "purpose": "Centre comparison with baseline; shared zoom/viewport; rationale + constraint result; preview-only selection",
+   "states": [
+    "no-candidates",
+    "comparison",
+    "scope",
+    "stale",
+    "approved",
+    "rejected"
+   ]
+  },
+  {
+   "id": "CMP-044",
+   "name": "CommandPalette",
+   "category": "E-feedback-overlays",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Cmd/Ctrl+K over real dispatchable commands only (cmdk installed)",
+   "states": [
+    "closed",
+    "open",
+    "no-results"
+   ]
+  },
+  {
+   "id": "CMP-045",
+   "name": "Notification",
+   "category": "E-feedback-overlays",
+   "disposition": "deferred",
+   "sourceFile": null,
+   "purpose": "DEF-014: no toast model exists",
+   "states": []
+  },
+  {
+   "id": "CMP-046",
+   "name": "ConfirmationDialog",
+   "category": "E-feedback-overlays",
+   "disposition": "create",
+   "sourceFile": null,
+   "purpose": "Confirmed deletes and safeguards; Radix Dialog",
+   "states": [
+    "closed",
+    "open",
+    "confirming"
+   ]
+  }
+ ],
+ "iconMap": {
+  "Pages": "Files",
+  "Layers": "Layers",
+  "Rules": "Scale",
+  "Build": "Sparkles",
+  "Inspect": "ScanSearch",
+  "Blueprint": "FileText",
+  "Design": "PenTool",
+  "Review": "GitCompare",
+  "undo": "Undo2",
+  "redo": "Redo2",
+  "add": "Plus",
+  "delete": "Trash2",
+  "expand": "ChevronDown",
+  "collapse": "ChevronRight",
+  "select": "MousePointer2",
+  "hand": "Hand",
+  "insert": "PlusCircle",
+  "zoom-in": "ZoomIn",
+  "zoom-out": "ZoomOut",
+  "fit": "Maximize2",
+  "preview": "Eye"
+ },
+ "iconLibrary": "lucide-react@^1.81.0 (installed)",
+ "retiredFiles": [
+  "src/app/workspace/SitemapBoard.tsx",
+  "src/app/workspace/QuestionCard.tsx",
+  "src/app/workspace/ScopePicker.tsx",
+  "src/app/workspace/Lock.tsx"
+ ],
+ "deferredFiles": [
+  "src/app/workspace/BlueprintEditor.tsx (stays with SpecFlow)"
+ ]
+}
