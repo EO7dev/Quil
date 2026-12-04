@@ -1,6 +1,6 @@
 # Plan Validation Report
 
-**Part of:** `.zcode/design-system/` planning deliverable · **Date:** 2026-12-03
+**Part of:** `.zcode/design-system/` planning deliverable · **Date:** 2026-12-03 · **Reconciled:** 2026-12-04 (Deep Obsidian authority reconciliation — see `AUTHORITY-RECONCILIATION-REPORT.md`)
 Records what was inspected, integrity checks run, missing information, contradictions found, validation results, and remaining blockers for the six-stage planning output.
 
 ---
@@ -23,7 +23,9 @@ Extracted via read-only subagent (full-text): `.zcode/plans/style-layout-report.
 
 ## 3. Contrast validation results (summary)
 
-Palette as proposed (01 §5.1). Text pairs (all pass ≥4.5:1 body / ≥3:1 UI): text on shell 15.27, panel 13.75, elevated 12.77, canvas 16.04; secondary on shell 8.46 / panel 7.62 / hover 6.13; muted on panel 4.89 (min); accent on shell 8.12 / panel 7.31; focus ring ≥8.69; accent-on-accent 8.56; danger 9.48 (on danger-bg 7.43); warning 11.03 (on warning-bg 7.12); success 10.02 (on success-bg 7.21); selected-row pairs 11.35/6.29. Surface steps: shell↔canvas 1.13, panel↔shell 1.11, elevated↔panel 1.13, hover↔panel 1.19, selected↔panel 1.18, border↔panel 1.34, separator↔shell 1.19 — hierarchy is carried by these steps plus hairline structure (dark-surface luminance steps are inherently ~1.1; consistent with professional dark design tools). **The final palette still requires DEC-002 user sign-off.**
+> **SUPERSEDED (2026-12-04):** the numbers in this section validate the Dark Technical Studio palette proposal (01 §5.1 as of 2026-12-03). DEC-002 was approved in the IMP-001 authority reconciliation with the **Deep Obsidian** palette (01 §5.1, TOK-001–021), whose fresh WCAG 2.2 AA validation — 31 text/background pairs, all pass — is recorded in `.zcode/design-system/AUTHORITY-RECONCILIATION-VALIDATION.md` (script `scripts/derive_deep_obsidian_tokens.py`). The historical result below is retained for traceability only; it is not the binding palette.
+
+Palette as proposed (01 §5.1). Text pairs (all pass ≥4.5:1 body / ≥3:1 UI): text on shell 15.27, panel 13.75, elevated 12.77, canvas 16.04; secondary on shell 8.46 / panel 7.62 / hover 6.13; muted on panel 4.89 (min); accent on shell 8.12 / panel 7.31; focus ring ≥8.69; accent-on-accent 8.56; danger 9.48 (on danger-bg 7.43); warning 11.03 (on warning-bg 7.12); success 10.02 (on success-bg 7.21); selected-row pairs 11.35/6.29. Surface steps: shell↔canvas 1.13, panel↔shell 1.11, elevated↔panel 1.13, hover↔panel 1.19, selected↔panel 1.18, border↔panel 1.34, separator↔shell 1.19 — hierarchy is carried by these steps plus hairline structure (dark-surface luminance steps are inherently ~1.1; consistent with professional dark design tools). **Historical note:** at the time of writing, the final palette still required DEC-002 user sign-off; that sign-off was given on 2026-12-04 for the Deep Obsidian palette (see the supersession note above).
 
 ## 4. Missing information (honest gaps)
 
@@ -38,7 +40,7 @@ Palette as proposed (01 §5.1). Text pairs (all pass ≥4.5:1 body / ≥3:1 UI):
 
 ## 5. Contradictions found (all registered, none silently resolved)
 
-All appear in `DECISION-AND-RISK-REGISTER.md` §7 (CNF-001…CNF-010). The material ones: the Paper/Ink-vs-Dark authority conflict (CNF-001, resolved by DEC-001 with queued authority amendments); typography conflict (CNF-002); hit-area conflict (CNF-003); motion-duration conflict (CNF-004); radii (CNF-005); spacing scale (CNF-006); the read-only-banner report drift (CNF-007); workflow-path typos (CNF-008); ScopePicker disposition (CNF-010). One minor conflict is recorded only here: the stage-4 subagent's base.css description vs direct file read (direct read wins; documented in §2.2 above).
+All appear in `DECISION-AND-RISK-REGISTER.md` §7 (CNF-001…CNF-010). The material ones: the Paper/Ink-vs-Dark authority conflict (CNF-001, resolved by DEC-001 with queued authority amendments — since EXECUTED in the 2026-12-04 reconciliation, `AUTHORITY-RECONCILIATION-REPORT.md`); typography conflict (CNF-002); hit-area conflict (CNF-003); motion-duration conflict (CNF-004); radii (CNF-005); spacing scale (CNF-006); the read-only-banner report drift (CNF-007); workflow-path typos (CNF-008); ScopePicker disposition (CNF-010). One minor conflict is recorded only here: the stage-4 subagent's base.css description vs direct file read (direct read wins; documented in §2.2 above).
 
 ## 6. Baseline test status (not re-run in this task)
 
@@ -46,9 +48,10 @@ No source files were modified by this planning task, so the last recorded baseli
 
 ## 7. Remaining blockers
 
-1. **DEC-002/003/004/014/018 user sign-off** (IMP-001) — blocks all token and style work.
-2. **Authority-document amendments** must be executed as part of IMP-001 before implementation agents may treat Dark Technical Studio as authoritative.
-3. **DEC-005/006/007/008/009/010/011/012** (carried open decisions) gate specific surfaces (tooltips/controls policy, Review defer UI, strip contents, stale-tab behaviour, delete UX, BYOK storage, preference persistence, generation scope) — each is listed with the tasks it gates.
+1. **DEC-002/003/004/014/018 user sign-off** (IMP-001) — RESOLVED 2026-12-04: approved by the user in the IMP-001 authority reconciliation (see `AUTHORITY-RECONCILIATION-REPORT.md`); no longer blocks.
+2. **Authority-document amendments** — EXECUTED in the IMP-001 reconciliation (2026-12-04); Deep Obsidian is authoritative (the earlier Dark Technical Studio basis is superseded).
+3. **DEC-005/006/007/008/009/010/011/012** (carried open decisions that gated specific surfaces — tooltips/controls policy, Review defer UI, strip contents, stale-tab behaviour, delete UX, BYOK storage, preference persistence, generation scope) — RESOLVED 2026-12-04: all `APPROVED` in the same reconciliation; their gating now reduces to the implementation tasks themselves.
+4. **Remaining blocker:** the IMP-002 token sheet must exist in the migration branch before any UI implementation; implementation remains `NOT_STARTED`.
 
 ## 8. No-source-modification confirmation
 
@@ -56,7 +59,7 @@ No source files were modified by this planning task, so the last recorded baseli
 
 ## 9. Validation-verdict
 
-Planning output is internally consistent, traceable, source-grounded where verification was required, and honest about gaps. Status per stage: planning `APPROVED`; all implementation tasks `NOT_STARTED`; execution gated on IMP-001.
+Planning output is internally consistent, traceable, source-grounded where verification was required, and honest about gaps. Status per stage: planning `APPROVED`; all implementation tasks `NOT_STARTED`; the decision gate IMP-001 is closed (2026-12-04); execution additionally requires the IMP-002 token sheet.
 
 ## 10. Independent self-review audit (planning-mandate §12, answered explicitly)
 
@@ -72,7 +75,7 @@ Planning output is internally consistent, traceable, source-grounded where verif
 | 8 | Are functional behaviors that must survive the redesign identified? | **Yes** | 03 §6 F-01…F-18 checklist with tests (T-matrix §4) |
 | 9 | Can every implementation task be tested independently? | **Yes** | 06 §3 per-task tests/acceptance/rollback; independent commits + revert discipline (06 §7) |
 | 10 | Can a future agent trace a visual defect back to its token, component, screen, or decision? | **Yes** | traceability JSON + matrix; defect-class protocol 06 §6; debug procedures per stage |
-| 11 | Are unresolved decisions explicitly marked? | **Yes** | register §3 (13 `NEEDS_REVIEW`), §4 assumptions, §5 deferred; per-stage NEEDS_REVIEW lists |
+| 11 | Are unresolved decisions explicitly marked? | **Yes** | register §3 (13 `NEEDS_REVIEW` at planning time — superseded 2026-12-04: table-A decisions `APPROVED` in the IMP-001 reconciliation), §4 assumptions, §5 deferred; per-stage NEEDS_REVIEW lists (likewise superseded) |
 | 12 | Are the generated documents internally consistent? | **Yes** | JSON cross-validation 0 errors; matrix generated from same data; surface names/numbers checked (validation §2.5) |
 | 13 | Are all JSON files valid? | **Yes** | parse-back validation + reference checks (validation §2.4) |
 | 14 | Does the plan respect AGENTS.md? | **Yes** | 06 §4 safeguards transcribe its invariants; planning task itself changed no source |

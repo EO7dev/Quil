@@ -14,7 +14,7 @@
   {
    "id": "IMP-001",
    "title": "Decision gate and authority amendments",
-   "objective": "Obtain user sign-off on DEC-002/003/004/014/018 and amend the five authority documents per DECISION-AND-RISK-REGISTER section 2 so Dark Technical Studio is the single source of truth.",
+   "objective": "User sign-off obtained (IMP-001 mandate, 2026-12-04): DEC-001/002/003/004/005/006/007/008/009/010/011/012/014/018 are APPROVED and the authority-document amendments proposed in DECISION-AND-RISK-REGISTER section 2 are executed, making Deep Obsidian the single source of truth (report: .zcode/design-system/AUTHORITY-RECONCILIATION-REPORT.md).",
    "sourceFiles": [
     ".zcode/design-system/DECISION-AND-RISK-REGISTER.md",
     "design_plan (2).md",
@@ -25,14 +25,14 @@
    ],
    "changes": "Document amendments only; no code.",
    "constraints": [
-    "Originals untouched until approval",
+    "Originals untouched during amendment drafting; user approval obtained 2026-12-04",
     "amendments executed exactly as registered"
    ],
    "tests": [
     "TST-001"
    ],
    "acceptance": [
-    "all five decisions APPROVED; authority docs amended"
+    "all mandate decisions APPROVED (basis: User approval, IMP-001 mandate, 2026-12-04); authority docs amended"
    ],
    "failureModes": [
     "partial amendments leave two competing visual truths"
@@ -61,12 +61,12 @@
    },
    "dependsOn": [],
    "risk": "blocker",
-   "status": "NOT_STARTED"
+   "status": "COMPLETED"
   },
   {
    "id": "IMP-002",
-   "title": "Token sheet migration (Dark Technical Studio)",
-   "objective": "Re-issue src/ui/tokens.css and src/ui/base.css to the validated Dark Technical Studio token set; fix the four undefined-token usages; remove the mechanical press; remove the light media block.",
+   "title": "Token sheet migration (Deep Obsidian)",
+   "objective": "Re-issue src/ui/tokens.css and src/ui/base.css to the validated Deep Obsidian token set; fix the four undefined-token usages; remove the mechanical press; remove the light media block.",
    "sourceFiles": [
     "src/ui/tokens.css",
     "src/ui/base.css",

@@ -1,6 +1,6 @@
 # Stage 3 — Workspace Shell Plan
 
-**Stage:** 3 of 6 · **Status:** `APPROVED` (as a plan) · **Depends on:** Stages 1–2 · **Feeds:** Stages 4, 6
+**Stage:** 3 of 6 · **Status:** `APPROVED` (as a plan; reconciled to Deep Obsidian, IMP-001, 2026-12-04) · **Depends on:** Stages 1–2 · **Feeds:** Stages 4, 6
 **Architecture authority:** `WORKSPACE_SPEC.md` §2 (canonical), `design_plan (2).md` §4, `WORKSPACE_STATE_CONTRACT.md`. This stage adds implementation-level layout, state-integration, and preservation detail; it introduces **no new architecture**.
 
 ---
@@ -37,7 +37,7 @@ Architectural distinction (binding): **left = project navigation; centre = activ
 - Regions meet at **separators, not gutters**: 1px `--separator` lines, no gap columns. The current Shell's 20px gaps and double offsets (`paddingTop: 48`) are removed.
 - Every region: `min-height: 0` / `min-width: 0`; independent scrolling (`overflow: auto`) inside panels; the centre canvas region scrolls independently of both docks.
 - No arbitrary absolute positioning for structural layout; absolute positioning is reserved for the canvas overlay layer and the floating toolbar (which float relative to the canvas container, not the viewport).
-- Widths use the resizable-panels mechanism (`react-resizable-panels`, installed) with min/max per the table; user preferences persist **separately from project state** (mechanism: DEC-011, `NEEDS_REVIEW`).
+- Widths use the resizable-panels mechanism (`react-resizable-panels`, installed) with min/max per the table; user preferences persist **separately from project state** (DEC-011, `APPROVED` — user approval, IMP-001 mandate, 2026-12-04: browser `localStorage` under the namespaced key `quil.layout`, kept separate from project data; API keys and secrets are never stored there; existing state architecture preserved).
 
 ### 3.2 Canvas breathing and stacking
 
@@ -93,7 +93,7 @@ Every item was verified in source or the reconciliation; each gets a test in Sta
 |---|---|---|---|
 | F-01 | Store init/dispose per project (`key={projectId}`) | `Shell.tsx`, `Workspace.tsx` | Exact lifecycle preserved; two-project isolation tests keep passing |
 | F-02 | Recovery screens for `not-found`/`error` | Shell | No demo fallback on failed load (binding) |
-| F-03 | Read-only banner for non-leader tabs | Shell | Retained; stale-tab refresh behaviour = DEC-008 |
+| F-03 | Read-only banner for non-leader tabs | Shell | Retained; stale-tab behaviour per DEC-008 (`APPROVED`, 2026-12-04): stale-state banner + manual refresh — detect stale project revision, show a clear warning, let the user refresh deliberately; never silently overwrite unsaved changes, never auto-reload in a way that could destroy unsaved work, no silent merging of conflicting changes |
 | F-04 | Keyboard shortcuts v/V, h/H, `/`, z/Shift+Z, ignored in editable fields | Shell.tsx:25–55 | Preserved; extended set (Space pan, Escape cancel, Delete) is additive |
 | F-05 | Selection via canvas click → Inspector swap | CanvasCard/Shell | Coordinate-consistent selection (overlay + transform share coordinates) |
 | F-06 | Zoom 25–200 step 25, Fit, aria-live display | CanvasCol/ZoomRow | Semantics preserved; ownership moves to controller |
@@ -106,7 +106,7 @@ Every item was verified in source or the reconciliation; each gets a test in Sta
 | F-13 | Variant lifecycle: record → preview (no mutation) → approve scoped / reject / rebase / regenerate; stale discipline | GeneratePanel/DecisionDock | Preserved exactly in BuildPanel/CandidateTray/ReviewMode |
 | F-14 | Spec editing: `edit_page_spec` ≤20 ops, baseSpecVersion STALE_SPEC guard; approve → skeleton instantiate | SpecPanel/SpecFlow | Preserved in BlueprintMode |
 | F-15 | Intake journey persists project before navigating | IntakeFlow | Preserved in Discovery screen |
-| F-16 | BYOK provider config + status | Settings, AIRail footer | Preserved; storage conflict = DEC-010 |
+| F-16 | BYOK provider config + status | Settings, AIRail footer | Preserved; storage per DEC-010 (`APPROVED`, 2026-12-04): session-only — memory only, never plaintext in `localStorage`, cleared at session end, re-entry required each session (follows the repository's existing security requirements) |
 | F-17 | Persisted op-log, checksummed snapshot, bounded retries, flush-on-dispose | persistence | Untouched; UI never on interaction path |
 | F-18 | 23 ApplyResult error codes surfaced visibly | apply.ts consumers | Every re-composed surface handles errors visibly (no silent catch) |
 

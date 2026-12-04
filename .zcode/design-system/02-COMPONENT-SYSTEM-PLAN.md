@@ -1,6 +1,6 @@
 # Stage 2 — Component System Plan
 
-**Stage:** 2 of 6 · **Status:** `APPROVED` (as a plan) · **Depends on:** Stage 1 (tokens) · **Feeds:** Stages 3, 4, 6
+**Stage:** 2 of 6 · **Status:** `APPROVED` (as a plan; reconciled to Deep Obsidian, IMP-001, 2026-12-04) · **Depends on:** Stage 1 (tokens) · **Feeds:** Stages 3, 4, 6
 **Evidence base:** `.zcode/workspace/COMPONENT_MAPPING.md` (source-verified), `.zcode/plans/behaviour-state-report.md`, raw-surface surface IDs (WSL/WSP/INT/PAG/PRM), and direct inspection of `src/app/workspace/`, `src/app/intake-flow/`, `src/ui/primitives/`, `package.json`.
 
 ---
@@ -15,6 +15,11 @@ Produce an implementation-ready component architecture: every major workspace el
 - Out of scope: implementation itself; visual values (Stage 1); layout geometry (Stage 3); interaction timing (Stage 5).
 - **Anti-goal:** no component-per-pixel. A contract exists where there is reuse, state complexity, or an architectural boundary — not for every visual detail. Dense inline styling of one-off decoration stays inside its parent's contract.
 
+### 2.1 Approved technology foundations (user approval, IMP-001 mandate, 2026-12-04)
+
+- **FND-ICON (`APPROVED` foundation):** icons come from **Lucide React exclusively** — outline icon styling standardized, consistent stroke weights and sizing; verify icon names against the installed `lucide-react` version before use (§11). No second icon library.
+- **FND-COMP (`APPROVED` foundation):** **shadcn/ui** is the component foundation, customized to Quil's Deep Obsidian design system — never the default shadcn appearance. No one-off component implementations; preserve the existing project architecture and working behavior; do not replace functional components merely for stylistic uniformity. The Radix-based primitives already in `src/ui/primitives/` align with this foundation and are customized to Deep Obsidian rather than swapped out.
+
 ## 3. Category A — Workspace shell
 
 | ID | Component | Source | Disposition | Purpose / notes |
@@ -25,7 +30,7 @@ Produce an implementation-ready component architecture: every major workspace el
 | CMP-004 | `ProjectMenu` | new (Radix DropdownMenu installed) | Create | Projects link, rename (only if command exists — it does not: no `rename_project`), Settings. No export action. |
 | CMP-005 | `SaveStateChip` | extract from `TopBar.tsx` | Reuse, modified | `saved\|saving\|unsaved\|error` from repository via `store.onSaveStatus`; text+icon semantics (colour-only dot WSL-07 fixed). |
 | CMP-006 | `UndoRedoControls` | extract from `TopBar.tsx` | Reuse, modified | Dispatch `undo`/`redo`; disable at EMPTY_HISTORY/EMPTY_REDO; 32px hit areas (style V7 fix). |
-| CMP-007 | `ActivityStrip` | new | Create | 48px AI-status strip; honest derivation from real signals only (WORKSPACE_STATE_CONTRACT §5.2 priority table). Contents beyond AI status = DEC-007 (`NEEDS_REVIEW`); must not shrink the canvas. |
+| CMP-007 | `ActivityStrip` | new | Create | 48px AI-status strip; honest derivation from real signals only (WORKSPACE_STATE_CONTRACT §5.2 priority table). Contents per DEC-007 (`APPROVED`, 2026-12-04): a **contextual** strip — AI generation/processing status, relevant save/approval feedback, context-specific warnings and errors; never a permanent event log or general-purpose notification feed; must not shrink the canvas. |
 | CMP-008 | `LeftPanel` | new container | Create | Pages / Layers / Rules sections; resizable 240–360px (react-resizable-panels). |
 | CMP-009 | `CentreModeRegion` | new container | Create | Renders active mode (Blueprint \| Design \| Review); `minmax(0,1fr)`; no fixed width. |
 | CMP-010 | `RightDock` | new container (replaces `DesignRail.tsx` container) | Create | Build \| Inspect contextual dock, 280–400px; one dock overlay <1100px. |
@@ -49,7 +54,7 @@ Produce an implementation-ready component architecture: every major workspace el
 | ID | Component | Source | Disposition | Notes |
 |---|---|---|---|---|
 | CMP-020 | `CanvasTopBar` | re-compose `ZoomRow.tsx` (13 ln) | Reuse, modified | Page name, viewport label, zoom −/+/Fit/100% (25–200 step 25 preserved), preview. |
-| CMP-021 | `FloatingToolbar` | `src/app/workspace/ToolStrip.tsx` (128 ln) | Reuse, wired or trimmed | Select/Hand/Insert (+Text only if functional); only `insert` dispatches today (`add_element`); wire real tool behaviour or omit — per DEC-005 hide-vs-disable. Drop `frame`. |
+| CMP-021 | `FloatingToolbar` | `src/app/workspace/ToolStrip.tsx` (128 ln) | Reuse, wired or trimmed | Select/Hand/Insert (+Text only if functional); only `insert` dispatches today (`add_element`); wire real tool behaviour or omit — per DEC-005 (`APPROVED`, 2026-12-04): unavailable controls are **hidden**, with an EmptyState explanation where context is needed; no fake, decorative, or misleading controls. Drop `frame`. |
 | CMP-022 | `Artboard` | `src/app/workspace/CanvasCard.tsx` (374 ln) | Reuse | The renderer: projection purity `resolveElement` → render; selection outlines; memoized resolution. Add keyboard operability (a11y A9); remove `maxWidth:1200` hardcode; never supply fake `onGenerate`. |
 | CMP-023 | `SelectionLayer` | new (extracted overlay) | Create | Selection outline + resize handles on an overlay layer sharing the coordinate transform (AGENTS perf contract: handles never re-render content). Handles only on supported axes (none today — decorative resize handles are forbidden). |
 | CMP-024 | `ZoomControls` | `ZoomRow.tsx` internals | Reuse, modified | Quiet-variant violation (I6) resolved under new Button variants; aria-live zoom display preserved. |
@@ -125,7 +130,7 @@ Legend: ● = defined; state communicates via fill/border + text/icon/aria (neve
 
 ## 11. Icon system
 
-- **Library:** `lucide-react@^1.81.0` (installed — verified in `package.json`). Standardize on Lucide; no emoji icons (Lock's 🔒/🔓 — WSL-09 — is a recorded violation to replace); no mixed Unicode glyph icons.
+- **Library (FND-ICON, `APPROVED` foundation, 2026-12-04):** `lucide-react@^1.81.0` (installed — verified in `package.json`) **exclusively** — no second icon library. Outline icon styling standardized; consistent stroke weights and sizing; verify icon names against the installed package version before use. No emoji icons (Lock's 🔒/🔓 — WSL-09 — is a recorded violation to replace); no mixed Unicode glyph icons.
 - **Dimensions:** `--icon-size` 16px standard, 14px dense rows; stroke width 1.75 (2 for active/selected states only). Standard hit areas per TOK-054/055.
 - **Naming:** icon import names are Lucide canonical (`Layers`, `Eye`, `ChevronRight`); semantic mapping table lives in `json/component-inventory.json` (`iconMap`); a component may not alias an icon with a misleading name (e.g. a "save" glyph on the Preview button).
 - **Availability verification:** implementers must verify each icon export exists in the installed version (`node -e "console.log(Object.keys(require('lucide-react')).includes('X')"` or IDE lookup) before use; the forbidden fallback is inventing an SVG.

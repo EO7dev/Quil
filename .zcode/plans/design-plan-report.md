@@ -16,23 +16,11 @@ Golden path: describe product → answer useful discovery questions → review b
 
 ## 2. Design system
 
-### Paper / Ink palette
+### Deep Obsidian palette (supersedes the former Paper / Ink table)
 
-| Role | Value |
-|---|---|
-| Shell | `#F7F7F5` |
-| Panel | `#FFFFFF` |
-| Canvas | `#E9EBEE` |
-| Primary text | `#20242B` |
-| Secondary text | `#5E6673` |
-| Border | `#DDE0E5` |
-| Hover | `#F0F2F5` |
-| Accent | `#2457D6` |
-| Accent soft | `#EAF0FF` |
-| Danger | `#B42318` |
-| Success | `#18734A` |
+The visual direction is **Deep Obsidian** (DEC-001 revised, approved 2026-12-04, IMP-001): dark-only at launch. Palette anchors: Shell `#090B0F`, Surface `#141820`, Elevated `#202733`, Accent `#8BA7FF`. The complete, contrast-validated token table (TOK-001 … TOK-021) is **not duplicated here** — its single source of truth is §5.1 of `.zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md`. The Paper/Ink light-first table that previously stood in this section is superseded (history: Paper/Ink → Dark Technical Studio (2026-12-03 planning direction — SUPERSEDED) → Deep Obsidian).
 
-Use Inter with system fallback; IBM Plex Mono only for IDs, dimensions, and code. Typography, spacing, geometry, iconography and motion follow `.zcode/plans/design-constitution-report.md` and the exact values in `design_plan (2).md` §§3–6. Implement semantic CSS variables as the single source of truth; generated page styles must not inherit Quil chrome.
+Use Inter for interface text; IBM Plex Mono only for IDs, dimensions, and code (DEC-003). Typography, spacing, geometry, iconography and motion follow `.zcode/plans/design-constitution-report.md` and the exact values in `design_plan (2).md` §§3–6. Implement semantic CSS variables as the single source of truth; generated page styles must not inherit Quil chrome.
 
 ## 3. Workspace architecture
 
@@ -90,7 +78,7 @@ Preserve the working tree; record baseline typecheck, lint, tests, benchmark and
 
 ### Phase 2 — Tokens, primitives, shell and controller
 
-- Implement Paper/Ink tokens, type and spacing scales.
+- Implement Deep Obsidian tokens, type and spacing scales (DEC-001/002/003; token table per `.zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md` §5.1; resolve the four undefined tokens: `--space-0-5`, `--accent-ink`, `--type-base`, `--space-8`; replace the mechanical pressed-state in `base.css`; retire Button quiet/ghost variants).
 - Map installed Radix primitives to the visual system; do not add dependencies without approval.
 - Build responsive shell and single controller.
 - Reuse the current editor renderer, gestures, zoom, selection and undo/redo.

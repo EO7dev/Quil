@@ -1,6 +1,6 @@
 # Quil Workspace — Implementation Sequence for the Frontend Agent
 
-**Date:** 2026-12-03 · **Authority:** `.zcode/plans/design-plan-report.md` §7 (implementation phases and ownership), `.zcode/plans/design-constitution-report.md` §10 (implementation priority); conforming detail in `.zcode/workspace/WORKSPACE_SPEC.json` / `.md` and `WORKSPACE_STATE_CONTRACT.md`.
+**Date:** 2026-12-03 · **Reconciled 2026-12-04 (IMP-001):** the Phase 0 decisions are resolved by user approval (statuses recorded in the table below); the visual direction is Deep Obsidian, dark-only launch. · **Authority:** `.zcode/plans/design-plan-report.md` §7 (implementation phases and ownership), `.zcode/plans/design-constitution-report.md` §10 (implementation priority); conforming detail in `.zcode/workspace/WORKSPACE_SPEC.json` / `.md` and `WORKSPACE_STATE_CONTRACT.md`.
 **Purpose:** the ordered plan for implementing the authoritative workspace UI. It separates what already exists (reuse as-is), what exists but must adapt, what is genuinely new UI, what application capabilities are missing (domain/core work, not UI), and the dependency order between them.
 
 **Hard rule (design-plan-report §4 / constitution principle 5):** implement only against real commands and real state. A planned capability is either built end-to-end (model + command + apply + tests + UI) or labelled "planned"/"unavailable" in the UI — never simulated. No visible action may be a no-op.
@@ -11,16 +11,16 @@
 
 Preserve the working tree; record baseline typecheck, lint, tests, benchmark and screenshot availability. Record all pre-existing failures. (The behaviour-state JSON companion repair recorded in the pipeline is done; JSON-only orchestration is unblocked.)
 
-### Decisions required before UI work (recorded implementation decisions, not new architecture)
+### Phase 0 decisions — RESOLVED by user approval (IMP-001 mandate, 2026-12-04)
 
-| # | Decision | Why it matters |
+| # | Decision | Resolution (binding) |
 | --- | --- | --- |
-| 0.1 | **Light-first launch confirmation** — Paper/Ink light is mandated (constitution §3); the shipped `tokens.css` is dark. Confirm light-first launch and dark-mode phase before any token file is rewritten. | Every surface is styled from tokens; no surface should be built twice. |
-| 0.2 | **Decision-model extension scope** — implemented states are candidates `proposed/approved/rejected/stale` and decisions `approved/superseded/orphaned`; target adds rationale field, defer status, first-class modified. Extend now (schema migration + new commands) or ship Review/Rules against the implemented lifecycle first. | Determines whether Review shows defer actions in v1. |
-| 0.3 | **Inert controls policy** — hide controls with no backing capability (ToolStrip frame/text/hand, Preview, ScreenTabs "+" if left unimplemented) vs render disabled. | Capability honesty; affects every toolbar. |
-| 0.4 | **Activity strip contents** — 48px strip beyond AI status is not specified in the reports. | Implementation decision; must not become a new permanent panel that shrinks the canvas. |
-| 0.5 | **Stale-tab refresh** — non-leader tab holds stale state after another tab writes (broadcast sets status `unsaved` only): auto-reload vs banner + manual prompt. | Read-only contract obligation. |
-| 0.6 | **Project deletion UX** — `projectRepository.delete()` exists but no UI uses it; delete only if supported. | Projects screen requirement. |
+| 0.1 | ~~**Light-first launch confirmation**~~ — **SUPERSEDED/EXECUTED.** The former question presumed the (now superseded) Paper/Ink light-first direction. **Launch is dark-first Deep Obsidian** (DEC-013, DEC-018 approved; DEC-001 revised): the shipped dark `tokens.css` is the baseline to be replaced by the approved Deep Obsidian sheet in Stage 1 (IMP-002); its `prefers-color-scheme: light` block is removed; no light-mode switcher ships. | Theme direction settled; no confirmation pending. |
+| 0.2 | **Decision-model extension scope** — **DECIDED (DEC-006 approved).** Ship Review and Rules against the **existing decision lifecycle** (`proposed/approved/rejected/stale` + `approved/superseded/orphaned`). **No v4→v5 schema migration before implementation**; rationale field, defer status, first-class modified, candidate-to-decision functionality are deferred (missing-capability 5.1 stays registered as deferred). Do not simulate unsupported domain behaviour in the UI. | Review shows no defer actions in v1. |
+| 0.3 | **Inert controls policy** — **DECIDED (DEC-005 approved).** Unavailable controls are **hidden**, with an EmptyState explanation where context is needed. No fake, decorative, or misleading controls (ToolStrip frame/text/hand, Preview, ScreenTabs "+" if left unimplemented); the workspace must not read as a wall of disabled future features. | Capability honesty presentation settled. |
+| 0.4 | **Activity strip contents** — **DECIDED (DEC-007 approved).** The 48px strip is a **contextual** strip: AI generation/processing status, relevant save/approval feedback, context-specific warnings and errors. It must NOT become a permanent event log or general-purpose notification feed, and must not shrink the canvas. | Implementation guidance settled. |
+| 0.5 | **Stale-tab refresh** — **DECIDED (DEC-008 approved).** Stale-state banner + manual refresh: detect stale project revision, show a clear warning, let the user refresh deliberately. Never silently overwrite unsaved changes; never auto-reload in a way that could destroy unsaved work; no silent merging of conflicting changes. | Read-only contract obligation settled. |
+| 0.6 | **Project deletion UX** — **DECIDED (DEC-009 approved).** Deletion lives in the **project-row menu** with an explicit confirmation dialog that names the project and states whether deletion is permanent. No duplicate delete action in project settings. | Projects screen requirement settled. |
 
 ## Phase 1 — Correctness and domain integration (authoritative Phase 1)
 
@@ -33,7 +33,7 @@ Preserve the working tree; record baseline typecheck, lint, tests, benchmark and
 
 ## Phase 2 — Tokens, primitives, shell and controller (authoritative Phase 2)
 
-1. Implement Paper/Ink tokens, type and spacing scales (constitution §3 values; resolve the four undefined tokens: `--space-0-5`, `--accent-ink`, `--type-base`, `--space-8`; replace the mechanical pressed-state in `base.css`; retire Button quiet/ghost variants).
+1. Implement Deep Obsidian tokens, type and spacing scales (DEC-001/002/003/004 approved; token table per `.zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md` §5.1 — the shipped dark tokens.css is the baseline replaced in Stage 1, IMP-002; resolve the four undefined tokens: `--space-0-5`, `--accent-ink`, `--type-base`, `--space-8`; replace the mechanical pressed-state in `base.css`; retire Button quiet/ghost variants).
 2. Map installed Radix primitives to the visual system; do not add dependencies without approval.
 3. Build the responsive shell and **single workspace controller** (`activePageId, selectedId, mode, dock visibility, zoom, tool, candidate preview, request state`): header (project menu, mode switch, save state, undo/redo, Preview), 48px activity strip, left nav (Pages/Layers/Rules), central mode region (Blueprint | Design | Review), right contextual dock (Build | Inspect). Layout numbers per WORKSPACE_SPEC §2 (52/48/272/788/332; separators; 40px breathing; `minmax(0,1fr)`; `min-height:0`; `100dvh`; collapse inspector at 1280; one dock overlay below 1100; sheets below 768; focus mode hides docks + strip, Escape restores; preferences persisted separately from project state).
 4. Reuse the current editor renderer, gestures, zoom, selection and undo/redo — never fork a second editor.
@@ -67,7 +67,7 @@ Registered as future work in priority order; none may be presented as existing:
 
 | # | Capability | What's missing | Where it lands |
 | --- | --- | --- | --- |
-| 5.1 | Decision-model extension | rationale field; defer status; first-class modified; candidate→decision link; authorship (user-authored vs AI-derived) | new decision statuses + `defer_decision`; fields on DesignDecision/CandidateRecord; schema migration v4→v5. Gates Review defer UI (Phase 0.2) |
+| 5.1 | Decision-model extension | rationale field; defer status; first-class modified; candidate→decision link; authorship (user-authored vs AI-derived) | new decision statuses + `defer_decision`; fields on DesignDecision/CandidateRecord; schema migration v4→v5. **Deferred per DEC-006 (approved): ship Review/Rules against the existing lifecycle; no migration before implementation.** |
 | 5.2 | Page management | duplicate page, reorder pages | `duplicate_page`, `reorder_pages` commands → Blueprint page list |
 | 5.3 | Layer management | rename layer, visibility, lock | element `name`/`hidden`/`locked` fields + commands → Layers |
 | 5.4 | Generation stage engine | global stage machine, queue, pause/resume, cancellation of queued work, persisted run records | stage state model + orchestrator; feeds activity strip/Build from real engine state (replaces the honest derivation, not vice versa) |
@@ -93,11 +93,11 @@ Phase 0 (baseline + decisions 0.1–0.6) ──► Phase 1 (correctness/domain) 
         ──► Phase 3 (Landing/Projects/Discovery/Blueprint) ──► Phase 4 (Build/Inspect/Review/Rules)
         ──► Phase 5 (hardening)
 
-Missing capabilities: 5.1 gates Review defer UI; 5.4 gates any richer stage display; 5.5/5.6/5.7 gate the Build
+Missing capabilities: 5.1 is deferred by decision (DEC-006 approved); 5.4 gates any richer stage display; 5.5/5.6/5.7 gate the Build
 stage list and any page-generation claim; everything else is independent of the phase order above.
 ```
 
-- Phase 2 requires Phase 0.1 (theme confirmation) before token files are rewritten.
+- Phase 2 token work follows the executed 0.1 resolution (dark-first Deep Obsidian, DEC-013 + DEC-018 approved); no theme confirmation remains pending.
 - Phase 3 Blueprint depends on the spec engine (exists) + Phase 2 shell/controller.
 - Phase 4 Review depends on Phase 4 Build (candidates must exist to review) and on the resolver (exists).
 - The activity strip ships in Phase 2 with honest derivation; a future stage engine (5.4) replaces the derivation with engine state, not the other way round.

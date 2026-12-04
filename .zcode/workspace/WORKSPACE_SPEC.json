@@ -3,6 +3,8 @@
   "title": "Quil Workspace Specification — corrected to conform to the seven-agent compiled design",
   "status": "canonical-conforming",
   "date": "2026-12-03",
+  "reconciledAt": "2026-12-04",
+  "reconciliationNote": "IMP-001 authority reconciliation (2026-12-04): the visual direction is Deep Obsidian, dark-only launch (DEC-001 revised, DEC-013, DEC-018 approved); the original Paper/Ink light-first direction is superseded. Documentation reconciliation complete; implementation NOT_STARTED.",
   "correctionNote": "Version 2 corrects the v1 consolidation (merged as PR #1): the seven-agent compiled design is the sole authority. Every layout, region, mode, and naming requirement below is derived from design-plan-report.md §3–§5, design-constitution-report.md §4–§5, and design_plan (2).md §4–§5. Verified implementation facts (state model, commands, decision lifecycle) are retained unchanged.",
   "authority": {
     "rule": "The seven-agent compiled reports are the sole authoritative source for Quil's UI architecture and design implementation. This document conforms to them and adds no new architectural requirements. Where it records an implementation detail, it is evidence from the stage reports or actual source — never an invention.",
@@ -81,7 +83,7 @@
         "At 1280px collapse the inspector by default.",
         "Below 1100px show one dock at a time as an overlay.",
         "Below 768px use sheets for editing; support browsing, blueprint, and review without claiming precision desktop editing.",
-        "Left 240–360px, right 280–400px; persist preferences separately from project state.",
+        "Left 240–360px, right 280–400px; layout preferences (panel widths, collapsed states, workspace layout) persist in browser localStorage under the namespaced key 'quil.layout', kept separate from project data; never store API keys or secrets there (DEC-011).",
         "Do not invent fixed canvas widths or shrink the canvas to accommodate additional permanent panels."
       ]
     },
@@ -212,7 +214,7 @@
       "export": { "exists": false, "notes": "No export capability; no export action until supported (header and menus omit it)." },
       "keyboardShortcuts": { "exists": "partial", "files": ["src/app/workspace/Shell.tsx"], "notes": "Existing: v/V select, h/H hand, / insert text element, z undo, shift+z redo; ignored in editable fields. Target additions: Cmd/Ctrl+K palette, Space temporary pan, Escape cancel, Delete with safeguards." },
       "notifications": { "exists": "minimal", "notes": "No Toast component despite --toast-bg token; status announcements planned per a11y constitution." },
-      "integrations": { "exists": false, "notes": "BYOK AI-provider key storage (src/app/byok.ts) is the only external integration." }
+      "integrations": { "exists": false, "notes": "BYOK AI-provider key storage is the only external integration; keys are session-only per DEC-010 (memory only, never plaintext in localStorage, cleared at session end)." }
     }
   },
   "decisionFlow": {
@@ -275,14 +277,16 @@
     "subscriptionRule": "Narrowest slice subscriptions; 12 components currently read full ProjectState (behaviour-state §22) — narrowing is a priority per the constitution's invariant, not an optional improvement."
   },
   "visualDirection": {
-    "source": "design-constitution-report.md §3; design_plan (2).md §3",
-    "direction": "Paper / Ink — quiet, light-first professional editor: warm neutral chrome, near-black ink, restrained cobalt accent. Dark mode is deferred until light mode is complete.",
-    "palette": { "shell": "#F7F7F5", "panel": "#FFFFFF", "canvas": "#E9EBEE", "text": "#20242B", "secondary": "#5E6673", "border": "#DDE0E5", "hover": "#F0F2F5", "accent": "#2457D6", "accentSoft": "#EAF0FF", "danger": "#B42318", "success": "#18734A" },
-    "typography": "Inter with system fallback; IBM Plex Mono only for IDs, dimensions, code. App text 13/20; secondary 12/18; headings 14/20 medium; page title 24/32 semibold; landing headline 52/56 desktop, 36/42 mobile; tabular numerals for dimensions.",
-    "spacingGeometry": "Spacing 4/8/12/16/20/24/32/48; panel padding 16; rows 32–36; inputs 36; primary buttons 36–40; toolbar hit areas 32–36, touch 44. Radii 6 controls, 8 dialogs, 4 artboard. Borders 1px. Shadows only for floating menus/dialogs and artboard.",
-    "icons": "Lucide only, 1.75–2 stroke. No gradients, glass, neon, ornamental cards, emoji icons, giant headings, gratuitous shadows, mixed Unicode glyph iconography, or fake-browser-frame screenshots.",
-    "tokenRules": "Semantic CSS variables as single source of truth; accent reserved for decisions/selection/focus — never decoration; no second accent; generated page styles must not inherit Quil chrome. Undefined tokens found in source (--space-0-5, --accent-ink, --type-base, --space-8) must be removed or defined only where the canonical design needs them; no speculative aliases.",
-    "migrationNote": "The implemented src/ui/tokens.css is a dark near-black palette (style-layout-report §11); the light theme block at tokens.css:122-144 is a recorded violation. The Paper/Ink migration is Phase 2 of the authoritative implementation phases — the theme direction itself is not ambiguous under the authoritative design."
+    "source": "design_plan (2).md §3 as reconciled 2026-12-04; IMP-001 amendment pack §B/§C; design-constitution-report.md §3",
+    "direction": "Deep Obsidian — dark-first professional workspace: near-black shell, restrained slate surfaces, one quiet periwinkle accent; the light artboard (--canvas-paper) is the one light surface. Launch is dark-only (DEC-001 revised, DEC-013, DEC-018 approved); a light reserve structure is documented but not implemented, and no light-mode switcher is exposed until light mode exists. History (marked superseded): this section originally specified Paper / Ink light-first ('dark mode deferred'); Dark Technical Studio (2026-12-03 planning direction — SUPERSEDED) followed; Deep Obsidian is final and binding.",
+    "paletteAnchors": { "shell": "#090B0F", "surface": "#141820", "elevated": "#202733", "accent": "#8BA7FF" },
+    "tokenTableSource": ".zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md §5.1 (TOK-001 … TOK-021, contrast-validated WCAG 2.2 AA; single source of truth, not duplicated here)",
+    "typography": "Inter for interface text, headings, labels, controls; IBM Plex Mono only for IDs, dimensions, code, and technical labels (DEC-003). App text 13/20; secondary 12/18; headings 14/20 medium; page title 24/32 semibold; landing headline 52/56 desktop, 36/42 mobile; tabular numerals for dimensions.",
+    "spacingGeometry": "4px-based compact rhythm: spacing 4/8/12/16/20/24/32/48; panel padding 16; standard input/control height 32; primary action buttons and panel headers 36; compact toolbar icons 28×28; standard icon buttons 32×32; desktop minimum hit area 28×28; touch targets 44×44 (44px survives only as the touch-target rule). Radii 6 controls, 8 dialogs, 4 artboard. Borders 1px. Shadows only for floating menus/dialogs and artboard.",
+    "motion": "Dock transitions 160ms ease-out; popovers 120ms; selection feedback 100ms; dialog 200ms (DEC-014); prefers-reduced-motion respected.",
+    "icons": "Lucide only (FND-ICON), consistent stroke weights and sizing; components on shadcn/ui customized to Deep Obsidian (FND-COMP), never the default shadcn appearance. No gradients, glass, neon, ornamental cards, emoji icons, giant headings, gratuitous shadows, mixed Unicode glyph iconography, or fake-browser-frame screenshots.",
+    "tokenRules": "Semantic CSS variables as single source of truth (DEC-018); root theme attribute data-theme=\"quil-dark\"; accent reserved for decisions/selection/focus — never decoration; no second accent; generated page styles must not inherit Quil chrome. Undefined tokens found in source (--space-0-5, --accent-ink, --type-base, --space-8) must be removed or defined only where the canonical design needs them; no speculative aliases.",
+    "migrationNote": "The shipped dark src/ui/tokens.css is the baseline, not a direction violation: the approved Deep Obsidian token sheet replaces it in Stage 1 (IMP-002), including removal of the prefers-color-scheme: light block (launch is dark-only). The theme direction is not ambiguous: Deep Obsidian was approved by the user on 2026-12-04."
   },
   "accessibility": {
     "source": "design-plan-report.md §6; design-constitution-report.md §5",
