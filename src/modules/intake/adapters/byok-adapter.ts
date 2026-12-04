@@ -2,7 +2,7 @@
 // only, redacted in logs, never sent to analytics or stored in plaintext.
 // Wraps RequestLayer for deadline, retry, circuit breaker, and size caps.
 
-import type { AIProvider, FollowUpQuestion, PageSuggestion, GeneratedPageSpec, PlanIntakeTurnInput } from '../provider'
+import { AIProvider, FollowUpQuestion, PageSuggestion, GeneratedPageSpec, PlanIntakeTurnInput } from '../provider'
 import {
   followUpQuestionsResponseSchema,
   suggestPagesResponseSchema,

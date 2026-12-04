@@ -16,7 +16,7 @@ export function ScopePicker({ store, elementId, property }: { store: any; elemen
 
   return (
     <div style={{ padding: 'var(--space-4)' }}>
-      <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-sans)', marginBottom: 'var(--space-2)' }}>
+      <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', fontFamily: 'var(--font-grotesk)', marginBottom: 'var(--space-2)' }}>
         Apply <b style={{ color: 'var(--text)' }}>{property}</b> to:
       </div>
       <ToggleGroup

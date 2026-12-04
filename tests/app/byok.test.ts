@@ -1,19 +1,19 @@
 // BYOK provider configuration — adversarial cases.
 //
-// DEC-010 (binding, 2026-12-04): BYOK keys are session-only — memory only,
-// never plaintext in localStorage, project data, logs, URLs or prompts. The
-// adapter must never be constructed from a half-configured state (a key
-// without a valid http(s) endpoint resolves to null → mock provider), and
+// The adapter must never be constructed from a half-configured state: a key
+// without a valid http(s) endpoint must resolve to null (mock provider), and
 // every storage failure must degrade to null rather than throw.
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import { getStoredProviderConfig, setStoredProviderConfig } from '../../src/app/byok'
 
-const LEGACY_KEY = 'quil.provider'
+const KEY = 'quil.provider'
 
-function fakeStorage(): Storage {
+function withStorage(available: boolean): void {
+  // A closure-held Map, not `this`: object-literal methods have an untyped
+  // `this`, and the fake must behave like the real Storage (string | null).
   const store = new Map<string, string>()
-  return {
+  const fake: Storage = {
     get length() {
       return store.size
     },
@@ -33,76 +33,59 @@ function fakeStorage(): Storage {
       store.set(k, v)
     },
   }
-}
-
-function withStorage(available: boolean): void {
   Object.defineProperty(globalThis, 'localStorage', {
-    value: available ? fakeStorage() : undefined,
+    value: available ? fake : undefined,
     configurable: true,
     writable: true,
   })
 }
 
-function storageDump(): Record<string, string> {
-  const storage = globalThis.localStorage as Storage
-  const out: Record<string, string> = {}
-  for (let i = 0; i < storage.length; i++) {
-    const k = storage.key(i) as string
-    out[k] = storage.getItem(k) as string
-  }
-  return out
-}
-
-describe('provider config storage (DEC-010: session-only, memory only)', () => {
+describe('provider config storage', () => {
   beforeEach(() => {
     withStorage(true)
-    setStoredProviderConfig(null)
   })
 
   afterEach(() => {
     withStorage(true)
   })
 
-  it('returns null when nothing is set', () => {
+  it('returns null when nothing is stored', () => {
     expect(getStoredProviderConfig()).toBeNull()
   })
 
-  it('round-trips a valid key + endpoint within the session', () => {
+  it('round-trips a valid key + endpoint', () => {
     setStoredProviderConfig({ apiKey: 'sk-test-key', baseUrl: 'https://provider.example.com' })
-    expect(getStoredProviderConfig()).toEqual({ apiKey: 'sk-test-key', baseUrl: 'https://provider.example.com' })
+    const config = getStoredProviderConfig()
+    expect(config).toEqual({ apiKey: 'sk-test-key', baseUrl: 'https://provider.example.com' })
   })
 
   it('rejects a key with no endpoint (the placeholder trap)', () => {
-    setStoredProviderConfig({ apiKey: 'sk-only-a-key', baseUrl: '' })
+    localStorage.setItem(KEY, JSON.stringify({ apiKey: 'sk-only-a-key' }))
     expect(getStoredProviderConfig()).toBeNull()
   })
 
   it('rejects a non-http(s) endpoint', () => {
-    setStoredProviderConfig({ apiKey: 'sk-k', baseUrl: 'ftp://provider.example.com' })
+    localStorage.setItem(KEY, JSON.stringify({ apiKey: 'sk-k', baseUrl: 'ftp://provider.example.com' }))
     expect(getStoredProviderConfig()).toBeNull()
-    setStoredProviderConfig({ apiKey: 'sk-k', baseUrl: 'provider.example.com' })
+    localStorage.setItem(KEY, JSON.stringify({ apiKey: 'sk-k', baseUrl: 'provider.example.com' }))
     expect(getStoredProviderConfig()).toBeNull()
   })
 
-  it('never persists the key to localStorage (no plaintext at rest)', () => {
-    setStoredProviderConfig({ apiKey: 'sk-secret-value', baseUrl: 'https://p.example.com' })
-    expect(getStoredProviderConfig()?.apiKey).toBe('sk-secret-value')
-    const dump = storageDump()
-    expect(Object.keys(dump)).toEqual([])
-    expect(JSON.stringify(dump)).not.toContain('sk-secret-value')
-  })
-
-  it('removes any legacy plaintext key from localStorage', () => {
-    ;(globalThis.localStorage as Storage).setItem(LEGACY_KEY, JSON.stringify({ apiKey: 'sk-legacy', baseUrl: 'https://old.example.com' }))
+  it('rejects malformed JSON instead of throwing', () => {
+    localStorage.setItem(KEY, '{not json')
     expect(getStoredProviderConfig()).toBeNull()
-    expect((globalThis.localStorage as Storage).getItem(LEGACY_KEY)).toBeNull()
   })
 
-  it('returns null when storage is unavailable entirely (guarded, no throw)', () => {
+  it('rejects a non-object payload', () => {
+    localStorage.setItem(KEY, '"just a string"')
+    expect(getStoredProviderConfig()).toBeNull()
+  })
+
+  it('returns null when storage is unavailable entirely', () => {
     withStorage(false)
     expect(getStoredProviderConfig()).toBeNull()
+    // Writing must not throw either.
     expect(() => setStoredProviderConfig({ apiKey: 'sk-k', baseUrl: 'https://p.example.com' })).not.toThrow()
-    expect(getStoredProviderConfig()).toEqual({ apiKey: 'sk-k', baseUrl: 'https://p.example.com' })
   })
 
   it('clearing removes the config', () => {

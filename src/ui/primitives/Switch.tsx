@@ -44,10 +44,10 @@ export function Switch({
       <span
         style={{
           display: 'inline-block',
-          width: 'var(--control-height-lg)',
-          height: 'var(--space-5)',
-          background: checked ? 'var(--accent)' : 'var(--border)',
-          borderRadius: 'var(--space-5)',
+          width: 36,
+          height: 20,
+          background: checked ? 'var(--accent)' : 'var(--line)',
+          borderRadius: 20,
           transition:
             'background-color var(--duration-fast) var(--ease-out)',
           position: 'relative',
@@ -57,16 +57,13 @@ export function Switch({
           style={{
             position: 'absolute',
             top: 2,
-            // knob travel: track(--control-height-lg) - knob(--icon-size) - 2px inset
-            left: checked ? 18 : 2,
-            width: 'var(--icon-size)',
-            height: 'var(--icon-size)',
-            background: checked
-              ? 'var(--accent-on-accent)'
-              : 'var(--text-secondary)',
+            left: checked ? 16 : 2,
+            width: 16,
+            height: 16,
+            background: 'var(--text)',
             borderRadius: '50%',
             transition:
-              'left var(--duration-fast) var(--ease-out)',
+              'transform var(--duration-fast) var(--ease-out), left var(--duration-fast) var(--ease-out)',
           }}
         />
       </span>

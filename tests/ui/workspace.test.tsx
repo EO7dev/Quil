@@ -185,7 +185,7 @@ describe('app router (entry surface)', () => {
   it('routes / to the landing page, not the workspace', () => {
     window.history.pushState({}, '', '/')
     render(<Router />)
-    expect(screen.getByText('Design a product that grows with you')).toBeTruthy()
+    expect(screen.getByText('Decide once. Quil remembers.')).toBeTruthy()
     expect(screen.queryByTestId('canvas-card')).toBeNull()
   })
 
@@ -211,6 +211,6 @@ describe('app router (entry surface)', () => {
   it('routes an unknown path back to landing', () => {
     window.history.pushState({}, '', '/nope')
     render(<Router />)
-    expect(screen.getByText('Design a product that grows with you')).toBeTruthy()
+    expect(screen.getByText('Decide once. Quil remembers.')).toBeTruthy()
   })
 })

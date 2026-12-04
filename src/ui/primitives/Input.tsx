@@ -32,14 +32,15 @@ export function Input({
         spellCheck={false}
         autoCapitalize="none"
         style={{
-          minHeight: 'var(--hit-area-standard)',
+          minHeight: 'var(--target-min)',
           padding: `0 var(--space-3)`,
           borderRadius: 'var(--radius-control)',
-          border: `1px solid ${error ? 'var(--danger)' : 'var(--border)'}`,
-          background: 'var(--panel)',
+          border: `1px solid ${error ? 'var(--danger)' : 'var(--line)'}`,
+          background: 'var(--surface-1)',
           color: 'var(--text)',
-          fontFamily: 'var(--font-sans)',
-          fontSize: 'var(--type-control)',
+          fontFamily: 'var(--font-grotesk)',
+          fontSize: 'var(--type-base)',
+          outline: 'none',
         }}
         {...props}
       />

@@ -96,15 +96,16 @@ export function Popover({
       aria-labelledby={overlayIdStr}
       style={{
         position: 'absolute',
-        left: 'var(--quil-popover-left), 0)',
-        top: 'var(--quil-popover-top), 0)',
-        background: 'var(--panel)',
-        border: `1px solid var(--border)`,
-        borderRadius: 'var(--radius-dialog)',
+        left: 'var(--quil-popover-left, 0)',
+        top: 'var(--quil-popover-top, 0)',
+        background: 'var(--surface-1)',
+        border: `1px solid var(--line)`,
+        borderRadius: 'var(--radius-panel)',
         boxShadow: 'var(--shadow-2)',
         zIndex: 'var(--z-popover)',
         minWidth: 'var(--popover-min)',
         padding: 'var(--space-2)',
+        outline: 'none',
       }}
     >
       <div ref={setContentRef}>{content}</div>

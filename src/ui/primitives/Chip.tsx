@@ -21,19 +21,19 @@ export function Chip({
 
   if (variant === 'accent') {
     bg = 'var(--accent)'
-    color = 'var(--accent-on-accent)'
+    color = 'var(--accent-text)'
   } else if (variant === 'ok') {
-    bg = 'var(--success)'
-    color = 'var(--accent-on-accent)'
+    bg = 'var(--ok)'
+    color = 'var(--accent-text)'
   } else if (variant === 'warn') {
-    bg = 'var(--warning)'
-    color = 'var(--accent-on-accent)'
+    bg = 'var(--warn)'
+    color = 'var(--accent-text)'
   } else if (variant === 'danger') {
     bg = 'var(--danger)'
-    color = 'var(--accent-on-accent)'
+    color = 'var(--accent-text)'
   } else {
-    bg = 'var(--elevated)'
-    color = 'var(--text-secondary)'
+    bg = 'var(--surface-2)'
+    color = 'var(--text-2)'
   }
 
   return (
@@ -43,12 +43,12 @@ export function Chip({
         display: 'inline-flex',
         alignItems: 'center',
         padding: `0 var(--space-2)`,
-        minHeight: 'var(--hit-area-standard)',
+        minHeight: 'var(--target-min)',
         borderRadius: 'var(--radius-control)',
         background: bg,
         color,
         fontSize: 'var(--type-label)',
-        fontFamily: 'var(--font-sans)',
+        fontFamily: 'var(--font-grotesk)',
         fontWeight: 'var(--weight-label)',
         letterSpacing: 'var(--tracking-label)',
         textTransform: 'uppercase',

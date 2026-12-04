@@ -84,14 +84,14 @@ export function LayersPanel({
       style={{
         marginBottom: 'var(--space-2)',
         padding: 'var(--space-2)',
-        border: '1px solid var(--border)',
+        border: '1px solid var(--line)',
         borderRadius: 'var(--radius-control)',
-        background: 'var(--panel)',
+        background: 'var(--surface-1)',
       }}
     >
       <div style={{ fontSize: 'var(--type-data)', marginBottom: 'var(--space-1)' }}>Layers</div>
       {rows.length === 0 && (
-        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>No elements on this page</div>
+        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)' }}>No elements on this page</div>
       )}
       {rows.map((row) => {
         const node = store.getState().nodes.get(row.id)
@@ -109,15 +109,15 @@ export function LayersPanel({
               onClick={() => onSelect(row.id)}
               style={{
                 flex: 1,
-                minHeight: 'var(--hit-area-standard)',
+                minHeight: 'var(--target-min)',
                 textAlign: 'left',
                 padding: '0 var(--space-1)',
                 background: selected ? 'var(--accent)' : 'transparent',
-                color: selected ? 'var(--accent-on-accent)' : 'var(--text)',
+                color: selected ? 'var(--accent-text)' : 'var(--text)',
                 border: 'none',
                 borderRadius: 'var(--radius-control)',
                 fontSize: 'var(--type-data)',
-                fontFamily: 'var(--font-sans)',
+                fontFamily: 'var(--font-grotesk)',
                 cursor: 'pointer',
               }}
             >
@@ -128,11 +128,11 @@ export function LayersPanel({
               aria-label={`Move ${node.kind} up`}
               onClick={() => move(row.id, -1)}
               style={{
-                minHeight: 'var(--hit-area-standard)',
-                minWidth: 'var(--hit-area-standard)',
-                background: 'var(--elevated)',
+                minHeight: 'var(--target-min)',
+                minWidth: 'var(--target-min)',
+                background: 'var(--surface-2)',
                 color: 'var(--text)',
-                border: '1px solid var(--border)',
+                border: '1px solid var(--line)',
                 borderRadius: 'var(--radius-control)',
                 cursor: 'pointer',
               }}
@@ -144,11 +144,11 @@ export function LayersPanel({
               aria-label={`Move ${node.kind} down`}
               onClick={() => move(row.id, 1)}
               style={{
-                minHeight: 'var(--hit-area-standard)',
-                minWidth: 'var(--hit-area-standard)',
-                background: 'var(--elevated)',
+                minHeight: 'var(--target-min)',
+                minWidth: 'var(--target-min)',
+                background: 'var(--surface-2)',
                 color: 'var(--text)',
-                border: '1px solid var(--border)',
+                border: '1px solid var(--line)',
                 borderRadius: 'var(--radius-control)',
                 cursor: 'pointer',
               }}

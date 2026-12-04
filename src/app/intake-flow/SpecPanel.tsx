@@ -36,11 +36,11 @@ const STATUS_LABEL: Record<string, string> = {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: 'var(--text-muted)',
+  pending: 'var(--text-3)',
   generating: 'var(--accent)',
-  'needs-approval': 'var(--warning)',
-  approved: 'var(--success)',
-  'spec-changed': 'var(--warning)',
+  'needs-approval': 'var(--warn)',
+  approved: 'var(--ok)',
+  'spec-changed': 'var(--warn)',
 }
 
 /** Insertable element kinds — mirrors the element-kind allowlist in core. */
@@ -137,13 +137,13 @@ export function SpecPanel({
             onClick={() => onPageChange(page.id)}
             aria-pressed={page.id === pageId}
             style={{
-              minHeight: 'var(--hit-area-standard)',
+              minHeight: 'var(--target-min)',
               padding: '0 var(--space-2)',
-              background: page.id === pageId ? 'var(--accent)' : 'var(--elevated)',
-              color: page.id === pageId ? 'var(--accent-on-accent)' : 'var(--text)',
-              border: 'var(--border-width) solid var(--border)',
+              background: page.id === pageId ? 'var(--accent)' : 'var(--surface-2)',
+              color: page.id === pageId ? 'var(--accent-text)' : 'var(--text)',
+              border: 'var(--border-1) solid var(--line)',
               borderRadius: 'var(--radius-control)',
-              fontFamily: 'var(--font-sans)',
+              fontFamily: 'var(--font-grotesk)',
               fontSize: 'var(--type-data)',
               cursor: 'pointer',
             }}
@@ -154,24 +154,24 @@ export function SpecPanel({
       </div>
 
       <header style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
+        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
           Blueprint
         </span>
         {coverage && (
-          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
             {coverage}
           </span>
         )}
       </header>
 
       {error && (
-        <div data-testid="spec-panel-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', fontSize: 'var(--type-data)', borderRadius: 'var(--radius-control)' }}>
+        <div data-testid="spec-panel-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--danger)', color: 'var(--text)', fontSize: 'var(--type-data)', borderRadius: 'var(--radius-control)' }}>
           {error}
         </div>
       )}
 
       {!spec && (
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)' }}>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)' }}>
           No blueprint for this screen yet. The Generate tab proposes one from the page questions.
         </p>
       )}
@@ -191,7 +191,7 @@ export function SpecPanel({
                 type="button"
                 onClick={() => setEditing(!editing)}
                 data-testid="spec-edit-toggle"
-                style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', background: 'transparent', border: 'none', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer', minHeight: 'var(--hit-area-standard)', padding: '0 var(--space-3)' }}
+                style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-body)', cursor: 'pointer', minHeight: 'var(--target-min)', padding: '0 var(--space-3)' }}
               >
                 Edit spec
               </button>
@@ -204,7 +204,7 @@ export function SpecPanel({
           {quality.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
               {quality.map((issue) => (
-                <span key={`${issue.rule}-${issue.target}`} style={{ fontSize: 'var(--type-data)', color: 'var(--warning)' }}>
+                <span key={`${issue.rule}-${issue.target}`} style={{ fontSize: 'var(--type-data)', color: 'var(--warn)' }}>
                   ⚠ {issue.message}
                 </span>
               ))}
@@ -278,9 +278,9 @@ function FrameRow({
     <div
       data-testid={`spec-frame-${section.key}`}
       style={{
-        border: 'var(--border-width) solid var(--border)',
+        border: 'var(--border-1) solid var(--line)',
         borderRadius: 'var(--radius-control)',
-        background: 'var(--panel)',
+        background: 'var(--surface-1)',
         padding: 'var(--space-2) var(--space-3)',
         display: 'flex',
         flexDirection: 'column',
@@ -289,15 +289,15 @@ function FrameRow({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
         <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontWeight: 'var(--weight-body)' }}>{label}</span>
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>
           {section.elements.length} · {kindSummary}
         </span>
-        <span style={{ marginLeft: 'auto', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: STATUS_COLOR[section.status] ?? 'var(--text-muted)' }}>
+        <span style={{ marginLeft: 'auto', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: STATUS_COLOR[section.status] ?? 'var(--text-3)' }}>
           {STATUS_LABEL[section.status] ?? section.status}
         </span>
       </div>
 
-      {!editing && <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>{section.purpose}</span>}
+      {!editing && <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)' }}>{section.purpose}</span>}
 
       {editing && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
@@ -311,13 +311,13 @@ function FrameRow({
                 }
               }}
               aria-label={`Purpose of ${label}`}
-              style={{ flex: 1, minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)' }}
+              style={{ flex: 1, minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-data)' }}
             />
             <select
               value={section.layout ?? ''}
               onChange={(e) => onEdit([{ op: 'update_section', key: section.key, patch: { layout: e.target.value } }])}
               aria-label={`Layout of ${label}`}
-              style={{ minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)' }}
+              style={{ minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-data)' }}
             >
               <option value="">no layout</option>
               {layoutArchetypes.map((layout) => (
@@ -330,7 +330,7 @@ function FrameRow({
               value={section.emphasis ?? ''}
               onChange={(e) => onEdit([{ op: 'update_section', key: section.key, patch: { emphasis: e.target.value } }])}
               aria-label={`Emphasis of ${label}`}
-              style={{ minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)' }}
+              style={{ minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-data)' }}
             >
               <option value="">no emphasis</option>
               {emphasisLevels.map((emphasis) => (
@@ -353,7 +353,7 @@ function FrameRow({
               {section.elements.map((element) => (
                 <div key={element.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
                   <span style={{ fontSize: 'var(--type-data)', color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>{element.kind}</span>
-                  <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', flex: 1 }}>{element.purpose}</span>
+                  <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', flex: 1 }}>{element.purpose}</span>
                   <MiniButton
                     label={element.required ? 'required' : 'optional'}
                     onClick={() => onEdit([{ op: 'update_element', sectionKey: section.key, key: element.key, patch: { required: !element.required } }])}
@@ -381,12 +381,12 @@ function MiniButton({ label, onClick, disabled, testId }: { label: string; onCli
       onClick={onClick}
       disabled={disabled}
       style={{
-        minHeight: 'var(--hit-area-standard)',
+        minHeight: 'var(--target-min)',
         padding: '0 var(--space-2)',
-        background: 'var(--elevated)',
-        border: 'var(--border-width) solid var(--border)',
+        background: 'var(--surface-2)',
+        border: 'var(--border-1) solid var(--line)',
         borderRadius: 'var(--radius-control)',
-        color: disabled ? 'var(--text-muted)' : 'var(--text)',
+        color: disabled ? 'var(--text-3)' : 'var(--text)',
         fontFamily: 'var(--font-mono)',
         fontSize: 'var(--type-data)',
         cursor: disabled ? 'not-allowed' : 'pointer',
@@ -411,13 +411,13 @@ function AddFrame({ onAdd }: { onAdd: (key: string, role: (typeof sectionRoles)[
         onChange={(e) => setKey(e.target.value)}
         placeholder="frame-key"
         aria-label="New frame key"
-        style={{ width: 120, minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-mono)', fontSize: 'var(--type-data)' }}
+        style={{ width: 120, minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-mono)', fontSize: 'var(--type-data)' }}
       />
       <select
         value={role}
         onChange={(e) => setRole(e.target.value as (typeof sectionRoles)[number])}
         aria-label="New frame role"
-        style={{ minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)' }}
+        style={{ minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-data)' }}
       >
         {sectionRoles.map((r) => (
           <option key={r} value={r}>
@@ -430,7 +430,7 @@ function AddFrame({ onAdd }: { onAdd: (key: string, role: (typeof sectionRoles)[
         onChange={(e) => setPurpose(e.target.value)}
         placeholder="What is this frame for?"
         aria-label="New frame purpose"
-        style={{ flex: 1, minWidth: 140, minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)' }}
+        style={{ flex: 1, minWidth: 140, minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-data)' }}
       />
       <MiniButton label="Add frame" disabled={!valid} onClick={() => { onAdd(key.trim(), role, purpose.trim()); setKey(''); setPurpose('') }} testId="spec-add-frame" />
     </div>
@@ -456,14 +456,14 @@ function AddElement({
         onChange={(e) => setKey(e.target.value)}
         placeholder="element-key"
         aria-label={`New element key in ${sectionKey}`}
-        style={{ width: 120, minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-mono)', fontSize: 'var(--type-data)' }}
+        style={{ width: 120, minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-mono)', fontSize: 'var(--type-data)' }}
       />
       <input
         value={purpose}
         onChange={(e) => setPurpose(e.target.value)}
         placeholder="What is it for?"
         aria-label={`New element purpose in ${sectionKey}`}
-        style={{ flex: 1, minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)' }}
+        style={{ flex: 1, minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-data)' }}
       />
       <MiniButton
         label="Add element"

@@ -15,7 +15,7 @@ import { Button } from '../../ui/primitives/Button'
 const layoutStyle: Record<string, React.CSSProperties> = {
   stack: { display: 'flex', flexDirection: 'column' },
   centered: { display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' },
-  split: { display: 'flex', flexDirection: 'row', gap: 'var(--space-7)' },
+  split: { display: 'flex', flexDirection: 'row', gap: 'var(--space-6)' },
   'grid-2': { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--space-4)' },
   'grid-3': { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-4)' },
   list: { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' },
@@ -114,9 +114,9 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               ...(clickProps.style as React.CSSProperties),
               ...layoutStyle[(props.layout as string) ?? 'stack'],
               gap: spacingCss(props.gap) ?? 'var(--space-4)',
-              padding: spacingCss(props.padding) ?? 'var(--space-7)',
-              background: colourCss(props.bgColor) ?? 'var(--panel)',
-              borderRadius: 'var(--radius-dialog)',
+              padding: spacingCss(props.padding) ?? 'var(--space-6)',
+              background: colourCss(props.bgColor) ?? 'var(--surface-1)',
+              borderRadius: 'var(--radius-lg)',
               minHeight: 80,
             }}
           >
@@ -128,10 +128,10 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
             {element.childIds.length === 0 && (
               <div
                 style={{
-                  border: 'var(--border-width) dashed var(--separator)',
-                  borderRadius: 'var(--radius-dialog)',
-                  padding: 'var(--space-6)',
-                  color: 'var(--text-muted)',
+                  border: 'var(--border-1) dashed var(--wire)',
+                  borderRadius: 'var(--radius-panel)',
+                  padding: 'var(--space-5)',
+                  color: 'var(--text-3)',
                   fontSize: 'var(--type-body)',
                   textAlign: 'center',
                 }}
@@ -157,7 +157,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
             {...clickProps}
             style={{
               ...(clickProps.style as React.CSSProperties),
-              color: colourCss(props.color) ?? 'var(--text-secondary)',
+              color: colourCss(props.color) ?? 'var(--text-2)',
               margin: 0,
               fontSize: 'var(--type-body)',
               lineHeight: typeof props.lineHeight === 'number' ? props.lineHeight : 1.5,
@@ -177,9 +177,9 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              minHeight: 'var(--hit-area-standard)',
+              minHeight: 'var(--target-min)',
               padding: '0 var(--space-4)',
-              background: colourCss(props.bgColor) ?? 'var(--elevated)',
+              background: colourCss(props.bgColor) ?? 'var(--surface-3)',
               color: colourCss(props.textColor) ?? 'var(--text)',
               borderRadius: typeof props.radius === 'number' ? props.radius : 'var(--radius-control)',
               fontSize: 'var(--type-control)',
@@ -201,9 +201,9 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               flexDirection: 'column',
               gap: spacingCss(props.gap) ?? 'var(--space-2)',
               padding: spacingCss(props.padding) ?? 'var(--space-4)',
-              background: colourCss(props.bgColor) ?? 'var(--elevated)',
-              borderRadius: typeof props.radius === 'number' ? props.radius : 'var(--radius-dialog)',
-              border: 'var(--border-width) solid var(--border)',
+              background: colourCss(props.bgColor) ?? 'var(--surface-2)',
+              borderRadius: typeof props.radius === 'number' ? props.radius : 'var(--radius-panel)',
+              border: 'var(--border-1) solid var(--line)',
             }}
           >
             {element.childIds.map((childId) => {
@@ -223,14 +223,14 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               display: 'flex',
               gap: 'var(--space-4)',
               padding: 'var(--space-2) var(--space-4)',
-              background: colourCss(props.bgColor) ?? 'var(--panel)',
-              borderRadius: 'var(--radius-dialog)',
+              background: colourCss(props.bgColor) ?? 'var(--surface-1)',
+              borderRadius: 'var(--radius-panel)',
               alignItems: 'center',
             }}
           >
             {Array.isArray(props.items)
               ? (props.items as Array<{ label?: string }>).map((item, i) => (
-                  <span key={i} style={{ fontSize: 'var(--type-control)', color: 'var(--text-secondary)' }}>
+                  <span key={i} style={{ fontSize: 'var(--type-control)', color: 'var(--text-2)' }}>
                     {typeof item?.label === 'string' ? item.label : 'Item'}
                   </span>
                 ))
@@ -248,28 +248,28 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               flexDirection: 'column',
               gap: 'var(--space-2)',
               padding: 'var(--space-4)',
-              background: colourCss(props.bgColor) ?? 'var(--panel)',
-              borderRadius: 'var(--radius-dialog)',
-              border: 'var(--border-width) solid var(--border)',
+              background: colourCss(props.bgColor) ?? 'var(--surface-1)',
+              borderRadius: 'var(--radius-panel)',
+              border: 'var(--border-1) solid var(--line)',
             }}
           >
             {Array.isArray(props.fields)
               ? (props.fields as Array<{ label?: string; type?: string }>).map((field, i) => (
                   <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                    <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)' }}>
                       {typeof field?.label === 'string' ? field.label : 'Field'}
                     </span>
-                    <div style={{ minHeight: 'var(--hit-area)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)' }} />
+                    <div style={{ minHeight: 'var(--target-icon)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)' }} />
                   </div>
                 ))
               : null}
             <div
               style={{
-                minHeight: 'var(--hit-area-standard)',
+                minHeight: 'var(--target-min)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'var(--elevated)',
+                background: 'var(--surface-3)',
                 color: 'var(--text)',
                 borderRadius: 'var(--radius-control)',
                 fontSize: 'var(--type-control)',
@@ -290,10 +290,10 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               alignItems: 'center',
               justifyContent: 'center',
               minHeight: 120,
-              background: 'var(--elevated)',
-              border: 'var(--border-width) solid var(--border)',
-              borderRadius: 'var(--radius-dialog)',
-              color: 'var(--text-muted)',
+              background: 'var(--surface-2)',
+              border: 'var(--border-1) solid var(--line)',
+              borderRadius: 'var(--radius-panel)',
+              color: 'var(--text-3)',
               fontSize: 'var(--type-data)',
             }}
           >
@@ -313,8 +313,8 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
         minHeight: 0,
         maxWidth: 1200,
         width: '100%',
-        background: 'var(--canvas)',
-        border: 'var(--border-width) solid var(--border)',
+        background: 'var(--canvas-bg)',
+        border: 'var(--border-1) solid var(--line)',
         borderRadius: 'var(--radius-control)',
         overflowY: 'auto',
         margin: '0 auto',
@@ -323,23 +323,23 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
       onClick={() => onSelect(null)}
     >
       {page === undefined ? (
-        <div style={{ padding: 'var(--space-7)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)', minHeight: '100%', justifyContent: 'center' }}>
-          <div style={{ color: 'var(--text-muted)', fontSize: 'var(--type-body)', fontFamily: 'var(--font-sans)' }}>No active screen</div>
+        <div style={{ padding: 'var(--space-6)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)', minHeight: '100%', justifyContent: 'center' }}>
+          <div style={{ color: 'var(--text-3)', fontSize: 'var(--type-body)', fontFamily: 'var(--font-grotesk)' }}>No active screen</div>
         </div>
       ) : sections.length === 0 ? (
-        <div style={{ padding: 'var(--space-7)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)', minHeight: '100%', justifyContent: 'center' }}>
+        <div style={{ padding: 'var(--space-6)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)', minHeight: '100%', justifyContent: 'center' }}>
           <div
             style={{
               width: '80%',
               minHeight: 160,
-              border: 'var(--border-width) dashed var(--separator)',
-              borderRadius: 'var(--radius-dialog)',
+              border: 'var(--border-1) dashed var(--wire)',
+              borderRadius: 'var(--radius-panel)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 'var(--space-3)',
-              color: 'var(--text-muted)',
+              color: 'var(--text-3)',
               fontSize: 'var(--type-body)',
             }}
           >
@@ -356,7 +356,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
           style={{
             transform: `scale(${zoom / 100})`,
             transformOrigin: 'top center',
-            padding: 'var(--space-7)',
+            padding: 'var(--space-6)',
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--space-4)',

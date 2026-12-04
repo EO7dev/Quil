@@ -33,13 +33,13 @@ export function QuestionCard({
             onClick={() => onAnswer(option)}
             disabled={disabled}
             style={{
-              minHeight: 'var(--hit-area-standard)',
+              minHeight: 'var(--target-min)',
               padding: `0 var(--space-3)`,
-              background: 'var(--elevated)',
+              background: 'var(--surface-2)',
               color: 'var(--text)',
-              border: '1px solid var(--border)',
+              border: '1px solid var(--line)',
               borderRadius: 'var(--radius-control)',
-              fontFamily: 'var(--font-sans)',
+              fontFamily: 'var(--font-grotesk)',
               fontSize: 'var(--type-control)',
               fontWeight: 'var(--weight-control)',
               cursor: disabled ? 'not-allowed' : 'pointer',
@@ -58,9 +58,9 @@ export function QuestionCard({
             marginTop: 'var(--space-2)',
             background: 'transparent',
             border: 'none',
-            color: 'var(--text-muted)',
+            color: 'var(--text-3)',
             fontSize: 'var(--type-data)',
-            fontFamily: 'var(--font-sans)',
+            fontFamily: 'var(--font-grotesk)',
             cursor: disabled ? 'not-allowed' : 'pointer',
           }}
         >

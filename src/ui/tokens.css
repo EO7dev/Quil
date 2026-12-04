@@ -1,190 +1,144 @@
-/* Quil design tokens — Deep Obsidian (final visual direction, DEC-001/DEC-002)
- *
- * Approved token sheet: .zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md §5.1
- * (TOK-001…TOK-021 colours, §6 typography, §8 geometry, Stage 5 motion).
- * Anchors (immutable): shell #090B0F, panel #141820, elevated #202733, accent #8BA7FF.
- * Contrast-validated WCAG 2.2 AA (script scripts/derive_deep_obsidian_tokens.py).
- *
- * Theming (DEC-018): CSS custom properties on :root are authoritative; the html
- * element carries data-theme="quil-dark". Launch is dark-only — a
- * [data-theme="quil-light"] reserve structure is documented in the constitution
- * but NOT implemented or exposed; no light-mode switcher ships. No
- * prefers-color-scheme block (the former light block was removed by IMP-002).
+/* Quil design tokens — dark theme (void-black #010007 / porcelain #ECEBF3)
  *
  * Every colour, type size, space, radius, shadow and duration lives here.
  * Components must NOT contain raw colours, font sizes or shadow values — they
- * reference these custom properties. The accent is used ONLY for selection,
- * focus and approved decisions — never decoration. Canvas-paper (#F4F4F2) is
- * the one light surface: it belongs to the user's artboard, never to chrome.
+ * reference these custom properties (directly or via Tailwind theme vars).
+ *
+ * Palette: dark void-black / carbon surfaces, single arctic-blue accent (#06282F)
+ * reserved for approved decisions, selection, focus.
+ * Text intensity = colour tone + opacity of #ECEBF3 over #010007.
+ *
+ * One accent, used ONLY for approved decisions, selection, focus.
+ * Never for decoration.
  */
 
-:root,
-[data-theme='quil-dark'] {
+:root {
   color-scheme: dark;
 
-  /* ---------- Fonts (DEC-003: Inter + IBM Plex Mono) ---------- */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* ---------- Fonts ---------- */
+  --font-grotesk: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, monospace;
 
-  /* ---------- Type scale (authority: 13/20 app, 12/18 secondary) ---------- */
-  --type-body: 0.8125rem;        /* 13px */
-  --type-body-lh: 1.25rem;       /* 20px */
-  --type-secondary: 0.75rem;     /* 12px */
-  --type-secondary-lh: 1.125rem; /* 18px */
-  --type-control: 0.8125rem;     /* 13px */
-  --type-control-lh: 1.25rem;    /* 20px */
-  --type-label: 0.6875rem;       /* 11px */
-  --type-label-lh: 1rem;         /* 16px */
-  --type-heading: 0.875rem;      /* 14px */
-  --type-heading-lh: 1.25rem;    /* 20px */
-  --type-page-title: 1.5rem;     /* 24px */
-  --type-page-title-lh: 2rem;    /* 32px */
-  --type-display: 3.25rem;       /* 52px — landing hero only */
-  --type-display-lh: 3.5rem;     /* 56px */
-  --type-data: 0.75rem;          /* 12px */
-  --type-data-lh: 1rem;          /* 16px */
+  /* ---------- Type scale ---------- */
+  --type-display: 2.5rem;
+  --type-display-lh: 2.75rem;
+  --type-title: 1.375rem;
+  --type-title-lh: 1.75rem;
+  --type-body: 0.9375rem;
+  --type-body-lh: 1.375rem;
+  --type-control: 0.8125rem;
+  --type-control-lh: 1.125rem;
+  --type-label: 0.6875rem;
+  --type-label-lh: 1rem;
+  --type-data: 0.75rem;
+  --type-data-lh: 1.125rem;
 
   /* ---------- Weight / tracking ---------- */
   --weight-display: 600;
   --weight-title: 600;
-  --weight-heading: 500;
-  --weight-body: 400;
-  --weight-control: 500;
+  --weight-body: 450;
+  --weight-control: 600;
   --weight-label: 500;
-  --tracking-label: 0.02em;
+  --tracking-label: 0.06em;
 
-  /* ---------- Surfaces (TOK-001–005) ---------- */
-  --shell: #090B0F;        /* app background; header + activity strip base */
-  --panel: #141820;        /* left panel, right dock, panel surfaces */
-  --elevated: #202733;     /* popovers, dialogs, dropdowns, floating toolbar */
-  --canvas: #0E1219;       /* design-mode canvas backdrop */
-  --canvas-paper: #F4F4F2; /* artboard/page surface — the one light surface */
-  --canvas-paper-ink: #1A1D23; /* default ink on canvas-paper (15.33:1) */
+  /* ---------- Backgrounds (dark theme) ---------- */
+  --bg: #010007;
+  --surface-1: #010c0d;
+  --surface-2: #021416;
+  --surface-3: #0A0E12;
+  --canvas-bg: #010007;
 
-  /* ---------- Text (TOK-006–008) ---------- */
-  --text: #F2F4F8;
-  --text-secondary: #B9C1CD;
-  --text-muted: #8E98A8;
+  /* ---------- Borders ---------- */
+  --line: #1A1F28;
+  --wire: #6B665C;
+  --border-1: 1px;
+  --border-3: 3px;
 
-  /* ---------- Borders (TOK-009–010) ---------- */
-  --border: #3A4250;
-  --separator: #242B38;
-
-  /* ---------- Interactive fills (TOK-011–012) ---------- */
-  --hover: #1D2431;
-  --selected: #1E2A47;
-
-  /* ---------- Accent (TOK-013–016) — selection, focus, approved decisions ---------- */
-  --accent: #8BA7FF;
-  --accent-soft: #22304F;
-  --accent-on-accent: #0C1428;
-  --focus: #A9BCFF;
-
-  /* ---------- Status (TOK-017–021) ---------- */
-  --danger: #FFA8A2;
-  --danger-bg: #452019;
-  --warning: #F0C878;
-  --warning-bg: #453A1E;
-  --success: #7FD8A6;
-
-  /* ---------- Radii (authority: 6 control / 8 dialog / 4 artboard) ---------- */
-  --radius-control: 6px;
-  --radius-dialog: 8px;
-  --radius-artboard: 4px;
-
-  /* ---------- Spacing (authority 4px rhythm: 4, 8, 12, 16, 20, 24, 32, 48) ---------- */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-7: 32px;
-  --space-8: 48px;
-
-  /* ---------- Geometry / density (TOK-051–057) ---------- */
-  --border-width: 1px;
-  --control-height: 32px;      /* standard controls */
-  --control-height-lg: 36px;   /* primary buttons, large inputs */
-  --hit-area: 28px;            /* desktop minimum hit area; compact toolbar icons */
-  --hit-area-standard: 32px;   /* standard icon buttons */
-  --hit-area-touch: 44px;      /* (pointer: coarse) promotion only */
-  --icon-size: 16px;           /* Lucide sizing (dense rows 14px) */
-  --panel-padding: 16px;
-
-  /* ---------- Easing ---------- */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-
-  /* ---------- Duration (DEC-014: dock 160, popover 120, selection 100, dialog 200) ---------- */
-  --duration-fast: 120ms;        /* popovers, tooltips */
-  --duration-normal: 160ms;      /* dock transitions */
-  --duration-slow: 200ms;        /* dialogs */
-  --duration-selection: 100ms;   /* selection overlays */
-  --duration-tooltip: 120ms;
-
-  /* ---------- Focus ---------- */
-  --focus-width: 2px;
-  --focus-offset: 2px;
-
-  /* ---------- Overlay / backdrop ---------- */
-  --overlay: rgba(0, 0, 0, 0.85);
-  --backdrop: rgba(0, 0, 0, 0.6);
-
-  /* ---------- Shadows (chrome only; subtle, never decorative) ---------- */
+  /* ---------- Shadows (chrome only; user designs use their own values) ---------- */
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.45);
   --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.55);
 
   /* ---------- Popover ---------- */
   --popover-min: 160px;
 
-  /* ---------- Z-index stacking scale (Stage 3; no raw z-index in components) ---------- */
-  --z-canvas-content: 0;
-  --z-canvas-overlay: 10;       /* selection handles, preview overlay */
-  --z-floating-toolbar: 20;
-  --z-dock: 30;
-  --z-strip: 40;
-  --z-header: 45;
-  --z-popover: 50;
-  --z-tooltip: 60;
-  --z-modal: 100;
-  --z-banner: 110;
+  /* ---------- Text intensity — colour tone + opacity of #ECEBF3 over #010007 ---------- */
+  --text: #ECEBF3;
+  --text-2: rgba(236, 235, 243, 0.90);
+  --text-3: rgba(236, 235, 243, 0.70);
+  --text-4: rgba(236, 235, 243, 0.50);
 
-  /* ---------- Workspace layout (03-WORKSPACE-SHELL-PLAN §2; 1440×900 reference) ---------- */
-  --header-h: 52px;
-  --strip-h: 48px;
-  --left-w: 272px;   /* resizable 240–360 */
-  --right-w: 332px;  /* resizable 280–400 */
-  --canvas-pad: 40px; /* canvas inner breathing room */
-}
+  /* ---------- Single accent — reserved for decisions, selection, focus ---------- */
+  --accent: #06282F;
+  --accent-hover: #09343D;
+  --accent-text: #ECEBF3;
+  --accent-subtle: rgba(6, 40, 47, 0.10);
 
-/* Landing hero display collapses on small screens (TOK-038). */
-@media (max-width: 768px) {
-  :root,
-  [data-theme='quil-dark'] {
-    --type-display: 2.25rem;   /* 36px */
-    --type-display-lh: 2.625rem; /* 42px */
-  }
+  /* ---------- Status ---------- */
+  --ok: #236C3F;
+  --warn: #BF7822;
+  --danger: #9A1616;
+
+  /* ---------- Radii (3–6px only on chrome) ---------- */
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --radius-lg: 10px;
+
+  /* ---------- Spacing (8px base) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* ---------- Easing ---------- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* ---------- Duration (120–220ms; hard cut below 50ms) ---------- */
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-slow: 220ms;
+  --duration-tooltip: 150ms;
+
+  /* ---------- Focus ---------- */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* ---------- Targets ---------- */
+  --target-min: 44px;
+  --target-icon: 40px;
+
+  /* ---------- Overlay / backdrop ---------- */
+  --overlay: rgba(0, 0, 0, 0.85);
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  /* ---------- Z-index stacking scale (chrome only) ---------- */
+  --z-tooltip: 50;
+  --z-popover: 100;
+  --z-topbar: 200;
+
+  /* ---------- Top bar height ---------- */
+  --topbar-height: 48px;
+
+  /* ---------- Toast background (card surface) ---------- */
+  --toast-bg: #010c0d;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root,
-  [data-theme='quil-dark'] {
+  :root {
     --duration-fast: 0ms;
     --duration-normal: 0ms;
     --duration-slow: 0ms;
-    --duration-selection: 0ms;
-    --duration-tooltip: 0ms;
   }
 }
 
 /* Responsive breakpoints — desktop-first workspace grid (1100px+) and
-   landing/sign-in mobile adaptation (max-width 360px).
-   (Legacy shell-layout variables; recomposed by the workspace shell tasks.) */
+   landing/sign-in mobile adaptation (max-width 360px). */
 @media (min-width: 1100px) {
   :root {
     --workspace-columns: 2fr 1fr;
-    --workspace-gap: var(--space-7);
+    --workspace-gap: var(--space-6);
     --panel-b-width: 320px;
     --panel-b-max: 360px;
     --panel-c-width: 300px;

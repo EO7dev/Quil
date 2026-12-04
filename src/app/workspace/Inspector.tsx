@@ -130,7 +130,7 @@ export function Inspector({
 
   if (!element) {
     return (
-      <div data-testid="inspector-empty" style={{ padding: 'var(--space-4)', color: 'var(--text-muted)' }}>
+      <div data-testid="inspector-empty" style={{ padding: 'var(--space-4)', color: 'var(--text-3)' }}>
         No element selected
       </div>
     )
@@ -178,7 +178,7 @@ export function Inspector({
     if (spec.control === 'readonly') {
       const count = Array.isArray(value) ? `${value.length} item(s)` : shown || 'not set'
       return (
-        <div key={property} data-testid={`field-readonly-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+        <div key={property} data-testid={`field-readonly-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)' }}>
           {count}
         </div>
       )
@@ -194,15 +194,15 @@ export function Inspector({
               aria-pressed={shown === option}
               onClick={() => commit(property, buildValue(property, option, 'px'))}
               style={{
-                minHeight: 'var(--hit-area-standard)',
-                minWidth: 'var(--hit-area-standard)',
+                minHeight: 'var(--target-min)',
+                minWidth: 'var(--target-min)',
                 padding: `0 var(--space-1)`,
-                background: shown === option ? 'var(--accent)' : 'var(--elevated)',
-                color: shown === option ? 'var(--accent-on-accent)' : 'var(--text)',
-                border: '1px solid var(--border)',
+                background: shown === option ? 'var(--accent)' : 'var(--surface-2)',
+                color: shown === option ? 'var(--accent-text)' : 'var(--text)',
+                border: '1px solid var(--line)',
                 borderRadius: 'var(--radius-control)',
                 fontSize: 'var(--type-data)',
-                fontFamily: 'var(--font-sans)',
+                fontFamily: 'var(--font-grotesk)',
                 cursor: 'pointer',
               }}
             >
@@ -220,7 +220,7 @@ export function Inspector({
           data-testid={`field-${property}`}
           value={shown}
           onChange={(e) => commit(property, buildValue(property, e.currentTarget.value, 'px'))}
-          style={{ minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)' }}
+          style={{ minHeight: 'var(--target-min)', background: 'var(--surface-1)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 'var(--radius-control)' }}
         >
           <option value="">—</option>
           {spec.options.map((option) => (
@@ -238,22 +238,22 @@ export function Inspector({
         <div key={property} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
           <label
             data-testid={`field-label-${property}`}
-            style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}
+            style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}
           >
             {property}
             {decisionsCount > 0 && (
-              <span style={{ color: 'var(--text-muted)', fontSize: 'var(--type-data)' }}>(from decisions)</span>
+              <span style={{ color: 'var(--text-3)', fontSize: 'var(--type-data)' }}>(from decisions)</span>
             )}
           </label>
           {colourTargets(kind).map((target) => (
             <div key={target.property} style={{ marginBottom: 'var(--space-1)' }}>
               <div
                 style={{
-                  width: 'var(--hit-area-standard)',
-                  height: 'var(--hit-area-standard)',
+                  width: 'var(--target-min)',
+                  height: 'var(--target-min)',
                   borderRadius: 'var(--radius-control)',
-                  border: `1px solid ${typeof value === 'string' && value === target.property ? 'var(--accent)' : 'var(--border)'}`,
-                  background: typeof value === 'string' && value === target.property ? 'var(--accent)' : 'var(--panel)',
+                  border: `1px solid ${typeof value === 'string' && value === target.property ? 'var(--accent)' : 'var(--line)'}`,
+                  background: typeof value === 'string' && value === target.property ? 'var(--accent)' : 'var(--surface-1)',
                   cursor: 'pointer',
                 }}
                 title={target.label}
@@ -276,9 +276,9 @@ export function Inspector({
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur()
           }}
-          style={{ minHeight: 'var(--hit-area-standard)', width: '100%', background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', padding: '0 var(--space-1)' }}
+          style={{ minHeight: 'var(--target-min)', width: '100%', background: 'var(--surface-1)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 'var(--radius-control)', padding: '0 var(--space-1)' }}
         />
-        {spec.control === 'number' && spec.unit && <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>{unit}</span>}
+        {spec.control === 'number' && spec.unit && <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)' }}>{unit}</span>}
       </div>
     )
   }
@@ -298,9 +298,9 @@ export function Inspector({
       data-testid="inspector"
       style={{
         padding: 'var(--space-2)',
-        border: '1px solid var(--border)',
-        background: 'var(--panel)',
-        borderRadius: 'var(--radius-dialog)',
+        border: '1px solid var(--line)',
+        background: 'var(--surface-1)',
+        borderRadius: 'var(--radius-panel)',
         boxShadow: 'var(--shadow-2)',
         overflowY: 'auto',
         height: '100%',
@@ -316,7 +316,7 @@ export function Inspector({
           alignItems: 'center',
           gap: 'var(--space-2)',
           paddingBottom: 'var(--space-2)',
-          borderBottom: '1px solid var(--border)',
+          borderBottom: '1px solid var(--line)',
           marginBottom: 'var(--space-2)'
         }}
       >
@@ -326,8 +326,8 @@ export function Inspector({
             alignItems: 'center',
             gap: 'var(--space-1)',
             padding: '0 var(--space-1)',
-            background: 'var(--accent-soft)',
-            color: 'var(--accent-on-accent)',
+            background: 'var(--accent-subtle)',
+            color: 'var(--accent-text)',
             borderRadius: 'var(--radius-control)',
             fontSize: 'var(--type-data)',
             fontFamily: 'var(--font-mono)',
@@ -340,7 +340,7 @@ export function Inspector({
           style={{
             fontSize: 'var(--type-body)',
             color: 'var(--text)',
-            fontFamily: 'var(--font-sans)',
+            fontFamily: 'var(--font-grotesk)',
             fontWeight: 'var(--weight-body)',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -353,8 +353,8 @@ export function Inspector({
         <span
           style={{
             fontSize: 'var(--type-data)',
-            color: 'var(--text-muted)',
-            fontFamily: 'var(--font-sans)'
+            color: 'var(--text-3)',
+            fontFamily: 'var(--font-grotesk)'
           }}
         >
           {originFor(kind)}
@@ -379,12 +379,12 @@ export function Inspector({
           if (!hasColourProps) return null
           const isCollapsed = collapsed[group.id] === true
           return (
-            <section key={group.id} data-testid={`inspector-group-${group.id}`} style={{ marginTop: 'var(--space-2)', borderTop: '1px solid var(--border)', paddingTop: 'var(--space-2)' }}>
+            <section key={group.id} data-testid={`inspector-group-${group.id}`} style={{ marginTop: 'var(--space-2)', borderTop: '1px solid var(--line)', paddingTop: 'var(--space-2)' }}>
               <button
                 data-testid={`inspector-toggle-${group.id}`}
                 aria-expanded={!isCollapsed}
                 onClick={() => toggle(group.id)}
-                style={{ display: 'flex', width: '100%', justifyContent: 'space-between', minHeight: 'var(--hit-area-standard)', background: 'transparent', border: 'none', color: 'var(--text)', fontSize: 'var(--type-control)', cursor: 'pointer' }}
+                style={{ display: 'flex', width: '100%', justifyContent: 'space-between', minHeight: 'var(--target-min)', background: 'transparent', border: 'none', color: 'var(--text)', fontSize: 'var(--type-control)', cursor: 'pointer' }}
               >
                 <span>{group.label}</span>
                 <span aria-hidden="true">{isCollapsed ? '+' : '−'}</span>
@@ -395,16 +395,16 @@ export function Inspector({
                     <div key={target.property} style={{ marginBottom: 'var(--space-1)' }}>
                       <label
                         data-testid={`field-label-${target.property}`}
-                        style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', display: 'block', marginBottom: 'var(--space-1)' }}
+                        style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', display: 'block', marginBottom: 'var(--space-1)' }}
                       >
                         {target.label}
                       </label>
                       <div
                         style={{
-                          width: 'var(--hit-area-standard)',
-                          height: 'var(--hit-area-standard)',
+                          width: 'var(--target-min)',
+                          height: 'var(--target-min)',
                           borderRadius: 'var(--radius-control)',
-                          border: `1px solid var(--border)`,
+                          border: `1px solid var(--line)`,
                           background: ((element.props as Record<string, unknown>)[target.property] as string) || 'transparent',
                           cursor: 'pointer',
                         }}
@@ -421,12 +421,12 @@ export function Inspector({
         if (props.length === 0) return null
         const isCollapsed = collapsed[group.id] === true
         return (
-          <section key={group.id} data-testid={`inspector-group-${group.id}`} style={{ marginTop: 'var(--space-2)', borderTop: '1px solid var(--border)', paddingTop: 'var(--space-2)' }}>
+          <section key={group.id} data-testid={`inspector-group-${group.id}`} style={{ marginTop: 'var(--space-2)', borderTop: '1px solid var(--line)', paddingTop: 'var(--space-2)' }}>
             <button
               data-testid={`inspector-toggle-${group.id}`}
               aria-expanded={!isCollapsed}
               onClick={() => toggle(group.id)}
-              style={{ display: 'flex', width: '100%', justifyContent: 'space-between', minHeight: 'var(--hit-area-standard)', background: 'transparent', border: 'none', color: 'var(--text)', fontSize: 'var(--type-control)', cursor: 'pointer' }}
+              style={{ display: 'flex', width: '100%', justifyContent: 'space-between', minHeight: 'var(--target-min)', background: 'transparent', border: 'none', color: 'var(--text)', fontSize: 'var(--type-control)', cursor: 'pointer' }}
             >
               <span>{group.label}</span>
               <span aria-hidden="true">{isCollapsed ? '+' : '−'}</span>
@@ -435,7 +435,7 @@ export function Inspector({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                 {props.map((property) => (
                   <label key={property} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span data-testid={`field-label-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+                    <span data-testid={`field-label-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)' }}>
                       {property}
                     </span>
                     {renderField(property)}
@@ -453,12 +453,12 @@ export function Inspector({
           style={{
             marginTop: 'var(--space-2)',
             padding: 'var(--space-2)',
-            background: 'var(--accent-soft)',
+            background: 'var(--accent-subtle)',
             borderRadius: 'var(--radius-control)',
-            border: '1px solid var(--accent-soft)'
+            border: '1px solid var(--accent-subtle)'
           }}
         >
-          <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', marginBottom: 'var(--space-1)' }}>
+          <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', marginBottom: 'var(--space-1)' }}>
             Decisions applied to this element
           </div>
           <div style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontWeight: 'var(--weight-body)' }}>
@@ -468,7 +468,7 @@ export function Inspector({
       )}
 
       {error && (
-        <div data-testid="inline-error" role="alert" style={{ color: 'var(--text-muted)', fontSize: 'var(--type-data)', marginTop: 'var(--space-1)' }}>
+        <div data-testid="inline-error" role="alert" style={{ color: 'var(--text-3)', fontSize: 'var(--type-data)', marginTop: 'var(--space-1)' }}>
           {error}
         </div>
       )}
@@ -478,7 +478,7 @@ export function Inspector({
         style={{
           marginTop: 'var(--space-2)',
           paddingTop: 'var(--space-2)',
-          borderTop: '1px solid var(--border)',
+          borderTop: '1px solid var(--line)',
           display: 'flex',
           gap: 'var(--space-1)'
         }}
@@ -505,13 +505,13 @@ export function Inspector({
           }}
           style={{
             flex: 1,
-            minHeight: 'var(--hit-area-standard)',
+            minHeight: 'var(--target-min)',
             background: 'transparent',
-            border: '1px solid var(--border)',
+            border: '1px solid var(--line)',
             borderRadius: 'var(--radius-control)',
             color: 'var(--text)',
             fontSize: 'var(--type-data)',
-            fontFamily: 'var(--font-sans)',
+            fontFamily: 'var(--font-grotesk)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -532,14 +532,14 @@ export function Inspector({
             })
           }}
           style={{
-            minHeight: 'var(--hit-area-standard)',
-            minWidth: 'var(--hit-area-standard)',
+            minHeight: 'var(--target-min)',
+            minWidth: 'var(--target-min)',
             background: 'transparent',
-            border: '1px solid var(--border)',
+            border: '1px solid var(--line)',
             borderRadius: 'var(--radius-control)',
             color: 'var(--danger)',
             fontSize: 'var(--type-data)',
-            fontFamily: 'var(--font-sans)',
+            fontFamily: 'var(--font-grotesk)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',

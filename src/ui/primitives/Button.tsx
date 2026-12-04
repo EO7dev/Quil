@@ -1,9 +1,8 @@
 // src/ui/primitives/Button.tsx
-// Solid-fill button (DEC-016: pressed state is a fill change, never a transform
-// or mechanical edge). Variants: 'accent' (primary — accent fill, 36px) and
-// 'solid' (secondary — elevated fill, 32px). Hover is a fill change derived
-// from approved tokens; focus-visible ring comes from base.css (2px --focus).
-// Pressed accent state uses --hover per the approved states rule (no new colours).
+// Solid-fill button per UI contract: primary uses accent fill with accent-ink
+// label; secondary uses surface-2 with text-2 label. Mechanical press is a
+// hard 3px edge that collapses on :active with translateY(3px) — handled in
+// base.css — never an outline or ghost style.
 //
 import * as React from 'react'
 
@@ -27,49 +26,35 @@ export function Button({
   style,
   ...props
 }: ButtonProps): React.ReactElement {
-  const [hovered, setHovered] = React.useState(false)
-  const isAccent = variant === 'accent'
-  // DEC-016: pressed = --hover fill, no transform. Hover = approved fill with a
-  // brightness shift (no new palette colours); solid variant hovers to --hover.
-  const bg = isAccent
-    ? isPressed
-      ? 'var(--hover)'
-      : 'var(--accent)'
-    : isPressed
-      ? 'var(--selected)'
-      : hovered
-        ? 'var(--hover)'
-        : 'var(--elevated)'
-  const hoverFilter = hovered && !isPressed && isAccent ? 'brightness(1.08)' : undefined
-  const color = isAccent ? 'var(--accent-on-accent)' : 'var(--text)'
+  const bg =
+    variant === 'accent' ? 'var(--accent)' : 'var(--surface-2)'
+  const color =
+    variant === 'accent' ? 'var(--accent-text)' : 'var(--text)'
 
   return (
     <button
       type="button"
       disabled={isDisabled}
       aria-disabled={isDisabled}
-      aria-pressed={isPressed || undefined}
       className={className}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 'var(--space-2)',
-        minHeight: isAccent ? 'var(--control-height-lg)' : 'var(--control-height)',
-        minWidth: 'var(--hit-area)',
-        padding: '0 var(--space-3)',
+        minHeight: 'var(--target-min)',
+        minWidth: 'var(--target-min)',
+        padding: `0 var(--space-3)`,
         background: bg,
         color,
-        filter: hoverFilter,
-        border: 'var(--border-width) solid var(--border)',
+        border: `var(--border-1) solid var(--line)`,
         borderRadius: 'var(--radius-control)',
-        fontFamily: 'var(--font-sans)',
+        fontFamily: 'var(--font-grotesk)',
         fontSize: 'var(--type-control)',
         lineHeight: 'var(--type-control-lh)',
         fontWeight: 'var(--weight-control)',
         cursor: isDisabled ? 'not-allowed' : 'pointer',
+        outline: 'none',
         ...style,
       }}
       {...props}

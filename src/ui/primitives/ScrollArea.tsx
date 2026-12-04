@@ -12,7 +12,7 @@ export function ScrollArea({ className, children, ...props }: ScrollAreaProps): 
       style={{
         overflowY: 'auto',
         scrollbarWidth: 'thin',
-        scrollbarColor: 'var(--border) var(--panel)',
+        scrollbarColor: 'var(--line) var(--surface-1)',
         ...props,
       }}
     >

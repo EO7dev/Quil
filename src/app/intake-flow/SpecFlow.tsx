@@ -384,9 +384,9 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   if (stage === 'pick-page') {
     return (
       <Card padded style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', height: '100%' }}>
-        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>AI rail · Design</div>
-        <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>{pages.length} page{pages.length !== 1 ? 's' : ''}</h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-4)' }}>
+        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', letterSpacing: '0.05em' }}>AI rail · Design</div>
+        <h1 style={{ fontSize: 'var(--type-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>{pages.length} page{pages.length !== 1 ? 's' : ''}</h1>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)', margin: '0 0 var(--space-4)' }}>
           Pick a page to design. Questions carry over — nothing is asked twice.
         </p>
         {pages.map((page) => (
@@ -398,12 +398,12 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
               alignItems: 'center',
               gap: 'var(--space-2)',
               padding: 'var(--space-2) var(--space-3)',
-              background: 'var(--panel)',
-              border: 'var(--border-width) solid var(--border)',
+              background: 'var(--surface-1)',
+              border: 'var(--border-1) solid var(--line)',
               borderRadius: 'var(--radius-control)',
               color: 'var(--text)',
               fontSize: 'var(--type-body)',
-              fontFamily: 'var(--font-sans)',
+              fontFamily: 'var(--font-grotesk)',
               cursor: 'pointer',
               textAlign: 'left',
             }}
@@ -412,7 +412,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
           </button>
         ))}
         {pages.length === 0 && (
-          <div style={{ color: 'var(--text-muted)', fontSize: 'var(--type-data)', padding: 'var(--space-4)' }}>
+          <div style={{ color: 'var(--text-3)', fontSize: 'var(--type-data)', padding: 'var(--space-4)' }}>
             No pages yet — create some in intake first.
           </div>
         )}
@@ -433,18 +433,18 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
 
     return (
       <Card padded style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', height: '100%' }}>
-        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>
+        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', letterSpacing: '0.05em' }}>
           AI rail · {page?.name ?? 'Page'}
         </div>
-        <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>{question || 'What is this page for?'}</h1>
+        <h1 style={{ fontSize: 'var(--type-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>{question || 'What is this page for?'}</h1>
         {providerError && (
-          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)', marginBottom: 'var(--space-4)' }}>
+          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)', marginBottom: 'var(--space-4)' }}>
             {providerError}
           </div>
         )}
         <div style={{ flex: 1, minHeight: 0 }}>
           {pageComplete ? (
-            <div style={{ color: 'var(--success)', fontSize: 'var(--type-data)', marginBottom: 'var(--space-4)' }}>✓ Page answers confirmed</div>
+            <div style={{ color: 'var(--ok)', fontSize: 'var(--type-data)', marginBottom: 'var(--space-4)' }}>✓ Page answers confirmed</div>
           ) : null}
         </div>
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
@@ -452,13 +452,13 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
             value={pageAnswerInput}
             onChange={(e) => setPageAnswerInput(e.target.value)}
             placeholder="Type your answer…"
-            style={{ flex: 1, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
+            style={{ flex: 1, minHeight: 'var(--target-min)', background: 'var(--surface-1)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-body)' }}
           />
           <Button variant="accent" type="submit" disabled={saving || !pageAnswerInput.trim() || pageComplete}>
             {saving ? 'Submitting…' : 'Submit'}
           </Button>
         </form>
-        <div style={{ marginTop: 'auto', color: 'var(--text-muted)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)' }}>
+        <div style={{ marginTop: 'auto', color: 'var(--text-3)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)' }}>
           Answer to continue · nothing is asked twice
         </div>
       </Card>
@@ -468,9 +468,9 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   if (stage === 'spec') {
     return (
       <Card padded style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', height: '100%', overflow: 'hidden' }}>
-        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>AI rail · Page spec</div>
-        <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>Blueprint</h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-4)' }}>
+        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', letterSpacing: '0.05em' }}>AI rail · Page spec</div>
+        <h1 style={{ fontSize: 'var(--type-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>Blueprint</h1>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)', margin: '0 0 var(--space-4)' }}>
           Edit the suggested skeleton. Add, reorder, or change elements — then approve.
         </p>
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
@@ -481,7 +481,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
           />
         </div>
         {providerError && (
-          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
+          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
             {providerError}
           </div>
         )}
@@ -492,9 +492,9 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   if (stage === 'variants') {
     return (
       <Card padded style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', height: '100%' }}>
-        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>AI rail · Generate</div>
-        <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>{variants.length} variant{variants.length !== 1 ? 's' : ''}</h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-4)' }}>
+        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', letterSpacing: '0.05em' }}>AI rail · Generate</div>
+        <h1 style={{ fontSize: 'var(--type-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>{variants.length} variant{variants.length !== 1 ? 's' : ''}</h1>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)', margin: '0 0 var(--space-4)' }}>
           Up to 3 alternatives. Approve one to apply it as a decision.
         </p>
         <Button
@@ -516,7 +516,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
           onRebase={() => {}}
         />
         {providerError && (
-          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
+          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
             {providerError}
           </div>
         )}
@@ -526,7 +526,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
 
   return (
     <Card padded style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-      <span style={{ color: 'var(--success)', fontSize: 'var(--type-data)', fontWeight: 'var(--weight-control)' }}>✓ Design complete</span>
+      <span style={{ color: 'var(--ok)', fontSize: 'var(--type-data)', fontWeight: 'var(--weight-control)' }}>✓ Design complete</span>
       <Button variant="accent" onClick={() => setStage('pick-page')}>
         Design another page
       </Button>
