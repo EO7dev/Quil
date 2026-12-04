@@ -107,5 +107,6 @@ Every IMP-* lands as an independent reviewable commit (or small series) so `git 
 4. Testing/debugging procedures defined (this document).
 5. Unresolved decisions (register §3) separated from approved (§1); none silently resolved.
 6. **Execution gate:** IMP-001 is closed (2026-12-04 — five visual decisions approved via the authority reconciliation); the active gate for UI implementation is the IMP-002 token sheet. No UI implementation has started.
+7. **Next milestone (2026-12-04 product-positioning reconciliation):** the next development milestone is the **actual UI implementation** of the already approved specifications (IMP-002 → …, per this handoff and `IMPLEMENTATION_SEQUENCE.md`). Quil's broader product-lifecycle positioning (`PRODUCT.md`, reconciled 2026-12-04) is strategic direction only — it adds no tasks, capabilities, or infrastructure to this backlog. The custom component registry and design-skills system ideas are explicitly deferred (register DEF-017/DEF-018); do not build speculative infrastructure for them.
 
 **Stage 6 completion status: planning `APPROVED` · execution `NOT_STARTED` (decision gate IMP-001 closed 2026-12-04; token-sheet gate IMP-002 pending).**

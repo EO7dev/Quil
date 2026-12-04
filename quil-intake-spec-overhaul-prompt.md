@@ -1,5 +1,7 @@
 # Quil: Intake, Flow and Page-Spec Overhaul
 
+> **Status note (2026-12-04, product-positioning reconciliation):** this is a historical execution brief for already-planned intake/spec work. Its "guided design workspace for websites" product framing predates the positioning reconciliation — Quil's current strategic framing is an AI-powered product design environment (`PRODUCT.md`). The brief's interfaces, schemas and rules of engagement are unchanged and remain binding for that work.
+
 **Implementation brief for the executing engineer.** Follow it literally. Where this brief gives an interface, schema, constant or algorithm, use it exactly. Where it is silent or contradicts the code, stop and ask (see 0.2).
 
 ---

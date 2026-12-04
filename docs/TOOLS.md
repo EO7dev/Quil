@@ -4,7 +4,7 @@ This document describes the tools, modules, and implementation artifacts of the 
 
 ## Quil Overview
 
-Quil is a guided design workspace where every approved design decision is stored as explicit data (a scoped constraint) and applied deterministically. Nothing becomes part of the design system just because AI generated it — it becomes canonical only after the user approves it.
+Quil is an AI-powered product design environment (strategic direction and four-stage customer journey: `PRODUCT.md`) where every approved design decision is stored as explicit data (a scoped constraint) and applied deterministically. Nothing becomes part of the design system just because AI generated it — it becomes canonical only after the user approves it.
 
 Architecture principles (from `AGENTS.md`):
 - Structured state is the source of truth: typed project document (project > pages > sections > elements) + decision registry + asset registry. The canvas is a view of that state; HTML is never the source of truth.

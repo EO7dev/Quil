@@ -1,6 +1,6 @@
 # Quil — Master Implementation Plan (Design System and UI)
 
-**Planning stage deliverable** · **Date:** 2026-12-03 · **Reconciled:** 2026-12-04 (Deep Obsidian authority reconciliation, IMP-001 — see `AUTHORITY-RECONCILIATION-REPORT.md`) · **Status:** documentation reconciliation complete; implementation `NOT_STARTED`
+**Planning stage deliverable** · **Date:** 2026-12-03 · **Reconciled:** 2026-12-04 (Deep Obsidian authority reconciliation, IMP-001 — see `AUTHORITY-RECONCILIATION-REPORT.md`; product positioning reconciled 2026-12-04 — `PRODUCT.md`, next milestone is the actual UI implementation of these specifications, see `06-IMPLEMENTATION-HANDOFF.md` §8) · **Status:** documentation reconciliation complete; implementation `NOT_STARTED`
 **Planning directory:** `.zcode/design-system/` — this file is the entry point; stages 01–06, the traceability matrix, the decision register, and the validation report live beside it.
 
 ---

@@ -1,5 +1,7 @@
 # Quil — sales copy
 
+> **Status note (2026-12-04, product-positioning reconciliation):** Quil's strategic positioning has been reconciled to an AI-powered product design environment supporting the whole product lifecycle ("From your first idea to everything your product becomes" — see `PRODUCT.md` and `positioning.md` §1). The copy below predates that reconciliation; its "multi-page software / build products, not disconnected screens" framing remains usable as entry-point messaging but must be re-reviewed against the updated positioning before publication. Positioning language is strategic direction, not mandatory copy; do not present future capabilities as implemented.
+
 **Use:** Pre-launch landing page, pilot recruitment and launch messaging. Based on positioning.md and the three product plans. The primary version below is safe for a planned product; feature-present-tense launch copy is conditional on verified MVP completion. Replace bracketed placeholders with real details before publishing.
 
 ## 1. Primary pre-launch landing page

@@ -1,14 +1,17 @@
 # Quil — positioning strategy
 
 **Status:** Pre-launch positioning hypothesis. Product claims are conditional on MVP acceptance. No customer research or competitive benchmark has yet validated this strategy.
+**Positioning reconciled 2026-12-04:** Quil's strategic framing is now an **AI-powered product design environment** supporting the whole product lifecycle (see `PRODUCT.md`). The narrower "founders building multi-page web software" framing below is retained as the beachhead entry point — an entry wedge into the lifecycle direction, not the product's boundary. Strategic positioning language: "From your first idea to everything your product becomes."
 
 ## 1. Strategic choice
 
-Quil is an AI-assisted product design workspace for founders building multi-page web software. Its distinctive promise is continuity: the design decisions you make today should still govern the pages you create tomorrow.
+Quil is an AI-powered product design environment that helps founders and teams move from their initial product idea to a mature, evolving product experience: they build their initial product interfaces, extend existing products with new screens, features and workflows, and scale their design without losing coherence. Its distinctive promise is continuity: the design decisions you make today should still govern the pages you create tomorrow — and the product should remain useful throughout the product lifecycle, not only at first generation.
 
 **Primary positioning:** Build products, not disconnected screens.
 
 **Supporting promise:** Design your software with AI, stay in control of your decisions, and keep new pages consistent as your product grows.
+
+**Strategic direction line:** From your first idea to everything your product becomes.
 
 **Category:** AI product design workspace. Use familiar category language first; introduce design governance as the mechanism, not as a category customers must learn.
 
@@ -102,6 +105,6 @@ Pricing is unvalidated. A $15/month founding offer and $25–29/month individual
 
 ## 10. Voice and document authority
 
-Clear, calm, specific, technically credible. Prefer short sentences and concrete demonstrations. Avoid “revolutionary,” “pixel-perfect,” “10x,” “never breaks,” and “build anything.” Preserve the Paper / Ink visual identity in design_plan.md. The original line “Design a product that grows with you” remains a valid supporting brand line.
+Clear, calm, specific, technically credible. Prefer short sentences and concrete demonstrations. Avoid “revolutionary,” “pixel-perfect,” “10x,” “never breaks,” and “build anything.” Visual identity follows the approved design authorities — `design_plan (2).md` and the `.zcode/design-system/` documentation (Deep Obsidian; the Paper / Ink visual identity referenced in earlier documents is superseded). The original line “Design a product that grows with you” remains a valid supporting brand line.
 
-This document governs market messaging, not implementation scope. MVP_distill_plan.md governs what ships; UX_redesign.md Revision 2 governs retained interactions; design_plan.md governs visual quality. sales_copy.md applies this strategy. The narrower MVP overrides broader roadmap claims. Review messaging against verified release behavior before publication.
+This document governs market messaging, not implementation scope. MVP_distill_plan.md governs what ships; UX_redesign.md Revision 2 governs retained interactions; `design_plan (2).md` and the `.zcode/design-system/` authorities govern visual quality; `PRODUCT.md` governs product identity and strategic direction. sales_copy.md applies this strategy. The narrower MVP overrides broader roadmap claims: lifecycle positioning is strategic direction — do not present future capabilities (Stage 3/4 evolution and governance, component registry, skills system) as implemented. Review messaging against verified release behavior before publication.
