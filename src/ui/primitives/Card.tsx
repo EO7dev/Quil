@@ -17,16 +17,16 @@ export function Card({
   style,
   ...props
 }: CardProps): React.ReactElement {
-  const bg = level === 1 ? 'var(--surface-1)' : level === 2 ? 'var(--surface-2)' : 'var(--surface-3)'
+  const bg = level === 1 ? 'var(--panel)' : level === 2 ? 'var(--elevated)' : 'var(--elevated)'
   return (
     <div
       className={className}
       style={{
         display: 'flex',
         flexDirection: 'column',
-        borderRadius: 'var(--radius-panel)',
+        borderRadius: 'var(--radius-dialog)',
         background: bg,
-        border: 'var(--border-1) solid var(--line)',
+        border: 'var(--border-width) solid var(--border)',
         padding: padded ? 'var(--space-4)' : undefined,
         ...style,
       }}

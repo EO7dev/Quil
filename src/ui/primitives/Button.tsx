@@ -27,9 +27,9 @@ export function Button({
   ...props
 }: ButtonProps): React.ReactElement {
   const bg =
-    variant === 'accent' ? 'var(--accent)' : 'var(--surface-2)'
+    variant === 'accent' ? 'var(--accent)' : 'var(--elevated)'
   const color =
-    variant === 'accent' ? 'var(--accent-text)' : 'var(--text)'
+    variant === 'accent' ? 'var(--accent-on-accent)' : 'var(--text)'
 
   return (
     <button
@@ -42,14 +42,14 @@ export function Button({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 'var(--space-2)',
-        minHeight: 'var(--target-min)',
-        minWidth: 'var(--target-min)',
+        minHeight: 'var(--hit-area-standard)',
+        minWidth: 'var(--hit-area-standard)',
         padding: `0 var(--space-3)`,
         background: bg,
         color,
-        border: `var(--border-1) solid var(--line)`,
+        border: `var(--border-width) solid var(--border)`,
         borderRadius: 'var(--radius-control)',
-        fontFamily: 'var(--font-grotesk)',
+        fontFamily: 'var(--font-sans)',
         fontSize: 'var(--type-control)',
         lineHeight: 'var(--type-control-lh)',
         fontWeight: 'var(--weight-control)',

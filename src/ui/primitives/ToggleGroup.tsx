@@ -31,10 +31,10 @@ export function ToggleGroup({
       className={className}
       style={{
         display: 'inline-flex',
-        border: `1px solid var(--line)`,
+        border: `1px solid var(--border)`,
         borderRadius: 'var(--radius-control)',
-        background: 'var(--surface-1)',
-        padding: 'var(--space-0-5)',
+        background: 'var(--panel)',
+        padding: 'var(--space-1)',
       }}
     >
       {items.map((item) => {
@@ -53,8 +53,8 @@ export function ToggleGroup({
               border: 'none',
               borderRadius: 'var(--radius-control)',
               background: isActive ? 'var(--accent)' : 'transparent',
-              color: isActive ? 'var(--accent-ink)' : 'var(--text-2)',
-              fontFamily: 'var(--font-grotesk)',
+              color: isActive ? 'var(--accent-on-accent)' : 'var(--text-secondary)',
+              fontFamily: 'var(--font-sans)',
               fontSize: 'var(--type-control)',
               fontWeight: 'var(--weight-control)',
               cursor: isDisabled ? 'not-allowed' : 'pointer',

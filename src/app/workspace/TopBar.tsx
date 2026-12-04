@@ -59,11 +59,11 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
   }[saveStatus] ?? 'Saved'
 
   const statusIcon = {
-    saved: 'var(--ok)',
+    saved: 'var(--success)',
     saving: 'var(--accent)',
-    unsaved: 'var(--warn)',
+    unsaved: 'var(--warning)',
     error: 'var(--danger)',
-  }[saveStatus] ?? 'var(--ok)'
+  }[saveStatus] ?? 'var(--success)'
 
   return (
     <header
@@ -72,14 +72,14 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
         top: 0,
         left: 0,
         right: 0,
-        height: 'var(--topbar-height)',
-        background: 'var(--bg)',
-        borderBottom: 'var(--border-1) solid var(--line)',
+        height: 'var(--header-h)',
+        background: 'var(--shell)',
+        borderBottom: 'var(--border-width) solid var(--border)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '0 var(--space-6)',
-        zIndex: 'var(--z-topbar)',
+        padding: '0 var(--space-7)',
+        zIndex: 'var(--z-header)',
       }}
     >
       <div
@@ -89,32 +89,32 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
           gap: 'var(--space-4)',
         }}
       >
-        <span style={{ fontSize: 'var(--type-title)', fontFamily: 'var(--font-grotesk)', fontWeight: 'var(--weight-title)', color: 'var(--text)', letterSpacing: '-0.02em' }}>Quil</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer', padding: 'var(--space-1) var(--space-3)', borderRadius: 'var(--radius-panel)', border: '1px solid var(--line)', background: 'transparent' }} title={projectName}>
-          <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontFamily: 'var(--font-grotesk)', fontWeight: 'var(--weight-body)', maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{projectName}</span>
+        <span style={{ fontSize: 'var(--type-page-title)', fontFamily: 'var(--font-sans)', fontWeight: 'var(--weight-title)', color: 'var(--text)', letterSpacing: '-0.02em' }}>Quil</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer', padding: 'var(--space-1) var(--space-3)', borderRadius: 'var(--radius-dialog)', border: '1px solid var(--border)', background: 'transparent' }} title={projectName}>
+          <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontWeight: 'var(--weight-body)', maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{projectName}</span>
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', padding: 'var(--space-1) var(--space-3)', background: 'var(--surface-1)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: 'var(--text-2)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', padding: 'var(--space-1) var(--space-3)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
           <span style={{ width: 6, height: 20, borderRadius: '50%', background: statusIcon, display: 'inline-block' }} />
           <span>{statusText}</span>
         </div>
         <button
           onClick={handleUndo}
           title="Undo"
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-1)', minHeight: 'var(--target-min)', minWidth: 'var(--target-min)', padding: '0 var(--space-3)', background: 'var(--surface-1)', color: 'var(--text)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-control)', fontWeight: 'var(--weight-control)', cursor: 'pointer', outline: 'none' }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-1)', minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-3)', background: 'var(--panel)', color: 'var(--text)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-control)', fontWeight: 'var(--weight-control)', cursor: 'pointer', outline: 'none' }}
         >
           <FeatherPen size={16} />
         </button>
         <button
           onClick={handleRedo}
           title="Redo"
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-1)', minHeight: 'var(--target-min)', minWidth: 'var(--target-min)', padding: '0 var(--space-3)', background: 'var(--surface-1)', color: 'var(--text)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-control)', fontWeight: 'var(--weight-control)', cursor: 'pointer', outline: 'none' }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-1)', minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-3)', background: 'var(--panel)', color: 'var(--text)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-control)', fontWeight: 'var(--weight-control)', cursor: 'pointer', outline: 'none' }}
         >
           ↷
         </button>
         <Button variant="accent">Preview</Button>
-        <a href="/settings" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', minHeight: 'var(--target-min)', minWidth: 'var(--target-min)', padding: '0 var(--space-2)', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-control)', fontWeight: 'var(--weight-control)' }}>
+        <a href="/settings" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-2)', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-control)', fontWeight: 'var(--weight-control)' }}>
           <FeatherPen size={16} />
         </a>
       </div>

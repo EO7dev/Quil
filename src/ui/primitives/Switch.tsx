@@ -46,7 +46,7 @@ export function Switch({
           display: 'inline-block',
           width: 36,
           height: 20,
-          background: checked ? 'var(--accent)' : 'var(--line)',
+          background: checked ? 'var(--accent)' : 'var(--border)',
           borderRadius: 20,
           transition:
             'background-color var(--duration-fast) var(--ease-out)',

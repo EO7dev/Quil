@@ -83,10 +83,10 @@ export function AIRail({ store }: { store: QuilStore }): React.ReactElement {
           alignItems: 'center',
           gap: 'var(--space-2)',
           padding: 'var(--space-2) var(--space-3)',
-          borderTop: 'var(--border-1) solid var(--line)',
+          borderTop: 'var(--border-width) solid var(--border)',
           fontSize: 'var(--type-data)',
           fontFamily: 'var(--font-mono)',
-          color: 'var(--text-3)',
+          color: 'var(--text-muted)',
         }}
       >
         <span
@@ -95,7 +95,7 @@ export function AIRail({ store }: { store: QuilStore }): React.ReactElement {
             width: 8,
             height: 8,
             borderRadius: '50%',
-            background: hasKey ? 'var(--ok)' : 'var(--line)',
+            background: hasKey ? 'var(--success)' : 'var(--border)',
             display: 'inline-block',
           }}
         />

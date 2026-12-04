@@ -35,16 +35,16 @@ function RecoveryScreen({ title, body, testId }: { title: string; body: string; 
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'var(--bg)',
+        background: 'var(--shell)',
         color: 'var(--text)',
-        fontFamily: 'var(--font-grotesk)',
+        fontFamily: 'var(--font-sans)',
       }}
     >
       <Card padded style={{ maxWidth: 480 }}>
-        <h1 style={{ fontSize: 'var(--type-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
+        <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
           {title}
         </h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)', margin: '0 0 var(--space-4)' }}>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-4)' }}>
           {body}
         </p>
         <Link to="/projects">
@@ -154,9 +154,9 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'var(--bg)',
-          color: 'var(--text-3)',
-          fontFamily: 'var(--font-grotesk)',
+          background: 'var(--shell)',
+          color: 'var(--text-muted)',
+          fontFamily: 'var(--font-sans)',
           fontSize: 'var(--type-body)',
         }}
         role="status"
@@ -193,9 +193,9 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
         display: 'flex',
         flexDirection: 'column',
         height: '100vh',
-        background: 'var(--bg)',
+        background: 'var(--shell)',
         color: 'var(--text)',
-        fontFamily: 'var(--font-grotesk)',
+        fontFamily: 'var(--font-sans)',
         margin: 0,
       }}
     >
@@ -206,14 +206,14 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
           data-testid="workspace-readonly-banner"
           style={{
             position: 'fixed',
-            top: 'var(--topbar-height)',
+            top: 'var(--header-h)',
             left: 0,
             right: 0,
-            zIndex: 'var(--z-topbar)',
-            padding: 'var(--space-2) var(--space-6)',
-            background: 'var(--surface-2)',
-            borderBottom: 'var(--border-1) solid var(--line)',
-            color: 'var(--text-2)',
+            zIndex: 'var(--z-header)',
+            padding: 'var(--space-2) var(--space-7)',
+            background: 'var(--elevated)',
+            borderBottom: 'var(--border-width) solid var(--border)',
+            color: 'var(--text-secondary)',
             fontSize: 'var(--type-data)',
           }}
         >
@@ -227,8 +227,8 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
           height: '100%',
           overflow: 'hidden',
           paddingTop: readOnly
-            ? 'calc(var(--topbar-height) + 40px)' // banner height + padding
-            : 'var(--topbar-height)',
+            ? 'calc(var(--header-h) + 40px)' // banner height + padding
+            : 'var(--header-h)',
         }}
       >
         {/* Panel B — AI rail (left, 320-360px, resizable) */}
@@ -238,8 +238,8 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
           maxSize={360}
           defaultSize={340}
           style={{
-            background: 'var(--surface-1)',
-            borderRight: 'var(--border-1) solid var(--line)',
+            background: 'var(--panel)',
+            borderRight: 'var(--border-width) solid var(--border)',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -265,7 +265,7 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
               bottom: 0,
               width: 1,
               transform: 'translateX(-50%)',
-              background: 'var(--line)',
+              background: 'var(--border)',
             }}
           />
         </Separator>
@@ -305,7 +305,7 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
               bottom: 0,
               width: 1,
               transform: 'translateX(-50%)',
-              background: 'var(--line)',
+              background: 'var(--border)',
             }}
           />
         </Separator>
@@ -316,8 +316,8 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
           minSize={300}
           defaultSize={320}
           style={{
-            background: 'var(--surface-1)',
-            borderLeft: 'var(--border-1) solid var(--line)',
+            background: 'var(--panel)',
+            borderLeft: 'var(--border-width) solid var(--border)',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',

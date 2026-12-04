@@ -55,9 +55,9 @@ export function ToolStrip({ store, pageId }: { store: QuilStore; pageId: PageId 
         style={{
           display: 'flex',
           gap: 'var(--space-1)',
-          background: 'var(--surface-1)',
-          border: 'var(--border-1) solid var(--line)',
-          borderRadius: 'var(--radius-panel)',
+          background: 'var(--panel)',
+          border: 'var(--border-width) solid var(--border)',
+          borderRadius: 'var(--radius-dialog)',
           boxShadow: 'var(--shadow-1)',
           padding: 'var(--space-1)',
           alignItems: 'center',
@@ -73,14 +73,14 @@ export function ToolStrip({ store, pageId }: { store: QuilStore; pageId: PageId 
               aria-pressed={active}
               title={`${tool.label} (${tool.shortcut})`}
               style={{
-                minHeight: 'var(--target-min)',
-                minWidth: 'var(--target-min)',
+                minHeight: 'var(--hit-area-standard)',
+                minWidth: 'var(--hit-area-standard)',
                 padding: `0 var(--space-2)`,
-                background: active ? 'var(--accent)' : 'var(--surface-2)',
-                color: active ? 'var(--accent-text)' : 'var(--text)',
-                border: 'var(--border-1) solid var(--line)',
+                background: active ? 'var(--accent)' : 'var(--elevated)',
+                color: active ? 'var(--accent-on-accent)' : 'var(--text)',
+                border: 'var(--border-width) solid var(--border)',
                 borderRadius: 'var(--radius-control)',
-                fontFamily: 'var(--font-grotesk)',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 'var(--type-control)',
                 fontWeight: 'var(--weight-control)',
                 cursor: 'pointer',
@@ -101,12 +101,12 @@ export function ToolStrip({ store, pageId }: { store: QuilStore; pageId: PageId 
             title="Insert default element into this page"
             onClick={() => void insertElement('text')}
             style={{
-              minHeight: 'var(--target-min)',
-              minWidth: 'var(--target-min)',
+              minHeight: 'var(--hit-area-standard)',
+              minWidth: 'var(--hit-area-standard)',
               padding: '0 var(--space-3)',
               background: 'var(--accent)',
-              color: 'var(--accent-text)',
-              border: 'var(--border-3) solid var(--accent)',
+              color: 'var(--accent-on-accent)',
+              border: 'var(--focus-width) solid var(--accent)',
               borderRadius: 'var(--radius-control)',
               fontFamily: 'var(--font-mono)',
               fontSize: 'var(--type-control)',

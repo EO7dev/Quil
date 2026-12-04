@@ -16,9 +16,9 @@ export default function Landing(): React.ReactElement {
     <div
       style={{
         minHeight: '100vh',
-        background: 'var(--bg)',
+        background: 'var(--shell)',
         color: 'var(--text)',
-        fontFamily: 'var(--font-grotesk)',
+        fontFamily: 'var(--font-sans)',
         lineHeight: 'var(--type-body-lh)',
         display: 'flex',
         flexDirection: 'column',
@@ -32,14 +32,14 @@ export default function Landing(): React.ReactElement {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 'var(--space-2)',
-            marginBottom: 'var(--space-6)',
+            marginBottom: 'var(--space-7)',
           }}
         >
           <FeatherPen size={40} />
           <span
             style={{
-              fontSize: 'var(--type-title)',
-              fontFamily: 'var(--font-grotesk)',
+              fontSize: 'var(--type-page-title)',
+              fontFamily: 'var(--font-sans)',
               fontWeight: 'var(--weight-title)',
               color: 'var(--text)',
             }}
@@ -50,9 +50,9 @@ export default function Landing(): React.ReactElement {
         <h1
           style={{
           fontSize: 'var(--type-display)',
-          fontFamily: 'var(--font-grotesk)',
+          fontFamily: 'var(--font-sans)',
           fontWeight: 'var(--weight-title)',
-          margin: '0 0 var(--space-6)',
+          margin: '0 0 var(--space-7)',
           lineHeight: 'var(--type-display-lh)',
             maxWidth: 640,
             marginLeft: 'auto',
@@ -64,9 +64,9 @@ export default function Landing(): React.ReactElement {
         <p
           style={{
             fontSize: 'var(--type-body)',
-            color: 'var(--text-2)',
+            color: 'var(--text-secondary)',
           maxWidth: 640,
-          margin: '0 auto var(--space-6)',
+          margin: '0 auto var(--space-7)',
           }}
         >
           Every approved design decision is remembered, scoped, and enforced.
@@ -75,7 +75,7 @@ export default function Landing(): React.ReactElement {
         </p>
         <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'center', flexWrap: 'wrap' }}>
           <Button variant="accent" onClick={() => { window.location.href = '/new'; }}>Start designing</Button>
-          <a href="/projects" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text-2)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
+          <a href="/projects" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
             Your projects
           </a>
         </div>

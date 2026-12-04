@@ -25,13 +25,13 @@ export function Select<T = string>({
       onChange={(e) => onChange(e.target.value as T)}
       disabled={isDisabled}
       style={{
-        minHeight: 'var(--target-min)',
+        minHeight: 'var(--hit-area-standard)',
         padding: `0 var(--space-3)`,
         borderRadius: 'var(--radius-control)',
-        border: `1px solid var(--line)`,
-        background: 'var(--surface-1)',
+        border: `1px solid var(--border)`,
+        background: 'var(--panel)',
         color: 'var(--text)',
-        fontFamily: 'var(--font-grotesk)',
+        fontFamily: 'var(--font-sans)',
         fontSize: 'var(--type-control)',
         outline: 'none',
         cursor: isDisabled ? 'not-allowed' : 'pointer',

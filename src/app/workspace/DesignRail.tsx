@@ -28,12 +28,12 @@ export function DesignRail({
   )
 
   return (
-    <aside style={{ width: '100%', background: 'var(--surface-1)', borderLeft: 'var(--border-1) solid var(--line)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--space-3) var(--space-4)', borderBottom: 'var(--border-1) solid var(--line)', background: 'var(--surface-2)', minHeight: 'var(--target-min)' }}>
-        <button onClick={() => {}} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', background: 'transparent', border: 'none', color: 'var(--text)', fontSize: 'var(--type-control)', fontFamily: 'var(--font-grotesk)', fontWeight: 'var(--weight-control)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', cursor: 'pointer' }}>
+    <aside style={{ width: '100%', background: 'var(--panel)', borderLeft: 'var(--border-width) solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--space-3) var(--space-4)', borderBottom: 'var(--border-width) solid var(--border)', background: 'var(--elevated)', minHeight: 'var(--hit-area-standard)' }}>
+        <button onClick={() => {}} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', background: 'transparent', border: 'none', color: 'var(--text)', fontSize: 'var(--type-control)', fontFamily: 'var(--font-sans)', fontWeight: 'var(--weight-control)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', cursor: 'pointer' }}>
           <span>Design tree</span>
         </button>
-        {pageName && <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>{pageName}</span>}
+        {pageName && <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{pageName}</span>}
       </header>
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: '0 0 40%', minHeight: 0, overflowY: 'auto' }}>
@@ -41,7 +41,7 @@ export function DesignRail({
         </div>
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
           {selectedId ? <Inspector store={store} elementId={selectedId} /> : (
-            <div style={{ padding: 'var(--space-4)', color: 'var(--text-3)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-grotesk)', display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', height: '100%', minHeight: 0 }}>
+            <div style={{ padding: 'var(--space-4)', color: 'var(--text-muted)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', height: '100%', minHeight: 0 }}>
               <span>No element selected</span>
               <span>Screen: {pageName ?? '—'}</span>
               <span>Click an element on canvas or in the tree</span>
