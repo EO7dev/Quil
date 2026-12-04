@@ -43,7 +43,6 @@ export function Textarea({
           fontFamily: 'var(--font-sans)',
           fontSize: 'var(--type-body)',
           resize: 'vertical',
-          outline: 'none',
         }}
         {...props}
       />

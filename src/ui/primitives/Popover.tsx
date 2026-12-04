@@ -105,7 +105,6 @@ export function Popover({
         zIndex: 'var(--z-popover)',
         minWidth: 'var(--popover-min)',
         padding: 'var(--space-2)',
-        outline: 'none',
       }}
     >
       <div ref={setContentRef}>{content}</div>

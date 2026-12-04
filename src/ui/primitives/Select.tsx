@@ -33,7 +33,6 @@ export function Select<T = string>({
         color: 'var(--text)',
         fontFamily: 'var(--font-sans)',
         fontSize: 'var(--type-control)',
-        outline: 'none',
         cursor: isDisabled ? 'not-allowed' : 'pointer',
       }}
     >

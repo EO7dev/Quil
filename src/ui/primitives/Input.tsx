@@ -40,7 +40,6 @@ export function Input({
           color: 'var(--text)',
           fontFamily: 'var(--font-sans)',
           fontSize: 'var(--type-control)',
-          outline: 'none',
         }}
         {...props}
       />
