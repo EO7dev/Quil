@@ -93,8 +93,9 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
   return (
     <header
       data-testid="workspace-header"
+      className="quil-appheader"
       style={{
-        height: 'var(--header-h)',
+        minHeight: 'var(--header-h)',
         background: 'var(--shell)',
         borderBottom: 'var(--border-width) solid var(--separator)',
         display: 'flex',

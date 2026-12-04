@@ -76,3 +76,19 @@ button:disabled {
     transition: none;
   }
 }
+
+/* Workspace responsive rows: below 768px the header wraps (sheets regime,
+ * 03-WORKSPACE-SHELL-PLAN §6) instead of overflowing horizontally. */
+@media (max-width: 767px) {
+  .quil-workspace {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .quil-appheader {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--header-h);
+    padding: var(--space-1) var(--space-3);
+    row-gap: var(--space-1);
+  }
+  .quil-appheader > div { max-width: 100%; }
+}

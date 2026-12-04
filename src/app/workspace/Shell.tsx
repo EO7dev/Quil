@@ -132,6 +132,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
 
   return (
     <div
+      className='quil-workspace'
       style={{
         display: 'grid',
         gridTemplateRows: 'var(--header-h) var(--strip-h) minmax(0, 1fr)',
