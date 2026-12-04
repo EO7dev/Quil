@@ -162,6 +162,9 @@ export default function Settings(): React.ReactElement {
             <span aria-live="polite" data-testid="settings-status" style={{ fontSize: 'var(--type-data)', color: saved ? 'var(--success)' : 'var(--text-muted)' }}>
               {saved ? 'Provider configured' : 'Not configured — using the mock provider'}
             </span>
+            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginLeft: 'var(--space-3)' }}>
+              Key is kept for this session only — memory, never written to disk (DEC-010).
+            </span>
           </div>
         </div>
       </div>

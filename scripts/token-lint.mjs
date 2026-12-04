@@ -38,7 +38,14 @@ for (const file of walk(join(ROOT, 'src'))) {
 // 2. raw hex in chrome sources (tokens.css excluded; src/app/colour.ts and
 //    src/app/element-ops.ts excluded — their hex values are default PAGE-AUTHORED
 //    content seeds (user-design domain, generated-page isolation), not chrome styling)
-const HEX_EXEMPT = new Set(['src/app/colour.ts', 'src/app/element-ops.ts'])
+const HEX_EXEMPT = new Set([
+  'src/app/colour.ts',
+  'src/app/element-ops.ts',
+  // Landing fixture (SCR-001): the miniature artboard deliberately renders
+  // page-authored colours (canvas-paper ink, demo decision values) to show the
+  // user-design domain — chrome itself on that page stays tokenized.
+  'src/pages/Landing.tsx',
+])
 for (const dir of ['src/ui', 'src/app', 'src/pages']) {
   for (const file of walk(join(ROOT, dir))) {
     if (file.endsWith('tokens.css')) continue

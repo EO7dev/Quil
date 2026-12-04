@@ -1,17 +1,20 @@
 // src/app/byok.ts
 // BYOK provider configuration storage.
 //
-// Holds the API key AND the endpoint. A key without an endpoint is unusable —
-// the adapters never fall back to a hardcoded placeholder host (that silently
-// made every real-key call fail). Without both, callers must use the mock
+// DEC-010 (binding): BYOK keys are SESSION-ONLY — memory only, never plaintext
+// in localStorage, project data, logs, URLs or prompts. The key lives in a
+// module-level variable and dies with the page session; nothing is written to
+// persistent storage. Any legacy plaintext key left by earlier versions is
+// removed from localStorage on first access.
+//
+// A key without an endpoint is unusable — the adapters never fall back to a
+// hardcoded placeholder host. Without a full config, callers use the mock
 // provider; with both, they construct the real adapter.
 //
-// localStorage can be missing entirely (non-browser environments, some test
-// runners) or throw (private browsing, blocked third-party storage). Every
-// access is guarded so the app degrades to the mock provider instead of
-// crashing on a white screen.
+// Storage access stays guarded so the app degrades to the mock provider
+// instead of crashing on a white screen.
 
-const CONFIG_KEY = 'quil.provider'
+const LEGACY_KEY = 'quil.provider'
 
 export interface ProviderConfig {
   apiKey: string
@@ -19,42 +22,39 @@ export interface ProviderConfig {
   baseUrl: string
 }
 
-/** Read the stored provider config, or null when storage is unavailable or unconfigured. */
-export function getStoredProviderConfig(): ProviderConfig | null {
-  try {
-    const storage = globalThis.localStorage
-    if (!storage) return null
-    const raw = storage.getItem(CONFIG_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as unknown
-    if (typeof parsed !== 'object' || parsed === null) return null
-    const cfg = parsed as Partial<ProviderConfig>
-    const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey : ''
-    // Endpoint must be an absolute http(s) URL — same allowlist rule as the app elsewhere.
-    if (typeof cfg.baseUrl !== 'string' || !/^https?:\/\/[^\s]+$/.test(cfg.baseUrl)) return null
-    if (!apiKey) return null
-    return { apiKey, baseUrl: cfg.baseUrl }
-  } catch {
-    return null
-  }
-}
+/** Session-only configuration. Never persisted; never leaves this module. */
+let memoryConfig: ProviderConfig | null = null
 
-/** Persist the provider config. Silently no-ops when storage is unavailable. */
-export function setStoredProviderConfig(config: ProviderConfig | null): void {
+/** Best-effort cleanup of plaintext keys written by pre-DEC-010 versions.
+ * Idempotent and cheap — a missing key is a no-op. */
+function clearLegacyStorage(): void {
   try {
     const storage = globalThis.localStorage
-    if (!storage) return
-    if (!config || !config.apiKey || !/^https?:\/\/[^\s]+$/.test(config.baseUrl)) {
-      storage.removeItem(CONFIG_KEY)
-      return
+    if (storage && storage.getItem(LEGACY_KEY) !== null) {
+      storage.removeItem(LEGACY_KEY)
     }
-    storage.setItem(CONFIG_KEY, JSON.stringify({ apiKey: config.apiKey, baseUrl: config.baseUrl }))
   } catch {
-    // Config stays in memory for this session only.
+    // Storage unavailable — nothing to clean.
   }
 }
 
-/** Back-compat shim: the old single-key storage location. */
+/** Read the session configuration, or null when unconfigured. */
+export function getStoredProviderConfig(): ProviderConfig | null {
+  clearLegacyStorage()
+  return memoryConfig
+}
+
+/** Hold the provider config for this session only (DEC-010). */
+export function setStoredProviderConfig(config: ProviderConfig | null): void {
+  clearLegacyStorage()
+  if (config && config.apiKey && /^https?:\/\/[^\s]+$/.test(config.baseUrl)) {
+    memoryConfig = { apiKey: config.apiKey, baseUrl: config.baseUrl }
+  } else {
+    memoryConfig = null
+  }
+}
+
+/** Back-compat shim: the old single-key accessor. */
 export function getStoredByokKey(): string | null {
   return getStoredProviderConfig()?.apiKey ?? null
 }
