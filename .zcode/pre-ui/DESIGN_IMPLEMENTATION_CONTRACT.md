@@ -1,6 +1,6 @@
 # Design Implementation Contract — Quil UI
 
-**Status:** authoritative UI specification for the Stage 7 build, derived from `design_plan (2).md` (canonical, per its own header and `AGENTS.md` §UI contract, `.zcode/plans/PIPELINE.md`, and `PRODUCT.md`'s subordination note). **2026-12-03 reconciliation:** the seven-agent compiled reports (`.zcode/plans/design-plan-report.md`, `design-constitution-report.md`, and the stage 1–5 reports) are the sole authority for workspace architecture and design implementation; this contract conforms to them, and `.zcode/workspace/*` documents conform to this contract. It does **not** implement the interface.
+**Status:** authoritative UI specification for the Stage 7 build, derived from `design_plan (2).md` (canonical, per its own header and `AGENTS.md` §UI contract, `.zcode/plans/PIPELINE.md`, and `PRODUCT.md`'s subordination note). **2026-12-03 reconciliation:** the seven-agent compiled reports (`.zcode/plans/design-plan-report.md`, `design-constitution-report.md`, and the stage 1–5 reports) are the sole authority for workspace architecture and design implementation; this contract conforms to them, and `.zcode/workspace/*` documents conform to this contract. **2026-12-04 authority reconciliation (IMP-001):** the visual direction is **Deep Obsidian** (final, binding); the §4 open decisions are resolved by user approval — statuses updated below. Documentation reconciliation complete; implementation NOT_STARTED. It does **not** implement the interface.
 
 ---
 
@@ -9,7 +9,7 @@
 | Question | Authority | Evidence |
 |---|---|---|
 | Workspace composition, surface naming, tab order, generation surfaces | **The seven-agent compiled design wins**: `.zcode/plans/design-plan-report.md` §3–§4 and `design_plan (2).md` §4 | Left = Pages/Layers/Rules navigation; centre = Blueprint / Design / Review modes; right = contextual Build / Inspect dock; header = project menu, mode switch, actual save state, undo/redo, preview. The 2026-12-03 v1 workspace proposal (Decisions/Page Spec/Inspect right tabs, Generation Stage strip, Generation Box) was withdrawn in the authority reconciliation (see `.zcode/workspace/AUTHORITY_RECONCILIATION_REPORT.md`). |
-| Visual direction (light Paper/Ink vs dark monochrome) | **`design_plan (2).md` §3 and the design constitution §3 win: light-first Paper/Ink; dark mode deferred until light mode is complete** | Its header: "Supersedes previous visual, positioning and workspace instructions, including conflicting UI sections in AGENTS.md, PRODUCT.md…". The shipped dark `tokens.css` and its `prefers-color-scheme: light` override are recorded violations to be replaced in the Phase 2 token migration — the theme direction itself is not ambiguous under the authoritative design. |
+| Visual direction | **Deep Obsidian — final, binding** (DEC-001 revised, DEC-013, DEC-018 approved; user approval, IMP-001 mandate, 2026-12-04) | `design_plan (2).md` §3 as reconciled 2026-12-04. History, marked superseded: Paper/Ink light-first (original §3) → Dark Technical Studio (2026-12-03 planning direction — SUPERSEDED) → **Deep Obsidian**. The shipped dark `tokens.css` is the **baseline** to be replaced by the approved Deep Obsidian sheet in Stage 1 (IMP-002); its `prefers-color-scheme: light` block is removed (launch is dark-only). |
 | Button pressed-state treatment | **`design_plan (2).md` §3 wins** ("No previous violet/mechanical-button requirement") | `src/ui/base.css` lines 47–77 (`translateY(3px)` press, 3px border-bottom) conflict and must be replaced in the tokens migration. |
 | Historical docs (`design_plan.md`, `UI_DESIGN_PLAN.md`, `UX_redesign (1).md`, `design/`, `spec/`, `MVP_distill_plan.md`, etc.) | Retained as history; **must not override** the canonical spec | PIPELINE.md artifact-integrity rule. |
 
@@ -17,34 +17,46 @@
 
 ## 2. Authoritative visual direction
 
-Paper / Ink — quiet, light-first professional editor. Warm neutral chrome, near-black ink, restrained cobalt accent. The user's artwork is the hero. Dark mode is optional *after* light mode passes all gates. Forbidden: gradients, glass, neon, ornamental cards, giant headings, decorative badges, emoji icons, gratuitous shadows, fake-browser-frame screenshots.
+Deep Obsidian — a dark-first professional editor: near-black shell, restrained slate surfaces, one quiet periwinkle accent. The user's artwork — the light artboard — is the hero. Launch is **dark-only** (DEC-001 revised, DEC-013, DEC-018 approved, 2026-12-04); a light-mode structure is reserved but no light-mode switcher is exposed until light mode exists. Theme architecture (DEC-018): CSS custom properties in `src/ui/tokens.css` are the authoritative token source; semantic token names everywhere; root theme attribute `data-theme="quil-dark"`; components consume semantic tokens; no complex theme engine. Forbidden: gradients, glass, neon, ornamental cards, giant headings, decorative badges, emoji icons, gratuitous shadows, fake-browser-frame screenshots.
 
-### Color tokens (single source; implement in `src/ui/tokens.css`)
+### Color tokens (TOK-001 … TOK-021; implement in `src/ui/tokens.css` under `data-theme="quil-dark"`)
 
-| Token | Light | Dark (later phase) |
+Anchors (⚓, immutable, DEC-002): Shell `#090B0F`, Surface `#141820`, Elevated `#202733`, Accent `#8BA7FF`. Full canonical table — single source of truth: `.zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md` §5.1.
+
+| Token | Value | Role |
 |---|---|---|
-| shell | `#F7F7F5` | `#191B1E` |
-| panel | `#FFFFFF` | `#222428` |
-| canvas | `#E9EBEE` | `#141619` |
-| text | `#20242B` | `#F0F1F3` |
-| secondary | `#5E6673` | `#B0B6C0` |
-| border | `#DDE0E5` | `#383C44` |
-| hover | `#F0F2F5` | `#30343B` |
-| accent | `#2457D6` | `#92B0FF` |
-| accent-soft | `#EAF0FF` | `#283A61` |
-| danger | `#B42318` | `#FFAAA4` |
-| success | `#18734A` | `#80D7A7` |
+| `--shell` | `#090B0F` ⚓ | App background; header and activity strip base |
+| `--panel` | `#141820` ⚓ | Left panel, right dock, docked trays, panel surfaces |
+| `--elevated` | `#202733` ⚓ | Popovers, dialogs, dropdowns, command palette, floating toolbar |
+| `--canvas` | `#0E1219` | Design-mode canvas backdrop (distinct from shell and panel) |
+| `--canvas-paper` | `#F4F4F2` | Artboard/page surface — the one light surface |
+| `--text` | `#F2F4F8` | Primary text |
+| `--text-secondary` | `#B9C1CD` | Secondary text |
+| `--text-muted` | `#8E98A8` | Tertiary/metadata text |
+| `--border` | `#3A4250` | Structural borders |
+| `--separator` | `#242B38` | Hairline separators (weaker than border) |
+| `--hover` | `#1D2431` | Hover fills |
+| `--selected` | `#1E2A47` | Selected-row fill (accent-tinted) |
+| `--accent` | `#8BA7FF` ⚓ | Selection, focus, approved-decision emphasis |
+| `--accent-soft` | `#22304F` | Accent washes |
+| `--accent-on-accent` | `#0C1428` | Text/icons placed on accent fills |
+| `--focus` | `#A9BCFF` | Focus ring (lighter than accent) |
+| `--danger` | `#FFA8A2` | Error text/icons |
+| `--danger-bg` | `#452019` | Error washes |
+| `--warning` | `#F0C878` | Warning text/icons |
+| `--warning-bg` | `#453A1E` | Warning washes |
+| `--success` | `#7FD8A6` | Success/complete states |
 
-Accent is reserved for approved decisions, selection, and focus — never decoration. No second accent, no gradients on chrome (PRODUCT.md brand commitment survives the theme change).
+Accent is reserved for approved decisions, selection, and focus — never decoration; the accent is `#8BA7FF`, never violet or another blue. Anchors are not permission to invent extra colours (no second accent, no gradients on chrome; PRODUCT.md brand commitment survives the theme change).
 
 ### Typography
-- Inter (already in dependencies), system fallback. IBM Plex Mono only for IDs, dimensions, code.
+- Inter for interface text, headings, labels, and controls; IBM Plex Mono only for IDs, dimensions, code, and technical labels — never ordinary interface content (DEC-003).
 - App text 13/20; secondary 12/18; headings 14/20 medium; page title 24/32 semibold; landing headline 52/56 desktop, 36/42 mobile. Tabular numerals for dimensions. No uppercase labels except tiny metadata when necessary.
 
 ### Spacing, geometry, motion
-- Spacing scale 4, 8, 12, 16, 20, 24, 32, 48. Panel padding 16; rows 32–36; inputs 36; primary buttons 36–40; toolbar icons 16–18 with 32–36 hit areas (touch 44). Radius 6 controls, 8 dialogs, 4 canvas artboard. Borders 1px. Subtle shadows only for floating menus/dialogs and artboards.
-- Motion: dock transitions 160 ms ease-out; popover 120 ms; selection 100 ms; reduced-motion disables movement. No layout animation on drag or canvas nodes.
-- Icons: Lucide consistently, stroke 1.75–2, no mixed emoji/Unicode glyph icons. Tooltips for icon-only actions; visible labels for important actions.
+- 4px-based compact rhythm: spacing scale 4, 8, 12, 16, 20, 24, 32, 48. Panel padding 16; standard input/control height 32; primary action buttons and panel headers 36; compact toolbar icons 28×28; standard icon buttons 32×32; desktop minimum hit area 28×28 (DEC-004 — the former 32px hit-area proposal is superseded). Mobile/touch targets 44×44 — 44px survives only as the touch-target rule, no blanket 44px desktop rule. Radius 6 controls, 8 dialogs, 4 canvas artboard. Borders 1px. Subtle shadows only for floating menus/dialogs and artboards. Canvas space is a priority, but functionality and accessibility are mandatory.
+- Motion (DEC-014): dock transitions 160 ms ease-out; popover 120 ms; selection feedback 100 ms; dialog 200 ms (retained); reduced-motion support mandatory — `prefers-reduced-motion` eliminates or substantially reduces nonessential animation; no animation of layout dimensions where avoidable. No layout animation on drag or canvas nodes.
+- Icons: Lucide consistently (FND-ICON), consistent stroke weights and sizing, no mixed emoji/Unicode glyph icons. Tooltips for icon-only actions; visible labels for important actions. Components build on shadcn/ui customized to Deep Obsidian (FND-COMP) — never the default shadcn appearance.
 
 ### Workspace regions (1440×900 reference) — per design-plan-report §3, design-constitution §4, design_plan (2).md §4
 
@@ -54,7 +66,7 @@ Accent is reserved for approved decisions, selection, and focus — never decora
 WCAG 2.2 AA: keyboard operable, visible focus (2 px accent ring with offset), no colour-only state, async status announced (`aria-live`), reduced motion respected, focus trap/restore in dialogs, keyboard operable resize handles, shortcuts ignored in editable fields. Canvas elements derive accessible names from content — container kinds get explicit labels (the pre-UI audit fixed the masking bug; keep it fixed).
 
 ### Responsive
-1280: collapse inspector by default. <1100: one dock at a time, as overlay. <768: page browsing, blueprint, review with sheet-based editing — no claim of full precision desktop editing on touch. Left dock 240–360 px, right 280–400 px, keyboard-resizable; preferences persisted separately from project state. No horizontal overflow in chrome.
+1280: collapse inspector by default. <1100: one dock at a time, as overlay. <768: page browsing, blueprint, review with sheet-based editing — no claim of full precision desktop editing on touch. Left dock 240–360 px, right 280–400 px, keyboard-resizable; layout preferences (panel widths, collapsed states, workspace layout) persist in browser localStorage under the namespaced key `quil.layout`, kept separate from project data; never store API keys or secrets there (DEC-011). No horizontal overflow in chrome.
 
 ## 3. Component disposition (existing → target; full detail in `.zcode/workspace/COMPONENT_MAPPING.md`)
 
@@ -74,24 +86,24 @@ WCAG 2.2 AA: keyboard operable, visible focus (2 px accent ring with offset), no
 | `src/app/workspace/BlueprintEditor.tsx`, `Lock.tsx`, `QuestionCard.tsx`, `SitemapBoard.tsx` | Dormant scaffolding (zero importers); no workspace role; do not surface. |
 | `src/ui/primitives/*` (Button, Card, Input, …) | Restyle via token migration only; keep APIs and a11y fixes. Replace the mechanical pressed-state in `base.css`; retire quiet/ghost variants; define or remove the four undefined tokens. |
 | Editor behaviour (design-plan-report §3: "reuse the existing editor behavior rather than creating a second independent editor") | The audited archive's standalone editor module is **not present in the current tree**; the tested selection/zoom/pan/gesture/undo behaviour lives in the workspace canvas modules (`CanvasCol.tsx`, `CanvasCard.tsx`, `gestures.ts`, `pan.ts`, `resize.ts`) and the store's undo/redo. Reuse those; never fork a second editor. |
-| `src/pages/Landing.tsx`, `Projects.tsx` | Redesign per §5 of design_plan (slim header, hero, projects list with search/empty/error/confirmed-delete). Projects currently has no delete UI — repository supports `delete()`. |
+| `src/pages/Landing.tsx`, `Projects.tsx` | Redesign per §5 of design_plan (slim header, hero, projects list with search/empty/error states). Project deletion lives in the project-row menu with an explicit confirmation dialog that names the project and states whether deletion is permanent (DEC-009); Projects currently has no delete UI — repository supports `delete()`. |
 
-## 4. Unresolved decisions requiring explicit product approval
+## 4. Product decisions — RESOLVED by user approval (IMP-001 mandate, 2026-12-04)
 
-None of these may be decided silently by the UI implementer:
+All eight items below were open when this contract was written. Each is now decided; none may be re-opened silently by the UI implementer. Basis for every item: user approval, IMP-001 mandate, 2026-12-04.
 
-1. **Dark theme shipping order.** Paper/Ink light-first is mandated (constitution §3, design_plan §3) and dark mode is deferred until light mode passes all gates; the shipped dark `tokens.css` is a recorded violation replaced in the Phase 2 token migration. *Decision needed:* confirm light-first launch sequencing before any token file is rewritten.
-2. **BYOK key storage.** AGENTS.md forbids plaintext storage of BYOK keys; today the key sits in plaintext `localStorage` (`quil.provider`). Options: session-only storage, OS-level keystore where available, or a documented acceptance of the conflict. *Decision needed before Settings UI is built; until then the Settings screen must not present key storage as "secure".*
-3. **Stale-tab refresh behaviour.** A non-leader tab is read-only but holds stale state after another tab writes (broadcast sets status `unsaved` only). *Decision needed:* auto-reload vs. banner + manual reload prompt.
-4. **Project deletion UX.** `projectRepository.delete()` exists but no UI uses it; design_plan requires confirmed delete. *Decision needed:* where delete lives (Projects list actions) and its confirmation pattern.
-5. **Progressive page generation scope.** The archive has targeted variant generation (hero/button) and deterministic spec-skeleton commands; full page generation does not exist. *Decision needed:* ship targeted generation in the Build tab (labelled "Generate alternatives", page generation marked unavailable) vs. implementing the missing stage engine first (domain work, not UI). Activity-strip AI status and Build states must use the honest derivation (WORKSPACE_STATE_CONTRACT §5.2) until a real engine exists.
-6. **Persistence of workspace layout preferences** (dock widths, collapsed state) separately from project state — mechanism (localStorage key vs. settings record) is undecided.
-7. **Decision-model extension scope.** Implemented decision states are `approved/superseded/orphaned` + candidate outcomes `proposed/approved/rejected/stale`; target adds rationale field, defer status, first-class modified. *Decision needed:* extend the model now (schema migration + new commands) or ship Review/Rules against the implemented lifecycle first (IMPLEMENTATION_SEQUENCE Phase 0.2).
-8. **Inert controls policy.** Hide controls with no backing capability (ToolStrip frame/text/hand, Preview, ScreenTabs "+" if left unimplemented) vs render them disabled. *Decision needed:* affects capability-honesty presentation across every toolbar (IMPLEMENTATION_SEQUENCE Phase 0.3).
+1. **Dark theme shipping order — DECIDED AND EXECUTED as dark-first.** Launch is dark-only Deep Obsidian (DEC-001 revised, DEC-013, DEC-018 approved). The shipped dark `tokens.css` is the baseline to be replaced by the approved Deep Obsidian sheet in Stage 1 (IMP-002); its `prefers-color-scheme: light` block is removed. No light-mode switcher is exposed until light mode exists; a light reserve structure is documented but not implemented. The former "confirm light-first launch" question is superseded — no confirmation remains pending.
+2. **BYOK key storage — DECIDED (DEC-010).** BYOK API keys are session-only: memory only, never plaintext in localStorage, cleared at session end, re-entry required each session. This implements AGENTS.md's secret rule ("BYOK keys never … in plaintext storage"); the plaintext `quil.provider` localStorage key must be migrated to session-only storage. Settings must not present key storage as persisted until then.
+3. **Stale-tab refresh behaviour — DECIDED (DEC-008).** Stale-state banner + manual refresh: detect stale project revision, show a clear warning, let the user refresh deliberately. Never silently overwrite unsaved changes; never auto-reload in a way that could destroy unsaved work; no silent merging of conflicting changes.
+4. **Project deletion UX — DECIDED (DEC-009).** Deletion lives in the project-row menu with an explicit confirmation dialog that names the project and states whether deletion is permanent. No duplicate delete action in project settings.
+5. **Progressive page generation scope — DECIDED (DEC-012).** Page generation is targeted: generation alternatives for selected elements/sections and targeted refinements, always with user review/approval before applying. The persistent multi-stage generation engine is deferred. Ship the targeted generation in the Build tab (labelled "Generate alternatives"; page generation marked unavailable). Do not imply full-page or progressive multi-stage generation exists. Activity-strip AI status and Build states use the honest derivation (WORKSPACE_STATE_CONTRACT §5.2).
+6. **Persistence of workspace layout preferences — DECIDED (DEC-011).** Panel widths, collapsed states, and workspace layout persist in browser localStorage under the namespaced key `quil.layout`, kept separate from project data; never store API keys or secrets there; preserve the existing state architecture.
+7. **Decision-model extension scope — DECIDED (DEC-006).** Ship Review and Rules against the existing decision lifecycle (`approved/superseded/orphaned` + `proposed/approved/rejected/stale`). No v4→v5 schema migration before implementation; rationale, defer-status, modified-decision, candidate-to-decision functionality is deferred. Do not simulate unsupported domain behaviour in the UI.
+8. **Inert controls policy — DECIDED (DEC-005).** Unavailable controls are hidden, with an EmptyState explanation where context is needed. No fake, decorative, or misleading controls (ToolStrip frame/text/hand, Preview, ScreenTabs "+" if left unimplemented); the workspace must not read as a wall of disabled future features.
 
 ## 5. Implementation gates (binding)
 
-1. Baseline correctness first (done in pre-UI phase). 2. Tokens (after 4.1 confirmation) + shell/controller per the authoritative layout; render existing fixture, connect selection and undo. 3. Landing/projects/discovery/blueprint. 4. Build/inspect/review/rules with real proposal lifecycle, deterministic impact and honest generation status. 5. Missing progressive stages only after domain contracts and tests (IMPLEMENTATION_SEQUENCE missing-capability register). 6. Polish, a11y, performance, regression, release report.
+1. Baseline correctness first (done in pre-UI phase). 2. Tokens (Stage 1, IMP-002 — the 4.1 dark-first decision is executed) + shell/controller per the authoritative layout; render existing fixture, connect selection and undo. 3. Landing/projects/discovery/blueprint. 4. Build/inspect/review/rules with real proposal lifecycle, deterministic impact and honest generation status. 5. Missing progressive stages only after domain contracts and tests (IMPLEMENTATION_SEQUENCE missing-capability register). 6. Polish, a11y, performance, regression, release report.
 
 The detailed execution order, reuse list, and missing-capability register are `.zcode/workspace/IMPLEMENTATION_SEQUENCE.md`; the state rules are `.zcode/workspace/WORKSPACE_STATE_CONTRACT.md`; the component mapping is `.zcode/workspace/COMPONENT_MAPPING.md`; the reconciliation record is `.zcode/workspace/AUTHORITY_RECONCILIATION_REPORT.md`.
 

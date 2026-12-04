@@ -104,7 +104,7 @@ provider proposes → record_candidate (outcome: proposed)
 | Deferred | **missing everywhere** | requires new status/command |
 | Superseded | decision `status: superseded` | decisions map |
 
-Additional gaps: decisions carry **no rationale field** (nearest: `CandidateRecord.explanation`); affected elements are **computed** (resolver/dependency index), not stored; no explicit candidate→decision link field. Extending the model requires schema/apply changes and is sequenced in `IMPLEMENTATION_SEQUENCE.md` — the UI must not present target states that do not exist.
+Additional gaps: decisions carry **no rationale field** (nearest: `CandidateRecord.explanation`); affected elements are **computed** (resolver/dependency index), not stored; no explicit candidate→decision link field. Extending the model requires schema/apply changes; per **DEC-006 (approved 2026-12-04)**, Review and Rules ship against the existing lifecycle and the v4→v5 migration is deferred (see `IMPLEMENTATION_SEQUENCE.md` missing capability 5.1) — the UI must not present target states that do not exist.
 
 ### 3.4 Invariants
 
@@ -157,7 +157,7 @@ The displayed status derives from these real signals, in priority order:
 | 6 | Completed | all frames `approved` and no unresolved candidates on the active page |
 | 7 | Idle | none of the above |
 
-Rules: never fabricate percentages; never display stage numbers for stages that have no engine; distinguish "waiting" from "running" visually; `aria-live` announce transitions; explain what the AI is doing using the actual operation (e.g. "generating hero alternatives", not "understanding your project"). If only element variants are supported, the action is labelled **"Generate alternatives"** and page generation is marked unavailable — per design-plan-report §5.
+Rules: never fabricate percentages; never display stage numbers for stages that have no engine; distinguish "waiting" from "running" visually; `aria-live` announce transitions; explain what the AI is doing using the actual operation (e.g. "generating hero alternatives", not "understanding your project"). If only element variants are supported, the action is labelled **"Generate alternatives"** and page generation is marked unavailable — targeted generation scope per **DEC-012 (approved)**: generation alternatives for selected elements/sections and targeted refinements with user review/approval before applying; the persistent multi-stage generation engine is deferred. The activity strip is contextual per **DEC-007 (approved)**: AI generation/processing status, relevant save/approval feedback, context-specific warnings and errors — never a permanent event log or general-purpose notification feed.
 
 ### 5.3 Flow properties (must be preserved by any future stage engine)
 
@@ -186,8 +186,8 @@ Resolved fresh from the store and the one workspace controller each render cycle
 
 - Write-behind only: ops queue → 300ms debounce → `appendOps`; atomic snapshot+op-log with FNV-1a checksums; snapshot every 50 ops; bounded retries (5, 0.5s→8s); ops re-queued on failure; `dispose()` flushes and releases the lock.
 - Persistence is **never** on the interaction path; save status is read from the repository via the store.
-- Multi-tab: Web Locks single writer; non-leader read-only with a banner; stale-tab "project changed in another tab — reload" prompt is a UI-phase obligation.
-- Allowed repository calls: `listProjects / load / writeSnapshot (creation only) / delete / flush / subscribe`. Delete requires confirmed-delete UX.
+- Multi-tab: Web Locks single writer; non-leader read-only with a banner; stale-tab behaviour per **DEC-008 (approved)**: stale-state banner + manual refresh — detect stale project revision, show a clear warning, let the user refresh deliberately; never silently overwrite unsaved changes, never auto-reload in a way that could destroy unsaved work, no silent merging of conflicting changes.
+- Allowed repository calls: `listProjects / load / writeSnapshot (creation only) / delete / flush / subscribe`. Project deletion per **DEC-009 (approved)**: deletion lives in the project-row menu with an explicit confirmation dialog that names the project and states whether deletion is permanent; no duplicate delete action in project settings.
 - No second persistence mechanism of any kind.
 
 ## 8. Definition of done for any workspace surface

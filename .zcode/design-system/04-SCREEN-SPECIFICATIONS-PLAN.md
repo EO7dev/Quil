@@ -1,6 +1,6 @@
 # Stage 4 — Screen Specifications Plan
 
-**Stage:** 4 of 6 · **Status:** `APPROVED` (as a plan) · **Depends on:** Stages 1–3 · **Feeds:** Stages 5, 6
+**Stage:** 4 of 6 · **Status:** `APPROVED` (as a plan; reconciled to Deep Obsidian, IMP-001, 2026-12-04) · **Depends on:** Stages 1–3 · **Feeds:** Stages 5, 6
 **Screen authority:** `design_plan (2).md` §5, `design-plan-report.md` §4 (screen table), `WORKSPACE_SPEC.md` §2. Current implementation verified in `src/router.tsx` (5 routes), `src/pages/` (Landing, Projects, Settings, Workspace), `src/app/intake-flow/`.
 
 ---
@@ -26,8 +26,8 @@ Screen registry: SCR-001 Landing `/` · SCR-002 Projects `/projects` · SCR-003 
 
 - **Purpose:** create, find, and open projects.
 - **Layout:** max-width 1120; title + "New project" (→ `/new`); search; compact list rows: name, updated date, open action.
-- **Components:** CMP-046 ConfirmationDialog (delete if shipped — DEC-009), CMP-034 EmptyState, search input.
-- **States:** loading skeleton; empty ("No projects yet" + CTA); populated; no-results; error/retry (`listProjects()` failure); confirmed delete only if repository delete shipped (`projectRepository.delete()` exists — UI does not; DEC-009).
+- **Components:** CMP-046 ConfirmationDialog (delete per DEC-009 — `APPROVED`, 2026-12-04: deletion lives in the **project-row menu** with an explicit confirmation dialog that names the project and states whether deletion is permanent; no duplicate delete action in project settings), CMP-034 EmptyState, search input.
+- **States:** loading skeleton; empty ("No projects yet" + CTA); populated; no-results; error/retry (`listProjects()` failure); confirmed delete only if repository delete shipped (`projectRepository.delete()` exists — UI does not; DEC-009 `APPROVED`: project-row menu + explicit naming confirmation, no duplicate delete in project settings).
 - **Interactions:** search filters by name; row click / Open navigates to `/p/:projectId`; New project → `/new`.
 - **Existing mapping:** `src/pages/Projects.tsx` (PAG-02) — repository-direct listing preserved; undefined `--space-8` fix; accent-coloured "Open" (style V12) corrected to neutral link.
 - **Acceptance:** all five states reachable in tests; no project is created by visiting a missing URL (binding); rows keyboard-operable.
@@ -80,17 +80,17 @@ Screen registry: SCR-001 Landing `/` · SCR-002 Projects `/projects` · SCR-003 
 - **Layout:** searchable central table (property, value, scope, source, affected count) or left list + detail; filters: page, scope, conflict.
 - **Components:** CMP-016, CMP-038, detail disclosures.
 - **Data/state:** empty ("Approve a shared design choice to reuse it on future pages"), list, filtered, detail (effective precedence: instance(3) > page(2) > global(1), ties seq desc then id asc — rendered, not merged), conflict (contradictions with fix actions), preview (isolated state before atomic approve).
-- **Interactions:** edit only through supported commands; rule removal/revocation has **no command** — a tested domain command is designed (DEF-001 gating) or the control is omitted (DEC-005); exceptions preserved unless explicitly changed; IDs shown in detail only, jargon-free defaults.
+- **Interactions:** edit only through supported commands; rule removal/revocation has **no command** — a tested domain command is designed (DEF-001 gating) or the control is hidden with an EmptyState explanation (DEC-005 `APPROVED`, 2026-12-04: unavailable controls are hidden, no fake or misleading controls); exceptions preserved unless explicitly changed; IDs shown in detail only, jargon-free defaults.
 - **Existing mapping:** contradictions.ts + registry (data) exist; DecisionList fix actions reused; the entire surface is new UI (verified data-only).
 - **Acceptance:** precedence chain rendered for a sampled rule matches resolver output; contradiction fix actions dispatch real commands; empty state copy present; search filters deterministically.
 
 ## 9. SCR-008 — Settings and recovery `/settings` + recovery screens
 
 - **Purpose:** display actual provider configuration and persistence status; honest capabilities.
-- **Layout:** provider config (key + endpoint, URL validation hint), model selection from actual config, storage explanation, theme/keyboard preferences (theme preference only after DEC-018 ships a switcher), recovery screen content for `not-found`/`error` (error mapping of `PersistenceError` codes FUTURE_SCHEMA/CORRUPT_SNAPSHOT/STALE_BASE) with retry that actually reruns load, safe export **if available or omitted with explanation**.
+- **Layout:** provider config (key + endpoint, URL validation hint), model selection from actual config, storage explanation, keyboard preferences; theme preferences are omitted at launch (DEC-018 `APPROVED`, 2026-12-04: dark-only launch under `data-theme="quil-dark"` — no theme switcher is exposed until light mode exists), recovery screen content for `not-found`/`error` (error mapping of `PersistenceError` codes FUTURE_SCHEMA/CORRUPT_SNAPSHOT/STALE_BASE) with retry that actually reruns load, safe export **if available or omitted with explanation**.
 - **Components:** CMP-030 inputs, CMP-046 confirmations, read-only banner pattern.
 - **Data/state:** default, provider-error, save-error, recovering, read-only.
-- **Interactions:** save/clear BYOK config (localStorage mechanism — DEC-010 conflict registered; UI must not present storage as "secure"); connection test only if implemented (it is not — omit, do not fake); read-only/unsaved-error persistent banner blocks mutation controls + dispatch, **not navigation**.
+- **Interactions:** BYOK keys are **session-only** per DEC-010 (`APPROVED`, 2026-12-04): memory only, never plaintext in `localStorage`, cleared at session end, re-entry required each session; the UI must not present storage as persistent or "secure"; connection test only if implemented (it is not — omit, do not fake); read-only/unsaved-error persistent banner blocks mutation controls + dispatch, **not navigation**.
 - **Existing mapping:** `src/pages/Settings.tsx` (PAG-03) — real form + `aria-live` status preserved; undefined `--space-8` fix; RecoveryScreen from Shell preserved (F-02).
 - **Acceptance:** keys never appear in logs/screenshots/prompts (grep test); no control presented as functional when unimplemented (audit checklist per control); recovery retry actually re-runs load.
 

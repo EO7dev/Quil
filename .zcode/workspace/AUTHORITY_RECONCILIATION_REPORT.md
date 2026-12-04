@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-03 · **Branch:** `design-authority-reconciliation` · **Outcome:** the seven-agent compiled design is the sole authority; all conforming documents corrected; obsolete specifications archived.
 
+> **STATUS NOTE (2026-12-04, IMP-001) — historical record.** This report is the prior (2026-12-03) reconciliation record and is preserved as history. Its outcomes are **superseded where they concern visual direction**: the Paper/Ink light-first resolution recorded in C4 (and every dependent statement about light-first launch or a later dark theme) was replaced when the user approved **Deep Obsidian, dark-only launch** (DEC-001 revised, DEC-013, DEC-018). The current visual-direction authority is Deep Obsidian per `.zcode/design-system/AUTHORITY-RECONCILIATION-REPORT.md` (IMP-001, 2026-12-04). Outcomes unrelated to visual direction (workspace composition, surface naming, archived documents) remain valid.
+
 ---
 
 ## 1. Documents inspected

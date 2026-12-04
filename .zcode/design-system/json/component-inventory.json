@@ -1,7 +1,7 @@
 {
  "schema": "quil-design-system/component-inventory/v1",
  "generated": "2026-12-03",
- "contractNote": "Full contracts (props/variants/keyboard/responsive/a11y/preserve) for CMP-001/002/014/022/026/027/028/040/042/043 are carried by 02-COMPONENT-SYSTEM-PLAN.md sections plus the referenced source-verified responsibilities in .zcode/workspace/COMPONENT_MAPPING.md; this JSON is the canonical machine index.",
+ "contractNote": "Full contracts (props/variants/keyboard/responsive/a11y/preserve) for CMP-001/002/014/022/026/027/028/040/042/043 are carried by 02-COMPONENT-SYSTEM-PLAN.md sections plus the referenced source-verified responsibilities in .zcode/workspace/COMPONENT_MAPPING.md; this JSON is the canonical machine index. Component foundation: shadcn/ui, customized to Quil's Deep Obsidian design system — never the default shadcn appearance (FND-COMP approved foundation).",
  "components": [
   {
    "id": "CMP-001",
@@ -662,7 +662,7 @@
   "fit": "Maximize2",
   "preview": "Eye"
  },
- "iconLibrary": "lucide-react@^1.81.0 (installed)",
+ "iconLibrary": "lucide-react@^1.81.0 (installed; FND-ICON approved foundation — Lucide React exclusively, no second icon library)",
  "retiredFiles": [
   "src/app/workspace/SitemapBoard.tsx",
   "src/app/workspace/QuestionCard.tsx",

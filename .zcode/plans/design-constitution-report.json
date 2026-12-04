@@ -1,6 +1,7 @@
 {
   "schema": "quil-design-constitution/v2",
   "generatedAt": "2026-12-03",
+  "reconciledAt": "2026-12-04",
   "repository": ".",
   "stage": 6,
   "role": "design-principles-architect",
@@ -86,40 +87,34 @@
   "visualPrinciples": [
     {
       "id": "V01",
-      "name": "Paper / Ink visual language",
-      "rule": "Light-first, warm neutral chrome, near-black ink, restrained cobalt accent; dark mode is deferred until light mode is complete.",
-      "tokens": {
-        "shell": "#F7F7F5",
-        "panel": "#FFFFFF",
-        "canvas": "#E9EBEE",
-        "text": "#20242B",
-        "secondary": "#5E6673",
-        "border": "#DDE0E5",
-        "hover": "#F0F2F5",
-        "accent": "#2457D6",
-        "accentSoft": "#EAF0FF",
-        "danger": "#B42318",
-        "success": "#18734A"
+      "name": "Deep Obsidian visual language",
+      "rule": "Dark-first professional workspace: near-black shell, restrained slate surfaces, one quiet periwinkle accent; the light artboard (--canvas-paper) is the one light surface. Launch is dark-only (DEC-001 revised, DEC-013, DEC-018 approved, IMP-001 2026-12-04); no light-mode switcher is exposed until light mode exists. History (superseded): this constitution originally specified Paper / Ink light-first; Dark Technical Studio (2026-12-03 planning direction) is likewise superseded.",
+      "paletteAnchors": {
+        "shell": "#090B0F",
+        "surface": "#141820",
+        "elevated": "#202733",
+        "accent": "#8BA7FF"
       },
-      "source": "design_plan (2).md §3"
+      "tokenTableSource": ".zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md §5.1 (TOK-001 … TOK-021, single source of truth; not duplicated here)",
+      "source": "design_plan (2).md §3; IMP-001 amendment pack §B/§C (2026-12-04)"
     },
     {
       "id": "V02",
-      "name": "Semantic token system",
-      "rule": "Centralize chrome colours, typography, spacing, radii, shadows, focus, and motion in semantic CSS variables. Keep generated page styles isolated from Quil chrome.",
-      "source": "design_plan (2).md §§3,6; AGENTS.md UI contract"
+      "name": "Semantic token system and theme architecture",
+      "rule": "Centralize chrome colours, typography, spacing, radii, shadows, focus, and motion in semantic CSS variables as the authoritative token source; root theme attribute data-theme=\"quil-dark\"; components consume semantic tokens; no complex theme engine. Keep generated page styles isolated from Quil chrome.",
+      "source": "design_plan (2).md §3; DEC-018 (approved 2026-12-04); AGENTS.md UI contract"
     },
     {
       "id": "V03",
       "name": "Typography hierarchy",
-      "rule": "Inter with system fallback; IBM Plex Mono only for IDs, dimensions, and code. App 13/20, secondary 12/18, headings 14/20 medium, page title 24/32 semibold, landing 52/56 desktop and 36/42 mobile.",
-      "source": "design_plan (2).md §3"
+      "rule": "Inter for interface text, headings, labels, and controls; IBM Plex Mono reserved for IDs, dimensions, code, and technical labels — never ordinary interface content (DEC-003). App 13/20, secondary 12/18, headings 14/20 medium, page title 24/32 semibold, landing 52/56 desktop and 36/42 mobile.",
+      "source": "design_plan (2).md §3; DEC-003 (approved 2026-12-04)"
     },
     {
       "id": "V04",
       "name": "Measured spacing and geometry",
-      "rule": "Use 4, 8, 12, 16, 20, 24, 32, 48px scale; panel padding 16; 32–36px rows; 36px inputs; 36–40px primary controls; 32–36px toolbar hit areas with 44px touch targets; 6px controls, 8px dialogs, 4px artboard radius.",
-      "source": "design_plan (2).md §3"
+      "rule": "4px-based compact rhythm: 4, 8, 12, 16, 20, 24, 32, 48px scale; panel padding 16; standard input/control height 32px; primary action buttons and panel headers 36px; compact toolbar icons 28×28px; standard icon buttons 32×32px; desktop minimum hit area 28×28px; mobile/touch targets 44×44px (44px survives only as the touch-target rule); 6px controls, 8px dialogs, 4px artboard radius.",
+      "source": "design_plan (2).md §3; DEC-004 (approved 2026-12-04)"
     },
     {
       "id": "V05",
@@ -219,8 +214,12 @@
   ],
   "explicitConflictResolutions": [
     {
-      "conflict": "Legacy dark-only / violet / mechanical-button guidance in historical docs and old constitution",
-      "resolution": "Superseded. Follow Paper / Ink and control geometry in design_plan (2).md §§3–6."
+      "conflict": "Legacy violet / mechanical-button guidance in historical docs and old constitution",
+      "resolution": "Superseded. Follow the Deep Obsidian direction and control geometry in design_plan (2).md §3."
+    },
+    {
+      "conflict": "Paper / Ink light-first visual direction (this constitution's original §3)",
+      "resolution": "Superseded 2026-12-04 (IMP-001): the active direction is Deep Obsidian, dark-only at launch (DEC-001 revised, DEC-013, DEC-018 approved). Dark Technical Studio (2026-12-03 planning direction) is also superseded."
     },
     {
       "conflict": "Old three-panel left-AI/right-design layout",
@@ -300,7 +299,7 @@
       "priority": 3,
       "name": "Design system and accessibility",
       "items": [
-        "Implement Paper/Ink tokens and map primitives",
+        "Implement Deep Obsidian tokens and map primitives",
         "Resolve undefined tokens and raw style violations",
         "Keyboard/focus/ARIA/overlay/reduced-motion requirements",
         "Responsive modes and touch-safe targets"
@@ -328,7 +327,7 @@
   ],
   "statusNotes": [
     "This is a design/engineering constitution, not evidence that the UI has been implemented.",
-    "Do not mechanically port legacy violations that contradict the canonical Paper/Ink specification.",
+    "Visual direction reconciled 2026-12-04 (IMP-001): Deep Obsidian, dark-only launch; the original Paper / Ink light-first rule is superseded (marked in §visualPrinciples V01). Implementation NOT_STARTED.",
     "Stage 3 JSON integrity remains an upstream blocker; repair it before automated consumers rely on it."
   ]
 }

@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-**Part of:** `.zcode/design-system/` planning deliverable · **Date:** 2026-12-03
+**Part of:** `.zcode/design-system/` planning deliverable · **Date:** 2026-12-03 · **Reconciled:** 2026-12-04 (Deep Obsidian authority reconciliation — see `AUTHORITY-RECONCILIATION-REPORT.md`)
 Cross-references every decision, token, component, screen, interaction, implementation task, and test. The machine-readable twin is `json/traceability-matrix.json` (validated; canonical). This document is the human-readable projection. IDs are stable and never reused for a different item.
 
 ## 1. ID spaces
@@ -21,6 +21,8 @@ Cross-references every decision, token, component, screen, interaction, implemen
 | RSK- | Technical risks | 008 | DECISION-AND-RISK-REGISTER §6 |
 
 ## 2. Decision → artifact traceability
+
+**Decision status (IMP-001 authority reconciliation, user approval, 2026-12-04):** DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011, DEC-012, DEC-014 and DEC-018 are `APPROVED` (user approval, IMP-001 mandate, 2026-12-04). The approved technology foundations are recorded as FND-ICON (Lucide React exclusively) and FND-COMP (shadcn/ui customized to Deep Obsidian). Standing decisions carry over unchanged: DEC-013 (dark-first launch — now expressed with Deep Obsidian); DEC-015 is amended (canvas sits between shell and panel, `#0E1219`; the "canvas distinct from shell" invariant is retained); DEC-016 and DEC-017 unchanged. The final direction is **Deep Obsidian**; Dark Technical Studio (2026-12-03 planning direction) and Paper/Ink light-first are superseded.
 
 | Decision | Tokens | Components | Screens | Interactions | Tasks | Tests |
 |---|---|---|---|---|---|---|

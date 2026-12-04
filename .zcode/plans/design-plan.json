@@ -4,6 +4,7 @@
     "stage": 7,
     "role": "design-plan-compiler",
     "generatedAt": "2026-12-03",
+    "reconciledAt": "2026-12-04",
     "status": "ready-for-implementation-after-upstream-integrity-repair",
     "repository": ".",
     "visualAuthority": "design_plan (2).md",
@@ -46,23 +47,17 @@
     ]
   },
   "designSystem": {
-    "theme": "Paper / Ink, light-first",
-    "palette": {
-      "shell": "#F7F7F5",
-      "panel": "#FFFFFF",
-      "canvas": "#E9EBEE",
-      "text": "#20242B",
-      "secondary": "#5E6673",
-      "border": "#DDE0E5",
-      "hover": "#F0F2F5",
-      "accent": "#2457D6",
-      "accentSoft": "#EAF0FF",
-      "danger": "#B42318",
-      "success": "#18734A"
+    "theme": "Deep Obsidian, dark-only at launch (DEC-001 revised, DEC-013, DEC-018 approved, IMP-001 2026-12-04; the former 'Paper / Ink, light-first' theme is superseded)",
+    "paletteAnchors": {
+      "shell": "#090B0F",
+      "surface": "#141820",
+      "elevated": "#202733",
+      "accent": "#8BA7FF"
     },
+    "tokenTableSource": ".zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md §5.1 (TOK-001 … TOK-021, single source of truth; the Paper/Ink palette previously duplicated here is withdrawn)",
     "fonts": {
-      "ui": "Inter, system fallback",
-      "monospace": "IBM Plex Mono for IDs, dimensions, code"
+      "ui": "Inter for interface text, headings, labels, controls (DEC-003)",
+      "monospace": "IBM Plex Mono for IDs, dimensions, code, and technical labels — never ordinary interface content"
     },
     "typeScale": {
       "app": "13px/20px",
@@ -84,19 +79,12 @@
     ],
     "geometry": {
       "panelPadding": 16,
-      "rowHeight": [
-        32,
-        36
-      ],
-      "inputHeight": 36,
-      "primaryButtonHeight": [
-        36,
-        40
-      ],
-      "toolbarHitArea": [
-        32,
-        36
-      ],
+      "controlHeight": 32,
+      "controlHeightLg": 36,
+      "primaryButtonHeight": 36,
+      "compactToolbarIcons": "28x28",
+      "standardIconButtons": "32x32",
+      "desktopHitAreaMin": "28x28",
       "touchTargetMin": 44,
       "controlRadius": 6,
       "dialogRadius": 8,
@@ -145,7 +133,7 @@
       "Canvas has 40px inner breathing room and independent scrolling",
       "No horizontal overflow in chrome",
       "Header is in document layout, not overlaying content",
-      "Persist panel preferences separately from project state"
+      "Persist layout preferences in browser localStorage under the namespaced key 'quil.layout', separate from project data; never store API keys or secrets there (DEC-011)"
     ],
     "regions": {
       "left": "Pages, Layers, Rules",
@@ -400,6 +388,11 @@
         "surface": "Selection feedback",
         "duration": "100ms",
         "easing": "tokenized"
+      },
+      {
+        "surface": "Dialog",
+        "duration": "200ms",
+        "easing": "tokenized"
       }
     ],
     "rules": [
@@ -450,7 +443,7 @@
         "canvas-engineer"
       ],
       "tasks": [
-        "Implement Paper/Ink semantic tokens and typography/spacing scales",
+        "Implement Deep Obsidian semantic tokens and typography/spacing scales (DEC-001/002/003/004; token table per .zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md §5.1)",
         "Map existing Radix primitives to design system; avoid dependency additions unless approved",
         "Build responsive shell with left navigation, center modes and right Build/Inspect dock",
         "Create single controller contract",

@@ -1,6 +1,6 @@
 # Stage 5 — Interaction and Motion Plan
 
-**Stage:** 5 of 6 · **Status:** `APPROVED` (as a plan) · **Depends on:** Stages 1–4 · **Feeds:** Stage 6
+**Stage:** 5 of 6 · **Status:** `APPROVED` (as a plan; reconciled to Deep Obsidian, IMP-001, 2026-12-04) · **Depends on:** Stages 1–4 · **Feeds:** Stage 6
 **Baselines:** `design_plan (2).md` §6 (motion values, keyboard map), `WORKSPACE_STATE_CONTRACT.md` §5 (honest derivation), behaviour-state report §3–§21 (verified current interactions).
 
 ---
@@ -52,11 +52,11 @@ Each interaction below is specified as: **initial state → user action → stat
 | TOK-065 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Dialog/sheet |
 | TOK-066 | `--duration-reduced` | 0ms | Applied globally under `prefers-reduced-motion: reduce` |
 
-**Decision DEC-014 (`NEEDS_REVIEW`):** authority values (dock 160 / popover 120 / selection 100) replace the shipped 120/180/220/150ms set; the shipped `--duration-tooltip: 150ms` hardcode in `Tooltip.tsx` (style V13) is tokenized to `--duration-popover`. Reference values "validated" by retaining the authority's documented numbers unchanged and verifying they are perceptible in review screenshots/screen-recordings (Stage 6 Level 4).
+**Decision DEC-014 (`APPROVED` — user approval, IMP-001 mandate, 2026-12-04):** dock 160ms / popover 120ms / selection 100ms / dialog 200ms are the binding motion durations (TOK-060–063 above); the shipped duration set (style V13) is superseded and must not be reused anywhere. The shipped tooltip-delay hardcode in `Tooltip.tsx` (style V13) is tokenized to `--duration-popover`. Reduced-motion support is mandatory: `prefers-reduced-motion` eliminates or substantially reduces nonessential animation, and layout dimensions are not animated where avoidable. Existing motion architecture is preserved where valid. Reference values "validated" by retaining the authority's documented numbers unchanged and verifying they are perceptible in review screenshots/screen-recordings (Stage 6 Level 4).
 
 **Enter/exit behaviour:** panels slide/fade with `--duration-dock`; popovers scale from origin 0.97→1 with opacity; dialogs fade + 8px rise; exits are 0.8× duration; selection is a border/fill change only (no layout animation). Loading indicators: indeterminate shimmer on the *control*, never the canvas; success/error feedback: static state change + (where present) activity-strip text update — no confetti, no pulse loops.
 
-**Restrictions (verbatim-carryover + specifics):** no pointer-following decoration; no continuous decorative movement; no per-node layout animation; motion never obscures state (a change is legible with animations frozen); `prefers-reduced-motion` zeroes all duration tokens (existing mechanism retained and extended to the new tokens).
+**Restrictions (verbatim-carryover + specifics):** no pointer-following decoration; no continuous decorative movement; no per-node layout animation; avoid animating layout dimensions where avoidable (DEC-014); motion never obscures state (a change is legible with animations frozen); `prefers-reduced-motion` zeroes all duration tokens (existing mechanism retained and extended to the new tokens).
 
 ## 4. Motion-free honest-derivation status (activity strip)
 

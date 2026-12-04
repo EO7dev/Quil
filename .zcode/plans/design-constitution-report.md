@@ -1,7 +1,7 @@
 # Quil Design Constitution
 
 **Stage:** 6 — Design Principles Architect  
-**Status:** Current, regenerated 2026-12-03  
+**Status:** Current, regenerated 2026-12-03; **visual direction reconciled 2026-12-04 (IMP-001)** — Deep Obsidian is the active direction  
 **Visual authority:** `design_plan (2).md`  
 **Engineering authority:** `AGENTS.md`
 
@@ -19,14 +19,18 @@ This constitution converts the canonical product/interface specification and sou
 4. **The artwork is primary.** The actual rendered page is the visual center. Chrome is restrained and functional. No fake browser screenshots or decorative UI.
 5. **Capability honesty.** A visible action must map to a real command, renderer capability, or provider lifecycle. Do not advertise unsupported page generation, export, responsive behavior, or integrations.
 
-## 3. Visual constitution: Paper / Ink
+## 3. Visual constitution: Deep Obsidian
 
-- Light-first professional workspace with warm neutral chrome, near-black ink, restrained cobalt accent. Dark mode is deferred until light mode is complete.
-- Semantic palette from `design_plan (2).md` §3: shell `#F7F7F5`, panel `#FFFFFF`, canvas `#E9EBEE`, text `#20242B`, secondary `#5E6673`, border `#DDE0E5`, hover `#F0F2F5`, accent `#2457D6`, accent-soft `#EAF0FF`, danger `#B42318`, success `#18734A`.
-- Inter with system fallback. IBM Plex Mono is reserved for IDs, dimensions, and code. App text 13/20; secondary 12/18; headings 14/20 medium; page title 24/32 semibold; landing headline 52/56 desktop and 36/42 mobile.
-- Spacing scale: 4, 8, 12, 16, 20, 24, 32, 48px. Panel padding 16px; rows 32–36px; inputs 36px; primary buttons 36–40px; toolbar hit areas 32–36px and touch targets 44px.
+> **History (marked superseded):** this section originally specified Paper / Ink light-first with dark mode deferred. That rule is **superseded** (DEC-001 revised, DEC-013, DEC-018 approved, IMP-001, 2026-12-04): launch is **dark-only Deep Obsidian**. The former Paper/Ink palette values are withdrawn; Dark Technical Studio (2026-12-03 planning direction) is likewise superseded.
+
+- Dark-first professional workspace: near-black shell, restrained slate surfaces, one quiet periwinkle accent; the light artboard (`--canvas-paper`) is the one light surface and the visual hero. No light-mode switcher is exposed until light mode exists (a light reserve structure is documented but not implemented).
+- Palette anchors (immutable, DEC-002): shell `#090B0F`, surface `#141820`, elevated `#202733`, accent `#8BA7FF`. The full derived semantic token table (TOK-001 … TOK-021, contrast-validated WCAG 2.2 AA) is the single source of truth in `.zcode/design-system/01-VISUAL-CONSTITUTION-PLAN.md` §5.1 — do not duplicate or extend it here. Anchors are not permission to invent extra colours; the accent is `#8BA7FF`, never violet or another blue.
+- Theme architecture (DEC-018): CSS custom properties are the authoritative token source; semantic token names everywhere; root theme attribute `data-theme="quil-dark"`; components consume semantic tokens; no complex theme engine.
+- Typography (DEC-003): Inter for interface text, headings, labels, controls; IBM Plex Mono reserved for IDs, dimensions, code, and technical labels — never ordinary interface content. App text 13/20; secondary 12/18; headings 14/20 medium; page title 24/32 semibold; landing headline 52/56 desktop and 36/42 mobile.
+- Spacing scale: 4px-based compact rhythm — 4, 8, 12, 16, 20, 24, 32, 48px. Panel padding 16px; standard input/control height 32px; primary action buttons and panel headers 36px; compact toolbar icons 28×28px; standard icon buttons 32×32px; desktop minimum hit area 28×28px; mobile/touch targets 44×44px (44px survives only as the touch-target rule).
 - Radii: controls 6px, dialogs 8px, artboard 4px. Borders 1px. Shadows only for floating menus/dialogs and artboard, restrained.
-- Lucide icons only, consistent 1.75–2 stroke. No gradients, glass, neon, ornamental cards, emoji icons, giant headings, gratuitous shadows, or mixed Unicode glyph iconography.
+- Motion (DEC-014): dock transitions 160ms ease-out; popovers 120ms; selection feedback 100ms; dialog 200ms. `prefers-reduced-motion` support is mandatory.
+- Lucide icons only (FND-ICON), consistent stroke weights and sizing. Components build on shadcn/ui customized to Quil's Deep Obsidian design system (FND-COMP), never the default shadcn appearance. No gradients, glass, neon, ornamental cards, emoji icons, giant headings, gratuitous shadows, or mixed Unicode glyph iconography.
 - All chrome values come from semantic tokens. Generated page styles must not inherit Quil chrome styles.
 
 ## 4. Layout constitution
@@ -68,14 +72,15 @@ Motion communicates state, not decoration. Dock transitions: 160ms ease-out; pop
 | High | Popover/Tooltip lack complete focus, keyboard, and overlay behavior | Use accessible Radix primitives where installed, or implement/test equivalent behavior |
 | High | Dead/unconnected SitemapBoard, QuestionCard, ScopePicker; unused primitives | Do not surface them without an explicit product need and integration |
 | High | Async boundaries lack comprehensive cancellation/timeouts | Add bounded async lifecycle and stale-response protection |
-| Medium | Token lint excludes app/pages; raw values and variants are present | Extend enforcement to actual UI surface paths and align primitives to Paper/Ink |
+| Medium | Token lint excludes app/pages; raw values and variants are present | Extend enforcement to actual UI surface paths and align primitives to Deep Obsidian |
 | Medium | Stage 5 reports colour-only coverage and some no-op controls | Replace with text/state semantics and real actions |
 
 The stage 5 graph reports 94 nodes, 111 edges, and 43 mapped source violations. These counts describe the audit snapshot, not the current code after future edits.
 
 ## 9. Conflict resolutions
 
-- Legacy dark-only, violet, and mechanical-button rules are superseded by Paper / Ink.
+- Legacy violet and mechanical-button rules are superseded by the approved visual direction.
+- Paper / Ink light-first is itself superseded (2026-12-04, IMP-001): the active direction is Deep Obsidian, dark-only at launch (DEC-001 revised, DEC-013, DEC-018 approved). Dark Technical Studio (2026-12-03 planning direction) is superseded as well.
 - Legacy left-AI/right-design layout is superseded by left project navigation and right contextual Build/Inspect.
 - The canonical document's final OpenCode prompt contains a stale reference to `design_plan.md`; the active authority is `design_plan (2).md`. Stage 7 corrects the prompt reference.
 - Stage 3 Markdown is used for behavioral findings because its JSON companion is malformed. Repair that upstream artifact before JSON-only orchestration.
@@ -84,7 +89,7 @@ The stage 5 graph reports 94 nodes, 111 edges, and 43 mapped source violations. 
 
 1. Correctness/data integrity: project identity load, no demo fallback, read-only command gate, persistence recovery, provider injection.
 2. Functional shell/controller: single workspace controller, real renderer, reuse tested editor behavior, left navigation/right contextual dock.
-3. Design system/accessibility: Paper/Ink tokens, responsive layout, focus/keyboard/ARIA, overlays, reduced motion.
+3. Design system/accessibility: Deep Obsidian tokens, responsive layout, focus/keyboard/ARIA, overlays, reduced motion.
 4. Product flow/governance: Landing, Projects, discovery, blueprint, proposal preview, deterministic approval, rules and inheritance.
 5. Verification: golden lifecycle, screenshot matrix, accessibility, typecheck, lint, tests, benchmark.
 

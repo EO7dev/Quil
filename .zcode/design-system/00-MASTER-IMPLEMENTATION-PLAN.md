@@ -1,6 +1,6 @@
 # Quil — Master Implementation Plan (Design System and UI)
 
-**Planning stage deliverable** · **Date:** 2026-12-03 · **Status:** `PLAN-APPROVED-FOR-REVIEW` (planning complete; implementation not started)
+**Planning stage deliverable** · **Date:** 2026-12-03 · **Reconciled:** 2026-12-04 (Deep Obsidian authority reconciliation, IMP-001 — see `AUTHORITY-RECONCILIATION-REPORT.md`) · **Status:** documentation reconciliation complete; implementation `NOT_STARTED`
 **Planning directory:** `.zcode/design-system/` — this file is the entry point; stages 01–06, the traceability matrix, the decision register, and the validation report live beside it.
 
 ---
@@ -41,21 +41,21 @@ Stages are **not** independent workstreams. No downstream stage may independentl
 
 ## 2. The design-direction discrepancy (DEC-001) — read this first
 
-The authoritative documents mandate a **light-first Paper/Ink** visual direction ("dark mode deferred until light mode passes all gates" — constitution §3, `design_plan (2).md` §3, `WORKSPACE_SPEC.md` §6). The user has now **explicitly selected a dark direction: Dark Technical Studio**. Per the planning mandate, this is treated as a design-authority discrepancy that must be explicitly resolved — never silently.
+The authoritative documents originally mandated a **Paper/Ink light-first** visual direction ("dark mode deferred until light mode passes all gates" — constitution §3, `design_plan (2).md` §3, `WORKSPACE_SPEC.md` §6). During planning the user selected the dark **Dark Technical Studio** direction (2026-12-03 planning direction — SUPERSEDED by Deep Obsidian, IMP-001, 2026-12-04). In the IMP-001 authority reconciliation (2026-12-04) the user approved **Deep Obsidian** as the final, binding visual direction. The discrepancy is fully resolved: no active instruction may point at Paper/Ink light-first (superseded) or Dark Technical Studio (superseded).
 
-**Resolution recorded by this plan:**
+**Resolution (final, approved 2026-12-04):**
 
-1. **DEC-001 (direction):** Dark Technical Studio replaces Paper/Ink light-first as the visual constitution. Status: `APPROVED` — this is the user's explicit selection recorded in the planning mandate itself.
-2. **DEC-002 (palette values):** The concrete dark token values are validated in this plan (WCAG 2.2 AA, computed — `PLAN-VALIDATION-REPORT.md` §3) and anchored as far as possible in the authority's own dark column of `design_plan (2).md` §3. Status: `NEEDS_REVIEW` — final values require one user sign-off before the Phase 2 token rewrite.
-3. **Authority documents are NOT modified in this planning task.** Proposed revisions to `design_plan (2).md` §3, `design-plan-report.md` §2, `design-constitution-report.md` §3, `DESIGN_IMPLEMENTATION_CONTRACT.md` §2, and `WORKSPACE_SPEC.md` §6 are documented in `DECISION-AND-RISK-REGISTER.md` §2 with exact proposed wording locations. After approval, those documents are amended so Dark Technical Studio becomes the single source of truth — then, and only then, may implementation agents treat dark as authoritative.
+1. **DEC-001 (direction):** **Deep Obsidian** is the visual constitution. Decision history preserved: Paper/Ink light-first (superseded) → Dark Technical Studio (2026-12-03 planning direction, superseded 2026-12-04) → **Deep Obsidian (final, binding)**. Status: `APPROVED` — user approval, IMP-001 mandate, 2026-12-04.
+2. **DEC-002 (palette values):** The Deep Obsidian anchors are approved — Shell `#090B0F`, Surface `#141820`, Elevated `#202733`, Accent `#8BA7FF`. Anchors are immutable; all remaining semantic tokens are derived from them and contrast-validated (01 §5.1). Anchors are not permission to invent arbitrary extra colours. Status: `APPROVED` — user approval, IMP-001 mandate, 2026-12-04.
+3. **Authority documents:** the amendments proposed in `DECISION-AND-RISK-REGISTER.md` §2 have been **EXECUTED** as part of IMP-001 (2026-12-04) — see `.zcode/design-system/AUTHORITY-RECONCILIATION-REPORT.md`. Deep Obsidian is the single source of truth; implementation agents treat the token table in 01 §5.1 as authoritative.
 
-**What survives the direction change unchanged:** all product principles (constitution §2), workspace architecture (regions, modes, dock, header, layout numbers), screen responsibilities, interaction and state contracts, accessibility and motion rules, engineering constraints (`AGENTS.md`), and the implementation phase order. Only the visual constitution (colour, surface treatment, icon/button styling details that referenced Paper/Ink) changes. The prior decision that the shipped `tokens.css` dark palette is a "recorded violation" (style V1) is **inverted**: the file's *role* changes from violation to baseline, but its *contents* still do not conform to the new direction and are replaced by the Stage 1 migration.
+**What survives the direction change unchanged:** all product principles (constitution §2), workspace architecture (regions, modes, dock, header, layout numbers), screen responsibilities, interaction and state contracts, accessibility and motion rules, engineering constraints (`AGENTS.md`), and the implementation phase order. Only the visual constitution (colour, surface treatment, icon/button styling details that referenced the superseded Paper/Ink direction) changes. The prior decision that the shipped `tokens.css` dark palette is a "recorded violation" (style V1) is **inverted**: the file's *role* changes from violation to baseline, but its *contents* still do not conform to the approved direction and are replaced by the Stage 1 migration.
 
 ## 3. Six-stage sequence and dependencies
 
 | Stage | Document | Objective | Blocked by | Feeds |
 |---|---|---|---|---|
-| 1 | `01-VISUAL-CONSTITUTION-PLAN.md` | Dark Technical Studio constitution: token system, typography, geometry, accessibility, token migration | DEC-001/002/003/004 sign-off | 2, 3, 4, 5 |
+| 1 | `01-VISUAL-CONSTITUTION-PLAN.md` | Deep Obsidian constitution: token system, typography, geometry, accessibility, token migration | DEC-001/002/003/004 sign-off | 2, 3, 4, 5 |
 | 2 | `02-COMPONENT-SYSTEM-PLAN.md` | Component architecture, contracts, dispositions, state matrix, icons | 1 | 3, 4, 6 |
 | 3 | `03-WORKSPACE-SHELL-PLAN.md` | Workspace shell architecture, region layouts, responsive behavior, state integration, functional preservation | 1, 2 | 4, 6 |
 | 4 | `04-SCREEN-SPECIFICATIONS-PLAN.md` | Screen-by-screen specifications (8 screens) implementable without invention | 1, 2, 3 | 5, 6 |
@@ -83,7 +83,7 @@ Documentation existing is never `COMPLETED`; `COMPLETED` requires the stage's va
 ## 6. Validation performed for this plan
 
 - Source inspection of the files listed in §1 (router, tokens, base.css, primitives, workspace components, package.json).
-- WCAG 2.2 contrast computation for the proposed dark palette (21 text pairs, 7 surface pairs — all text pairs pass AA; script `scripts/validate_dark_palette.py` in the outer workspace).
+- WCAG 2.2 contrast computation for the proposed dark palette (21 text pairs, 7 surface pairs — all text pairs pass AA; script `scripts/validate_dark_palette.py` in the outer workspace). Dark Technical Studio proposal — SUPERSEDED 2026-12-04: the binding Deep Obsidian validation (31 pairs, all pass) is recorded in `AUTHORITY-RECONCILIATION-VALIDATION.md`.
 - JSON parse validation of the four JSON deliverables (§6 of `PLAN-VALIDATION-REPORT.md`).
 - Cross-reference integrity of identifiers (TRACEABILITY-MATRIX.md).
 
