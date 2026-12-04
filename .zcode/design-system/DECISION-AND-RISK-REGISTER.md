@@ -4,6 +4,7 @@
 This register is the single place where approved decisions, unresolved decisions, assumptions, source conflicts, technical risks, and deferred functionality are tracked. Statuses use the plan vocabulary (`NOT_STARTED … DEFERRED`). **Nothing here is resolved silently.**
 
 **Reconciliation summary (2026-12-04):** the user approved 13 decisions in the IMP-001 mandate. They resolve every previously `NEEDS_REVIEW` entry below and revise DEC-001: the binding visual direction is **Deep Obsidian** (history preserved: Paper/Ink light-first → Dark Technical Studio, 2026-12-03 planning direction, now superseded → Deep Obsidian, final). The two approved technology foundations are recorded as FND-ICON and FND-COMP (labels, not DEC-* decision IDs). §2 amendments were executed in this reconciliation; §3 is now empty.
+**Product-positioning reconciliation (2026-12-04):** Quil's strategic framing is now an AI-powered product design environment across the product lifecycle (`PRODUCT.md`). This changes no approved decisions, no approved workspace specifications, and no IMP-* scope. The custom component registry and design-skills system ideas — and other speculative infrastructure — are explicitly deferred (DEF-017…DEF-019). The next milestone is the actual UI implementation of the approved specifications.
 
 ---
 
@@ -72,6 +73,9 @@ The amendments formerly proposed here (design_plan (2).md §3; design-plan-repor
 | DEF-014 | Notification/toast model | No component/model | Lightweight model (never replaces strip status per DEC-007) |
 | DEF-015 | Rulers/measurement indicators | No coordinate data model | Measurement capability |
 | DEF-016 | Project rename/settings depth | No `rename_project` command | Settings model (delete UX is DEC-009, row menu — not a settings item) |
+| DEF-017 | Custom Quil component registry (curated library built on shadcn/ui, Radix UI, Lucide React) | **Explicitly deferred by user direction, 2026-12-04 (product-positioning reconciliation):** no registry, component metadata schema, component-generation infrastructure, component packages, design pattern libraries, or composition engines. The existing UI foundation and approved implementation specifications remain the source of truth for the UI implementation. | Explicit user direction after the approved UI implementation ships |
+| DEF-018 | Design skills system (reusable, modular design skills) | **Explicitly deferred by user direction, 2026-12-04 (product-positioning reconciliation):** no skill discovery engine, skill loading/execution infrastructure, registries, versioning systems, marketplaces, or new AI orchestration pipelines. | Explicit user direction |
+| DEF-019 | Enterprise governance systems, team collaboration infrastructure, design-system marketplace, custom code-generation frameworks, full-stack application building, GitHub-style workflows | **Explicitly deferred by user direction, 2026-12-04 (product-positioning reconciliation):** strategic future directions only; no architectural changes solely to accommodate them. `PRODUCT.md` records them as long-term direction, not implementation tasks. | Explicit user direction |
 
 ## 6. Technical risks
 

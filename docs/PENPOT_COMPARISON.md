@@ -1,5 +1,7 @@
 # Quil vs Penpot — Deep Architectural Comparison
 
+> **Status note (2026-12-04, product-positioning reconciliation):** historical competitive-analysis document. Its descriptions of Quil as a "guided design workspace for websites" reflect the MVP as analysed at writing time and predate the positioning reconciliation — Quil's current strategic framing is an AI-powered product design environment (`PRODUCT.md`). The architectural analysis is unchanged.
+
 **Source of truth for Quil:** `AGENTS.md`, `PRODUCT.md`, `src/core/*`, `src/app/*`, `src/persistence/*`, `src/modules/*`, `package.json`.
 **Source of truth for Penpot:** `https://github.com/penpot/penpot` (develop branch) — GitHub API contents/trees, `AGENTS.md`, `README.md`, `.serena/memories/*` (backend, common, frontend).
 
