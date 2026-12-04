@@ -25,16 +25,16 @@ export function Workspace(): React.ReactElement {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'var(--bg)',
+          background: 'var(--shell)',
           color: 'var(--text)',
-          fontFamily: 'var(--font-grotesk)',
+          fontFamily: 'var(--font-sans)',
         }}
       >
         <Card padded style={{ maxWidth: 480 }}>
-          <h1 style={{ fontSize: 'var(--type-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
+          <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
             Invalid project link
           </h1>
-          <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)', margin: '0 0 var(--space-4)' }}>
+          <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-4)' }}>
             The project id in the URL does not match the expected format, so nothing was loaded.
           </p>
           <Link to="/projects">

@@ -260,10 +260,10 @@ export function GeneratePanel({
   return (
     <div data-testid="generate-panel" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-3)', overflowY: 'auto', minHeight: 0 }}>
       <header style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
+        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
           Generate
         </span>
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
+        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
           {candidates.length}/3
         </span>
       </header>
@@ -271,7 +271,7 @@ export function GeneratePanel({
       {/* Target chip */}
       <div style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>
         {targets.length === 0 && (
-          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)' }}>
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
             No frames or buttons on this screen yet. Approve a blueprint first.
           </span>
         )}
@@ -286,11 +286,11 @@ export function GeneratePanel({
               onClick={() => onTargetChange(id)}
               aria-pressed={selected}
               style={{
-                minHeight: 'var(--target-min)',
+                minHeight: 'var(--hit-area-standard)',
                 padding: '0 var(--space-2)',
-                background: selected ? 'var(--accent)' : 'var(--surface-2)',
-                color: selected ? 'var(--accent-text)' : 'var(--text)',
-                border: 'var(--border-1) solid var(--line)',
+                background: selected ? 'var(--accent)' : 'var(--elevated)',
+                color: selected ? 'var(--accent-on-accent)' : 'var(--text)',
+                border: 'var(--border-width) solid var(--border)',
                 borderRadius: 'var(--radius-control)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: 'var(--type-data)',
@@ -305,7 +305,7 @@ export function GeneratePanel({
 
       {/* Prompt box */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-        <label htmlFor="generate-instruction" style={{ fontSize: 'var(--type-label)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)' }}>
+        <label htmlFor="generate-instruction" style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)' }}>
           Instruction (optional)
         </label>
         <input
@@ -314,13 +314,13 @@ export function GeneratePanel({
           value={instruction}
           onChange={(e) => setInstruction(e.target.value.slice(0, MAX_INSTRUCTION_CHARS))}
           placeholder="e.g. quieter hero, shorter heading"
-          style={{ minHeight: 'var(--target-min)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-body)' }}
+          style={{ minHeight: 'var(--hit-area-standard)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-2)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
         />
       </div>
 
       {/* Scope row — the approval scope, defaulting to this element. */}
       <div style={{ display: 'flex', gap: 'var(--space-1)', alignItems: 'center' }}>
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>Apply as</span>
+        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>Apply as</span>
         {(['instance', 'screen', 'global'] as ScopeChoice[]).map((choice) => (
           <button
             key={choice}
@@ -328,11 +328,11 @@ export function GeneratePanel({
             onClick={() => setScope(choice)}
             aria-pressed={scope === choice}
             style={{
-              minHeight: 'var(--target-min)',
+              minHeight: 'var(--hit-area-standard)',
               padding: '0 var(--space-2)',
-              background: scope === choice ? 'var(--accent)' : 'var(--surface-2)',
-              color: scope === choice ? 'var(--accent-text)' : 'var(--text)',
-              border: 'var(--border-1) solid var(--line)',
+              background: scope === choice ? 'var(--accent)' : 'var(--elevated)',
+              color: scope === choice ? 'var(--accent-on-accent)' : 'var(--text)',
+              border: 'var(--border-width) solid var(--border)',
               borderRadius: 'var(--radius-control)',
               fontFamily: 'var(--font-mono)',
               fontSize: 'var(--type-data)',
@@ -354,13 +354,13 @@ export function GeneratePanel({
       </Button>
 
       {error && (
-        <div data-testid="generate-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--surface-2)', border: 'var(--border-1) solid var(--danger)', color: 'var(--text)', fontSize: 'var(--type-data)', borderRadius: 'var(--radius-control)' }}>
+        <div data-testid="generate-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', fontSize: 'var(--type-data)', borderRadius: 'var(--radius-control)' }}>
           {error}
         </div>
       )}
 
       {stale > 0 && (
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--warn)' }}>
+        <span style={{ fontSize: 'var(--type-data)', color: 'var(--warning)' }}>
           {stale} candidate{stale !== 1 ? 's' : ''} predate the current document — regenerate to rebase.
         </span>
       )}
@@ -388,11 +388,11 @@ export function GeneratePanel({
       {/* The trail, read straight from state — what was proposed and what became of it. */}
       {store.getState().candidateTrail.length > 0 && (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
+          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
             Trail · {store.getState().candidateTrail.length}
           </span>
           {[...store.getState().candidateTrail].reverse().slice(0, 8).map((entry) => (
-            <div key={entry.id} style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: entry.outcome === 'approved' ? 'var(--ok)' : 'var(--text-3)' }}>
+            <div key={entry.id} style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: entry.outcome === 'approved' ? 'var(--success)' : 'var(--text-muted)' }}>
               <span>{entry.outcome}</span>
               <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.componentDefId}</span>
             </div>

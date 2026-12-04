@@ -1,6 +1,7 @@
 // Barrel exports for Module B/C (Intake + Page Specification)
 
-export {
+export { ProviderError } from './provider'
+export type {
   AIProvider,
   FollowUpQuestion,
   PageSuggestion,
@@ -8,13 +9,14 @@ export {
   FollowUpInput,
   SuggestPagesInput,
   GeneratePageSpecInput,
-  PlanIntakeTurnInput,
-  ProviderError
+  PlanIntakeTurnInput
 } from './provider'
 
-export {
+export type {
   SlotUpdate,
-  IntakeTurnOutput,
+  IntakeTurnOutput
+} from './schemas'
+export {
   followUpQuestionsResponseSchema,
   suggestPagesResponseSchema,
   pageSpecResponseSchema,

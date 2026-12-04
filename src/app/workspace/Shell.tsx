@@ -1,29 +1,42 @@
 // src/app/workspace/Shell.tsx
-// Outer container for the workspace: TopBar + 3 resizable panels.
-// Panel B = AI rail (left, 320-360px), Panel E = canvas centre (flexible),
-// Panel C = design rail (right, 300-340px).
-// The project id comes from the route (validated in pages/Workspace.tsx);
-// the store restores saved work for that id on init.
+// Outer container for the workspace (CMP-001 / IMP-004…IMP-011), recomposed to
+// the approved layout (03-WORKSPACE-SHELL-PLAN §2):
 //
-// Store lifecycle: init() runs exactly once per store (shared in-flight
-// promise). While it runs the workspace shows a loading state; a not-found
-// or failed load renders a typed recovery screen and panels never mount, so
-// no component can dispatch against a store that has not loaded (dispatch
-// also fails closed — see QuilStore.dispatch).
+//   ┌────────────────────────── header 52px ──────────────────────────┐
+//   ├───────────────────────── activity strip 48px ───────────────────┤
+//   ├──────────┬───────────────────────────────┬──────────────────────┤
+//   │ left nav │  centre: Blueprint | Design   │ right dock: Build /  │
+//   │  272px   │  | Review (minmax(0,1fr))     │ Inspect    332px     │
+//   └──────────┴───────────────────────────────┴──────────────────────┘
+//
+// Separators, not gutters; independent scrolling per region (min-height: 0,
+// minmax(0,1fr)); 100dvh app height. The workspace controller owns mode, dock
+// tab, visibility, active page, selection, zoom and preview — one owner, no
+// competing selection state. Below 1100px the side regions become overlays
+// (one at a time); below 1280px the dock starts collapsed.
+//
+// Store lifecycle is unchanged: init() runs exactly once per store (shared
+// in-flight promise); loading/not-found/error render typed recovery screens
+// and panels never mount against an unloaded store (dispatch fails closed).
 
 import * as React from 'react'
 import { Link } from 'react-router-dom'
 import { Group, Panel, Separator } from 'react-resizable-panels'
-import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../core'
+import { LayoutGrid, Hammer } from 'lucide-react'
+import { createProjectState, type ProjectId } from '../../core'
 import { TopBar } from './TopBar'
+import { ActivityStrip } from './ActivityStrip'
+import { LeftNav } from './LeftNav'
+import { RightDock } from './RightDock'
 import { CanvasCol } from './CanvasCol'
-import { DesignRail } from './DesignRail'
-import { AIRail } from './AIRail'
+import { SpecPanel } from '../intake-flow/SpecPanel'
+import { DecisionList } from './DecisionList'
 import { QuilStore } from '../store'
 import { newCommandId, newId } from '../command-id'
 import { PersistenceError } from '../../persistence/repository'
 import { Card } from '../../ui/primitives/Card'
 import { Button } from '../../ui/primitives/Button'
+import { WorkspaceControllerProvider, useWorkspace, useMediaQuery } from './controller'
 
 function RecoveryScreen({ title, body, testId }: { title: string; body: string; testId: string }): React.ReactElement {
   return (
@@ -35,16 +48,16 @@ function RecoveryScreen({ title, body, testId }: { title: string; body: string; 
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'var(--bg)',
+        background: 'var(--shell)',
         color: 'var(--text)',
-        fontFamily: 'var(--font-grotesk)',
+        fontFamily: 'var(--font-sans)',
       }}
     >
       <Card padded style={{ maxWidth: 480 }}>
-        <h1 style={{ fontSize: 'var(--type-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
+        <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
           {title}
         </h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)', margin: '0 0 var(--space-4)' }}>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-4)' }}>
           {body}
         </p>
         <Link to="/projects">
@@ -75,30 +88,26 @@ function describeLoadError(err: unknown): string {
   return 'The project could not be loaded from browser storage.'
 }
 
-export function Shell({ projectId }: { projectId: ProjectId }): React.ReactElement {
-  const [store] = React.useState(() => new QuilStore(createProjectState(projectId, 'Untitled Project')))
-  const [activePageId, setActivePageId] = React.useState<PageId | null>(null)
-  const [selectedId, setSelectedId] = React.useState<ElementId | null>(null)
-  const [lifecycle, setLifecycle] = React.useState(store.getLifecycle())
-  const [initError, setInitError] = React.useState<unknown>(null)
-  const [readOnly, setReadOnly] = React.useState(false)
+/** The composed workspace: grid rows header/strip/body, resizable body columns.
+ * Keyboard shortcuts live here (inside the provider) so V/H can drive the
+ * controller selection without a second owner. */
+function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolean }): React.ReactElement {
+  const ws = useWorkspace()
+  const overlay = ws.narrow // <1100px — left nav and dock are overlays
 
-  // Keyboard shortcuts (docs/TOOLS.md map): V select, H hand, / insert,
-  // Z undo, Shift+Z redo. Each dispatches one command through the store.
+  // Keyboard shortcuts: V select (clear), H hand, / insert text, Z undo,
+  // Shift+Z redo. Each dispatches one command through the store.
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Ignore when typing into an input.
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
       if (store.getLifecycle() !== 'ready' || !store.isLeader()) return
       const state = store.getState()
-      const pageId = [...state.pages.keys()][0] ?? null
-      if (e.key === 'v' || e.key === 'V') {
-        setSelectedId(null)
-      } else if (e.key === 'h' || e.key === 'H') {
-        setSelectedId(null)
-      } else if (e.key === '/' && pageId) {
-        const parent = state.pages.get(pageId)?.sectionIds[0]
-        if (!parent) return
+      if (e.key === 'v' || e.key === 'V' || e.key === 'h' || e.key === 'H') {
+        ws.setSelectedId(null)
+      } else if (e.key === '/' ) {
+        const pageId = ws.activePageId ?? [...state.pages.keys()][0] ?? null
+        const parent = pageId ? state.pages.get(pageId)?.sectionIds[0] : undefined
+        if (!pageId || !parent) return
         store.dispatch({
           type: 'add_element',
           commandId: newCommandId('add') as never,
@@ -116,7 +125,274 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [store])
+  }, [store, ws])
+
+  // Overlay backdrop closes whichever region is open (one at a time).
+  const overlayOpen = overlay && (ws.leftOpen || ws.dockOpen)
+
+  return (
+    <div
+      className='quil-workspace'
+      style={{
+        display: 'grid',
+        gridTemplateRows: 'var(--header-h) var(--strip-h) minmax(0, 1fr)',
+        height: '100dvh',
+        background: 'var(--shell)',
+        color: 'var(--text)',
+        fontFamily: 'var(--font-sans)',
+        margin: 0,
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      <TopBar store={store} />
+      <ActivityStrip store={store} />
+
+      {/* Read-only banner (DEC-008): clear warning + manual refresh only. */}
+      {readOnly && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="workspace-readonly-banner"
+          style={{
+            position: 'absolute',
+            top: 'calc(var(--header-h) + var(--strip-h))',
+            left: 0,
+            right: 0,
+            zIndex: 'var(--z-banner)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 'var(--space-3)',
+            padding: 'var(--space-2) var(--space-4)',
+            background: 'var(--warning-bg)',
+            borderBottom: 'var(--border-width) solid var(--border)',
+            color: 'var(--warning)',
+            fontSize: 'var(--type-data)',
+          }}
+        >
+          <span>Another tab is editing this project. This view is read-only.</span>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{
+              minHeight: 'var(--hit-area)',
+              padding: '0 var(--space-3)',
+              background: 'var(--elevated)',
+              color: 'var(--text)',
+              border: 'var(--border-width) solid var(--border)',
+              borderRadius: 'var(--radius-control)',
+              fontSize: 'var(--type-data)',
+              fontWeight: 'var(--weight-control)',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            Refresh
+          </button>
+        </div>
+      )}
+
+      <div style={{ position: 'relative', minHeight: 0, display: 'flex' }}>
+        {overlayOpen && (
+          <div
+            onClick={() => {
+              ws.setLeftOpen(false)
+              ws.setDockOpen(false)
+            }}
+            style={{ position: 'absolute', inset: 0, background: 'var(--backdrop)', zIndex: 'var(--z-dock)' }}
+            aria-hidden="true"
+          />
+        )}
+
+        {overlay ? (
+          <>
+            {ws.leftOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  width: 'min(var(--left-w), 85vw)',
+                  zIndex: 'calc(var(--z-dock) + 1)',
+                  borderRight: 'var(--border-width) solid var(--border)',
+                }}
+              >
+                <LeftNav store={store} onSelectElement={(id) => ws.setSelectedId(id)} />
+              </div>
+            )}
+            {ws.dockOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  bottom: 0,
+                  right: 0,
+                  width: 'min(var(--right-w), 92vw)',
+                  zIndex: 'calc(var(--z-dock) + 1)',
+                  borderLeft: 'var(--border-width) solid var(--border)',
+                }}
+              >
+                <RightDock store={store} />
+              </div>
+            )}
+            <CentreRegion store={store} />
+          </>
+        ) : (
+          <Group
+            orientation="horizontal"
+            style={{ flex: 1, minHeight: 0 }}
+          >
+            <Panel
+              id="left-nav"
+              defaultSize={272}
+              minSize={240}
+              maxSize={360}
+              style={{ background: 'var(--panel)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}
+            >
+              <LeftNav store={store} onSelectElement={(id) => ws.setSelectedId(id)} />
+            </Panel>
+
+            <Separator
+              style={{ width: 4, background: 'transparent', position: 'relative' }}
+            >
+              <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, transform: 'translateX(-50%)', background: 'var(--separator)' }} />
+            </Separator>
+
+            <Panel id="centre" minSize={400}>
+              <CentreRegion store={store} />
+            </Panel>
+
+            <Separator
+              style={{ width: 4, background: 'transparent', position: 'relative' }}
+            >
+              <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, transform: 'translateX(-50%)', background: 'var(--separator)' }} />
+            </Separator>
+
+            <Panel
+              id="right-dock"
+              defaultSize={332}
+              minSize={280}
+              maxSize={400}
+              style={{ background: 'var(--panel)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}
+            >
+              <RightDock store={store} />
+            </Panel>
+          </Group>
+        )}
+
+        {/* Overlay toggles (visible only in the overlay regime) */}
+        {overlay && (
+          <div style={{ position: 'absolute', bottom: 'var(--space-3)', right: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)', zIndex: 'calc(var(--z-dock) + 2)' }}>
+            <button
+              type="button"
+              aria-label="Toggle project navigation"
+              aria-pressed={ws.leftOpen}
+              onClick={() => {
+                ws.setLeftOpen(!ws.leftOpen)
+                if (!ws.leftOpen) ws.setDockOpen(false)
+              }}
+              style={{
+                minHeight: 'var(--hit-area-touch)',
+                minWidth: 'var(--hit-area-touch)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--elevated)',
+                color: 'var(--text)',
+                border: 'var(--border-width) solid var(--border)',
+                borderRadius: 'var(--radius-dialog)',
+                boxShadow: 'var(--shadow-2)',
+                cursor: 'pointer',
+              }}
+            >
+              <LayoutGrid size={18} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Toggle build and inspect dock"
+              aria-pressed={ws.dockOpen}
+              onClick={() => {
+                ws.setDockOpen(!ws.dockOpen)
+                if (!ws.dockOpen) ws.setLeftOpen(false)
+              }}
+              style={{
+                minHeight: 'var(--hit-area-touch)',
+                minWidth: 'var(--hit-area-touch)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--elevated)',
+                color: 'var(--text)',
+                border: 'var(--border-width) solid var(--border)',
+                borderRadius: 'var(--radius-dialog)',
+                boxShadow: 'var(--shadow-2)',
+                cursor: 'pointer',
+              }}
+            >
+              <Hammer size={18} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** Centre workspace: Blueprint | Design | Review. The active page and valid
+ * selection persist across modes — both live in the controller. */
+function CentreRegion({ store }: { store: QuilStore }): React.ReactElement {
+  const ws = useWorkspace()
+
+  if (ws.previewOpen) {
+    // Read-only preview: the resolved page renders without selection overlays,
+    // tool strip or generation affordances. Preview never mutates state.
+    return (
+      <div data-testid="preview-region" style={{ flex: 1, minWidth: 0, minHeight: 0, background: 'var(--canvas)', overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
+        <CanvasCol store={store} activePageId={ws.activePageId} onScreenChange={ws.setActivePageId} selectedId={null} onSelect={() => {}} preview />
+      </div>
+    )
+  }
+
+  return (
+    <div
+      data-testid={`centre-${ws.mode}`}
+      style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: ws.mode === 'design' ? 'var(--canvas)' : 'var(--shell)' }}
+    >
+      {ws.mode === 'design' && (
+        <CanvasCol
+          store={store}
+          activePageId={ws.activePageId}
+          onScreenChange={ws.setActivePageId}
+          selectedId={ws.selectedId}
+          onSelect={ws.setSelectedId}
+        />
+      )}
+      {ws.mode === 'blueprint' && (
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          <SpecPanel
+            store={store}
+            pageId={ws.activePageId}
+            onPageChange={ws.setActivePageId}
+            onApproved={() => ws.setMode('design')}
+          />
+        </div>
+      )}
+      {ws.mode === 'review' && (
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          <DecisionList store={store} onSelectElement={(id) => ws.setSelectedId(id)} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Shell({ projectId }: { projectId: ProjectId }): React.ReactElement {
+  const [store] = React.useState(() => new QuilStore(createProjectState(projectId, 'Untitled Project')))
+  const [lifecycle, setLifecycle] = React.useState(store.getLifecycle())
+  const [initError, setInitError] = React.useState<unknown>(null)
+  const [readOnly, setReadOnly] = React.useState(false)
 
   // Initialize once. init() shares one in-flight promise internally, so a
   // StrictMode double-mount cannot load twice, write twice, or race itself.
@@ -154,9 +430,9 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'var(--bg)',
-          color: 'var(--text-3)',
-          fontFamily: 'var(--font-grotesk)',
+          background: 'var(--shell)',
+          color: 'var(--text-muted)',
+          fontFamily: 'var(--font-sans)',
           fontSize: 'var(--type-body)',
         }}
         role="status"
@@ -188,144 +464,8 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100vh',
-        background: 'var(--bg)',
-        color: 'var(--text)',
-        fontFamily: 'var(--font-grotesk)',
-        margin: 0,
-      }}
-    >
-      {readOnly && (
-        <div
-          role="status"
-          aria-live="polite"
-          data-testid="workspace-readonly-banner"
-          style={{
-            position: 'fixed',
-            top: 'var(--topbar-height)',
-            left: 0,
-            right: 0,
-            zIndex: 'var(--z-topbar)',
-            padding: 'var(--space-2) var(--space-6)',
-            background: 'var(--surface-2)',
-            borderBottom: 'var(--border-1) solid var(--line)',
-            color: 'var(--text-2)',
-            fontSize: 'var(--type-data)',
-          }}
-        >
-          Another tab is editing this project. This view is read-only.
-        </div>
-      )}
-      <TopBar store={store} />
-      <Group
-        orientation="horizontal"
-        style={{
-          height: '100%',
-          overflow: 'hidden',
-          paddingTop: readOnly
-            ? 'calc(var(--topbar-height) + 40px)' // banner height + padding
-            : 'var(--topbar-height)',
-        }}
-      >
-        {/* Panel B — AI rail (left, 320-360px, resizable) */}
-        <Panel
-          id="ai-panel"
-          minSize={320}
-          maxSize={360}
-          defaultSize={340}
-          style={{
-            background: 'var(--surface-1)',
-            borderRight: 'var(--border-1) solid var(--line)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
-          {/* AI rail content — page picker → round-2 questions → page spec → variants */}
-          <AIRail store={store} />
-        </Panel>
-
-        <Separator
-          style={{
-            width: 4,
-            cursor: 'ew-resize',
-            background: 'transparent',
-            position: 'relative',
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              left: '50%',
-              top: 0,
-              bottom: 0,
-              width: 1,
-              transform: 'translateX(-50%)',
-              background: 'var(--line)',
-            }}
-          />
-        </Separator>
-
-        {/* Panel E — Canvas column (centre), flexible */}
-        <Panel
-          id="canvas-panel"
-          minSize={400}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
-          <CanvasCol
-            store={store}
-            activePageId={activePageId}
-            onScreenChange={setActivePageId}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-          />
-        </Panel>
-
-        <Separator
-          style={{
-            width: 4,
-            cursor: 'ew-resize',
-            background: 'transparent',
-            position: 'relative',
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              left: '50%',
-              top: 0,
-              bottom: 0,
-              width: 1,
-              transform: 'translateX(-50%)',
-              background: 'var(--line)',
-            }}
-          />
-        </Separator>
-
-        {/* Panel C — Design rail (right), 300-340px, resizable */}
-        <Panel
-          id="design-panel"
-          minSize={300}
-          defaultSize={320}
-          style={{
-            background: 'var(--surface-1)',
-            borderLeft: 'var(--border-1) solid var(--line)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
-          <DesignRail store={store} pageId={activePageId} selectedId={selectedId} onSelect={setSelectedId} />
-        </Panel>
-      </Group>
-    </div>
+    <WorkspaceControllerProvider store={store} readOnly={readOnly}>
+      <WorkspaceBody store={store} readOnly={readOnly} />
+    </WorkspaceControllerProvider>
   )
 }

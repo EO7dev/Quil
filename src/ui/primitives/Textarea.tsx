@@ -34,16 +34,15 @@ export function Textarea({
         spellCheck={false}
         autoCapitalize="none"
         style={{
-          minHeight: 'var(--target-min)',
+          minHeight: 'var(--hit-area-standard)',
           padding: 'var(--space-3)',
           borderRadius: 'var(--radius-control)',
-          border: `1px solid ${error ? 'var(--danger)' : 'var(--line)'}`,
-          background: 'var(--surface-1)',
+          border: `1px solid ${error ? 'var(--danger)' : 'var(--border)'}`,
+          background: 'var(--panel)',
           color: 'var(--text)',
-          fontFamily: 'var(--font-grotesk)',
+          fontFamily: 'var(--font-sans)',
           fontSize: 'var(--type-body)',
           resize: 'vertical',
-          outline: 'none',
         }}
         {...props}
       />

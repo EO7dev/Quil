@@ -18,9 +18,9 @@ export function Separator({
       className={className}
       style={{
         display: orientation === 'horizontal' ? 'block' : 'inline-block',
-        width: orientation === 'horizontal' ? '100%' : 'var(--border-1)',
-        height: orientation === 'horizontal' ? 'var(--border-1)' : '100%',
-        background: 'var(--line)',
+        width: orientation === 'horizontal' ? '100%' : 'var(--border-width)',
+        height: orientation === 'horizontal' ? 'var(--border-width)' : '100%',
+        background: 'var(--border)',
         ...props,
       }}
     />

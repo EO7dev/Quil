@@ -105,10 +105,10 @@ export function DecisionList({
   return (
     <div data-testid="decision-list" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-3)', overflowY: 'auto', minHeight: 0 }}>
       <header style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
+        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
           Decisions
         </span>
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
+        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
           {approvedCount} active
         </span>
       </header>
@@ -116,7 +116,7 @@ export function DecisionList({
       {/* Contradictions: advisory, each with its next step. */}
       {contradictions.length > 0 && (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-          <span style={{ fontSize: 'var(--type-label)', color: 'var(--warn)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
+          <span style={{ fontSize: 'var(--type-label)', color: 'var(--warning)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
             Needs attention · {contradictions.length}
           </span>
           {contradictions.map((c, i) => (
@@ -125,8 +125,8 @@ export function DecisionList({
               data-testid={`contradiction-${c.code}`}
               style={{
                 padding: 'var(--space-2) var(--space-3)',
-                background: c.severity === 'warning' ? 'var(--surface-2)' : 'var(--surface-1)',
-                border: 'var(--border-1) solid var(--line)',
+                background: c.severity === 'warning' ? 'var(--elevated)' : 'var(--panel)',
+                border: 'var(--border-width) solid var(--border)',
                 borderRadius: 'var(--radius-control)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -134,7 +134,7 @@ export function DecisionList({
               }}
             >
               <span style={{ fontSize: 'var(--type-data)', color: 'var(--text)' }}>
-                <span aria-hidden="true" style={{ color: c.severity === 'warning' ? 'var(--warn)' : 'var(--text-3)', marginRight: 'var(--space-1)' }}>
+                <span aria-hidden="true" style={{ color: c.severity === 'warning' ? 'var(--warning)' : 'var(--text-muted)', marginRight: 'var(--space-1)' }}>
                   {c.severity === 'warning' ? '⚠' : '⌕'}
                 </span>
                 {c.message}
@@ -144,13 +144,13 @@ export function DecisionList({
                 onClick={() => applyFix(c)}
                 style={{
                   alignSelf: 'flex-start',
-                  minHeight: 'var(--target-min)',
+                  minHeight: 'var(--hit-area-standard)',
                   padding: '0 var(--space-3)',
-                  background: 'var(--surface-3)',
+                  background: 'var(--elevated)',
                   color: 'var(--text)',
-                  border: 'var(--border-1) solid var(--line)',
+                  border: 'var(--border-width) solid var(--border)',
                   borderRadius: 'var(--radius-control)',
-                  fontFamily: 'var(--font-grotesk)',
+                  fontFamily: 'var(--font-sans)',
                   fontSize: 'var(--type-data)',
                   fontWeight: 'var(--weight-control)',
                   cursor: 'pointer',
@@ -164,7 +164,7 @@ export function DecisionList({
       )}
 
       {rows.length === 0 && (
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-3)' }}>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)' }}>
           No rules yet. Approve a variant and it becomes a rule here.
         </p>
       )}
@@ -184,27 +184,27 @@ export function DecisionList({
               flexDirection: 'column',
               gap: 'var(--space-1)',
               padding: 'var(--space-2) var(--space-3)',
-              background: 'var(--surface-1)',
-              border: 'var(--border-1) solid var(--line)',
+              background: 'var(--panel)',
+              border: 'var(--border-width) solid var(--border)',
               borderRadius: 'var(--radius-control)',
               textAlign: 'left',
               cursor: decision.scope.kind === 'instance' ? 'pointer' : 'default',
               opacity: dimmed ? 0.55 : 1,
-              minHeight: 'var(--target-min)',
+              minHeight: 'var(--hit-area-standard)',
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
               <span style={{ fontSize: 'var(--type-data)', color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>
                 {decision.property}
               </span>
-              <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-2)', fontFamily: 'var(--font-grotesk)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {formatValue(decision.value)}
               </span>
               {decision.status === 'orphaned' && (
-                <span style={{ fontSize: 'var(--type-data)', color: 'var(--warn)', fontFamily: 'var(--font-mono)' }}>orphaned</span>
+                <span style={{ fontSize: 'var(--type-data)', color: 'var(--warning)', fontFamily: 'var(--font-mono)' }}>orphaned</span>
               )}
             </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--type-data)', color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
               <span>{scopeChip(decision.scope)}</span>
               {!dimmed && <span aria-live="polite">affects {affected}</span>}
               {dimmed && <span>{decision.status}</span>}

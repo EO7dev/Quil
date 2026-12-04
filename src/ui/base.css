@@ -2,6 +2,9 @@
  *
  * Element-level rules live here; tokens stay pure in tokens.css.
  * Every value below references a token — no raw colours, sizes or shadows.
+ * The mechanical button press (translateY + 3px bottom edge) was removed by
+ * IMP-002 (DEC-016): pressed state is a fill change only, expressed per
+ * primitive, never as a global transform.
  */
 
 *, *::before, *::after {
@@ -16,9 +19,9 @@ body,
 }
 
 body {
-  background: var(--bg);
+  background: var(--shell);
   color: var(--text);
-  font-family: var(--font-grotesk);
+  font-family: var(--font-sans);
   font-size: var(--type-body);
   line-height: var(--type-body-lh);
   font-weight: var(--weight-body);
@@ -29,38 +32,37 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-grotesk);
-  font-weight: var(--weight-display);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-heading);
   margin: 0;
 }
 
 h1 {
-  font-size: var(--type-display);
-  line-height: var(--type-display-lh);
+  font-size: var(--type-page-title);
+  line-height: var(--type-page-title-lh);
+  font-weight: var(--weight-title);
 }
 
 a {
   color: inherit;
 }
 
-/* Buttons: solid fill, mechanical press — hard 3px edge that collapses on
- * :active with translateY(3px). Declared globally so inline-styled buttons
- * inherit the same feel. */
+/* Buttons: pressed state is a fill change only (DEC-016 — no transforms,
+ * no mechanical edges). Declared globally so inline-styled buttons inherit
+ * the same calm feel. */
 button:not(:disabled) {
   transition:
-    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
-  border-bottom: var(--border-3) solid var(--line);
+    color var(--duration-fast) var(--ease-out);
 }
 
 button:not(:disabled):active {
-  transform: translateY(3px);
-  border-bottom: none;
+  background-color: var(--hover);
 }
 
 button:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
+  outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
 
@@ -70,8 +72,23 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button:not(:disabled):active {
-    transform: none;
-    border-bottom: var(--border-3) solid var(--line);
+  button:not(:disabled) {
+    transition: none;
   }
+}
+
+/* Workspace responsive rows: below 768px the header wraps (sheets regime,
+ * 03-WORKSPACE-SHELL-PLAN §6) instead of overflowing horizontally. */
+@media (max-width: 767px) {
+  .quil-workspace {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .quil-appheader {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--header-h);
+    padding: var(--space-1) var(--space-3);
+    row-gap: var(--space-1);
+  }
+  .quil-appheader > div { max-width: 100%; }
 }

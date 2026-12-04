@@ -21,18 +21,18 @@ const KINDS = ['heading', 'text', 'button', 'card', 'navigation', 'form', 'image
 
 function BlueprintElementRow({ element, active, onSelect, onChangeKind, onMoveUp, onMoveDown, onRemove }: { element: BlueprintElement; active: boolean; onSelect: (id: string) => void; onChangeKind: (id: string, kind: string) => void; onMoveUp: (id: string) => void; onMoveDown: (id: string) => void; onRemove: (id: string) => void }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', padding: 'var(--space-1) var(--space-3)', background: active ? 'var(--accent)' : 'transparent', borderRadius: 'var(--radius-control)', cursor: 'pointer', fontFamily: 'var(--font-grotesk)', fontSize: 'var(--type-control)', fontWeight: active ? 'var(--weight-control)' : 'var(--weight-body)', color: active ? 'var(--accent-text)' : 'var(--text)' }} onClick={() => onSelect(element.id)}>
-      <span style={{ fontSize: 'var(--type-data)', color: active ? 'var(--accent-text)' : 'var(--text-3)' }}>{element.kind}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', padding: 'var(--space-1) var(--space-3)', background: active ? 'var(--accent)' : 'transparent', borderRadius: 'var(--radius-control)', cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-control)', fontWeight: active ? 'var(--weight-control)' : 'var(--weight-body)', color: active ? 'var(--accent-on-accent)' : 'var(--text)' }} onClick={() => onSelect(element.id)}>
+      <span style={{ fontSize: 'var(--type-data)', color: active ? 'var(--accent-on-accent)' : 'var(--text-muted)' }}>{element.kind}</span>
       <span>{element.label}</span>
       <div style={{ display: 'flex', gap: 'var(--space-1)', marginLeft: 'auto' }}>
-        <button style={{ minHeight: 'var(--target-min)', minWidth: 'var(--target-min)', padding: '0 var(--space-1)', background: 'transparent', border: '1px solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text-3)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-grotesk)', cursor: 'pointer' }} onClick={() => onMoveUp(element.id)}>↑</button>
-        <button style={{ minHeight: 'var(--target-min)', minWidth: 'var(--target-min)', padding: '0 var(--space-1)', background: 'transparent', border: '1px solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text-3)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-grotesk)', cursor: 'pointer' }} onClick={() => onMoveDown(element.id)}>↓</button>
-        <select value={element.kind} onChange={(e) => onChangeKind(element.id, e.target.value as string)} style={{ minHeight: 'var(--target-min)', padding: '0 var(--space-2)', background: 'var(--surface-1)', border: '1px solid var(--line)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-grotesk)', cursor: 'pointer' }}>
+        <button style={{ minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-1)', background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text-muted)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', cursor: 'pointer' }} onClick={() => onMoveUp(element.id)}>↑</button>
+        <button style={{ minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-1)', background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text-muted)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', cursor: 'pointer' }} onClick={() => onMoveDown(element.id)}>↓</button>
+        <select value={element.kind} onChange={(e) => onChangeKind(element.id, e.target.value as string)} style={{ minHeight: 'var(--hit-area-standard)', padding: '0 var(--space-2)', background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', cursor: 'pointer' }}>
           {KINDS.map(kind => (
             <option key={kind} value={kind}>{kind}</option>
           ))}
         </select>
-        <button style={{ padding: 'var(--space-1)', background: 'transparent', border: 'none', color: 'var(--text-3)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-grotesk)', cursor: 'pointer' }} onClick={() => onRemove(element.id)}>✕</button>
+        <button style={{ padding: 'var(--space-1)', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', cursor: 'pointer' }} onClick={() => onRemove(element.id)}>✕</button>
       </div>
     </div>
   )

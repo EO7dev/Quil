@@ -30,15 +30,15 @@ export function DecisionDock({ variants, activeVariantId, onPreview, onApprove, 
 
   return (
     <div style={{ padding: 'var(--space-4)' }}>
-      <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-3)', marginBottom: 'var(--space-2)' }}>
+      <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', marginBottom: 'var(--space-2)' }}>
         {variants.length} variant{variants.length !== 1 ? 's' : ''}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         {variants.map((variant) => (
-          <div key={variant.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-2)', background: activeVariant?.id === variant.id ? 'var(--accent-subtle)' : 'var(--surface-1)', borderRadius: 'var(--radius-control)', cursor: 'pointer' }}>
-            <span style={{ fontSize: 'var(--type-data)', color: activeVariant?.id === variant.id ? 'var(--accent-text)' : 'var(--text-3)' }}>{variant.id}</span>
-            <span style={{ fontSize: 'var(--type-body)', color: activeVariant?.id === variant.id ? 'var(--accent-text)' : 'var(--text)' }}>{variant.name}</span>
-            {variant.stale && <span style={{ fontSize: 'var(--type-data)', color: 'var(--warn)', marginLeft: 'var(--space-1)' }}>STALE</span>}
+          <div key={variant.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-2)', background: activeVariant?.id === variant.id ? 'var(--accent-soft)' : 'var(--panel)', borderRadius: 'var(--radius-control)', cursor: 'pointer' }}>
+            <span style={{ fontSize: 'var(--type-data)', color: activeVariant?.id === variant.id ? 'var(--accent-on-accent)' : 'var(--text-muted)' }}>{variant.id}</span>
+            <span style={{ fontSize: 'var(--type-body)', color: activeVariant?.id === variant.id ? 'var(--accent-on-accent)' : 'var(--text)' }}>{variant.name}</span>
+            {variant.stale && <span style={{ fontSize: 'var(--type-data)', color: 'var(--warning)', marginLeft: 'var(--space-1)' }}>STALE</span>}
             <div style={{ display: 'flex', gap: 'var(--space-1)', marginLeft: 'auto' }}>
               <Button variant={activeVariant?.id === variant.id ? 'accent' : 'solid'} onClick={() => onPreview(variant.id)} disabled={activeVariant?.id === variant.id}>
                 Preview

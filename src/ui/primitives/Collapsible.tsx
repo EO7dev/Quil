@@ -27,9 +27,9 @@ export function Collapsible({
           gap: 'var(--space-1)',
           background: 'transparent',
           border: 'none',
-          color: 'var(--text-2)',
+          color: 'var(--text-secondary)',
           cursor: 'pointer',
-          fontFamily: 'var(--font-grotesk)',
+          fontFamily: 'var(--font-sans)',
           fontSize: 'var(--type-control)',
           fontWeight: 'var(--weight-control)',
           textTransform: 'uppercase',
@@ -47,7 +47,7 @@ export function Collapsible({
         <div
           style={{
             marginTop: 'var(--space-2)',
-            borderTop: 'var(--border-1) solid var(--line)',
+            borderTop: 'var(--border-width) solid var(--border)',
             paddingTop: 'var(--space-2)',
           }}
         >

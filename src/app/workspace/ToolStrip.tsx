@@ -1,34 +1,40 @@
 // src/app/workspace/ToolStrip.tsx
-// Region E — Floating bottom-centre tool strip: Select · Frame · Text · Insert · Hand.
-// Select is active by default. The strip stays with the canvas card
-// (in-flow below it, 5px gap) so it never overlaps content. Insert dispatches
-// add_element through the command bus with a branded command id.
+// Region E — Floating bottom-centre tool strip: Select · Insert (DEC-005:
+// unavailable controls are hidden — Frame, Text and Hand had no real behaviour
+// and are removed rather than shown as no-ops). Select clears the canvas
+// selection (real effect via onSelect); Insert dispatches add_element through
+// the command bus with a branded command id. The strip stays in flow below the
+// canvas card so it never overlaps content.
 
 import * as React from 'react'
-import { Crop, Layout, Type, Plus, Hand } from 'lucide-react'
+import { MousePointer2, Plus } from 'lucide-react'
 import type { ElementId, PageId } from '../../core'
 import { defaultPropsFor, insertParent, insertableKinds } from '../element-ops'
 import { newCommandId, newId } from '../command-id'
 import type { QuilStore } from '../store'
 
-type ToolId = 'select' | 'frame' | 'text' | 'insert' | 'hand'
 interface Tool {
-  id: ToolId
+  id: 'select' | 'insert'
   label: string
   shortcut: string
   icon: React.ReactNode
 }
 
 const TOOLS: Tool[] = [
-  { id: 'select', label: 'Select', shortcut: 'V', icon: <Crop size={14} strokeWidth={1.5} /> },
-  { id: 'frame', label: 'Frame', shortcut: '—', icon: <Layout size={14} strokeWidth={1.5} /> },
-  { id: 'text', label: 'Text', shortcut: '—', icon: <Type size={14} strokeWidth={1.5} /> },
+  { id: 'select', label: 'Select', shortcut: 'V', icon: <MousePointer2 size={14} strokeWidth={1.5} /> },
   { id: 'insert', label: 'Insert', shortcut: '/', icon: <Plus size={14} strokeWidth={1.5} /> },
-  { id: 'hand', label: 'Hand', shortcut: 'H', icon: <Hand size={14} strokeWidth={1.5} /> },
 ]
 
-export function ToolStrip({ store, pageId }: { store: QuilStore; pageId: PageId | null }): React.ReactElement {
-  const [activeTool, setActiveTool] = React.useState<ToolId>('select')
+export function ToolStrip({
+  store,
+  pageId,
+  onSelect,
+}: {
+  store: QuilStore
+  pageId: PageId | null
+  onSelect?: (id: null) => void
+}): React.ReactElement {
+  const [activeTool, setActiveTool] = React.useState<Tool['id']>('select')
 
   const insertElement = (kind: string) => {
     const elKind = kind as typeof insertableKinds[number]
@@ -55,9 +61,9 @@ export function ToolStrip({ store, pageId }: { store: QuilStore; pageId: PageId 
         style={{
           display: 'flex',
           gap: 'var(--space-1)',
-          background: 'var(--surface-1)',
-          border: 'var(--border-1) solid var(--line)',
-          borderRadius: 'var(--radius-panel)',
+          background: 'var(--panel)',
+          border: 'var(--border-width) solid var(--border)',
+          borderRadius: 'var(--radius-dialog)',
           boxShadow: 'var(--shadow-1)',
           padding: 'var(--space-1)',
           alignItems: 'center',
@@ -68,19 +74,22 @@ export function ToolStrip({ store, pageId }: { store: QuilStore; pageId: PageId 
           return (
             <button
               key={tool.id}
-              onClick={() => setActiveTool(tool.id)}
+              onClick={() => {
+                setActiveTool(tool.id)
+                if (tool.id === 'select') onSelect?.(null)
+              }}
               data-testid={`quick-tool-${tool.id}`}
               aria-pressed={active}
               title={`${tool.label} (${tool.shortcut})`}
               style={{
-                minHeight: 'var(--target-min)',
-                minWidth: 'var(--target-min)',
+                minHeight: 'var(--hit-area-standard)',
+                minWidth: 'var(--hit-area-standard)',
                 padding: `0 var(--space-2)`,
-                background: active ? 'var(--accent)' : 'var(--surface-2)',
-                color: active ? 'var(--accent-text)' : 'var(--text)',
-                border: 'var(--border-1) solid var(--line)',
+                background: active ? 'var(--selected)' : 'var(--elevated)',
+                color: active ? 'var(--text)' : 'var(--text-secondary)',
+                border: 'var(--border-width) solid var(--border)',
                 borderRadius: 'var(--radius-control)',
-                fontFamily: 'var(--font-grotesk)',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 'var(--type-control)',
                 fontWeight: 'var(--weight-control)',
                 cursor: 'pointer',
@@ -101,12 +110,12 @@ export function ToolStrip({ store, pageId }: { store: QuilStore; pageId: PageId 
             title="Insert default element into this page"
             onClick={() => void insertElement('text')}
             style={{
-              minHeight: 'var(--target-min)',
-              minWidth: 'var(--target-min)',
+              minHeight: 'var(--hit-area-standard)',
+              minWidth: 'var(--hit-area-standard)',
               padding: '0 var(--space-3)',
               background: 'var(--accent)',
-              color: 'var(--accent-text)',
-              border: 'var(--border-3) solid var(--accent)',
+              color: 'var(--accent-on-accent)',
+              border: 'var(--border-width) solid var(--border)',
               borderRadius: 'var(--radius-control)',
               fontFamily: 'var(--font-mono)',
               fontSize: 'var(--type-control)',

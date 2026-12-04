@@ -33,12 +33,15 @@ export function CanvasCol({
   onScreenChange,
   selectedId,
   onSelect,
+  preview = false,
 }: {
   store: QuilStore
   activePageId: PageId | null
   onScreenChange: (id: PageId | null) => void
   selectedId: ElementId | null
   onSelect: (id: ElementId | null) => void
+  /** Read-only preview: resolved page only — no tool strip, no page switcher. */
+  preview?: boolean
 }): React.ReactElement {
   const pageStateKey = useSyncExternalStore(
     (cb) => store.subscribeSlice((s) => `${s.pages.size}:${[...s.pages.keys()].join(',')}`, cb),
@@ -71,14 +74,14 @@ export function CanvasCol({
         flexDirection: 'column',
       }}
     >
-      <ScreenTabs
+      {preview ? null : <ScreenTabs
         screens={pages}
         activeScreenId={activePageId}
         onScreenChange={(id) => onScreenChange((id as PageId) ?? null)}
-      />
+      />}
       <ZoomRow zoom={zoom} onZoomChange={setZoom} />
       <CanvasCard store={store} pageId={activePageId} selectedId={selectedId} onSelect={onSelect} zoom={zoom} />
-      <ToolStrip store={store} pageId={activePageId} />
+      {preview ? null : <ToolStrip store={store} pageId={activePageId} onSelect={onSelect} />}
     </div>
   )
 }

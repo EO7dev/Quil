@@ -50,7 +50,7 @@ export function TabsList({ className, children }: TabsListProps): React.ReactEle
       className={className}
       style={{
         display: 'flex',
-        borderBottom: `1px solid var(--line)`,
+        borderBottom: `1px solid var(--border)`,
         gap: 'var(--space-1)',
         paddingBottom: 'var(--space-1)',
       }}
@@ -76,10 +76,10 @@ export function TabsTrigger({
       style={{
         padding: `var(--space-2) var(--space-3)`,
         background: isActive ? 'var(--accent)' : 'transparent',
-        color: isActive ? 'var(--accent-text)' : 'var(--text-2)',
+        color: isActive ? 'var(--accent-on-accent)' : 'var(--text-secondary)',
         border: 'none',
-        borderBottom: isActive ? 'var(--border-3) solid var(--accent)' : 'none',
-        fontFamily: 'var(--font-grotesk)',
+        borderBottom: isActive ? 'var(--focus-width) solid var(--accent)' : 'none',
+        fontFamily: 'var(--font-sans)',
         fontSize: 'var(--type-control)',
         fontWeight: 'var(--weight-control)',
         letterSpacing: 'var(--tracking-label)',

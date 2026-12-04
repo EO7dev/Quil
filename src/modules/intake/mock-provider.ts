@@ -53,6 +53,26 @@ function capText(v: unknown, max: number): string | undefined {
   return v
 }
 
+function parsePageList(value: unknown, max: number): { name: string; purpose: string }[] | undefined {
+  // page-list items are { name, purpose } objects (intake-schema page-list
+  // validation) — plain strings would be rejected by the command bus and the
+  // slot would never become stated.
+  if (!Array.isArray(value)) return undefined
+  const out: { name: string; purpose: string }[] = []
+  for (const item of value) {
+    if (typeof item !== 'object' || item === null) return undefined
+    const name = (item as { name?: unknown }).name
+    const purpose = (item as { purpose?: unknown }).purpose
+    if (typeof name !== 'string') return undefined
+    const n = name.trim()
+    const p = typeof purpose === 'string' ? purpose.trim() : ''
+    if (n.length === 0 || n.length > 280 || p.length === 0 || p.length > 280) return undefined
+    out.push({ name: n, purpose: p })
+  }
+  if (out.length === 0 || out.length > max) return undefined
+  return out
+}
+
 function parseList(value: unknown, max: number): string[] | undefined {
   if (!Array.isArray(value)) return undefined
   const out: string[] = []
@@ -100,7 +120,9 @@ function buildUpdate(
       ? enumValue(def, value)
       : def.type === 'multi-enum'
         ? extractMultiEnum(def, evidence, value)
-        : parseList(value, def.maxItems ?? 5)
+        : def.type === 'page-list'
+          ? parsePageList(value, def.maxItems ?? 12)
+          : parseList(value, def.maxItems ?? 5)
   if (checked === undefined) return null
   if (!isSubstring(evidence, evidence)) return null
   return {
@@ -151,8 +173,14 @@ function extractUpdates(
         break
       }
       case 'pages': {
+        // page-list items are { name, purpose } objects (intake-schema
+        // _pageChoiceSchema) — plain string names fail slot validation and
+        // left the slot permanently missing, looping the same question.
         const names = userTurn.match(/"([^"]+)"/g)?.map((m) => m.slice(1, -1))
-        if (names && names.length > 0) { value = names.slice(0, 12); evidence = names.join(', '); }
+        if (names && names.length > 0) {
+          value = names.slice(0, 12).map((n) => ({ name: n, purpose: n }))
+          evidence = names.join(', ')
+        }
         break
       }
       case 'tone': {
