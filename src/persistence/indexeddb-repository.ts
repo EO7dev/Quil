@@ -10,6 +10,7 @@ import {
   SaveStatus,
   PersistenceError,
 } from './repository'
+import { saveStatusStore } from './save-status'
 import { SCHEMA_VERSION, migrate } from './migration'
 import { mapEntries, rebuildMap } from './serialize'
 
@@ -222,8 +223,9 @@ class FallbackLock {
 
 class DexieProjectRepository implements ProjectRepository {
   private db!: QuilDB
+  // Save status lives in the shared saveStatusStore (save-status.ts) — one
+  // implementation, one source; the repository is its only writer.
   private listeners = new Map<string, Set<(status: SaveStatus) => void>>()
-  private saveStatus = new Map<string, SaveStatus>()
   private flushTimers = new Map<string, ReturnType<typeof setTimeout>>()
   private pendingOps = new Map<string, CommittedOp[]>()
   private readonly snapshotEvery: number
@@ -286,25 +288,15 @@ class DexieProjectRepository implements ProjectRepository {
   }
 
   private status(projectId: string): SaveStatus {
-    return this.saveStatus.get(projectId) ?? 'unsaved'
+    return saveStatusStore.getStatus(projectId)
   }
 
   private setStatus(projectId: string, status: SaveStatus): void {
-    this.saveStatus.set(projectId, status)
-    this.listeners.get(projectId)?.forEach((cb) => cb(status))
+    saveStatusStore.setStatus(projectId, status)
   }
 
   subscribe(projectId: string, listener: (status: SaveStatus) => void): () => void {
-    if (!this.listeners.has(projectId)) {
-      this.listeners.set(projectId, new Set())
-    }
-    this.listeners.get(projectId)!.add(listener)
-    return () => {
-      this.listeners.get(projectId)?.delete(listener)
-      if (this.listeners.get(projectId)?.size === 0) {
-        this.listeners.delete(projectId)
-      }
-    }
+    return saveStatusStore.subscribe(projectId, listener)
   }
 
   getSaveStatus(projectId: string): SaveStatus {

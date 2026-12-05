@@ -39,6 +39,7 @@ export interface WorkspaceControllerValue {
   previewOpen: boolean
   setPreviewOpen: (open: boolean) => void
   narrow: boolean // <1100px — panels are overlays
+  compact: boolean // <1280px — Preview hidden first (header collapse order)
   readOnly: boolean // another tab owns the write lock
 }
 
@@ -73,7 +74,7 @@ export function WorkspaceControllerProvider({
   children: React.ReactNode
 }): React.ReactElement {
   const narrow = useMediaQuery('(max-width: 1099px)')
-  const compact = useMediaQuery('(max-width: 1279px)')
+  const compact = useMediaQuery('(max-width: 1280px)') // spec: at 1280px the dock is collapsed by default
   const [mode, setMode] = React.useState<WorkspaceMode>('design')
   const [dockTab, setDockTab] = React.useState<DockTab>('build')
   // Responsive defaults: dock collapsed <1280 (inspector collapsed by default),
@@ -130,9 +131,10 @@ export function WorkspaceControllerProvider({
       previewOpen,
       setPreviewOpen,
       narrow,
+      compact,
       readOnly,
     }),
-    [mode, dockTab, dockOpen, leftOpen, focusMode, activePageId, selectedId, zoom, previewOpen, narrow, readOnly]
+    [mode, dockTab, dockOpen, leftOpen, focusMode, activePageId, selectedId, zoom, previewOpen, narrow, compact, readOnly]
   )
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
