@@ -69,7 +69,6 @@ describe('single owner (grep gate)', () => {
       'src/app/workspace/LeftNav.tsx',
       'src/app/workspace/LayersPanel.tsx',
       'src/app/workspace/Inspector.tsx',
-      'src/app/workspace/ScreenTabs.tsx',
       'src/app/workspace/ZoomRow.tsx',
       'src/app/workspace/ActivityStrip.tsx',
     ]

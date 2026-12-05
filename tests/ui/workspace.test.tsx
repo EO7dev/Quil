@@ -5,6 +5,7 @@ import { createProjectState, type ElementId, type PageId, type ProjectId } from 
 import { QuilStore } from '../../src/app/store'
 import { newCommandId } from '../../src/app/command-id'
 import { CanvasCol } from '../../src/app/workspace/CanvasCol'
+import { LeftNav } from '../../src/app/workspace/LeftNav'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 import { Workspace } from '../../src/pages/Workspace'
 import { Router } from '../../src/router'
@@ -95,15 +96,15 @@ describe('command bus: undo/redo', () => {
 })
 
 describe('canvas renders the document', () => {
-  it('shows pages from the store, not hardcoded demo screens', () => {
+  it('shows pages from the store, not hardcoded demo screens (Pages list owns page switching)', () => {
     const store = makeStore()
     render(
       <WorkspaceControllerProvider store={store}>
-        <CanvasCol store={store} />
+        <LeftNav store={store} />
       </WorkspaceControllerProvider>
     )
 
-    // The page from the document is present.
+    // The page from the document is present in the Pages list.
     expect(screen.getByText('Invoices')).toBeTruthy()
     // The old hardcoded demo screens are gone.
     expect(screen.queryByText('Clients')).toBeNull()

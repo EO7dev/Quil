@@ -118,11 +118,12 @@ export function Inspector({
   elementId
 }: {
   store: QuilStore
-  elementId: ElementId
+  /** Null renders the honest empty state (also used by the dock). */
+  elementId: ElementId | null
 }): React.ReactElement {
   const element = useSyncExternalStore(
-    (cb) => store.subscribeSlice((s) => s.nodes.get(elementId), cb),
-    () => store.getState().nodes.get(elementId)
+    (cb) => store.subscribeSlice((s) => (elementId ? s.nodes.get(elementId) : undefined), cb),
+    () => (elementId ? store.getState().nodes.get(elementId) : undefined)
   )
   const [error, setError] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
@@ -131,7 +132,7 @@ export function Inspector({
 
   if (!element) {
     return (
-      <div data-testid="inspector-empty" style={{ padding: 'var(--space-4)', color: 'var(--text-muted)' }}>
+      <div data-testid="inspector-empty" style={{ padding: 'var(--space-4)', color: 'var(--text-secondary)' }}>
         No element selected
       </div>
     )
@@ -179,7 +180,7 @@ export function Inspector({
     if (spec.control === 'readonly') {
       const count = Array.isArray(value) ? `${value.length} item(s)` : shown || 'not set'
       return (
-        <div key={property} data-testid={`field-readonly-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+        <div key={property} data-testid={`field-readonly-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
           {count}
         </div>
       )
@@ -239,11 +240,11 @@ export function Inspector({
         <div key={property} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
           <label
             data-testid={`field-label-${property}`}
-            style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}
+            style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}
           >
             {property}
             {decisionsCount > 0 && (
-              <span style={{ color: 'var(--text-muted)', fontSize: 'var(--type-data)' }}>(from decisions)</span>
+              <span style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-data)' }}>(from decisions)</span>
             )}
           </label>
           {colourTargets(kind).map((target) => (
@@ -279,7 +280,7 @@ export function Inspector({
           }}
           style={{ minHeight: 'var(--hit-area-standard)', width: '100%', background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', padding: '0 var(--space-1)' }}
         />
-        {spec.control === 'number' && spec.unit && <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>{unit}</span>}
+        {spec.control === 'number' && spec.unit && <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>{unit}</span>}
       </div>
     )
   }
@@ -337,6 +338,7 @@ export function Inspector({
           {kind}
         </span>
         <span
+          data-testid="inspector-selection-label"
           style={{
             fontSize: 'var(--type-body)',
             color: 'var(--text)',
@@ -353,7 +355,7 @@ export function Inspector({
         <span
           style={{
             fontSize: 'var(--type-data)',
-            color: 'var(--text-muted)',
+            color: 'var(--text-secondary)',
             fontFamily: 'var(--font-sans)'
           }}
         >
@@ -395,7 +397,7 @@ export function Inspector({
                     <div key={target.property} style={{ marginBottom: 'var(--space-1)' }}>
                       <label
                         data-testid={`field-label-${target.property}`}
-                        style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', display: 'block', marginBottom: 'var(--space-1)' }}
+                        style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', display: 'block', marginBottom: 'var(--space-1)' }}
                       >
                         {target.label}
                       </label>
@@ -435,7 +437,7 @@ export function Inspector({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                 {props.map((property) => (
                   <label key={property} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span data-testid={`field-label-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+                    <span data-testid={`field-label-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
                       {property}
                     </span>
                     {renderField(property)}
@@ -458,7 +460,7 @@ export function Inspector({
             border: '1px solid var(--accent-soft)'
           }}
         >
-          <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', marginBottom: 'var(--space-1)' }}>
+          <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', marginBottom: 'var(--space-1)' }}>
             Decisions applied to this element
           </div>
           <div style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontWeight: 'var(--weight-body)' }}>
@@ -468,7 +470,7 @@ export function Inspector({
       )}
 
       {error && (
-        <div data-testid="inline-error" role="alert" style={{ color: 'var(--text-muted)', fontSize: 'var(--type-data)', marginTop: 'var(--space-1)' }}>
+        <div data-testid="inline-error" role="alert" style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-data)', marginTop: 'var(--space-1)' }}>
           {error}
         </div>
       )}

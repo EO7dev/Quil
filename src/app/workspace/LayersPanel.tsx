@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react'
 import type { DesignElement, ElementId, PageId, ProjectState } from '../../core'
 import type { QuilStore } from '../store'
 import { newCommandId } from '../command-id'
+import { useWorkspace } from './controller'
 
 function labelFor(node: DesignElement): string {
   const props = node.props as Record<string, unknown>
@@ -40,6 +41,14 @@ export function LayersPanel({
   selectedId: ElementId | null
   onSelect: (id: ElementId) => void
 }): React.ReactElement {
+  // Read-only tabs cannot mutate: reorder controls disable with a stated
+  // reason (the controller carries the single-writer flag).
+  let readOnly = false
+  try {
+    readOnly = useWorkspace().readOnly
+  } catch {
+    readOnly = !store.isLeader() && store.getLifecycle() === 'ready'
+  }
   // The snapshot must be a value-stable primitive: `?? []` returns a fresh
   // array on every getSnapshot call, and React's useSyncExternalStore then
   // sees a "new" value each check and re-renders forever (max update depth).
@@ -61,6 +70,7 @@ export function LayersPanel({
   const rows = page ? flatten(store.getState(), page.sectionIds) : []
 
   const move = (id: ElementId, delta: -1 | 1): void => {
+    if (readOnly) return
     const node = store.getState().nodes.get(id)
     if (!node) return
     const siblings = node.parentId ? store.getState().nodes.get(node.parentId)?.childIds : store.getState().pages.get(node.pageId)?.sectionIds
@@ -91,7 +101,7 @@ export function LayersPanel({
     >
       <div style={{ fontSize: 'var(--type-data)', marginBottom: 'var(--space-1)' }}>Layers</div>
       {rows.length === 0 && (
-        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>No elements on this page</div>
+        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>No elements on this page</div>
       )}
       {rows.map((row) => {
         const node = store.getState().nodes.get(row.id)
@@ -112,9 +122,10 @@ export function LayersPanel({
                 minHeight: 'var(--hit-area-standard)',
                 textAlign: 'left',
                 padding: '0 var(--space-1)',
-                background: selected ? 'var(--accent)' : 'transparent',
-                color: selected ? 'var(--accent-on-accent)' : 'var(--text)',
+                background: selected ? 'var(--selected)' : 'transparent',
+                color: 'var(--text)',
                 border: 'none',
+                borderLeft: selected ? '2px solid var(--accent)' : '2px solid transparent',
                 borderRadius: 'var(--radius-control)',
                 fontSize: 'var(--type-data)',
                 fontFamily: 'var(--font-sans)',
@@ -126,32 +137,20 @@ export function LayersPanel({
             <button
               data-testid={`layer-up-${String(row.id)}`}
               aria-label={`Move ${node.kind} up`}
+              disabled={readOnly}
+              title={readOnly ? 'Read-only — another tab is editing this project' : 'Move this layer up among its siblings'}
               onClick={() => move(row.id, -1)}
-              style={{
-                minHeight: 'var(--hit-area-standard)',
-                minWidth: 'var(--hit-area-standard)',
-                background: 'var(--elevated)',
-                color: 'var(--text)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-control)',
-                cursor: 'pointer',
-              }}
+              style={reorderButtonStyle(readOnly)}
             >
               ↑
             </button>
             <button
               data-testid={`layer-down-${String(row.id)}`}
               aria-label={`Move ${node.kind} down`}
+              disabled={readOnly}
+              title={readOnly ? 'Read-only — another tab is editing this project' : 'Move this layer down among its siblings'}
               onClick={() => move(row.id, 1)}
-              style={{
-                minHeight: 'var(--hit-area-standard)',
-                minWidth: 'var(--hit-area-standard)',
-                background: 'var(--elevated)',
-                color: 'var(--text)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-control)',
-                cursor: 'pointer',
-              }}
+              style={reorderButtonStyle(readOnly)}
             >
               ↓
             </button>
@@ -160,4 +159,18 @@ export function LayersPanel({
       })}
     </div>
   )
+}
+
+/** Reorder button: disabled = solid --text-secondary + 1px dashed --border +
+ * cursor not-allowed + reason on the title (contrast rule for disabled). */
+function reorderButtonStyle(disabled: boolean): React.CSSProperties {
+  return {
+    minHeight: 'var(--hit-area-standard)',
+    minWidth: 'var(--hit-area-standard)',
+    background: disabled ? 'transparent' : 'var(--elevated)',
+    color: disabled ? 'var(--text-secondary)' : 'var(--text)',
+    border: disabled ? '1px dashed var(--border)' : '1px solid var(--border)',
+    borderRadius: 'var(--radius-control)',
+    cursor: disabled ? 'not-allowed' : 'pointer',
+  }
 }
