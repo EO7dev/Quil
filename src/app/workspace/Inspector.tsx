@@ -10,6 +10,7 @@ import type { ElementId, NodeKind } from '../../core'
 import type { QuilStore } from '../store'
 import { propsSchemas } from '../../core/elements'
 import { newCommandId } from '../command-id'
+import { describeApplyError } from './apply-messages'
 import { colourTargets } from '../colour'
 import { Button } from '../../ui/primitives/Button'
 import { Chip } from '../../ui/primitives/Chip'
@@ -163,7 +164,7 @@ export function Inspector({
       value: parsed.data
     })
     if (!result.ok) {
-      setError(result.error.message)
+      setError(describeApplyError(result.error))
       return false
     }
     return true

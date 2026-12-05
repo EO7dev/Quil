@@ -188,7 +188,11 @@ describe('header and activity strip', () => {
 describe('canvas tool strip honesty (DEC-005)', () => {
   it('hides unavailable tools instead of shipping no-op buttons', () => {
     const store = makeStore()
-    render(<ToolStrip store={store} pageId={'page-invoices' as PageId} />)
+    render(
+      <WorkspaceControllerProvider store={store}>
+        <ToolStrip store={store} pageId={'page-invoices' as PageId} />
+      </WorkspaceControllerProvider>
+    )
     expect(screen.getByRole('button', { name: /Select/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Frame/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Hand/ })).toBeNull()
@@ -200,14 +204,9 @@ describe('preview is read-only', () => {
   it('preview mode hides the tool strip and page switcher', () => {
     const store = makeStore()
     render(
-      <CanvasCol
-        store={store}
-        activePageId={'page-invoices' as PageId}
-        onScreenChange={() => {}}
-        selectedId={null}
-        onSelect={() => {}}
-        preview
-      />
+      <WorkspaceControllerProvider store={store}>
+        <CanvasCol store={store} preview />
+      </WorkspaceControllerProvider>
     )
     expect(screen.getByText('Get Started')).toBeTruthy()
     expect(screen.queryByTestId('quick-tool-select')).toBeNull()

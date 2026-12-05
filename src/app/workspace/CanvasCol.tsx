@@ -12,6 +12,7 @@ import { ZoomRow } from './ZoomRow'
 import { ScreenTabs } from './ScreenTabs'
 import { ToolStrip } from './ToolStrip'
 import type { QuilStore } from '../store'
+import { useWorkspace } from './controller'
 
 export type ScreenCoverage = 'full' | 'half' | 'empty'
 
@@ -29,20 +30,17 @@ function coverageOf(state: ProjectState, pageId: PageId): ScreenCoverage {
 
 export function CanvasCol({
   store,
-  activePageId,
-  onScreenChange,
-  selectedId,
-  onSelect,
   preview = false,
 }: {
   store: QuilStore
-  activePageId: PageId | null
-  onScreenChange: (id: PageId | null) => void
-  selectedId: ElementId | null
-  onSelect: (id: ElementId | null) => void
   /** Read-only preview: resolved page only — no tool strip, no page switcher. */
   preview?: boolean
 }): React.ReactElement {
+  // Single owner: active page, selection, zoom and tool all come from the
+  // workspace controller (Phase 4 fold — no local duplicates).
+  const ws = useWorkspace()
+  const { activePageId, selectedId, zoom } = ws
+  const onScreenChange = ws.setActivePageId
   const pageStateKey = useSyncExternalStore(
     (cb) => store.subscribeSlice((s) => `${s.pages.size}:${[...s.pages.keys()].join(',')}`, cb),
     () => `${store.getState().pages.size}:${[...store.getState().pages.keys()].join(',')}`
@@ -54,14 +52,8 @@ export function CanvasCol({
     coverage: coverageOf(store.getState(), page.id),
   }))
 
-  // Keep the active screen valid when pages change (add/remove/rename).
-  React.useEffect(() => {
-    if (activePageId && store.getState().pages.has(activePageId)) return
-    const first = [...store.getState().pages.keys()][0] ?? null
-    onScreenChange(first)
-  }, [activePageId, onScreenChange])
-
-  const [zoom, setZoom] = React.useState(100)
+  // Active-page validity is owned by the controller (one effect there;
+  // a second copy here was a duplicate owner and is removed).
 
   return (
     <div
@@ -79,9 +71,9 @@ export function CanvasCol({
         activeScreenId={activePageId}
         onScreenChange={(id) => onScreenChange((id as PageId) ?? null)}
       />}
-      <ZoomRow zoom={zoom} onZoomChange={setZoom} />
-      <CanvasCard store={store} pageId={activePageId} selectedId={selectedId} onSelect={onSelect} zoom={zoom} />
-      {preview ? null : <ToolStrip store={store} pageId={activePageId} onSelect={onSelect} />}
+      <ZoomRow zoom={zoom} onZoomChange={ws.setZoom} />
+      <CanvasCard store={store} pageId={activePageId} selectedId={selectedId} onSelect={ws.setSelectedId} zoom={zoom} />
+      {preview ? null : <ToolStrip store={store} pageId={activePageId} />}
     </div>
   )
 }

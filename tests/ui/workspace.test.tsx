@@ -5,6 +5,7 @@ import { createProjectState, type ElementId, type PageId, type ProjectId } from 
 import { QuilStore } from '../../src/app/store'
 import { newCommandId } from '../../src/app/command-id'
 import { CanvasCol } from '../../src/app/workspace/CanvasCol'
+import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 import { Workspace } from '../../src/pages/Workspace'
 import { Router } from '../../src/router'
 
@@ -97,13 +98,9 @@ describe('canvas renders the document', () => {
   it('shows pages from the store, not hardcoded demo screens', () => {
     const store = makeStore()
     render(
-      <CanvasCol
-        store={store}
-        activePageId={'page-invoices' as PageId}
-        onScreenChange={() => {}}
-        selectedId={null}
-        onSelect={() => {}}
-      />
+      <WorkspaceControllerProvider store={store}>
+        <CanvasCol store={store} />
+      </WorkspaceControllerProvider>
     )
 
     // The page from the document is present.
@@ -116,13 +113,9 @@ describe('canvas renders the document', () => {
   it('renders resolved element content on the canvas', () => {
     const store = makeStore()
     render(
-      <CanvasCol
-        store={store}
-        activePageId={'page-invoices' as PageId}
-        onScreenChange={() => {}}
-        selectedId={null}
-        onSelect={() => {}}
-      />
+      <WorkspaceControllerProvider store={store}>
+        <CanvasCol store={store} />
+      </WorkspaceControllerProvider>
     )
     // Role-specific query: the text appears on the heading, and its ancestor
     // section has the same text content, so a bare text query matches twice.
@@ -139,13 +132,9 @@ describe('canvas renders the document', () => {
       name: 'Empty page',
     })
     render(
-      <CanvasCol
-        store={store}
-        activePageId={'page-empty' as PageId}
-        onScreenChange={() => {}}
-        selectedId={null}
-        onSelect={() => {}}
-      />
+      <WorkspaceControllerProvider store={store}>
+        <CanvasCol store={store} />
+      </WorkspaceControllerProvider>
     )
     // The page name shows both in the tab strip and in the empty-state copy.
     expect(screen.getAllByText(/Empty page/).length).toBeGreaterThan(0)

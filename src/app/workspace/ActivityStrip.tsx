@@ -8,10 +8,13 @@
 import * as React from 'react'
 import { getStoredByokKey } from '../byok'
 import type { QuilStore } from '../store'
-import { useWorkspace } from './controller'
+import { useWorkspaceSelector, useControllerInstance } from './controller'
+import { describeApplyError } from './apply-messages'
+import { Icon } from '../../ui/Icon'
+import type { CommandError } from '../../core/commands'
 
 export function ActivityStrip({ store }: { store: QuilStore }): React.ReactElement {
-  const { mode, previewOpen, readOnly } = useStripContextSafe(store)
+  const { mode, previewOpen, readOnly, commandError, setCommandError } = useStripContextSafe(store)
   const [saveStatus, setSaveStatus] = React.useState(store.getSaveStatus())
   const [hasKey, setHasKey] = React.useState(getStoredByokKey() !== null)
 
@@ -63,6 +66,25 @@ export function ActivityStrip({ store }: { store: QuilStore }): React.ReactEleme
         <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: hasKey ? 'var(--success)' : 'var(--border)', display: 'inline-block' }} />
         {aiText}
       </span>
+      {commandError && (
+        <span
+          data-testid="command-error"
+          role="alert"
+          style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--danger)' }}
+        >
+          <Icon name="error" dense={true} aria-hidden="true" />
+          <span>{describeApplyError(commandError)}</span>
+          <button
+            type="button"
+            data-testid="command-error-dismiss"
+            aria-label="Dismiss error"
+            onClick={() => setCommandError(null)}
+            style={{ background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer', minHeight: 'var(--hit-area)', display: 'flex', alignItems: 'center' }}
+          >
+            <Icon name="close" dense={true} aria-hidden="true" />
+          </button>
+        </span>
+      )}
       {readOnly && <span style={{ color: 'var(--warning)' }}>Read-only — another tab is editing</span>}
       {previewOpen && <span style={{ color: 'var(--accent)' }}>Preview — read-only page view</span>}
       {mode === 'blueprint' && <span>Blueprint — approve the page spec to unlock design work</span>}
@@ -72,11 +94,36 @@ export function ActivityStrip({ store }: { store: QuilStore }): React.ReactEleme
 
 /** The strip renders inside the controller provider; context may be absent in
  * isolation tests, in which case only store-derived statuses show. */
-function useStripContextSafe(store: QuilStore): { mode: string; previewOpen: boolean; readOnly: boolean } {
+function useStripContextSafe(store: QuilStore): {
+  mode: string
+  previewOpen: boolean
+  readOnly: boolean
+  commandError: CommandError | null
+  setCommandError: (error: null) => void
+} {
+  // Narrow selectors: the strip re-renders only when one of ITS signals
+  // changes — a canvas selection change leaves it untouched (render-isolation
+  // regression test).
   try {
-    const ws = useWorkspace()
-    return { mode: ws.mode, previewOpen: ws.previewOpen, readOnly: ws.readOnly }
+    const mode = useWorkspaceSelector((s) => s.mode)
+    const previewOpen = useWorkspaceSelector((s) => s.previewOpen)
+    const readOnly = useWorkspaceSelector((s) => s.readOnly)
+    const commandError = useWorkspaceSelector((s) => s.commandError)
+    const controller = useControllerInstance()
+    return {
+      mode,
+      previewOpen,
+      readOnly,
+      commandError,
+      setCommandError: () => controller.setCommandError(null),
+    }
   } catch {
-    return { mode: 'design', previewOpen: false, readOnly: !store.isLeader() && store.getLifecycle() === 'ready' }
+    return {
+      mode: 'design',
+      previewOpen: false,
+      readOnly: !store.isLeader() && store.getLifecycle() === 'ready',
+      commandError: null,
+      setCommandError: () => {},
+    }
   }
 }

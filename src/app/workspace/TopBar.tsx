@@ -23,6 +23,7 @@ import { Toast } from '../../ui/primitives/Toast'
 import { newCommandId } from '../command-id'
 import type { QuilStore } from '../store'
 import { useWorkspace, type WorkspaceMode } from './controller'
+import { describeApplyError } from './apply-messages'
 
 const MODES: { id: WorkspaceMode; label: string }[] = [
   { id: 'blueprint', label: 'Blueprint' },
@@ -237,6 +238,7 @@ export function SaveStateChip({ store }: { store: QuilStore }): React.ReactEleme
 /** CMP-006 — undo/redo. Enabled from the REAL history stacks (F-07); when
  * disabled, the reason is stated via title + describedby (DEC-019). */
 export function UndoRedoControls({ store }: { store: QuilStore }): React.ReactElement {
+  const { setCommandError } = useWorkspace()
   // History slice: string is Object.is-stable across renders.
   const histKey = useSyncExternalStore(
     (cb) => store.subscribeSlice((s) => `${s.undoStack.length}:${s.redoStack.length}`, cb),
@@ -247,7 +249,11 @@ export function UndoRedoControls({ store }: { store: QuilStore }): React.ReactEl
   const canRedo = (redoDepth ?? 0) > 0
 
   const dispatch = (type: 'undo' | 'redo') => {
-    store.dispatch({ type, commandId: newCommandId(type) as never })
+    const result = store.dispatch({ type, commandId: newCommandId(type) as never })
+    if (!result.ok) {
+      // e.g. EMPTY_HISTORY / EMPTY_REDO lost in a race — visible, with remedy.
+      setCommandError(result.error)
+    }
   }
 
   return (
