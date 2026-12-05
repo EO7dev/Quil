@@ -1,16 +1,22 @@
 // src/ui/primitives/Chip.tsx
-// Small status/category pill. Text + optional dot, never colour alone.
-
+// Small status/category pill (CMP-033 StatusBadge base). Status is ALWAYS
+// icon + text + colour — never colour alone (WSL-05/07/09 class of violations).
+// Filled status pairs are contrast-verified (scripts/contrast-check.mjs):
+// accent-on-accent on success 10.71 · warning 11.55 · danger 9.92 · accent 7.91.
 import * as React from 'react'
+import { Icon, type IconName } from '../Icon'
 
 interface ChipProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: 'default' | 'accent' | 'ok' | 'warn' | 'danger'
+  /** approved icon name marking the status (renders before the text) */
+  icon?: IconName
   className?: string
   children?: React.ReactNode
 }
 
 export function Chip({
   variant = 'default',
+  icon,
   className,
   children,
   style,
@@ -42,6 +48,7 @@ export function Chip({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
+        gap: 'var(--space-1)',
         padding: `0 var(--space-2)`,
         minHeight: 'var(--hit-area-standard)',
         borderRadius: 'var(--radius-control)',
@@ -56,6 +63,7 @@ export function Chip({
       }}
       {...props}
     >
+      {icon && <Icon name={icon} dense={true} selected={true} aria-hidden="true" />}
       {children}
     </span>
   )

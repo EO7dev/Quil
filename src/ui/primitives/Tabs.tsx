@@ -1,8 +1,8 @@
-// src/ui/primitives/Tabs.tsx
-// Tab strip — active tab uses accent fill with accent-ink label; inactive
-// uses text-2. Bottom 3px border indicates active state.
-// Context-based, controlled by parent.
-
+// src/ui/primitives/Tabs.tsx (CMP-012 DockTabs engine)
+// Context-based tab strip. Selected tab: --selected fill + --text + 2px
+// --accent bottom edge + aria-selected (never colour alone). ArrowLeft/Right
+// move between tabs (roving tabindex). Inactive labels are --text-secondary
+// (7.83–9.80:1 on their fills — contrast-check verified).
 import * as React from 'react'
 
 interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -47,6 +47,7 @@ export function Tabs({
 export function TabsList({ className, children }: TabsListProps): React.ReactElement {
   return (
     <div
+      role="tablist"
       className={className}
       style={{
         display: 'flex',
@@ -68,17 +69,37 @@ export function TabsTrigger({
 }: TabsTriggerProps): React.ReactElement {
   const context = React.useContext(TabsContext)
   const isActive = value === context.value
+  const listRef = React.useRef<HTMLButtonElement | null>(null)
+
+  const move = (dir: 1 | -1) => {
+    const list = listRef.current?.parentElement
+    if (!list) return
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+    const idx = tabs.findIndex((t) => t === document.activeElement)
+    const next = tabs[(idx + dir + tabs.length) % tabs.length]
+    next?.focus()
+  }
 
   return (
     <button
+      ref={listRef}
+      role="tab"
+      aria-selected={isActive}
+      tabIndex={isActive ? 0 : -1}
       onClick={() => context.onValueChange(value)}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); move(1) }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }
+      }}
       className={className}
       style={{
         padding: `var(--space-2) var(--space-3)`,
-        background: isActive ? 'var(--accent)' : 'transparent',
-        color: isActive ? 'var(--accent-on-accent)' : 'var(--text-secondary)',
+        background: isActive ? 'var(--selected)' : 'transparent',
+        color: isActive ? 'var(--text)' : 'var(--text-secondary)',
         border: 'none',
-        borderBottom: isActive ? 'var(--focus-width) solid var(--accent)' : 'none',
+        borderBottom: isActive
+          ? 'var(--focus-width) solid var(--accent)'
+          : 'var(--focus-width) solid transparent',
         fontFamily: 'var(--font-sans)',
         fontSize: 'var(--type-control)',
         fontWeight: 'var(--weight-control)',
@@ -102,6 +123,7 @@ export function TabsContent({
   const context = React.useContext(TabsContext)
   return (
     <div
+      role="tabpanel"
       className={className}
       style={{
         paddingTop: 'var(--space-3)',

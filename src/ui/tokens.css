@@ -132,6 +132,8 @@
   --overlay: rgba(0, 0, 0, 0.85);
   --backdrop: rgba(0, 0, 0, 0.6);
 
+  --dialog-max-w: 400px; /* Dialog content width (CMP-039) */
+
   /* ---------- Popover ---------- */
   --popover-min: 160px;
 
