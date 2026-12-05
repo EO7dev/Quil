@@ -31,8 +31,33 @@ This register is the single place where approved decisions, unresolved decisions
 | DEC-016 | Mechanical pressed-state removed (`base.css` translateY(3px) + 3px border-bottom edge); pressed state = fill change only. | `design_plan (2).md` §3; style V6 | `APPROVED` |
 | DEC-017 | Undefined token usages (`--space-0-5`, `--accent-ink`, `--type-base`, `--space-8`) are removed/fixed per Stage 1 §7.3; no speculative aliases. | Constitution §8 rule | `APPROVED` |
 | DEC-018 | Theme architecture: **CSS custom properties are the authoritative token source**; semantic token names only (no scattered raw hex); root theme attribute **`data-theme`** (`quil-dark` at launch); components consume semantic tokens; **launch dark-only**; `[data-theme="quil-light"]` structure reserved but not implemented or exposed — no light-mode switcher until light mode exists; no complex theme engine. Final theme: Deep Obsidian. | User approval, IMP-001 mandate, 2026-12-04 | `APPROVED` |
+| DEC-019 | **Deep Obsidian token usage restrictions and a 7:1 text-contrast gate** (drafted 2026-12-05, Phase 0 — see the full draft in §1.1 below). Usage restrictions on approved Deep Obsidian tokens: `--text-muted` is banned for text (non-text marks ≥ 3:1 only); accent text/icons only on `--shell`/`--canvas`/`--panel`; disabled state redesigned (solid `--text-secondary` + 1px dashed `--border` + `cursor: not-allowed` + stated reason — no dimming); shadows removed (elevation = surface step + 1px `--border`); the neutral black dialog backdrop scrim (`--backdrop`) is the only permitted transparency; all text ≥ 7:1 on the surface it sits on. **Status `PROPOSED` — only the user can approve it. It conflicts with the current Stage 1 text (01-VISUAL-CONSTITUTION-PLAN.md); the conflict list is binding until resolved.** | Phase 0 agent draft, 2026-12-05 (per user tasking) | `PROPOSED` |
 | FND-ICON | Icon foundation: **Lucide React** exclusively — outline icon styling standardized, consistent stroke weights and sizing, icon names verified against the installed `lucide-react` version (see ASM-001). No second icon library. | User approval, IMP-001 mandate, 2026-12-04 | `APPROVED` |
 | FND-COMP | Component foundation: **shadcn/ui**, customized to Quil's Deep Obsidian design system — never the default shadcn appearance; no one-off component implementations; existing project architecture and working behavior preserved; functional components are not replaced merely for stylistic uniformity. | User approval, IMP-001 mandate, 2026-12-04 | `APPROVED` |
+
+### 1.1 DEC-019 draft (PROPOSED — 2026-12-05, not approved)
+
+**Decision text (proposal).** For all Quil chrome UI under the Deep Obsidian direction:
+
+1. **Text tokens.** `--text` for body and labels; `--text-secondary` for secondary and metadata (rank carried by size/weight, never dimming). **`--text-muted` is banned for text** — permitted only for non-text marks that measure ≥ 3:1 on their surface.
+2. **Accent usage.** `--accent` as text or icon colour is allowed only on `--shell`, `--canvas` and `--panel`. On `--hover`, `--selected`, `--accent-soft` and `--elevated`, text uses `--text` (or `--text-secondary` only where that pair measures ≥ 7.2:1). Accent appears only as: primary CTA fill, selection indicator (2px left edge + text semantics), focus ring, approved-decision marker.
+3. **Disabled state.** Solid `--text-secondary` + 1px dashed `--border` + `cursor: not-allowed` + a stated reason. No opacity dimming.
+4. **No shadows.** Elevation is surface step (`shell < panel < elevated`) + 1px `--border`. Shadow tokens and shadow usages are removed from chrome.
+5. **Transparency.** The only permitted transparency in the product is the neutral black dialog backdrop scrim (`--backdrop`), defined in `tokens.css` only. `--backdrop`/`--overlay` definitions anywhere else are violations. No `opacity`, `rgba(`, `hsla(`, `color-mix(`, gradients, `filter`/`backdrop-filter` or raw `z-index` in chrome sources (`src/ui`, `src/app`, `src/pages`); these are mechanically enforced by `scripts/token-lint.mjs` (anti-slop checks, report mode until this decision is approved).
+6. **Contrast gate.** Every text/UI-string pair must measure **≥ 7:1** on the surface it sits on (hard gate, stricter than WCAG 2.2 AA). Status colours always ship with an icon AND text. Disabled = solid `--text-secondary`, never dimmed. Focus ring: `--focus`, 2px, offset 2px, visible on every surface.
+
+**Verified conflicts with the current Stage 1 text** (`01-VISUAL-CONSTITUTION-PLAN.md`) — these documents are in conflict until the user approves or amends one side; neither is silently rewritten:
+
+| # | Current Stage 1 text | DEC-019 proposal | Location |
+|---|---|---|---|
+| CNF-019a | TOK-008 `--text-muted` `#8E98A8` is defined as "Tertiary/metadata text" | `--text-muted` banned for text entirely | 01 §5.1 table, TOK-008 row |
+| CNF-019b | "disabled = `--text-muted` at 50% opacity on panel + `cursor: not-allowed` (current base.css pattern, **retained**)" | Disabled = solid `--text-secondary` + dashed border + stated reason; no opacity | 01 §5.1 states paragraph |
+| CNF-019c | Contrast gate is WCAG 2.2 **AA** (4.5:1 body, 3:1 large; minimum body-text pair 5.15:1 — `--text-muted` on `--elevated`) | 7:1 for every text pair | 01 §6.1 (Contrast), item 1 |
+| CNF-019d | "accent ≥ 6.48:1 on all surfaces" accepted; RSK-009 records accent on `--selected` 6.14:1 and on `--accent-soft` 5.66:1 as pre-validated (AA) | Accent text is not permitted on `--selected`/`--accent-soft`/`--elevated` at all (they fail 7:1) | 01 §5.1 contrast summary; register §6 RSK-009 |
+| CNF-019e | Shadow tokens exist and are prescribed: `--shadow-1`/`--shadow-2` in `src/ui/tokens.css`; `eslint.config.js` directs raw-shadow literals to `--quil-shadow-3`; 03 §5 prescribes "subtle shadow" on the artboard | Shadows removed from chrome; elevation = surface step + 1px border | `src/ui/tokens.css` L135–136; `eslint.config.js` L58–59; 03 §5 (Artboard) |
+| CNF-019f | `--overlay: rgba(0,0,0,0.85)` and `--backdrop: rgba(0,0,0,0.6)` both defined in `tokens.css` | Only the dialog backdrop scrim (`--backdrop`) is permitted transparency | `src/ui/tokens.css` L131–132 |
+
+Note on status vocabulary: `PROPOSED` is not part of this register's status vocabulary (`NOT_STARTED … DEFERRED`). Per the Phase 0 tasking it is used here to mean *drafted, awaiting explicit user approval*; it maps to §3 (unresolved — requires user approval). It must not be read as `APPROVED`.
 
 ## 2. Authority-document amendments — EXECUTED (2026-12-04)
 
@@ -40,7 +65,7 @@ The amendments formerly proposed here (design_plan (2).md §3; design-plan-repor
 
 ## 3. Unresolved decisions requiring user approval
 
-**None.** All previously `NEEDS_REVIEW` entries (DEC-002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 014, 018) were resolved by user approval on 2026-12-04 (§1). New conflicts discovered during implementation must be reported here as CNF-* entries, never resolved silently.
+**None resolved; one pending.** All previously `NEEDS_REVIEW` entries (DEC-002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 014, 018) were resolved by user approval on 2026-12-04 (§1). New conflicts discovered during implementation must be reported here as CNF-* entries, never resolved silently. **DEC-019 (2026-12-05, §1.1) is `PROPOSED` — awaiting user approval; its conflict list CNF-019a–f against Stage 1 is open until the user resolves it.**
 
 ## 4. Assumptions register
 
