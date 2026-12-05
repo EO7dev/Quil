@@ -1,15 +1,20 @@
-// src/ui/primitives/Collapsible.tsx
-// Collapsible section header + content. Used for design tree header.
-
+// src/ui/primitives/Collapsible.tsx (CMP-018 ExpandCollapse base)
+// Section disclosure. The chevron is a lucide Icon (expand/collapse semantic
+// names) next to the label — the unicode ▴/▾ glyph pair is retired (S6:
+// no mixed unicode glyphs; the icon marks state that the label also states).
 import * as React from 'react'
+import { Icon } from '../Icon'
 
 interface CollapsibleProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultOpen?: boolean
+  /** accessible section label (rendered in the trigger) */
+  label: string
   children: React.ReactNode
 }
 
 export function Collapsible({
   defaultOpen = true,
+  label,
   children,
   className,
   ...props
@@ -17,7 +22,7 @@ export function Collapsible({
   const [open, setOpen] = React.useState(defaultOpen)
 
   return (
-    <div className={className} style={{ ...props }}>
+    <div className={className} {...props}>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -38,10 +43,8 @@ export function Collapsible({
           borderRadius: 'var(--radius-control)',
         }}
       >
-        {children}
-        <span style={{ fontSize: 'var(--type-data)' }}>
-          {open ? '▴' : '▾'}
-        </span>
+        {label}
+        <Icon name={open ? 'expand' : 'collapse'} dense={true} aria-hidden="true" />
       </button>
       {open && (
         <div
@@ -51,7 +54,7 @@ export function Collapsible({
             paddingTop: 'var(--space-2)',
           }}
         >
-          {React.Children.toArray(children).slice(1)}
+          {children}
         </div>
       )}
     </div>

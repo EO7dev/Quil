@@ -60,8 +60,11 @@ export const ALLOWED_TEXT_PAIRS = [
   ['--accent', '--shell'],
   ['--accent', '--canvas'],
   ['--accent', '--panel'],
-  // text on accent fills
+  // text on accent fills (Chip status pills use the same ink on bright fills)
   ['--accent-on-accent', '--accent'],
+  ['--accent-on-accent', '--success'],
+  ['--accent-on-accent', '--warning'],
+  ['--accent-on-accent', '--danger'],
   // status text on their washes and neutral surfaces (never accent-soft for danger: 7.09 < 7.2 conservative cut)
   ['--danger', '--danger-bg'],
   ['--danger', '--shell'], ['--danger', '--canvas'], ['--danger', '--panel'],

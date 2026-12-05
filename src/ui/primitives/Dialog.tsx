@@ -33,7 +33,7 @@ export function Dialog({ open, onOpenChange, title, description, children }: Dia
             left: '50%',
             transform: 'translate(-50%, -50%)',
             width: '100%',
-            maxWidth: 400,
+            maxWidth: 'var(--dialog-max-w)',
             background: 'var(--elevated)',
             color: 'var(--text)',
             border: 'var(--border-width) solid var(--border)',
