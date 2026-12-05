@@ -36,7 +36,9 @@ import { newCommandId, newId } from '../command-id'
 import { PersistenceError } from '../../persistence/repository'
 import { Card } from '../../ui/primitives/Card'
 import { Button } from '../../ui/primitives/Button'
+import { Icon } from '../../ui/Icon'
 import { WorkspaceControllerProvider, useWorkspace, useMediaQuery } from './controller'
+import { loadLayout, makeLayoutSaver, type WorkspaceLayout } from './layout-prefs'
 
 function RecoveryScreen({ title, body, testId }: { title: string; body: string; testId: string }): React.ReactElement {
   return (
@@ -95,6 +97,17 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
   const ws = useWorkspace()
   const overlay = ws.narrow // <1100px — left nav and dock are overlays
 
+  // Panel widths persist per DEC-011 (localStorage `quil.layout`, separate
+  // from project data). Initial sizes come from storage (clamped); resize
+  // streams coalesce into one write per burst.
+  const [initialLayout] = React.useState<WorkspaceLayout>(() => loadLayout())
+  const layoutRef = React.useRef<WorkspaceLayout>(initialLayout)
+  const saveLayoutDebounced = React.useMemo(() => makeLayoutSaver(), [])
+  const persistPanel = (side: 'left' | 'right', px: number) => {
+    layoutRef.current = { ...layoutRef.current, [side]: px }
+    saveLayoutDebounced(layoutRef.current)
+  }
+
   // Keyboard shortcuts: V select (clear), H hand, / insert text, Z undo,
   // Shift+Z redo. Each dispatches one command through the store.
   React.useEffect(() => {
@@ -128,7 +141,10 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
   }, [store, ws])
 
   // Overlay backdrop closes whichever region is open (one at a time).
-  const overlayOpen = overlay && (ws.leftOpen || ws.dockOpen)
+  // Compact regime (1101–1280px): the dock is an overlay drawer, collapsed by
+  // default (WORKSPACE_SPEC §2 "At 1280px collapse the inspector by default").
+  const dockAsOverlay = !overlay && ws.compact
+  const overlayOpen = (overlay && (ws.leftOpen || ws.dockOpen)) || (dockAsOverlay && ws.dockOpen)
 
   return (
     <div
@@ -246,9 +262,10 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
           >
             <Panel
               id="left-nav"
-              defaultSize={272}
+              defaultSize={initialLayout.left}
               minSize={240}
               maxSize={360}
+              onResize={(size) => persistPanel('left', size.inPixels)}
               style={{ background: 'var(--panel)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}
             >
               <LeftNav store={store} onSelectElement={(id) => ws.setSelectedId(id)} />
@@ -270,19 +287,41 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
               <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, transform: 'translateX(-50%)', background: 'var(--separator)' }} />
             </Separator>
 
-            <Panel
-              id="right-dock"
-              defaultSize={332}
-              minSize={280}
-              maxSize={400}
-              style={{ background: 'var(--panel)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}
-            >
-              <RightDock store={store} />
-            </Panel>
+            {!dockAsOverlay && (
+              <Panel
+                id="right-dock"
+                defaultSize={initialLayout.right}
+                minSize={280}
+                maxSize={400}
+                onResize={(size) => persistPanel('right', size.inPixels)}
+                style={{ background: 'var(--panel)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}
+              >
+                <RightDock store={store} />
+              </Panel>
+            )}
           </Group>
         )}
 
-        {/* Overlay toggles (visible only in the overlay regime) */}
+        {/* Compact regime: dock as a right-side overlay drawer (collapsed by
+            default; reopened via the dock toggle). */}
+        {dockAsOverlay && ws.dockOpen && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: 'min(var(--right-w), 80vw)',
+              zIndex: 'var(--z-dock)',
+              borderLeft: 'var(--border-width) solid var(--border)',
+              background: 'var(--panel)',
+            }}
+          >
+            <RightDock store={store} />
+          </div>
+        )}
+
+        {/* Overlay toggles (overlay regime: both; compact regime: dock only) */}
         {overlay && (
           <div style={{ position: 'absolute', bottom: 'var(--space-3)', right: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)', zIndex: 'calc(var(--z-dock) + 2)' }}>
             <button
@@ -330,6 +369,31 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
               }}
             >
               <Hammer size={18} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        {dockAsOverlay && (
+          <div style={{ position: 'absolute', bottom: 'var(--space-3)', right: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)', zIndex: 'calc(var(--z-dock) + 2)' }}>
+            <button
+              type="button"
+              aria-label="Toggle build and inspect dock"
+              aria-pressed={ws.dockOpen}
+              title={ws.dockOpen ? 'Hide the dock' : 'Show the dock'}
+              onClick={() => ws.setDockOpen(!ws.dockOpen)}
+              style={{
+                minHeight: 'var(--hit-area)',
+                minWidth: 'var(--hit-area)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: ws.dockOpen ? 'var(--selected)' : 'var(--elevated)',
+                color: 'var(--text)',
+                border: 'var(--border-width) solid var(--border)',
+                borderRadius: 'var(--radius-dialog)',
+                cursor: 'pointer',
+              }}
+            >
+              <Icon name="dockRight" aria-hidden="true" />
             </button>
           </div>
         )}
