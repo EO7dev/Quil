@@ -138,13 +138,13 @@ export class QuilStore {
    * selected slice changes (Object.is comparison), enabling components to
    * re-render only when their own data changes. */
   subscribeSlice<T>(selector: (state: ProjectState) => T, onChange: () => void): () => void {
-    let lastValue: T | undefined
-    let initialized = false
+    // Initialize the baseline at subscribe time: the listener fires only when
+    // the slice actually changes afterwards (no spurious first notification).
+    let lastValue = selector(this.state)
     return this.subscribe(() => {
       const current = selector(this.state)
-      if (!initialized || !Object.is(lastValue, current)) {
+      if (!Object.is(lastValue, current)) {
         lastValue = current
-        initialized = true
         onChange()
       }
     })

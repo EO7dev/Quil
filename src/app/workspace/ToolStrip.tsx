@@ -2,7 +2,7 @@
 // Region E — Floating bottom-centre tool strip: Select · Insert (DEC-005:
 // unavailable controls are hidden — Frame, Text and Hand had no real behaviour
 // and are removed rather than shown as no-ops). Select clears the canvas
-// selection (real effect via onSelect); Insert dispatches add_element through
+// selection (through the controller — one owner); Insert dispatches add_element through
 // the command bus with a branded command id. The strip stays in flow below the
 // canvas card so it never overlaps content.
 
@@ -12,6 +12,8 @@ import type { ElementId, PageId } from '../../core'
 import { defaultPropsFor, insertParent, insertableKinds } from '../element-ops'
 import { newCommandId, newId } from '../command-id'
 import type { QuilStore } from '../store'
+import { useWorkspace } from './controller'
+import { describeApplyError } from './apply-messages'
 
 interface Tool {
   id: 'select' | 'insert'
@@ -28,23 +30,31 @@ const TOOLS: Tool[] = [
 export function ToolStrip({
   store,
   pageId,
-  onSelect,
 }: {
   store: QuilStore
   pageId: PageId | null
-  onSelect?: (id: null) => void
 }): React.ReactElement {
-  const [activeTool, setActiveTool] = React.useState<Tool['id']>('select')
+  // Single owner: the active tool lives in the workspace controller (Phase 4).
+  const ws = useWorkspace()
+  const activeTool = ws.tool
 
   const insertElement = (kind: string) => {
     const elKind = kind as typeof insertableKinds[number]
     if (!insertableKinds.includes(elKind)) return
     const state = store.getState()
     const parentId = insertParent(state, null, pageId)
-    if (!parentId) return
+    if (!parentId) {
+      ws.setCommandError({
+        code: 'PARENT_MISSING',
+        rule: 'insert',
+        target: pageId ?? 'page',
+        message: 'No container to insert into',
+      })
+      return
+    }
     const props = defaultPropsFor(elKind, state)
     if (!props) return
-    store.dispatch({
+    const result = store.dispatch({
       type: 'add_element',
       commandId: newCommandId('add') as never,
       baseRev: state.rev,
@@ -53,6 +63,7 @@ export function ToolStrip({
       kind: elKind,
       props,
     })
+    if (!result.ok) ws.setCommandError(result.error)
   }
 
   return (
@@ -74,8 +85,9 @@ export function ToolStrip({
             <button
               key={tool.id}
               onClick={() => {
-                setActiveTool(tool.id)
-                if (tool.id === 'select') onSelect?.(null)
+                ws.setTool(tool.id)
+                // Select clears the canvas selection — through the one owner.
+                if (tool.id === 'select') ws.setSelectedId(null)
               }}
               data-testid={`quick-tool-${tool.id}`}
               aria-pressed={active}

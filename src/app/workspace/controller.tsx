@@ -1,54 +1,195 @@
 // src/app/workspace/controller.tsx
-// Workspace controller (IMP-006): ONE owner for workspace UI state —
-// mode (Blueprint | Design | Review), right-dock tab (Build | Inspect), dock
-// and left-nav visibility, active page, selection, zoom and preview. This is
-// UI state ONLY: it never duplicates or replaces project document state, which
-// stays the sole source of truth in the QuilStore (AGENTS.md invariant 1).
-// Selecting an element must not switch the user's dock tab while they are
-// writing a prompt — so no component auto-switches dockTab; only the user does.
+// Workspace controller (IMP-006 / Phase 4): ONE owner for workspace UI state —
+// mode (Blueprint | Design | Review), dock tab (Build | Inspect), dock and
+// left-nav visibility, active page, selection, zoom, tool, candidate preview,
+// request state and preview. UI state ONLY: never duplicates document state,
+// which stays the sole source of truth in the QuilStore (contract §1.1).
 //
-// Responsive defaults (03-WORKSPACE-SHELL-PLAN §6): at <1280px the inspector
-// dock starts collapsed; below 1100px the left nav and dock become overlays,
-// one at a time; below 768px the same overlay mechanism acts as the sheet
-// surface for editing and browsing.
+// Architecture (03 §5.1): the provider holds ONE stable controller instance in
+// context; components subscribe via useSyncExternalStore. Narrow consumers use
+// useWorkspaceSelector(selector) — the selector must return a primitive or
+// referentially stable value (PRE_UI_AUDIT C1: a fresh allocation here is the
+// infinite-loop class). A selection change therefore re-renders only panels
+// that read selection — regression-tested by render count.
+//
+// Responsive defaults (03 §6): at ≤1280px the dock starts collapsed; below
+// 1100px left nav and dock become overlays, one at a time.
+//
+// No persistence here: layout widths are saved by Phase 3 (layout-prefs.ts);
+// the controller never touches localStorage or IndexedDB (contract prohibition).
 
 import * as React from 'react'
-import type { ElementId, PageId } from '../../core'
+import type { CandidateId, ElementId, PageId } from '../../core'
+import type { CommandError } from '../../core/commands'
 import type { QuilStore } from '../store'
 
 export type WorkspaceMode = 'blueprint' | 'design' | 'review'
 export type DockTab = 'build' | 'inspect'
+export type WorkspaceTool = 'select' | 'insert'
 
-export interface WorkspaceControllerValue {
-  mode: WorkspaceMode
-  setMode: (mode: WorkspaceMode) => void
-  dockTab: DockTab
-  setDockTab: (tab: DockTab) => void
-  dockOpen: boolean
-  setDockOpen: (open: boolean) => void
-  leftOpen: boolean
-  setLeftOpen: (open: boolean) => void
-  focusMode: boolean
-  setFocusMode: (on: boolean) => void
-  activePageId: PageId | null
-  setActivePageId: (id: PageId | null) => void
-  selectedId: ElementId | null
-  setSelectedId: (id: ElementId | null) => void
-  zoom: number
-  setZoom: (zoom: number) => void
-  previewOpen: boolean
-  setPreviewOpen: (open: boolean) => void
-  narrow: boolean // <1100px — panels are overlays
-  compact: boolean // <1280px — Preview hidden first (header collapse order)
-  readOnly: boolean // another tab owns the write lock
+/** One generated proposal in the tray (single owner: this controller —
+ * contract §1.1 "candidate preview"). */
+export interface ControllerCandidate {
+  id: CandidateId
+  componentDefId: string
+  props: Record<string, unknown>
+  explanation: string
+  uses: string[]
+  deviatesFrom: string[]
+  baseRev: number
+  targetId: ElementId
 }
 
-const WorkspaceContext = React.createContext<WorkspaceControllerValue | null>(null)
+export interface CandidatePreview {
+  candidates: ControllerCandidate[]
+  activeId: CandidateId | null
+}
 
-export function useWorkspace(): WorkspaceControllerValue {
-  const value = React.useContext(WorkspaceContext)
-  if (!value) throw new Error('useWorkspace must be used inside <WorkspaceControllerProvider>')
-  return value
+export const EMPTY_PREVIEW: CandidatePreview = { candidates: [], activeId: null }
+
+/** Request state for the Build tab (contract §1.1 "request state"): honest
+ * running/error/empty — never fabricated progress. */
+export interface RequestState {
+  status: 'idle' | 'running' | 'error' | 'empty'
+  error: string | null
+}
+
+export const IDLE_REQUEST: RequestState = { status: 'idle', error: null }
+
+/** The full controller state. The action methods are part of the state object
+ * but are created ONCE per controller and keep stable references across
+ * set() calls — destructuring `const { mode, setMode } = useWorkspace()`
+ * stays valid and actions never invalidate snapshots. */
+export interface WorkspaceState {
+  mode: WorkspaceMode
+  dockTab: DockTab
+  dockOpen: boolean
+  leftOpen: boolean
+  focusMode: boolean
+  activePageId: PageId | null
+  selectedId: ElementId | null
+  zoom: number
+  previewOpen: boolean
+  tool: WorkspaceTool
+  candidatePreview: CandidatePreview
+  requestState: RequestState
+  commandError: CommandError | null
+  narrow: boolean // <1100px — panels are overlays
+  compact: boolean // ≤1280px — dock collapsed by default, Preview hidden
+  readOnly: boolean // another tab owns the write lock
+  // Stable actions (see above).
+  setMode: (mode: WorkspaceMode) => void
+  setDockTab: (tab: DockTab) => void
+  setDockOpen: (open: boolean) => void
+  setLeftOpen: (open: boolean) => void
+  setFocusMode: (on: boolean) => void
+  setActivePageId: (id: PageId | null) => void
+  setSelectedId: (id: ElementId | null) => void
+  setZoom: (zoom: number) => void
+  setPreviewOpen: (open: boolean) => void
+  setTool: (tool: WorkspaceTool) => void
+  setCandidatePreview: (next: CandidatePreview) => void
+  setRequestState: (next: RequestState) => void
+  setCommandError: (error: CommandError | null) => void
+}
+
+export interface WorkspaceController {
+  getState(): WorkspaceState
+  set(patch: Partial<WorkspaceState>): void
+  subscribe(listener: () => void): () => void
+  setMode(mode: WorkspaceMode): void
+  setDockTab(tab: DockTab): void
+  setDockOpen(open: boolean): void
+  setLeftOpen(open: boolean): void
+  setFocusMode(on: boolean): void
+  setActivePageId(id: PageId | null): void
+  setSelectedId(id: ElementId | null): void
+  setZoom(zoom: number): void
+  setPreviewOpen(open: boolean): void
+  setTool(tool: WorkspaceTool): void
+  setCandidatePreview(next: CandidatePreview): void
+  setRequestState(next: RequestState): void
+  setCommandError(error: CommandError | null): void
+}
+
+type ControllerData = Omit<WorkspaceState, 'setMode' | 'setDockTab' | 'setDockOpen' | 'setLeftOpen' | 'setFocusMode' | 'setActivePageId' | 'setSelectedId' | 'setZoom' | 'setPreviewOpen' | 'setTool' | 'setCandidatePreview' | 'setRequestState' | 'setCommandError'>
+
+export function createWorkspaceController(init: ControllerData): WorkspaceController {
+  const listeners = new Set<() => void>()
+
+  const set = (patch: Partial<WorkspaceState>): void => {
+    state = { ...state, ...patch }
+    listeners.forEach((cb) => cb())
+  }
+
+  const actions = {
+    setMode: (mode: WorkspaceMode) => set({ mode }),
+    setDockTab: (dockTab: DockTab) => set({ dockTab }),
+    setDockOpen: (dockOpen: boolean) => set({ dockOpen }),
+    setLeftOpen: (leftOpen: boolean) => set({ leftOpen }),
+    setFocusMode: (focusMode: boolean) => set({ focusMode }),
+    setActivePageId: (activePageId: PageId | null) => set({ activePageId }),
+    setSelectedId: (selectedId: ElementId | null) => set({ selectedId }),
+    setZoom: (zoom: number) => set({ zoom }),
+    setPreviewOpen: (previewOpen: boolean) => set({ previewOpen }),
+    setTool: (tool: WorkspaceTool) => set({ tool }),
+    setCandidatePreview: (candidatePreview: CandidatePreview) => set({ candidatePreview }),
+    setRequestState: (requestState: RequestState) => set({ requestState }),
+    setCommandError: (commandError: CommandError | null) => set({ commandError }),
+  }
+
+  // The state object carries the (stable) action references so that
+  // `const { mode, setMode } = useWorkspace()` keeps working.
+  let state: WorkspaceState = { ...init, ...actions }
+
+  return {
+    getState: () => state,
+    set,
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+    ...actions,
+  }
+}
+
+const WorkspaceContext = React.createContext<WorkspaceController | null>(null)
+
+/** The stable controller instance (actions only — no subscription). */
+export function useControllerInstance(): WorkspaceController {
+  const controller = React.useContext(WorkspaceContext)
+  if (!controller) throw new Error('useControllerInstance must be used inside <WorkspaceControllerProvider>')
+  return controller
+}
+
+/** Whole-state subscription. Re-renders on ANY controller change — use only
+ * in components that genuinely depend on many fields; everything else should
+ * use useWorkspaceSelector with a narrow selector. */
+export function useWorkspace(): WorkspaceState {
+  const controller = useControllerInstance()
+  return React.useSyncExternalStore(controller.subscribe, controller.getState)
+}
+
+/** Narrow subscription: re-renders ONLY when the selected value changes
+ * (Object.is). The selector MUST return a primitive or referentially stable
+ * value — a fresh allocation is the PRE_UI_AUDIT C1 infinite-loop class. */
+export function useWorkspaceSelector<T>(selector: (state: WorkspaceState) => T): T {
+  const controller = useControllerInstance()
+  return React.useSyncExternalStore(controller.subscribe, () => selector(controller.getState()))
+}
+
+/** Narrow store subscription for workspace components (contract §1.2). The
+ * selector MUST return a primitive or referentially stable value. */
+export function useControllerSlice<T>(
+  store: QuilStore,
+  selector: (state: ReturnType<QuilStore['getState']>) => T,
+): T {
+  return React.useSyncExternalStore(
+    (cb) => store.subscribeSlice(selector, cb),
+    () => selector(store.getState()),
+  )
 }
 
 export function useMediaQuery(query: string): boolean {
@@ -75,69 +216,69 @@ export function WorkspaceControllerProvider({
 }): React.ReactElement {
   const narrow = useMediaQuery('(max-width: 1099px)')
   const compact = useMediaQuery('(max-width: 1280px)') // spec: at 1280px the dock is collapsed by default
-  const [mode, setMode] = React.useState<WorkspaceMode>('design')
-  const [dockTab, setDockTab] = React.useState<DockTab>('build')
-  // Responsive defaults: dock collapsed <1280 (inspector collapsed by default),
-  // left nav hidden <1100 where panels become overlays.
-  const [dockOpen, setDockOpen] = React.useState(!compact)
-  const [leftOpen, setLeftOpen] = React.useState(!narrow)
-  const [focusMode, setFocusMode] = React.useState(false)
-  const [activePageId, setActivePageId] = React.useState<PageId | null>(null)
-  const [selectedId, setSelectedId] = React.useState<ElementId | null>(null)
-  const [zoom, setZoom] = React.useState(100)
-  const [previewOpen, setPreviewOpen] = React.useState(false)
+  const [controller] = React.useState(() =>
+    createWorkspaceController({
+      mode: 'design',
+      dockTab: 'build',
+      // Responsive defaults: dock collapsed ≤1280, left nav hidden <1100
+      // where panels become overlays.
+      dockOpen: false,
+      leftOpen: true,
+      focusMode: false,
+      activePageId: null,
+      selectedId: null,
+      zoom: 100,
+      previewOpen: false,
+      tool: 'select',
+      candidatePreview: EMPTY_PREVIEW,
+      requestState: IDLE_REQUEST,
+      commandError: null,
+      narrow,
+      compact,
+      readOnly,
+    })
+  )
+
+  // Keep the responsive flags in sync with the media queries. The actions on
+  // the state object are stable, so this never invalidates snapshots.
+  React.useEffect(() => {
+    controller.set({ narrow, compact, readOnly })
+  }, [controller, narrow, compact, readOnly])
+
+  // Responsive defaults applied once on mount: dock collapsed ≤1280.
+  React.useEffect(() => {
+    if (compact) controller.setDockOpen(false)
+  }, [controller]) // mount-time responsive default
 
   // Keep the active page valid when pages change (add/remove). Mirrors the
   // behaviour CanvasCol had, now owned by the controller so the active page
   // persists across mode switches.
   const pagesKey = useSyncExternalStorePages(store)
   React.useEffect(() => {
-    if (activePageId && store.getState().pages.has(activePageId)) return
+    const current = controller.getState().activePageId
+    if (current && store.getState().pages.has(current)) return
     const first = [...store.getState().pages.keys()][0] ?? null
-    setActivePageId(first)
-  }, [pagesKey, activePageId, store])
+    controller.setActivePageId(first)
+  }, [pagesKey, controller, store])
 
   // Keep the selection valid when the document changes.
   React.useEffect(() => {
-    if (selectedId && !store.getState().nodes.has(selectedId)) setSelectedId(null)
-  }, [pagesKey, selectedId, store])
+    const current = controller.getState().selectedId
+    if (current && !store.getState().nodes.has(current)) controller.setSelectedId(null)
+  }, [pagesKey, controller, store])
 
   // Focus mode hides both side regions.
   React.useEffect(() => {
-    if (focusMode) {
-      setLeftOpen(false)
-      setDockOpen(false)
+    if (controller.getState().focusMode) {
+      controller.setLeftOpen(false)
+      controller.setDockOpen(false)
     }
-  }, [focusMode])
+  }, [controller.getState().focusMode]) // focus toggles hide both regions
 
-  const value = React.useMemo<WorkspaceControllerValue>(
-    () => ({
-      mode,
-      setMode,
-      dockTab,
-      setDockTab,
-      dockOpen,
-      setDockOpen,
-      leftOpen,
-      setLeftOpen,
-      focusMode,
-      setFocusMode,
-      activePageId,
-      setActivePageId,
-      selectedId,
-      setSelectedId,
-      zoom,
-      setZoom,
-      previewOpen,
-      setPreviewOpen,
-      narrow,
-      compact,
-      readOnly,
-    }),
-    [mode, dockTab, dockOpen, leftOpen, focusMode, activePageId, selectedId, zoom, previewOpen, narrow, compact, readOnly]
-  )
-
-  return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
+  // The context value is the STABLE controller instance — children re-render
+  // only through their own useSyncExternalStore subscriptions, never because
+  // the provider re-rendered.
+  return <WorkspaceContext.Provider value={controller}>{children}</WorkspaceContext.Provider>
 }
 
 /** Pages-slice key: re-renders only when the page set changes. */

@@ -121,7 +121,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
         const pageId = ws.activePageId ?? [...state.pages.keys()][0] ?? null
         const parent = pageId ? state.pages.get(pageId)?.sectionIds[0] : undefined
         if (!pageId || !parent) return
-        store.dispatch({
+        const result = store.dispatch({
           type: 'add_element',
           commandId: newCommandId('add') as never,
           baseRev: state.rev,
@@ -130,10 +130,13 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
           kind: 'text',
           props: { text: 'Text element' },
         })
+        if (!result.ok) ws.setCommandError(result.error)
       } else if (e.key === 'z' && !e.shiftKey) {
-        store.dispatch({ type: 'undo', commandId: newCommandId('undo') as never })
+        const result = store.dispatch({ type: 'undo', commandId: newCommandId('undo') as never })
+        if (!result.ok) ws.setCommandError(result.error)
       } else if (e.key === 'z' && e.shiftKey) {
-        store.dispatch({ type: 'redo', commandId: newCommandId('redo') as never })
+        const result = store.dispatch({ type: 'redo', commandId: newCommandId('redo') as never })
+        if (!result.ok) ws.setCommandError(result.error)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -412,7 +415,7 @@ function CentreRegion({ store }: { store: QuilStore }): React.ReactElement {
     // tool strip or generation affordances. Preview never mutates state.
     return (
       <div data-testid="preview-region" style={{ flex: 1, minWidth: 0, minHeight: 0, background: 'var(--canvas)', overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
-        <CanvasCol store={store} activePageId={ws.activePageId} onScreenChange={ws.setActivePageId} selectedId={null} onSelect={() => {}} preview />
+        <CanvasCol store={store} preview />
       </div>
     )
   }
@@ -423,13 +426,7 @@ function CentreRegion({ store }: { store: QuilStore }): React.ReactElement {
       style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: ws.mode === 'design' ? 'var(--canvas)' : 'var(--shell)' }}
     >
       {ws.mode === 'design' && (
-        <CanvasCol
-          store={store}
-          activePageId={ws.activePageId}
-          onScreenChange={ws.setActivePageId}
-          selectedId={ws.selectedId}
-          onSelect={ws.setSelectedId}
-        />
+        <CanvasCol store={store} />
       )}
       {ws.mode === 'blueprint' && (
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>

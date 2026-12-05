@@ -26,18 +26,11 @@ import { newCommandId } from '../command-id'
 import { resolveVariantProvider } from '../provider-config'
 import { Button } from '../../ui/primitives/Button'
 import { DecisionDock } from './DecisionDock'
+import { useWorkspace, useControllerInstance, type ControllerCandidate } from './controller'
+import { describeApplyError } from './apply-messages'
 
-interface Candidate {
-  id: CandidateId
-  componentDefId: string
-  props: Record<string, unknown>
-  explanation: string
-  uses: string[]
-  deviatesFrom: string[]
-  baseRev: number
-  targetId: ElementId
-}
-
+// Candidate shape moved to the controller (ControllerCandidate) in Phase 4 —
+// one owner for the candidate preview (contract §1.1).
 type ScopeChoice = 'instance' | 'screen' | 'global'
 
 const MAX_INSTRUCTION_CHARS = 280
@@ -81,12 +74,29 @@ export function GeneratePanel({
   )
   void revKey // forces re-render when the document rev changes
 
+  // Composer draft stays local (contract §1.1: per-composer, survives tab
+  // switches); candidate preview + request state live in the controller.
   const [instruction, setInstruction] = React.useState('')
-  const [candidates, setCandidates] = React.useState<Candidate[]>([])
-  const [activeId, setActiveId] = React.useState<CandidateId | null>(null)
   const [scope, setScope] = React.useState<ScopeChoice>('instance')
-  const [error, setError] = React.useState<string | null>(null)
-  const [busy, setBusy] = React.useState(false)
+  const ws = useWorkspace()
+  const controller = useControllerInstance()
+  const { candidates, activeId } = ws.candidatePreview
+  const busy = ws.requestState.status === 'running'
+  const error = ws.requestState.error
+  // Preview writes read the LATEST controller state (not the render closure —
+  // the async generate flow outlives the render that started it).
+  const setCandidates = (update: (current: ControllerCandidate[]) => ControllerCandidate[]): void => {
+    const current = controller.getState().candidatePreview
+    controller.setCandidatePreview({ candidates: update(current.candidates), activeId: current.activeId })
+  }
+  const setActiveId = (id: CandidateId | null): void => {
+    const current = controller.getState().candidatePreview
+    controller.setCandidatePreview({ candidates: current.candidates, activeId: id })
+  }
+  const setError = (message: string | null): void => {
+    // Terminal error state — never overwritten by a cleanup path.
+    ws.setRequestState({ status: message ? 'error' : 'idle', error: message })
+  }
 
   const page = pageId ? store.getState().pages.get(pageId) : undefined
 
@@ -128,7 +138,7 @@ export function GeneratePanel({
     })
   }
 
-  const recordOutcome = (candidate: Candidate, outcome: CandidateOutcome): void => {
+  const recordOutcome = (candidate: ControllerCandidate, outcome: CandidateOutcome): void => {
     store.dispatch({
       type: 'record_candidate',
       commandId: newCommandId('record') as never,
@@ -147,7 +157,7 @@ export function GeneratePanel({
   const generate = async (): Promise<void> => {
     if (!target || !targetDef) return
     setError(null)
-    setBusy(true)
+    ws.setRequestState({ status: 'running', error: null })
     try {
       const sectionKey = sectionKeyForTarget(store.getState(), target.id)
       if (sectionKey) setFrameStatus(sectionKey, 'generating')
@@ -175,7 +185,7 @@ export function GeneratePanel({
           signal: abortController.signal,
         })
 
-        const mapped: Candidate[] = output.candidates.map((candidate, index) => ({
+        const mapped: ControllerCandidate[] = output.candidates.map((candidate, index) => ({
           id: `cand-${target.id}-${store.getState().rev}-${index}` as CandidateId,
           componentDefId: candidate.componentDefId,
           props: candidate.props,
@@ -191,18 +201,27 @@ export function GeneratePanel({
         // Fail closed: zero candidates is a legitimate "no valid proposal", not
         // an error the user must act on.
         for (const candidate of mapped) recordOutcome(candidate, 'proposed')
-        setCandidates(mapped)
+        setCandidates(() => mapped)
         setActiveId(mapped[0]?.id ?? null)
         if (sectionKey && mapped.length > 0) setFrameStatus(sectionKey, 'needs-approval')
+        // Terminal success state: honest empty when the provider returned no
+        // valid proposal (not an error the user must act on).
+        ws.setRequestState({ status: mapped.length > 0 ? 'idle' : 'empty', error: null })
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Generation failed')
+        setError(
+          err instanceof Error
+            ? `${err.message} — check the provider key in Settings and retry.`
+            : 'Generation failed — check the provider key in Settings and retry.'
+        )
       } finally {
         clearTimeout(abortTimer)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Generation failed')
-    } finally {
-      setBusy(false)
+      setError(
+        err instanceof Error
+          ? `${err.message} — check the provider key in Settings and retry.`
+          : 'Generation failed — check the provider key in Settings and retry.'
+      )
     }
   }
 
@@ -210,8 +229,8 @@ export function GeneratePanel({
     const candidate = candidates.find((c) => c.id === candidateId)
     if (!candidate || !target) return
     setError(null)
-    setBusy(true)
-    try {
+    ws.setRequestState({ status: 'running', error: null })
+    {
       const scopeFor = (): Record<string, unknown> => {
         if (scope === 'global') return { kind: 'global', targetType: target.kind }
         if (scope === 'screen') return { kind: 'page', pageId: target.pageId, targetType: target.kind }
@@ -229,7 +248,7 @@ export function GeneratePanel({
         scope: scopeFor() as never,
       })
       if (!applied.ok) {
-        setError(applied.error.message)
+        setError(describeApplyError(applied.error))
         return
       }
 
@@ -252,8 +271,7 @@ export function GeneratePanel({
       setActiveId(null)
       const sectionKey = sectionKeyForTarget(store.getState(), candidate.targetId)
       if (sectionKey) setFrameStatus(sectionKey, 'approved')
-    } finally {
-      setBusy(false)
+      ws.setRequestState({ status: 'idle', error: null })
     }
   }
 

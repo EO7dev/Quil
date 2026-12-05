@@ -3,9 +3,16 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
 import { QuilStore } from '../../src/app/store'
 import { newCommandId } from '../../src/app/command-id'
+import type React from 'react'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
+import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 
 afterEach(() => cleanup())
+
+/** GeneratePanel reads the workspace controller: every render is provider-wrapped. */
+function renderGenerate(store: QuilStore, jsx: React.ReactElement): void {
+  render(<WorkspaceControllerProvider store={store}>{jsx}</WorkspaceControllerProvider>)
+}
 
 function buildStoreWithButton() {
   const state = createProjectState('proj-gen' as ProjectId, 'GeneratePanel')
@@ -47,7 +54,10 @@ function buildStoreWithSectionOnly() {
 describe('GeneratePanel - variant generation dock', () => {
   it('renders Generate header, target chips, Generate button, instruction input, and scope row', () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
-    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+    renderGenerate(
+      store,
+      <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />
+    )
 
     expect(screen.getByTestId('generate-panel')).toBeTruthy()
     expect(screen.getAllByText('Generate').length).toBe(2) // header label + run button
@@ -61,7 +71,7 @@ describe('GeneratePanel - variant generation dock', () => {
 
   it('shows no-targets message when the page has no frames or buttons', () => {
     const { store, pageId } = buildStoreWithSectionOnly()
-    render(<GeneratePanel store={store} pageId={pageId} targetId={null} onTargetChange={() => {}} />)
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={null} onTargetChange={() => {}} />)
 
     expect(screen.getByText('No frames or buttons on this screen yet. Approve a blueprint first.')).toBeTruthy()
     const runButton = screen.getByRole('button', { name: 'Generate' })
@@ -70,7 +80,7 @@ describe('GeneratePanel - variant generation dock', () => {
 
   it('generates candidates via the mock provider and shows them in the tray', async () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
-    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
 
@@ -83,7 +93,8 @@ describe('GeneratePanel - variant generation dock', () => {
   it('switches target when a different target chip is clicked', () => {
     const { store, pageId, sectionId, buttonId } = buildStoreWithButton()
     const changed: ElementId[] = []
-    render(
+    renderGenerate(
+      store,
       <GeneratePanel
         store={store}
         pageId={pageId}
@@ -98,7 +109,7 @@ describe('GeneratePanel - variant generation dock', () => {
 
   it('approving a candidate applies it via apply_candidate and creates a decision', async () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
-    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
 
@@ -124,7 +135,7 @@ describe('GeneratePanel - variant generation dock', () => {
 
   it('rejecting a candidate records a rejected outcome and removes it from the tray', async () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
-    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
 
@@ -144,7 +155,7 @@ describe('GeneratePanel - variant generation dock', () => {
 
   it('shows stale count when a candidate predates the current document rev', async () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
-    render(<GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
 
