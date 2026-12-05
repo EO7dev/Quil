@@ -301,7 +301,6 @@ export function Inspector({
         border: '1px solid var(--border)',
         background: 'var(--panel)',
         borderRadius: 'var(--radius-dialog)',
-        boxShadow: 'var(--shadow-2)',
         overflowY: 'auto',
         height: '100%',
         minHeight: 0,

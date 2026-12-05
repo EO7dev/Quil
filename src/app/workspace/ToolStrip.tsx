@@ -64,7 +64,6 @@ export function ToolStrip({
           background: 'var(--panel)',
           border: 'var(--border-width) solid var(--border)',
           borderRadius: 'var(--radius-dialog)',
-          boxShadow: 'var(--shadow-1)',
           padding: 'var(--space-1)',
           alignItems: 'center',
         }}

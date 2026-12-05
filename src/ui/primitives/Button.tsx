@@ -29,8 +29,8 @@ export function Button({
 }: ButtonProps): React.ReactElement {
   const [hovered, setHovered] = React.useState(false)
   const isAccent = variant === 'accent'
-  // DEC-016: pressed = --hover fill, no transform. Hover = approved fill with a
-  // brightness shift (no new palette colours); solid variant hovers to --hover.
+  // DEC-016: pressed = --hover fill, no transform. Hover = approved fill change
+  // (no filters, no new colours — S2); solid variant hovers to --hover.
   const bg = isAccent
     ? isPressed
       ? 'var(--hover)'
@@ -40,8 +40,17 @@ export function Button({
       : hovered
         ? 'var(--hover)'
         : 'var(--elevated)'
-  const hoverFilter = hovered && !isPressed && isAccent ? 'brightness(1.08)' : undefined
   const color = isAccent ? 'var(--accent-on-accent)' : 'var(--text)'
+  // DEC-019 disabled: solid --text-secondary + 1px dashed --border, never dimmed
+  // (base.css opacity dimming was replaced in Phase 1). Style-only; no API change.
+  const disabledStyle = isDisabled
+    ? {
+        background: 'var(--panel)',
+        color: 'var(--text-secondary)',
+        borderStyle: 'dashed' as const,
+        borderColor: 'var(--border)',
+      }
+    : {}
 
   return (
     <button
@@ -62,8 +71,8 @@ export function Button({
         padding: '0 var(--space-3)',
         background: bg,
         color,
-        filter: hoverFilter,
         border: 'var(--border-width) solid var(--border)',
+        ...disabledStyle,
         borderRadius: 'var(--radius-control)',
         fontFamily: 'var(--font-sans)',
         fontSize: 'var(--type-control)',

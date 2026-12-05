@@ -11,7 +11,8 @@
  * but NOT implemented or exposed; no light-mode switcher ships. No
  * prefers-color-scheme block (the former light block was removed by IMP-002).
  *
- * Every colour, type size, space, radius, shadow and duration lives here.
+ * Every colour, type size, space, radius and duration lives here. No shadow
+ * tokens exist (DEC-019: elevation = surface step + 1px --border).
  * Components must NOT contain raw colours, font sizes or shadow values — they
  * reference these custom properties. The accent is used ONLY for selection,
  * focus and approved decisions — never decoration. Canvas-paper (#F4F4F2) is
@@ -130,10 +131,6 @@
   /* ---------- Overlay / backdrop ---------- */
   --overlay: rgba(0, 0, 0, 0.85);
   --backdrop: rgba(0, 0, 0, 0.6);
-
-  /* ---------- Shadows (chrome only; subtle, never decorative) ---------- */
-  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.45);
-  --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.55);
 
   /* ---------- Popover ---------- */
   --popover-min: 160px;

@@ -66,8 +66,17 @@ button:focus-visible {
   outline-offset: var(--focus-offset);
 }
 
-button:disabled {
-  opacity: 0.5;
+/* Disabled (DEC-019): never dimmed with opacity. Solid --text-secondary text,
+ * 1px dashed --border affordance, cursor not-allowed. The reason a control is
+ * disabled is stated by the owning component (title/aria-description) — this
+ * global rule only carries the visual treatment. Buttons that set their own
+ * inline border/background (the primitives do) opt into the same treatment
+ * explicitly in their disabled branch. */
+button:disabled,
+button[aria-disabled='true'] {
+  color: var(--text-secondary);
+  border-style: dashed;
+  border-color: var(--border);
   cursor: not-allowed;
 }
 

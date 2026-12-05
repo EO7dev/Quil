@@ -71,6 +71,7 @@
     "lint": "eslint .",
     "lint:tokens": "node scripts/token-lint.mjs",
     "lint:tokens:report": "node scripts/token-lint.mjs --report",
+    "lint:contrast": "node scripts/contrast-check.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

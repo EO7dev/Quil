@@ -17,14 +17,13 @@
 // from the anti-slop scan, and any --backdrop/--overlay DEFINITION outside
 // tokens.css is itself flagged under the colour-function class.
 //
-// Modes: the anti-slop classes run in REPORT mode by default (findings printed,
-// exit 0) because DEC-019 is PROPOSED, not approved. `--strict` switches to fail
-// mode (exit 1). `--report` is the explicit report-mode invocation.
-// The two original checks (undefined tokens, raw hex) are unaffected: they are
-// fatal in every mode.
-// Runtime: node scripts/token-lint.mjs [--strict|--report]
-//          npm run lint:tokens        (report mode)
-//          npm run lint:tokens:report (report mode, explicit)
+// Modes: FAIL mode is the default (Phase 1 — the anti-slop classes are
+// enforced; explicit (file, class) deferrals to named phases are honoured via
+// DEFERRED). `--report` prints findings without failing. The two original
+// checks (undefined tokens, raw hex) are unaffected: fatal in every mode.
+// Runtime: node scripts/token-lint.mjs [--report]
+//          npm run lint:tokens        (fail mode)
+//          npm run lint:tokens:report (report mode)
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -130,13 +129,36 @@ export function scanAntiSlop(content, relPath = 'fixture') {
   return findings
 }
 
-function main() {
-  const strict = process.argv.includes('--strict')
-  const reportFlag = process.argv.includes('--report')
-  if (strict && reportFlag) {
-    console.error('token-lint: --strict and --report are mutually exclusive')
-    process.exit(2)
+// Explicit deferral register (Phase 1): (file, class) pairs deferred to a named
+// later phase, with a reason. Everything else in fail mode is fatal. The list
+// is deliberately short; a deferred finding still prints in every run.
+export const DEFERRED = [
+  {
+    file: 'src/app/workspace/DecisionList.tsx',
+    cls: 'opacity',
+    phase: 'Phase 10',
+    reason: 'dimmed (non-approved decision) state needs a token-compliant redesign — removing opacity dimming is a component-state change (S3/S7), not a token swap',
+  },
+]
+
+// Split findings into fatal (not deferred) and deferred (to a named phase).
+export function splitDeferred(findings) {
+  const allow = new Map(DEFERRED.map(d => [`${d.file}:${d.cls}`, d]))
+  const fatal = []
+  const deferred = []
+  for (const f of findings) {
+    const d = allow.get(`${f.file}:${f.cls}`)
+    if (d) deferred.push({ ...f, deferredTo: d.phase, reason: d.reason })
+    else fatal.push(f)
   }
+  return { fatal, deferred }
+}
+
+function main() {
+  const reportFlag = process.argv.includes('--report')
+  // Default: FAIL MODE (Phase 1 — the anti-slop classes are enforced; the DEC-019
+  // treatments are in force in tokens.css/base.css). `--report` prints findings
+  // without failing.
 
   // Anti-slop scan over chrome sources, tokens.css excluded (DEC-019 sanctions
   // the --backdrop / --overlay definitions and shadow tokens defined there).
@@ -148,8 +170,9 @@ function main() {
       findings.push(...scanAntiSlop(readFileSync(file, 'utf8'), rel))
     }
   }
+  const { fatal, deferred } = splitDeferred(findings)
 
-  const mode = strict ? 'FAIL MODE (--strict)' : 'REPORT MODE (not enforced; DEC-019 is PROPOSED)'
+  const mode = reportFlag ? 'REPORT MODE (not enforced)' : 'FAIL MODE'
   if (findings.length) {
     const byFile = new Map()
     for (const f of findings) {
@@ -157,15 +180,18 @@ function main() {
       byFile.set(f.file, byFile.get(f.file) + 1)
     }
     console.error(`token-lint: ${findings.length} anti-slop finding(s) in ${byFile.size} file(s) — ${mode}`)
-    for (const f of findings) {
+    for (const f of fatal) {
       console.error(`  [${f.cls}] ${f.file}:${f.line}: ${f.snippet}`)
     }
+    for (const f of deferred) {
+      console.error(`  [${f.cls}|DEFERRED→${f.deferredTo}] ${f.file}:${f.line}: ${f.snippet}`)
+    }
   } else {
-    console.log(`token-lint: anti-slop scan clean (${strict ? 'fail' : 'report'} mode)`)
+    console.log(`token-lint: anti-slop scan clean (${reportFlag ? 'report' : 'fail'} mode)`)
   }
 
-  if (strict && findings.length) {
-    console.error(`token-lint: strict mode — exiting 1 on ${findings.length} anti-slop finding(s)`)
+  if (fatal.length && !reportFlag) {
+    console.error(`token-lint: FAIL — ${fatal.length} anti-slop violation(s) (${deferred.length} deferred to later phases)`)
     process.exit(1)
   }
 

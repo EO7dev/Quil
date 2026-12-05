@@ -41,7 +41,7 @@ export function ScreenTabs({ screens, activeScreenId, onScreenChange }: ScreenTa
       )}
       <button style={{ minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-2)', background: 'var(--accent)', color: 'var(--accent-on-accent)', border: 'none', borderRadius: 'var(--radius-control)', cursor: 'pointer', fontSize: 'var(--type-control)', fontFamily: 'var(--font-mono)', fontWeight: 'var(--weight-control)' }}>+</button>
       {overflowOpen && (
-        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--panel)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-2)', zIndex: 50, maxHeight: '200px', overflowY: 'auto', marginTop: 'var(--space-1)' }}>
+        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--panel)', border: '1px solid var(--border)', zIndex: 'var(--z-popover)', maxHeight: '200px', overflowY: 'auto', marginTop: 'var(--space-1)' }}>
           {overflowScreens.map((screen) => (
             <button key={screen.id} onClick={() => { setOverflowOpen(false); onScreenChange(screen.id) }} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', width: '100%', padding: `var(--space-1) var(--space-3)`, background: activeScreenId === screen.id ? 'var(--accent)' : 'transparent', color: activeScreenId === screen.id ? 'var(--accent-on-accent)' : 'var(--text-secondary)', cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-control)' }}>
               <CoverageDot status={screen.coverage} />
