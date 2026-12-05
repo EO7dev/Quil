@@ -65,7 +65,7 @@ function renderNav(store: QuilStore): void {
   render(
     <WorkspaceControllerProvider store={store}>
       <ControllerProbe />
-      <LeftNav store={store} onSelectElement={() => {}} />
+      <LeftNav store={store} />
     </WorkspaceControllerProvider>
   )
 }
@@ -93,12 +93,14 @@ describe('left navigation (Pages / Layers / Rules)', () => {
     expect(screen.getByTestId('nav-page-page-invoices').getAttribute('aria-current')).toBe('page')
   })
 
-  it('Layers tab shows the layer tree; Rules tab shows the decision registry', () => {
+  it('Layers tab shows the layer tree; the Rules entry stays hidden while /rules does not exist (Phase 11)', () => {
     renderNav(makeStore())
     fireEvent.click(screen.getByTestId('nav-layers'))
     expect(screen.getByText('Get Started')).toBeTruthy()
-    fireEvent.click(screen.getByTestId('nav-rules'))
-    expect(screen.getByTestId('decision-list')).toBeTruthy()
+    // No dead link: the Rules surface is Phase 11 — the entry row is hidden
+    // until the route exists; decision evidence lives in Review mode (centre).
+    expect(screen.queryByTestId('nav-rules')).toBeNull()
+    expect(screen.queryByTestId('nav-rules-entry')).toBeNull()
   })
 
   it('shows an honest empty state when the project has no pages', () => {

@@ -238,7 +238,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
                   borderRight: 'var(--border-width) solid var(--border)',
                 }}
               >
-                <LeftNav store={store} onSelectElement={(id) => ws.setSelectedId(id)} />
+                <LeftNav store={store} />
               </div>
             )}
             {ws.dockOpen && (
@@ -271,7 +271,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
               onResize={(size) => persistPanel('left', size.inPixels)}
               style={{ background: 'var(--panel)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}
             >
-              <LeftNav store={store} onSelectElement={(id) => ws.setSelectedId(id)} />
+              <LeftNav store={store} />
             </Panel>
 
             <Separator

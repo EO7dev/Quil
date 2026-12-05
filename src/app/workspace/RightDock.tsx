@@ -65,7 +65,7 @@ export function RightDock({ store }: { store: QuilStore }): React.ReactElement {
                 minHeight: 'var(--hit-area-standard)',
                 padding: '0 var(--space-3)',
                 background: 'transparent',
-                color: active ? 'var(--text)' : 'var(--text-muted)',
+                color: active ? 'var(--text)' : 'var(--text-secondary)',
                 border: 'none',
                 borderBottom: active ? 'var(--focus-width) solid var(--accent)' : 'var(--focus-width) solid transparent',
                 fontFamily: 'var(--font-sans)',
@@ -96,7 +96,7 @@ export function RightDock({ store }: { store: QuilStore }): React.ReactElement {
         ) : selectedId ? (
           <Inspector store={store} elementId={selectedId} />
         ) : (
-          <div style={{ padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', color: 'var(--text-muted)', fontSize: 'var(--type-body)' }}>
+          <div style={{ padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', color: 'var(--text-secondary)', fontSize: 'var(--type-body)' }}>
             <span style={{ fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-heading)', color: 'var(--text)' }}>Nothing selected</span>
             <span>Click an element on the canvas or in the Layers tree to inspect its content, layout and rules.</span>
           </div>
