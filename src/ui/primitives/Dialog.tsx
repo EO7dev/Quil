@@ -39,7 +39,6 @@ export function Dialog({ open, onOpenChange, title, description, children }: Dia
             border: 'var(--border-width) solid var(--border)',
             borderRadius: 'var(--radius-dialog)',
             padding: 'var(--space-5)',
-            boxShadow: 'var(--shadow-2)',
             zIndex: 'var(--z-modal)',
             display: 'flex',
             flexDirection: 'column',

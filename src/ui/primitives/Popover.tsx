@@ -101,7 +101,6 @@ export function Popover({
         background: 'var(--panel)',
         border: `1px solid var(--border)`,
         borderRadius: 'var(--radius-dialog)',
-        boxShadow: 'var(--shadow-2)',
         zIndex: 'var(--z-popover)',
         minWidth: 'var(--popover-min)',
         padding: 'var(--space-2)',

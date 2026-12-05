@@ -149,7 +149,6 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
                 background: 'var(--elevated)',
                 border: 'var(--border-width) solid var(--border)',
                 borderRadius: 'var(--radius-dialog)',
-                boxShadow: 'var(--shadow-2)',
                 padding: 'var(--space-1)',
                 zIndex: 'var(--z-popover)',
                 display: 'flex',

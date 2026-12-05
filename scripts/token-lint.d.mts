@@ -15,3 +15,21 @@ export interface AntiSlopClass {
 
 export declare const ANTI_SLOP_CLASSES: AntiSlopClass[]
 export declare function scanAntiSlop(content: string, relPath?: string): AntiSlopFinding[]
+
+export interface DeferralEntry {
+  file: string
+  cls: string
+  phase: string
+  reason: string
+}
+
+export interface DeferredFinding extends AntiSlopFinding {
+  deferredTo: string
+  reason: string
+}
+
+export declare const DEFERRED: DeferralEntry[]
+export declare function splitDeferred(findings: AntiSlopFinding[]): {
+  fatal: AntiSlopFinding[]
+  deferred: DeferredFinding[]
+}

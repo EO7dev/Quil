@@ -52,7 +52,6 @@ export function Toast({
         background: 'var(--elevated)',
         border: `1px solid var(--border)`,
         borderRadius: 'var(--radius-dialog)',
-        boxShadow: 'var(--shadow-2)',
         color: 'var(--text)',
         padding: `var(--space-2) var(--space-4)`,
         fontSize: 'var(--type-control)',

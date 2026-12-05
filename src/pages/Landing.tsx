@@ -116,7 +116,6 @@ export default function Landing(): React.ReactElement {
                 border: 'var(--border-width) solid var(--border)',
                 borderRadius: 'var(--radius-dialog)',
                 overflow: 'hidden',
-                boxShadow: 'var(--shadow-2)',
               }}
             >
               {/* header row */}

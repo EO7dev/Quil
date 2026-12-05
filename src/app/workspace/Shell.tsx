@@ -303,7 +303,6 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
                 color: 'var(--text)',
                 border: 'var(--border-width) solid var(--border)',
                 borderRadius: 'var(--radius-dialog)',
-                boxShadow: 'var(--shadow-2)',
                 cursor: 'pointer',
               }}
             >
@@ -327,7 +326,6 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
                 color: 'var(--text)',
                 border: 'var(--border-width) solid var(--border)',
                 borderRadius: 'var(--radius-dialog)',
-                boxShadow: 'var(--shadow-2)',
                 cursor: 'pointer',
               }}
             >
