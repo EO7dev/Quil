@@ -676,6 +676,19 @@ function applyEditPageSpecIn(draft: Draft<ProjectState>, cmd: EditPageSpecComman
     )
   }
 
+  // BOUNDS_EXCEEDED: the 20-section bound is enforced on the growth path too
+  // (set_page_spec enforces it via the schema; edit_page_spec must not
+  // circumvent it with add_section ops).
+  const addedSections = cmd.ops.filter((op) => op.op === 'add_section').length
+  if (existingSpec.sections.length + addedSections > bounds.maxSpecSections) {
+    fail(
+      'BOUNDS_EXCEEDED',
+      'spec-sections',
+      cmd.pageId,
+      `A page spec holds at most ${bounds.maxSpecSections} sections (this edit would reach ${existingSpec.sections.length + addedSections})`
+    )
+  }
+
   // Apply ops atomically.
   const result = applySpecOps(existingSpec, cmd.ops)
   if (!result.ok) {
