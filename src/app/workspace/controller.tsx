@@ -71,6 +71,10 @@ export interface WorkspaceState {
   zoom: number
   previewOpen: boolean
   tool: WorkspaceTool
+  /** Device preset = viewport PREVIEW width only (no responsive claims). */
+  viewportPreset: 'auto' | 390 | 768 | 1280
+  /** Bumped when the canvas requests Inspector focus (double-click activate). */
+  inspectorFocusReq: number
   candidatePreview: CandidatePreview
   requestState: RequestState
   commandError: CommandError | null
@@ -89,6 +93,8 @@ export interface WorkspaceState {
   setZoom: (zoom: number) => void
   setPreviewOpen: (open: boolean) => void
   setTool: (tool: WorkspaceTool) => void
+  setViewportPreset: (preset: 'auto' | 390 | 768 | 1280) => void
+  requestInspectorFocus: () => void
   setCandidatePreview: (next: CandidatePreview) => void
   setRequestState: (next: RequestState) => void
   setCommandError: (error: CommandError | null) => void
@@ -108,12 +114,14 @@ export interface WorkspaceController {
   setZoom(zoom: number): void
   setPreviewOpen(open: boolean): void
   setTool(tool: WorkspaceTool): void
+  setViewportPreset(preset: 'auto' | 390 | 768 | 1280): void
+  requestInspectorFocus(): void
   setCandidatePreview(next: CandidatePreview): void
   setRequestState(next: RequestState): void
   setCommandError(error: CommandError | null): void
 }
 
-type ControllerData = Omit<WorkspaceState, 'setMode' | 'setDockTab' | 'setDockOpen' | 'setLeftOpen' | 'setFocusMode' | 'setActivePageId' | 'setSelectedId' | 'setZoom' | 'setPreviewOpen' | 'setTool' | 'setCandidatePreview' | 'setRequestState' | 'setCommandError'>
+type ControllerData = Omit<WorkspaceState, 'setMode' | 'setDockTab' | 'setDockOpen' | 'setLeftOpen' | 'setFocusMode' | 'setActivePageId' | 'setSelectedId' | 'setZoom' | 'setPreviewOpen' | 'setTool' | 'setViewportPreset' | 'requestInspectorFocus' | 'setCandidatePreview' | 'setRequestState' | 'setCommandError'>
 
 export function createWorkspaceController(init: ControllerData): WorkspaceController {
   const listeners = new Set<() => void>()
@@ -134,6 +142,8 @@ export function createWorkspaceController(init: ControllerData): WorkspaceContro
     setZoom: (zoom: number) => set({ zoom }),
     setPreviewOpen: (previewOpen: boolean) => set({ previewOpen }),
     setTool: (tool: WorkspaceTool) => set({ tool }),
+    setViewportPreset: (viewportPreset: 'auto' | 390 | 768 | 1280) => set({ viewportPreset }),
+    requestInspectorFocus: () => set({ inspectorFocusReq: state.inspectorFocusReq + 1 }),
     setCandidatePreview: (candidatePreview: CandidatePreview) => set({ candidatePreview }),
     setRequestState: (requestState: RequestState) => set({ requestState }),
     setCommandError: (commandError: CommandError | null) => set({ commandError }),
@@ -232,6 +242,8 @@ export function WorkspaceControllerProvider({
       zoom: 100,
       previewOpen: false,
       tool: 'select',
+      viewportPreset: 'auto',
+      inspectorFocusReq: 0,
       candidatePreview: EMPTY_PREVIEW,
       requestState: IDLE_REQUEST,
       commandError: null,

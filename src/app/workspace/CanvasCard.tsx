@@ -1,16 +1,22 @@
 // src/app/workspace/CanvasCard.tsx
-// Region E — Scrollable artboard card.
+// Region E — Scrollable artboard card (SCR-005).
 // One screen (artboard) at a time, rendered from the document through the
 // decision resolver: sections render as frames, elements render by kind with
-// resolved props. Approved frames render normally; an empty page renders as
-// a dashed skeleton with a Generate affordance (shown only when the parent
-// supplies onGenerate — no dead buttons). Clicking an element selects it.
+// resolved props. The artboard is PAGE territory: --canvas-paper surface with
+// page-authored properties and --canvas-paper-ink defaults — chrome tokens
+// never style page content (isolation grep test), and chrome never takes page
+// colours. Selection renders as a 1px --accent outline on the overlay layer
+// with the shared zoom transform (boxFor) — no handles for unsupported axes
+// (none are rendered today; resize.ts axes stay available for when they are).
+// Empty page: with a spec → "Generate from blueprint" (skeleton command);
+// without → "Open Blueprint" (real mode change). No dead ends.
 
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { createResolverMemo, resolveElement, spacingValue, type DesignElement, type ElementId, type PageId, type ProjectState, type ResolverMemo } from '../../core'
 import type { QuilStore } from '../store'
 import { Button } from '../../ui/primitives/Button'
+import { boxFor } from '../overlay-box'
 
 const layoutStyle: Record<string, React.CSSProperties> = {
   stack: { display: 'flex', flexDirection: 'column' },
@@ -31,6 +37,15 @@ function colourCss(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
+function fontSizeCss(value: unknown): string | undefined {
+  const v = value as { value?: number; unit?: string } | undefined
+  if (typeof v?.value === 'number' && v.value > 0) return `${v.value}${v.unit ?? 'px'}`
+  return undefined
+}
+
+/** Page-authored heading scale: plain px defaults, never chrome type tokens. */
+const HEADING_SCALE: Record<number, string> = { 1: '40px', 2: '30px', 3: '24px', 4: '20px', 5: '17px', 6: '15px' }
+
 export function CanvasCard({
   store,
   pageId,
@@ -38,13 +53,23 @@ export function CanvasCard({
   onSelect,
   zoom = 100,
   onGenerate,
+  onOpenBlueprint,
+  onActivate,
+  viewportWidth,
 }: {
   store: QuilStore
   pageId: PageId | null
   selectedId: ElementId | null
   onSelect: (id: ElementId | null) => void
   zoom?: number
+  /** Dispatches instantiate_spec_skeleton — supplied only when a spec exists. */
   onGenerate?: () => void
+  /** Real mode change to Blueprint — supplied only when no spec exists. */
+  onOpenBlueprint?: () => void
+  /** Double-click activation: select + focus the Inspector text field. */
+  onActivate?: (id: ElementId) => void
+  /** Viewport PREVIEW width (device preset) or null for natural width. */
+  viewportWidth?: number | null
 }): React.ReactElement {
   const state = useSyncExternalStore<ProjectState>(
     (cb) => store.subscribe(cb),
@@ -57,6 +82,32 @@ export function CanvasCard({
 
   const page = pageId ? state.pages.get(pageId) : undefined
   const sections = page?.sectionIds ?? []
+  const hasSpec = pageId ? state.pageSpecs.has(pageId) : false
+
+  // Artboard root ref + selection overlay box. Recomputed only when the
+  // selection, zoom or document revision changes — never per frame.
+  const artboardRef = React.useRef<HTMLDivElement | null>(null)
+  const [overlay, setOverlay] = React.useState<{ left: number; top: number; width: number; height: number } | null>(null)
+  React.useEffect(() => {
+    if (!selectedId) {
+      setOverlay(null)
+      return
+    }
+    let raf: number | null = null
+    const measure = () => {
+      const root = artboardRef.current
+      const el = root?.querySelector(`[data-element-id="${String(selectedId)}"]`) ?? null
+      if (!root || !(el instanceof Element)) {
+        setOverlay(null)
+        return
+      }
+      setOverlay(boxFor(root, el, zoom / 100))
+    }
+    raf = requestAnimationFrame(measure)
+    return () => {
+      if (raf !== null) cancelAnimationFrame(raf)
+    }
+  }, [selectedId, zoom, state])
 
   const resolve = (element: DesignElement): Record<string, unknown> => {
     const result = resolveElement(state, element.id, memo)
@@ -77,19 +128,36 @@ const ROLE_BY_KIND: Record<string, string> = {
 const renderElement = (element: DesignElement, depth: number): React.ReactNode => {
   const props = resolve(element)
   const selected = element.id === selectedId
-  const outline = selected ? 'var(--focus-width) solid var(--accent)' : 'none'
+  // Selection outline: 1px solid accent, no glow, no offset — the overlay
+  // layer carries the same outline; the on-element outline keeps keyboard
+  // focus legible when the overlay has not measured yet.
+  const outline = selected ? '1px solid var(--accent)' : 'none'
 
   const handleSelect = (e: React.MouseEvent | React.KeyboardEvent) => {
     e.stopPropagation()
     if (e.type === 'keydown') {
-      if ((e as React.KeyboardEvent).key !== 'Enter' && (e as React.KeyboardEvent).key !== ' ') return
+      const key = (e as React.KeyboardEvent).key
+      // Escape clears the selection (INT-004) — no edit session exists yet.
+      if (key === 'Escape') {
+        ;(e as React.KeyboardEvent).preventDefault()
+        onSelect(null)
+        return
+      }
+      if (key !== 'Enter' && key !== ' ') return
       ;(e as React.KeyboardEvent).preventDefault()
     }
     onSelect(element.id)
   }
 
   const clickProps = {
+    'data-element-id': element.id,
+    'data-testid': `element-${element.id}`,
     onClick: handleSelect,
+    onDoubleClick: (e: React.MouseEvent) => {
+      e.stopPropagation()
+      onSelect(element.id)
+      onActivate?.(element.id)
+    },
     onKeyDown: handleSelect,
     role: ROLE_BY_KIND[element.kind] ?? 'region',
     // Container kinds have no content text of their own, so they need an
@@ -114,8 +182,8 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               ...(clickProps.style as React.CSSProperties),
               ...layoutStyle[(props.layout as string) ?? 'stack'],
               gap: spacingCss(props.gap) ?? 'var(--space-4)',
-              padding: spacingCss(props.padding) ?? 'var(--space-7)',
-              background: colourCss(props.bgColor) ?? 'var(--panel)',
+              padding: spacingCss(props.padding) ?? 'var(--space-6)',
+              background: colourCss(props.bgColor) ?? 'transparent',
               borderRadius: 'var(--radius-dialog)',
               minHeight: 80,
             }}
@@ -128,10 +196,10 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
             {element.childIds.length === 0 && (
               <div
                 style={{
-                  border: 'var(--border-width) dashed var(--separator)',
+                  border: '1px dashed var(--canvas-paper-ink)',
                   borderRadius: 'var(--radius-dialog)',
                   padding: 'var(--space-6)',
-                  color: 'var(--text-muted)',
+                  color: 'var(--canvas-paper-ink)',
                   fontSize: 'var(--type-body)',
                   textAlign: 'center',
                 }}
@@ -145,7 +213,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
         const level = typeof props.level === 'number' && props.level >= 1 && props.level <= 6 ? props.level : 2
         const Tag = (`h${level}` as unknown) as keyof React.JSX.IntrinsicElements
         return (
-          <Tag key={element.id} {...clickProps} aria-level={level} style={{ ...(clickProps.style as React.CSSProperties), color: colourCss(props.color) ?? 'var(--text)', margin: 0, fontSize: 'var(--type-display)' }}>
+          <Tag key={element.id} {...clickProps} aria-level={level} style={{ ...(clickProps.style as React.CSSProperties), color: colourCss(props.color) ?? 'var(--canvas-paper-ink)', margin: 0, fontSize: fontSizeCss(props.fontSize) ?? HEADING_SCALE[level] }}>
             {typeof props.text === 'string' ? props.text : ''}
           </Tag>
         )
@@ -157,9 +225,9 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
             {...clickProps}
             style={{
               ...(clickProps.style as React.CSSProperties),
-              color: colourCss(props.color) ?? 'var(--text-secondary)',
+              color: colourCss(props.color) ?? 'var(--canvas-paper-ink)',
               margin: 0,
-              fontSize: 'var(--type-body)',
+              fontSize: fontSizeCss(props.fontSize) ?? '15px',
               lineHeight: typeof props.lineHeight === 'number' ? props.lineHeight : 1.5,
               textAlign: (props.align as React.CSSProperties['textAlign']) ?? undefined,
             }}
@@ -179,11 +247,11 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               justifyContent: 'center',
               minHeight: 'var(--hit-area-standard)',
               padding: '0 var(--space-4)',
-              background: colourCss(props.bgColor) ?? 'var(--elevated)',
-              color: colourCss(props.textColor) ?? 'var(--text)',
+              background: colourCss(props.bgColor) ?? 'var(--canvas-paper-ink)',
+              color: colourCss(props.textColor) ?? 'var(--canvas-paper)',
               borderRadius: typeof props.radius === 'number' ? props.radius : 'var(--radius-control)',
-              fontSize: 'var(--type-control)',
-              fontWeight: (props.fontWeight as number) ?? 'var(--weight-control)',
+              fontSize: fontSizeCss(props.fontSize) ?? '14px',
+              fontWeight: (props.fontWeight as number) ?? 500,
               width: 'fit-content',
             }}
           >
@@ -201,9 +269,9 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               flexDirection: 'column',
               gap: spacingCss(props.gap) ?? 'var(--space-2)',
               padding: spacingCss(props.padding) ?? 'var(--space-4)',
-              background: colourCss(props.bgColor) ?? 'var(--elevated)',
+              background: colourCss(props.bgColor) ?? 'var(--canvas-paper)',
               borderRadius: typeof props.radius === 'number' ? props.radius : 'var(--radius-dialog)',
-              border: 'var(--border-width) solid var(--border)',
+              border: '1px solid var(--canvas-paper-ink)',
             }}
           >
             {element.childIds.map((childId) => {
@@ -223,14 +291,16 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               display: 'flex',
               gap: 'var(--space-4)',
               padding: 'var(--space-2) var(--space-4)',
-              background: colourCss(props.bgColor) ?? 'var(--panel)',
+              background: colourCss(props.bgColor) ?? 'transparent',
               borderRadius: 'var(--radius-dialog)',
               alignItems: 'center',
+              borderTop: '1px solid var(--canvas-paper-ink)',
+              borderBottom: '1px solid var(--canvas-paper-ink)',
             }}
           >
             {Array.isArray(props.items)
               ? (props.items as Array<{ label?: string }>).map((item, i) => (
-                  <span key={i} style={{ fontSize: 'var(--type-control)', color: 'var(--text-secondary)' }}>
+                  <span key={i} style={{ fontSize: '14px', color: 'var(--canvas-paper-ink)' }}>
                     {typeof item?.label === 'string' ? item.label : 'Item'}
                   </span>
                 ))
@@ -248,18 +318,18 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               flexDirection: 'column',
               gap: 'var(--space-2)',
               padding: 'var(--space-4)',
-              background: colourCss(props.bgColor) ?? 'var(--panel)',
+              background: colourCss(props.bgColor) ?? 'transparent',
               borderRadius: 'var(--radius-dialog)',
-              border: 'var(--border-width) solid var(--border)',
+              border: '1px solid var(--canvas-paper-ink)',
             }}
           >
             {Array.isArray(props.fields)
               ? (props.fields as Array<{ label?: string; type?: string }>).map((field, i) => (
                   <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                    <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: 'var(--type-data)', color: 'var(--canvas-paper-ink)' }}>
                       {typeof field?.label === 'string' ? field.label : 'Field'}
                     </span>
-                    <div style={{ minHeight: 'var(--hit-area)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)' }} />
+                    <div style={{ minHeight: 'var(--hit-area)', border: '1px solid var(--canvas-paper-ink)', borderRadius: 'var(--radius-control)' }} />
                   </div>
                 ))
               : null}
@@ -269,10 +339,10 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'var(--elevated)',
-                color: 'var(--text)',
+                background: 'var(--canvas-paper-ink)',
+                color: 'var(--canvas-paper)',
                 borderRadius: 'var(--radius-control)',
-                fontSize: 'var(--type-control)',
+                fontSize: '14px',
               }}
             >
               {typeof props.submitLabel === 'string' ? props.submitLabel : 'Submit'}
@@ -290,10 +360,10 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               alignItems: 'center',
               justifyContent: 'center',
               minHeight: 120,
-              background: 'var(--elevated)',
-              border: 'var(--border-width) solid var(--border)',
+              background: 'var(--canvas-paper)',
+              border: '1px solid var(--canvas-paper-ink)',
               borderRadius: 'var(--radius-dialog)',
-              color: 'var(--text-muted)',
+              color: 'var(--canvas-paper-ink)',
               fontSize: 'var(--type-data)',
             }}
           >
@@ -324,39 +394,58 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
     >
       {page === undefined ? (
         <div style={{ padding: 'var(--space-7)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)', minHeight: '100%', justifyContent: 'center' }}>
-          <div style={{ color: 'var(--text-muted)', fontSize: 'var(--type-body)', fontFamily: 'var(--font-sans)' }}>No active screen</div>
+          <div style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-body)', fontFamily: 'var(--font-sans)' }}>No active screen</div>
         </div>
       ) : sections.length === 0 ? (
         <div style={{ padding: 'var(--space-7)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)', minHeight: '100%', justifyContent: 'center' }}>
           <div
+            data-testid="canvas-empty"
             style={{
               width: '80%',
               minHeight: 160,
-              border: 'var(--border-width) dashed var(--separator)',
+              border: 'var(--border-width) dashed var(--border)',
               borderRadius: 'var(--radius-dialog)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 'var(--space-3)',
-              color: 'var(--text-muted)',
+              color: 'var(--text-secondary)',
               fontSize: 'var(--type-body)',
             }}
           >
-            <span>Empty page — nothing designed yet</span>
-            {onGenerate && (
-              <Button variant="accent" onClick={onGenerate} data-testid="canvas-generate">
+            <span>No sections on this page yet</span>
+            {hasSpec && onGenerate && (
+              <Button variant="accent" onClick={(e) => { e.stopPropagation(); onGenerate() }} data-testid="canvas-generate">
                 Generate from blueprint
               </Button>
+            )}
+            {!hasSpec && onOpenBlueprint && (
+              <Button variant="accent" onClick={(e) => { e.stopPropagation(); onOpenBlueprint() }} data-testid="canvas-open-blueprint">
+                Open Blueprint
+              </Button>
+            )}
+            {!hasSpec && !onOpenBlueprint && (
+              <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+                No blueprint yet — open Blueprint mode to define this page.
+              </span>
             )}
           </div>
         </div>
       ) : (
         <div
+          ref={artboardRef}
+          data-testid="artboard"
           style={{
             transform: `scale(${zoom / 100})`,
             transformOrigin: 'top center',
-            padding: 'var(--space-7)',
+            margin: '40px auto',
+            width: viewportWidth ? `${viewportWidth}px` : 'fit-content',
+            minWidth: viewportWidth ? `${viewportWidth}px` : 'min(720px, 100%)',
+            position: 'relative',
+            background: 'var(--canvas-paper)',
+            color: 'var(--canvas-paper-ink)',
+            padding: '40px',
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--space-4)',
@@ -367,6 +456,24 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
             if (!section) return null
             return <React.Fragment key={sectionId}>{renderElement(section, 0)}</React.Fragment>
           })}
+          {overlay && (
+            // Selection overlay: same coordinate space as the artboard (boxFor
+            // divides by the shared zoom), 1px accent outline, pointer-events
+            // none, no shadow or glow.
+            <div
+              data-testid="selection-overlay"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: overlay.left,
+                top: overlay.top,
+                width: overlay.width,
+                height: overlay.height,
+                outline: '1px solid var(--accent)',
+                pointerEvents: 'none',
+              }}
+            />
+          )}
         </div>
       )}
     </div>

@@ -11,11 +11,14 @@ import type { QuilStore } from '../store'
 import { propsSchemas } from '../../core/elements'
 import { newCommandId } from '../command-id'
 import { describeApplyError } from './apply-messages'
+import { useWorkspace, useWorkspaceSelector } from './controller'
 import { colourTargets } from '../colour'
 import { Button } from '../../ui/primitives/Button'
 import { Chip } from '../../ui/primitives/Chip'
 import { ToggleGroup } from '../../ui/primitives/ToggleGroup'
-import { applicableDecisions } from '../../core/decisions/resolver'
+import { applicableDecisions, resolveElement, createResolverMemo, type ResolverMemo } from '../../core/decisions/resolver'
+import { colourSwatches, contrastForCandidate, type ColourProperty } from '../colour'
+import { TriangleAlert, Trash2, Check } from 'lucide-react'
 
 type Control =
   | { control: 'text' }
@@ -113,6 +116,18 @@ function originFor(kind: NodeKind): string {
   }
 }
 
+/** Double-click activation on the canvas bumps the controller request; the
+ * inspector focuses its first text field for the selected element. */
+function returnInspectionFocus(elementId: ElementId | null, rootRef: React.RefObject<HTMLDivElement | null>): void {
+  const ws = useWorkspace()
+  const req = useWorkspaceSelector((s) => s.inspectorFocusReq)
+  React.useEffect(() => {
+    if (req === 0 || !elementId) return
+    const field = rootRef.current?.querySelector<HTMLInputElement>('[data-testid="field-input-text"], [data-testid="field-input-label"]')
+    field?.focus()
+  }, [req, elementId])
+}
+
 export function Inspector({
   store,
   elementId
@@ -127,8 +142,34 @@ export function Inspector({
   )
   const [error, setError] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
+  const [lastSwatch, setLastSwatch] = useState<{ property: ColourProperty; value: string } | null>(null)
   const kind = element?.kind ?? 'text'
   const fields = shapeFor(kind) ?? {}
+
+  // Provenance comes ONLY from the resolver (never invented). The rev
+  // subscription keeps the source labels in sync with decision changes.
+  const rev = useSyncExternalStore(
+    (cb) => store.subscribeSlice((s) => s.rev, cb),
+    () => store.getState().rev
+  )
+  const memo: ResolverMemo = React.useMemo(() => createResolverMemo(), [])
+  const resolved = React.useMemo(() => {
+    void rev
+    return elementId ? resolveElement(store.getState(), elementId, memo) : null
+  }, [elementId, rev, store, memo])
+  const state = store.getState()
+  const swatches = React.useMemo(() => colourSwatches(state), [state, rev])
+
+  const sourceOf = (property: string): 'Default' | 'Instance' | 'Page' | 'Global' => {
+    const decId = resolved?.ok ? resolved.result.provenance.get(property) : undefined
+    if (!decId) return 'Default'
+    const dec = state.decisions.get(decId)
+    if (!dec) return 'Default'
+    return dec.scope.kind === 'instance' ? 'Instance' : dec.scope.kind === 'page' ? 'Page' : 'Global'
+  }
+
+  const rootRef = React.useRef<HTMLDivElement | null>(null)
+  returnInspectionFocus(elementId, rootRef)
 
   if (!element) {
     return (
@@ -234,38 +275,6 @@ export function Inspector({
       )
     }
 
-    if (spec.control === 'colour') {
-      const current = typeof value === 'string' ? value : undefined
-      return (
-        <div key={property} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-          <label
-            data-testid={`field-label-${property}`}
-            style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}
-          >
-            {property}
-            {decisionsCount > 0 && (
-              <span style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-data)' }}>(from decisions)</span>
-            )}
-          </label>
-          {colourTargets(kind).map((target) => (
-            <div key={target.property} style={{ marginBottom: 'var(--space-1)' }}>
-              <div
-                style={{
-                  width: 'var(--hit-area-standard)',
-                  height: 'var(--hit-area-standard)',
-                  borderRadius: 'var(--radius-control)',
-                  border: `1px solid ${typeof value === 'string' && value === target.property ? 'var(--accent)' : 'var(--border)'}`,
-                  background: typeof value === 'string' && value === target.property ? 'var(--accent)' : 'var(--panel)',
-                  cursor: 'pointer',
-                }}
-                title={target.label}
-              />
-            </div>
-          ))}
-        </div>
-      )
-    }
-
     const unit = (value as { unit?: 'px' | 'rem' } | undefined)?.unit ?? 'px'
     return (
       <div key={`${property}-${shown}-${unit}`} style={{ display: 'flex', gap: 'var(--space-1)', alignItems: 'center' }}>
@@ -297,6 +306,7 @@ export function Inspector({
 
   return (
     <div
+      ref={rootRef}
       data-testid="inspector"
       style={{
         padding: 'var(--space-2)',
@@ -371,7 +381,7 @@ export function Inspector({
               marginLeft: 'auto'
             }}
           >
-            ✦ {decisionsCount} decision{decisionsCount !== 1 ? 's' : ''}
+            <Check size={14} strokeWidth={1.75} aria-hidden="true" /> {decisionsCount} decision{decisionsCount !== 1 ? 's' : ''}
           </span>
         )}
       </header>
@@ -393,27 +403,55 @@ export function Inspector({
               </button>
               {!isCollapsed && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                  {colourTargets(kind).map((target) => (
-                    <div key={target.property} style={{ marginBottom: 'var(--space-1)' }}>
-                      <label
-                        data-testid={`field-label-${target.property}`}
-                        style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', display: 'block', marginBottom: 'var(--space-1)' }}
-                      >
-                        {target.label}
-                      </label>
-                      <div
-                        style={{
-                          width: 'var(--hit-area-standard)',
-                          height: 'var(--hit-area-standard)',
-                          borderRadius: 'var(--radius-control)',
-                          border: `1px solid var(--border)`,
-                          background: ((element.props as Record<string, unknown>)[target.property] as string) || 'transparent',
-                          cursor: 'pointer',
-                        }}
-                        title={target.label}
-                      />
-                    </div>
-                  ))}
+                  {colourTargets(kind).map((target) => {
+                    const current = (element.props as Record<string, unknown>)[target.property]
+                    const shown = lastSwatch && lastSwatch.property === target.property ? lastSwatch.value : (typeof current === 'string' ? current : undefined)
+                    const advisory = shown
+                      ? contrastForCandidate(state, elementId!, target.property, shown)
+                      : null
+                    return (
+                      <div key={target.property} style={{ marginBottom: 'var(--space-1)' }}>
+                        <label
+                          data-testid={`field-label-${target.property}`}
+                          style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', display: 'flex', gap: 'var(--space-1)', alignItems: 'baseline' }}
+                        >
+                          {target.label}
+                          <span data-testid={`field-source-${target.property}`} style={{ fontFamily: 'var(--font-mono)' }}>
+                            {sourceOf(target.property)}
+                          </span>
+                        </label>
+                        <div style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>
+                          {swatches.map((swatch) => (
+                            <button
+                              key={swatch.value}
+                              type="button"
+                              data-testid={`swatch-${swatch.value}-${target.property}`}
+                              title={`${swatch.value}${swatch.approved ? ' (approved)' : ''}`}
+                              aria-label={`Set ${target.label} to ${swatch.value}`}
+                              onClick={() => {
+                                setLastSwatch({ property: target.property, value: swatch.value })
+                                commit(target.property, swatch.value)
+                              }}
+                              style={{
+                                width: 'var(--hit-area)',
+                                height: 'var(--hit-area)',
+                                borderRadius: 'var(--radius-control)',
+                                border: shown === swatch.value ? '2px solid var(--accent)' : '1px solid var(--border)',
+                                background: swatch.value,
+                                cursor: 'pointer',
+                              }}
+                            />
+                          ))}
+                        </div>
+                        {advisory && (
+                          <span data-testid={`colour-contrast-${target.property}`} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: '11px', lineHeight: '16px', color: advisory.passes ? 'var(--text-secondary)' : 'var(--text)' }}>
+                            {advisory.passes ? null : <TriangleAlert size={14} strokeWidth={1.75} aria-hidden="true" />}
+                            {advisory.ratio.toFixed(2)}:1 on background {advisory.passes ? 'passes 4.5' : 'below 4.5'} (advisory)
+                          </span>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
               )}
             </section>
@@ -435,14 +473,26 @@ export function Inspector({
             </button>
             {!isCollapsed && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                {props.map((property) => (
-                  <label key={property} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span data-testid={`field-label-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-                      {property}
-                    </span>
-                    {renderField(property)}
-                  </label>
-                ))}
+                {props.map((property) => {
+                  const source = sourceOf(property)
+                  const governed = source !== 'Default'
+                  return (
+                    <label key={property} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span data-testid={`field-label-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', display: 'flex', gap: 'var(--space-1)', alignItems: 'baseline' }}>
+                        {property}
+                        <span data-testid={`field-source-${property}`} style={{ fontFamily: 'var(--font-mono)' }}>
+                          {source}
+                        </span>
+                      </span>
+                      {renderField(property)}
+                      {governed && (
+                        <span data-testid={`field-governed-${property}`} style={{ fontSize: '11px', lineHeight: '16px', color: 'var(--text-secondary)' }}>
+                          Governed by a {source.toLowerCase()} decision — editing here overrides it on this element.
+                        </span>
+                      )}
+                    </label>
+                  )
+                })}
               </div>
             )}
           </section>
@@ -548,7 +598,7 @@ export function Inspector({
             justifyContent: 'center'
           }}
         >
-          ✕
+          <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </footer>
     </div>
