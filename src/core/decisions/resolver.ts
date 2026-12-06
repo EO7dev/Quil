@@ -53,6 +53,31 @@ export type ResolveResult =
   | { ok: true; result: ResolvedProps }
   | { ok: false; error: ResolveError }
 
+/** The documented precedence chain for one property on one element:
+ * instance(3) > page(2) > global(1), ties by sequence desc, then id asc.
+ * One implementation — resolveElement picks its winner with this same order,
+ * and the Rules surface renders the chain from this function. */
+export function precedenceChain(
+  state: ProjectState,
+  elementId: ElementId,
+  property: string
+): DesignDecision[] {
+  const element = state.nodes.get(elementId)
+  if (!element) return []
+  return sortCandidates(applicableDecisions(state, element).filter((d) => d.property === property))
+}
+
+/** The resolver's total order over competing decisions (single source). */
+export function sortCandidates(cands: DesignDecision[]): DesignDecision[] {
+  return [...cands].sort((a, b) => {
+    const ra = SCOPE_RANK[a.scope.kind]
+    const rb = SCOPE_RANK[b.scope.kind]
+    if (rb !== ra) return rb - ra
+    if (b.seq !== a.seq) return b.seq - a.seq
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+  })
+}
+
 export function resolveElement(
   state: ProjectState,
   elementId: ElementId,
@@ -82,15 +107,7 @@ export function resolveElement(
 
   const provenance: Map<string, DecisionId> = new Map()
   for (const prop of decisionProps) {
-    const cands = applicable.filter((d) => d.property === prop)
-    cands.sort((a, b) => {
-      const ra = SCOPE_RANK[a.scope.kind]
-      const rb = SCOPE_RANK[b.scope.kind]
-      if (rb !== ra) return rb - ra
-      if (b.seq !== a.seq) return b.seq - a.seq
-      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
-    })
-    const winner = cands[0]!
+    const winner = sortCandidates(applicable.filter((d) => d.property === prop))[0]!
     props[prop] = winner.value
     provenance.set(prop, winner.id)
   }

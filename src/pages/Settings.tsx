@@ -1,14 +1,28 @@
 // src/pages/Settings.tsx
-// BYOK configuration: API key + provider endpoint.
+// SCR-008 — Settings: provider configuration and honest capabilities.
 //
-// Both are required for the real adapters. A key alone is not enough — the
-// endpoint must be an absolute http(s) origin serving Quil's provider
-// contract. Nothing here is a secret in a screenshot: the key field is
-// type="password" and is never logged, echoed, or sent anywhere but the
-// configured endpoint.
+// BYOK per DEC-010: the key lives in MEMORY for this session only (src/app/byok.ts).
+// It is never written to localStorage, never shown as persistent or "secure",
+// and must be re-entered in a new session. No connection test exists, so none
+// is offered (DEC-005: unavailable controls are hidden, not faked). No theme
+// switcher — dark-only launch (DEC-018). The model is whatever the configured
+// endpoint serves (the adapters send no model parameter), stated as such.
+//
+// The key field is type="password" and is never logged or echoed anywhere
+// else (grep-tested in tests/ui/phase11-rules.test.tsx).
 
 import React from 'react'
 import { getStoredProviderConfig, setStoredProviderConfig } from '../app/byok'
+
+/** The keyboard shortcuts that actually exist in the workspace (Shell.tsx).
+ * Listed read-only: they are facts, not preferences with fake toggles. */
+const SHORTCUTS: Array<{ keys: string; action: string }> = [
+  { keys: 'V', action: 'Select tool (clears selection)' },
+  { keys: 'H', action: 'Pan tool (clears selection)' },
+  { keys: '/', action: 'Insert a text element' },
+  { keys: 'Z', action: 'Undo' },
+  { keys: 'Shift+Z', action: 'Redo' },
+]
 
 export default function Settings(): React.ReactElement {
   const stored = getStoredProviderConfig()
@@ -20,6 +34,9 @@ export default function Settings(): React.ReactElement {
   const trimmedUrl = baseUrl.trim()
   const urlValid = /^https?:\/\/[^\s]+$/.test(trimmedUrl)
   const canSave = trimmedKey.length > 0 && urlValid
+  const disabledReason = trimmedKey.length === 0
+    ? 'Enter an API key to enable saving.'
+    : 'Enter a valid http(s) endpoint to enable saving.'
 
   const handleSave = (): void => {
     if (!canSave) return
@@ -32,6 +49,32 @@ export default function Settings(): React.ReactElement {
     setApiKey('')
     setBaseUrl('')
     setSaved(false)
+  }
+
+  const inputStyle: React.CSSProperties = {
+    minHeight: 'var(--hit-area-standard)',
+    background: 'var(--panel)',
+    border: 'var(--border-width) solid var(--border)',
+    borderRadius: 'var(--radius-control)',
+    color: 'var(--text)',
+    padding: '0 var(--space-3)',
+    fontFamily: 'var(--font-mono)',
+    fontSize: 'var(--type-body)',
+  }
+  const labelStyle: React.CSSProperties = {
+    fontSize: 'var(--type-label)',
+    color: 'var(--text-secondary)',
+    textTransform: 'uppercase',
+    letterSpacing: 'var(--tracking-label)',
+  }
+  const sectionStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'var(--space-2)',
+    padding: 'var(--space-4)',
+    background: 'var(--panel)',
+    border: 'var(--border-width) solid var(--border)',
+    borderRadius: 'var(--radius-dialog)',
   }
 
   return (
@@ -56,17 +99,21 @@ export default function Settings(): React.ReactElement {
         <span style={{ flex: 1 }} />
       </header>
 
-      <div style={{ padding: 'var(--space-7)', maxWidth: 640 }}>
-        <h1 style={{ fontSize: 'var(--type-display)', fontFamily: 'var(--font-sans)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
+      <div style={{ padding: 'var(--space-7)', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <h1 style={{ fontSize: 'var(--type-display)', fontFamily: 'var(--font-sans)', fontWeight: 'var(--weight-title)', margin: 0 }}>
           Settings
         </h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-7)' }}>
-          Bring your own provider. Quil stores the key in this browser only and sends it just to the endpoint below.
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text)', margin: 0 }}>
+          Bring your own provider. The key is held in memory for this session only and is sent only to the endpoint below.
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        {/* Provider configuration */}
+        <section style={sectionStyle}>
+          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
+            Provider
+          </span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-            <label htmlFor="byok-key" style={{ fontSize: 'var(--type-label)', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)' }}>
+            <label htmlFor="byok-key" style={labelStyle}>
               API key
             </label>
             <input
@@ -80,21 +127,12 @@ export default function Settings(): React.ReactElement {
                 setSaved(false)
               }}
               placeholder="sk-…"
-              style={{
-                minHeight: 'var(--hit-area-standard)',
-                background: 'var(--panel)',
-                border: 'var(--border-width) solid var(--border)',
-                borderRadius: 'var(--radius-control)',
-                color: 'var(--text)',
-                padding: '0 var(--space-3)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 'var(--type-body)',
-              }}
+              style={inputStyle}
             />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-            <label htmlFor="byok-url" style={{ fontSize: 'var(--type-label)', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)' }}>
+            <label htmlFor="byok-url" style={labelStyle}>
               Provider endpoint
             </label>
             <input
@@ -106,33 +144,25 @@ export default function Settings(): React.ReactElement {
                 setSaved(false)
               }}
               placeholder="https://your-provider.example.com"
-              style={{
-                minHeight: 'var(--hit-area-standard)',
-                background: 'var(--panel)',
-                border: 'var(--border-width) solid var(--border)',
-                borderRadius: 'var(--radius-control)',
-                color: 'var(--text)',
-                padding: '0 var(--space-3)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 'var(--type-body)',
-              }}
+              style={inputStyle}
             />
-            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
               {trimmedUrl.length > 0 && !urlValid ? 'Must be an absolute http(s) URL.' : 'A full URL, e.g. https://… — no path needed.'}
             </span>
           </div>
 
-          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
             <button
               data-testid="settings-save"
               onClick={handleSave}
               disabled={!canSave}
+              title={canSave ? 'Store the key for this session' : disabledReason}
               style={{
                 minHeight: 'var(--hit-area-standard)',
                 padding: '0 var(--space-4)',
                 background: canSave ? 'var(--accent)' : 'var(--elevated)',
-                color: canSave ? 'var(--accent-on-accent)' : 'var(--text-muted)',
-                border: 'var(--border-width) solid var(--border)',
+                color: canSave ? 'var(--accent-on-accent)' : 'var(--text-secondary)',
+                border: canSave ? 'var(--border-width) solid var(--border)' : '1px dashed var(--border)',
                 borderRadius: 'var(--radius-control)',
                 fontFamily: 'var(--font-sans)',
                 fontSize: 'var(--type-control)',
@@ -159,14 +189,58 @@ export default function Settings(): React.ReactElement {
             >
               Clear
             </button>
-            <span aria-live="polite" data-testid="settings-status" style={{ fontSize: 'var(--type-data)', color: saved ? 'var(--success)' : 'var(--text-muted)' }}>
-              {saved ? 'Provider configured' : 'Not configured — using the mock provider'}
-            </span>
-            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginLeft: 'var(--space-3)' }}>
-              Key is kept for this session only — memory, never written to disk (DEC-010).
+            <span aria-live="polite" data-testid="settings-status" style={{ fontSize: 'var(--type-data)', color: saved ? 'var(--text)' : 'var(--text-secondary)' }}>
+              {saved ? 'Provider configured for this session' : 'Not configured — using the mock provider'}
             </span>
           </div>
-        </div>
+          {!canSave && trimmedKey.length + trimmedUrl.length > 0 && (
+            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+              {disabledReason}
+            </span>
+          )}
+        </section>
+
+        {/* Model — the honest situation: the adapters send no model parameter. */}
+        <section style={sectionStyle}>
+          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
+            Model
+          </span>
+          <span data-testid="settings-model" style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>
+            provider default
+          </span>
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+            Quil sends no model parameter — the endpoint's default model answers. Configure the model on the provider side.
+          </span>
+        </section>
+
+        {/* Storage — what is kept, and where (no "secure", no "persistent"). */}
+        <section style={sectionStyle}>
+          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
+            Storage
+          </span>
+          <span data-testid="settings-storage" style={{ fontSize: 'var(--type-body)', color: 'var(--text)' }}>
+            API key: memory for this session only — never written to browser storage, cleared when the tab closes. Re-enter it next session.
+          </span>
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+            Projects: saved in this browser (IndexedDB) so they reopen here. They are not synced anywhere.
+          </span>
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+            Panel layout: saved in this browser (localStorage). The key never goes there.
+          </span>
+        </section>
+
+        {/* Keyboard preferences — the shortcuts that actually exist. */}
+        <section style={sectionStyle}>
+          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
+            Keyboard
+          </span>
+          {SHORTCUTS.map((s) => (
+            <span key={s.keys} style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--type-data)' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text)', minWidth: 72 }}>{s.keys}</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{s.action}</span>
+            </span>
+          ))}
+        </section>
       </div>
     </div>
   )

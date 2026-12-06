@@ -29,6 +29,7 @@ const MODES: { id: WorkspaceMode; label: string }[] = [
   { id: 'blueprint', label: 'Blueprint' },
   { id: 'design', label: 'Design' },
   { id: 'review', label: 'Review' },
+  { id: 'rules', label: 'Rules' },
 ]
 
 const iconBtn = {
