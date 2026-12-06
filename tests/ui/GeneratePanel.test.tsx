@@ -60,8 +60,8 @@ describe('GeneratePanel - variant generation dock', () => {
     )
 
     expect(screen.getByTestId('generate-panel')).toBeTruthy()
-    expect(screen.getAllByText('Generate').length).toBe(2) // header label + run button
-    expect(screen.getByRole('button', { name: 'Generate' })).toBeTruthy() // run button
+    expect(screen.getByText('Build')).toBeTruthy() // header label
+    expect(screen.getByRole('button', { name: 'Generate alternatives' })).toBeTruthy() // the only generation CTA
     expect(screen.getByTestId(`generate-target-${buttonId}`)).toBeTruthy()
     expect(screen.getByTestId('generate-instruction')).toBeTruthy()
     expect(screen.getByTestId('generate-scope-instance')).toBeTruthy()
@@ -74,7 +74,7 @@ describe('GeneratePanel - variant generation dock', () => {
     renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={null} onTargetChange={() => {}} />)
 
     expect(screen.getByText('No frames or buttons on this screen yet. Approve a blueprint first.')).toBeTruthy()
-    const runButton = screen.getByRole('button', { name: 'Generate' })
+    const runButton = screen.getByRole('button', { name: 'Generate alternatives' })
     expect(runButton.getAttribute('disabled')).toBe('')
   })
 
@@ -82,7 +82,7 @@ describe('GeneratePanel - variant generation dock', () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
     renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate alternatives' }))
 
     await waitFor(() => {
       expect(screen.getByText(/2 variants/)).toBeTruthy()
@@ -111,7 +111,7 @@ describe('GeneratePanel - variant generation dock', () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
     renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate alternatives' }))
 
     await waitFor(() => {
       expect(screen.getByText(/2 variants/)).toBeTruthy()
@@ -137,7 +137,7 @@ describe('GeneratePanel - variant generation dock', () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
     renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate alternatives' }))
 
     await waitFor(() => {
       expect(screen.getByText(/2 variants/)).toBeTruthy()
@@ -157,7 +157,7 @@ describe('GeneratePanel - variant generation dock', () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
     renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate alternatives' }))
 
     await waitFor(() => {
       expect(screen.getByText(/2 variants/)).toBeTruthy()

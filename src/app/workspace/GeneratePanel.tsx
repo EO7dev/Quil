@@ -19,7 +19,9 @@
 
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
-import { buildVariantContext } from '../../core'
+import { buildVariantContext, affectedCount, formatValue } from '../../core'
+import { applicableDecisions } from '../../core/decisions/resolver'
+import { X } from 'lucide-react'
 import type { CandidateId, CandidateOutcome, ElementId, NodeKind, PageId, ProjectState } from '../../core'
 import type { QuilStore } from '../store'
 import { newCommandId } from '../command-id'
@@ -50,6 +52,16 @@ function sectionKeyForTarget(state: ProjectState, targetId: ElementId): string |
   return null
 }
 
+/** Breadcrumb middle segment: the owning section's id (document structure). */
+function breadcrumbMiddle(state: ProjectState, target: { id: ElementId; parentId: ElementId | null }): string {
+  if (target.parentId) {
+    const parent = state.nodes.get(target.parentId)
+    if (parent) return parent.id
+  }
+  const self = state.nodes.get(target.id)
+  return self && self.kind === 'section' ? self.id : 'page'
+}
+
 /** Element kind → the component definition that can be generated for it. */
 function targetDefFor(kind: NodeKind): 'hero' | 'button' | null {
   if (kind === 'section') return 'hero'
@@ -76,7 +88,15 @@ export function GeneratePanel({
 
   // Composer draft stays local (contract §1.1: per-composer, survives tab
   // switches); candidate preview + request state live in the controller.
-  const [instruction, setInstruction] = React.useState('')
+  // Per-target draft: each target keeps its own instruction while switching.
+  const [drafts, setDrafts] = React.useState<Record<string, string>>({})
+  const instruction = targetId ? drafts[targetId] ?? '' : ''
+  const setInstruction = (value: string): void => {
+    if (!targetId) return
+    setDrafts((current) => ({ ...current, [targetId]: value }))
+  }
+  // Real cancel: the in-flight provider request is aborted through this ref.
+  const abortRef = React.useRef<AbortController | null>(null)
   const [scope, setScope] = React.useState<ScopeChoice>('instance')
   const ws = useWorkspace()
   const controller = useControllerInstance()
@@ -176,6 +196,7 @@ export function GeneratePanel({
       }
 
       const abortController = new AbortController()
+      abortRef.current = abortController
       const abortTimer = setTimeout(() => abortController.abort(), GENERATION_TIMEOUT_MS)
 
       try {
@@ -208,13 +229,18 @@ export function GeneratePanel({
         // valid proposal (not an error the user must act on).
         ws.setRequestState({ status: mapped.length > 0 ? 'idle' : 'empty', error: null })
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? `${err.message} — check the provider key in Settings and retry.`
-            : 'Generation failed — check the provider key in Settings and retry.'
-        )
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          setError('Cancelled — the request was stopped. Generate alternatives to retry.')
+        } else {
+          setError(
+            err instanceof Error
+              ? `${err.message} — check the provider key in Settings and retry.`
+              : 'Generation failed — check the provider key in Settings and retry.'
+          )
+        }
       } finally {
         clearTimeout(abortTimer)
+        abortRef.current = null
       }
     } catch (err) {
       setError(
@@ -278,18 +304,49 @@ export function GeneratePanel({
   return (
     <div data-testid="generate-panel" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-3)', overflowY: 'auto', minHeight: 0 }}>
       <header style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
-          Generate
+        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
+          Build
         </span>
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
+        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
           {candidates.length}/3
         </span>
       </header>
 
+      {/* Target breadcrumb: page › section › element, from document structure. */}
+      {target && page && (
+        <span data-testid="build-breadcrumb" style={{ fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: 'var(--text)' }}>
+          {page.name} › {breadcrumbMiddle(store.getState(), target)} › {target.kind}
+        </span>
+      )}
+
+      {/* Constraints in force — approved decisions that apply to this target,
+          straight from the resolver. Deterministic, never AI text. */}
+      {target && (
+        <div data-testid="build-constraints" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>Constraints in force</span>
+          {(() => {
+            const applicable = applicableDecisions(store.getState(), target)
+            if (applicable.length === 0) {
+              return <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>No approved rules apply to this target.</span>
+            }
+            return applicable.slice(0, 5).map((d) => (
+              <span key={d.id} style={{ fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: 'var(--text)' }}>
+                {d.property} = {formatValue(d.value)} · {d.scope.kind} · affects {affectedCount(store.getState(), d.scope)}
+              </span>
+            ))
+          })()}
+        </div>
+      )}
+
+      {/* DEC-012: page generation does not exist — say so where it would be expected. */}
+      <span data-testid="build-page-generation-note" style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+        Page generation is unavailable — alternatives target elements and sections only.
+      </span>
+
       {/* Target chip */}
       <div style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>
         {targets.length === 0 && (
-          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
             No frames or buttons on this screen yet. Approve a blueprint first.
           </span>
         )}
@@ -323,7 +380,7 @@ export function GeneratePanel({
 
       {/* Prompt box */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-        <label htmlFor="generate-instruction" style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)' }}>
+        <label htmlFor="generate-instruction" style={{ fontSize: 'var(--type-label)', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)' }}>
           Instruction (optional)
         </label>
         <input
@@ -338,7 +395,7 @@ export function GeneratePanel({
 
       {/* Scope row — the approval scope, defaulting to this element. */}
       <div style={{ display: 'flex', gap: 'var(--space-1)', alignItems: 'center' }}>
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>Apply as</span>
+        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>Apply as</span>
         {(['instance', 'screen', 'global'] as ScopeChoice[]).map((choice) => (
           <button
             key={choice}
@@ -368,8 +425,22 @@ export function GeneratePanel({
         onClick={() => void generate()}
         disabled={busy || !target || !targetDef}
       >
-        {busy ? 'Generating…' : candidates.length > 0 ? 'Regenerate' : 'Generate'}
+        {busy ? 'Generating…' : 'Generate alternatives'}
       </Button>
+      {busy && (
+        <Button variant="solid" data-testid="generate-cancel" onClick={() => abortRef.current?.abort()} title="Stop the in-flight request">
+          Cancel
+        </Button>
+      )}
+      <span data-testid="generate-request-state" aria-live="polite" style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+        {busy
+          ? 'Generating alternatives…'
+          : ws.requestState.status === 'empty'
+            ? 'No valid proposals — adjust the instruction and generate again.'
+            : error
+              ? error
+              : 'Idle — select a target and generate alternatives.'}
+      </span>
 
       {error && (
         <div data-testid="generate-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', fontSize: 'var(--type-data)', borderRadius: 'var(--radius-control)' }}>
@@ -406,11 +477,11 @@ export function GeneratePanel({
       {/* The trail, read straight from state — what was proposed and what became of it. */}
       {store.getState().candidateTrail.length > 0 && (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
+          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
             Trail · {store.getState().candidateTrail.length}
           </span>
           {[...store.getState().candidateTrail].reverse().slice(0, 8).map((entry) => (
-            <div key={entry.id} style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: entry.outcome === 'approved' ? 'var(--success)' : 'var(--text-muted)' }}>
+            <div key={entry.id} style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)', color: entry.outcome === 'approved' ? 'var(--success)' : 'var(--text-secondary)' }}>
               <span>{entry.outcome}</span>
               <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.componentDefId}</span>
             </div>
