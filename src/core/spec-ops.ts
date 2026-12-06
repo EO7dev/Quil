@@ -177,15 +177,25 @@ function applyOp(
     case 'move_section': {
       const idx = spec.sections.findIndex((s) => s.key === op.key)
       if (idx === -1) throw new Error(`Section '${op.key}' not found`)
-      if (op.afterKey !== null && op.afterKey !== undefined) {
-        if (op.afterKey === op.key) return // move to self is a no-op
-        const targetIdx = spec.sections.findIndex((s) => s.key === op.afterKey)
-        if (targetIdx === -1) throw new Error(`Target section '${op.afterKey}' not found`)
-        const [removed] = spec.sections.splice(idx, 1)
-        if (!removed) throw new Error(`Section '${op.key}' not found`)
-        const insertIdx = targetIdx < idx ? targetIdx : targetIdx - 1
-        spec.sections.splice(insertIdx, 0, removed)
+      // Semantics (expressive, one op per move):
+      //   afterKey null      -> move to the top
+      //   afterKey === key   -> move to the end
+      //   afterKey = other   -> place directly AFTER that section
+      const [removed] = spec.sections.splice(idx, 1)
+      if (!removed) throw new Error(`Section '${op.key}' not found`)
+      if (op.afterKey === null || op.afterKey === undefined) {
+        spec.sections.unshift(removed)
+        return
       }
+      if (op.afterKey === op.key) {
+        spec.sections.push(removed)
+        return
+      }
+      // targetIdx is computed on the post-removal array: insert directly
+      // after the target section.
+      const targetIdx = spec.sections.findIndex((s) => s.key === op.afterKey)
+      if (targetIdx === -1) throw new Error(`Target section '${op.afterKey}' not found`)
+      spec.sections.splice(targetIdx + 1, 0, removed)
       return
     }
     case 'update_section': {

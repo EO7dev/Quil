@@ -50,7 +50,8 @@ describe('SpecPanel - blueprint editor', () => {
 
     expect(screen.getByTestId('spec-panel')).toBeTruthy()
     expect(screen.getByText('Blueprint')).toBeTruthy()
-    expect(screen.getByText('Home')).toBeTruthy()
+    // 'Home' appears twice by design: the screen chip and the page title.
+    expect(screen.getAllByText('Home').length).toBe(2)
     expect(screen.getByText('About')).toBeTruthy()
     // Coverage: 1 approved frame out of 2.
     expect(screen.getByText('1/2 frames')).toBeTruthy()
