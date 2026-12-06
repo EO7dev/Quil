@@ -105,10 +105,10 @@ export function DecisionList({
   return (
     <div data-testid="decision-list" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-3)', overflowY: 'auto', minHeight: 0 }}>
       <header style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
+        <span style={{ fontSize: 'var(--type-label)', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-label)', fontFamily: 'var(--font-mono)' }}>
           Decisions
         </span>
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
+        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }} aria-live="polite">
           {approvedCount} active
         </span>
       </header>
@@ -134,7 +134,7 @@ export function DecisionList({
               }}
             >
               <span style={{ fontSize: 'var(--type-data)', color: 'var(--text)' }}>
-                <span aria-hidden="true" style={{ color: c.severity === 'warning' ? 'var(--warning)' : 'var(--text-muted)', marginRight: 'var(--space-1)' }}>
+                <span aria-hidden="true" style={{ color: c.severity === 'warning' ? 'var(--warning)' : 'var(--text-secondary)', marginRight: 'var(--space-1)' }}>
                   {c.severity === 'warning' ? '⚠' : '⌕'}
                 </span>
                 {c.message}
@@ -164,14 +164,14 @@ export function DecisionList({
       )}
 
       {rows.length === 0 && (
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)' }}>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-secondary)' }}>
           No rules yet. Approve a variant and it becomes a rule here.
         </p>
       )}
 
       {rows.map((decision) => {
-        const dimmed = decision.status !== 'approved'
-        const affected = dimmed ? 0 : affectedCount(state, decision.scope)
+        const historical = decision.status !== 'approved'
+        const affected = historical ? 0 : affectedCount(state, decision.scope)
         return (
           <button
             key={decision.id}
@@ -189,12 +189,14 @@ export function DecisionList({
               borderRadius: 'var(--radius-control)',
               textAlign: 'left',
               cursor: decision.scope.kind === 'instance' ? 'pointer' : 'default',
-              opacity: dimmed ? 0.55 : 1,
+              // Historical rows rank by text colour and the status chip (S7),
+              // never by dimming.
+              borderStyle: historical ? 'dashed' : 'solid',
               minHeight: 'var(--hit-area-standard)',
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <span style={{ fontSize: 'var(--type-data)', color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>
+              <span style={{ fontSize: 'var(--type-data)', color: historical ? 'var(--text-secondary)' : 'var(--text)', fontFamily: 'var(--font-mono)' }}>
                 {decision.property}
               </span>
               <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -204,10 +206,10 @@ export function DecisionList({
                 <span style={{ fontSize: 'var(--type-data)', color: 'var(--warning)', fontFamily: 'var(--font-mono)' }}>orphaned</span>
               )}
             </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
               <span>{scopeChip(decision.scope)}</span>
-              {!dimmed && <span aria-live="polite">affects {affected}</span>}
-              {dimmed && <span>{decision.status}</span>}
+              {!historical && <span aria-live="polite">affects {affected}</span>}
+              {historical && <span>{decision.status}</span>}
             </span>
           </button>
         )

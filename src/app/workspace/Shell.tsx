@@ -30,7 +30,7 @@ import { LeftNav } from './LeftNav'
 import { RightDock } from './RightDock'
 import { CanvasCol } from './CanvasCol'
 import { SpecPanel } from '../intake-flow/SpecPanel'
-import { DecisionList } from './DecisionList'
+import { ReviewBoard } from './ReviewBoard'
 import { QuilStore } from '../store'
 import { newCommandId, newId } from '../command-id'
 import { PersistenceError } from '../../persistence/repository'
@@ -513,11 +513,7 @@ function CentreRegion({ store }: { store: QuilStore }): React.ReactElement {
           />
         </div>
       )}
-      {ws.mode === 'review' && (
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-          <DecisionList store={store} onSelectElement={(id) => ws.setSelectedId(id)} />
-        </div>
-      )}
+      {ws.mode === 'review' && <ReviewBoard store={store} />}
     </div>
   )
 }
