@@ -66,18 +66,20 @@ export function ActivityStrip({ store }: { store: QuilStore }): React.ReactEleme
       role="status"
       aria-live="polite"
       style={{
-        height: 'var(--strip-h)',
+        minHeight: 'var(--strip-h)', // grows to wrap on narrow screens — text never clips
         background: 'var(--shell)',
         borderTop: 'var(--border-width) solid var(--separator)',
         display: 'flex',
         alignItems: 'center',
+        flexWrap: 'wrap',
+        rowGap: 'var(--space-1)',
         gap: 'var(--space-4)',
         padding: '0 var(--space-4)',
         fontSize: 'var(--type-data)',
-        color: 'var(--text-muted)',
+        color: 'var(--text-secondary)', // --text-muted is banned for text
         fontFamily: 'var(--font-mono)',
         overflow: 'hidden',
-        whiteSpace: 'nowrap',
+        whiteSpace: 'normal',
       }}
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: tone }}>
@@ -86,7 +88,7 @@ export function ActivityStrip({ store }: { store: QuilStore }): React.ReactEleme
       </span>
       <span
         data-testid="strip-ai-state"
-        style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: aiTone, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}
+        style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: aiTone, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', flexShrink: 1, minWidth: 0 }}
       >
         <Icon name={ai.priority <= 2 ? 'error' : ai.priority <= 5 ? 'loading' : 'check'} dense={true} aria-hidden="true" />
         <span>{ai.text}</span>
@@ -135,7 +137,7 @@ const FALLBACK_STATE: import('./controller').WorkspaceState = {
   mode: 'design', dockTab: 'build', dockOpen: false, leftOpen: false, focusMode: false,
   activePageId: null, selectedId: null, zoom: 100, previewOpen: false, tool: 'select',
   candidatePreview: { candidates: [], activeId: null }, requestState: { status: 'idle', error: null },
-  commandError: null, narrow: false, compact: false, readOnly: false,
+  commandError: null, narrow: false, compact: false, phone: false, readOnly: false,
   setMode: () => {}, setDockTab: () => {}, setDockOpen: () => {}, setLeftOpen: () => {},
   setFocusMode: () => {}, setActivePageId: () => {}, setSelectedId: () => {}, setZoom: () => {},
   setPreviewOpen: () => {}, setTool: () => {}, setCandidatePreview: () => {},

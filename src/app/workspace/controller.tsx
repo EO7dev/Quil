@@ -76,6 +76,7 @@ export interface WorkspaceState {
   commandError: CommandError | null
   narrow: boolean // <1100px — panels are overlays
   compact: boolean // ≤1280px — dock collapsed by default, Preview hidden
+  phone: boolean // <768px — sheets for editing; Design mode shows limited support
   readOnly: boolean // another tab owns the write lock
   // Stable actions (see above).
   setMode: (mode: WorkspaceMode) => void
@@ -216,6 +217,7 @@ export function WorkspaceControllerProvider({
 }): React.ReactElement {
   const narrow = useMediaQuery('(max-width: 1099px)')
   const compact = useMediaQuery('(max-width: 1280px)') // spec: at 1280px the dock is collapsed by default
+  const phone = useMediaQuery('(max-width: 767px)') // <768: sheets + limited-support Design state
   const [controller] = React.useState(() =>
     createWorkspaceController({
       mode: 'design',
@@ -235,6 +237,7 @@ export function WorkspaceControllerProvider({
       commandError: null,
       narrow,
       compact,
+      phone,
       readOnly,
     })
   )
@@ -242,12 +245,15 @@ export function WorkspaceControllerProvider({
   // Keep the responsive flags in sync with the media queries. The actions on
   // the state object are stable, so this never invalidates snapshots.
   React.useEffect(() => {
-    controller.set({ narrow, compact, readOnly })
-  }, [controller, narrow, compact, readOnly])
+    controller.set({ narrow, compact, phone, readOnly })
+  }, [controller, narrow, compact, phone, readOnly])
 
-  // Responsive defaults applied once on mount: dock collapsed ≤1280.
+  // Responsive defaults applied once on mount: dock collapsed ≤1280; below
+  // 768 the pages drawer starts closed so the Design limited-support state
+  // (or canvas) is the first thing on screen — browsing stays one tap away.
   React.useEffect(() => {
     if (compact) controller.setDockOpen(false)
+    if (phone) controller.setLeftOpen(false)
   }, [controller]) // mount-time responsive default
 
   // Keep the active page valid when pages change (add/remove). Mirrors the
