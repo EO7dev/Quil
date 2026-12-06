@@ -71,8 +71,15 @@ export function CanvasCard({
   /** Viewport PREVIEW width (device preset) or null for natural width. */
   viewportWidth?: number | null
 }): React.ReactElement {
+  // Narrow slice (TST-028): the document revision is the re-render trigger —
+  // every command bumps it once, so a primitive compare replaces the
+  // full-snapshot identity check (0 full-state subscriptions outside the root).
+  const rev = useSyncExternalStore<number>(
+    (cb) => store.subscribeSlice((s) => s.rev, cb),
+    () => store.getState().rev
+  )
   const state = useSyncExternalStore<ProjectState>(
-    (cb) => store.subscribe(cb),
+    (cb) => store.subscribeSlice((s) => (s.rev === rev ? s : s), cb),
     () => store.getSnapshot()
   )
   const memo: ResolverMemo = React.useMemo(() => createResolverMemo(), [])

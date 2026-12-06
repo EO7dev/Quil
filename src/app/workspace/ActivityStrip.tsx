@@ -134,13 +134,13 @@ function useWorkspaceSelectorSafe<T>(selector: (s: import('./controller').Worksp
 }
 
 const FALLBACK_STATE: import('./controller').WorkspaceState = {
-  mode: 'design', dockTab: 'build', dockOpen: false, leftOpen: false, focusMode: false,
+  mode: 'design', dockTab: 'build', dockOpen: false, leftOpen: false, focusMode: false, paletteOpen: false, panning: false,
   activePageId: null, selectedId: null, zoom: 100, previewOpen: false, tool: 'select',
   viewportPreset: 'auto', inspectorFocusReq: 0,
   candidatePreview: { candidates: [], activeId: null }, requestState: { status: 'idle', error: null },
   commandError: null, narrow: false, compact: false, phone: false, readOnly: false,
   setMode: () => {}, setDockTab: () => {}, setDockOpen: () => {}, setLeftOpen: () => {},
-  setFocusMode: () => {}, setActivePageId: () => {}, setSelectedId: () => {}, setZoom: () => {},
+  setFocusMode: () => {}, setPaletteOpen: () => {}, setPanning: () => {}, setActivePageId: () => {}, setSelectedId: () => {}, setZoom: () => {},
   setPreviewOpen: () => {}, setTool: () => {}, setViewportPreset: () => {},
   requestInspectorFocus: () => {}, setCandidatePreview: () => {},
   setRequestState: () => {}, setCommandError: () => {},

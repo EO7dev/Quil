@@ -49,8 +49,13 @@ interface SpecFlowProps {
 }
 
 export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
+  // Narrow slice (TST-028): revision-triggered re-render, primitive compare.
+  const rev = useSyncExternalStore<number>(
+    (cb) => store.subscribeSlice((s) => s.rev, cb),
+    () => store.getState().rev
+  )
   const state = useSyncExternalStore<ProjectState>(
-    (cb) => store.subscribe(cb),
+    (cb) => store.subscribeSlice((s) => (s.rev === rev ? s : s), cb),
     () => store.getSnapshot()
   )
 

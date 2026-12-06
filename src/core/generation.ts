@@ -344,7 +344,15 @@ export function buildVariantContext(
     let secIndex = 0
     for (const section of pageSpec.sections) {
       secIndex++
-      const el = section.elements.find((e) => e.elementId === targetId)
+      // A section TARGET is the section node itself (sec-<pageId>-<key>); an
+      // element target is one of the section's spec elements. Without the
+      // first match, sections could never generate alternatives (defect:
+      // state — owning layer fixed here, 2026-12-06 Phase 12).
+      const sectionElementId = `sec-${pageSpec.pageId}-${section.key}`
+      const el =
+        sectionElementId === targetId
+          ? { elementId: targetId, kind: 'section', purpose: section.purpose, required: true } as never
+          : section.elements.find((e) => e.elementId === targetId)
       if (el) {
         sectionKey = section.key
         sectionPurpose = section.purpose
