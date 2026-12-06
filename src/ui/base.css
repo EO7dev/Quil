@@ -91,6 +91,14 @@ button[aria-disabled='true'] {
   button:not(:disabled) {
     transition: none;
   }
+  /* TOK-066: every motion token zeroes — state changes stay fully legible
+     with animations frozen (05 §3 acceptance criterion 3). */
+  :root {
+    --duration-dock: 0ms;
+    --duration-popover: 0ms;
+    --duration-selection: 0ms;
+    --duration-dialog: 0ms;
+  }
 }
 
 /* Workspace responsive rows: below 768px the header wraps (sheets regime,

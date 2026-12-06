@@ -66,6 +66,10 @@ export interface WorkspaceState {
   dockOpen: boolean
   leftOpen: boolean
   focusMode: boolean
+  /** Command palette open (CMP-044). Open state only — entries are the palette's. */
+  paletteOpen: boolean
+  /** Space-held temporary pan: ephemeral, never persisted, cleared on keyup. */
+  panning: boolean
   activePageId: PageId | null
   selectedId: ElementId | null
   zoom: number
@@ -88,6 +92,8 @@ export interface WorkspaceState {
   setDockOpen: (open: boolean) => void
   setLeftOpen: (open: boolean) => void
   setFocusMode: (on: boolean) => void
+  setPaletteOpen: (open: boolean) => void
+  setPanning: (on: boolean) => void
   setActivePageId: (id: PageId | null) => void
   setSelectedId: (id: ElementId | null) => void
   setZoom: (zoom: number) => void
@@ -121,7 +127,7 @@ export interface WorkspaceController {
   setCommandError(error: CommandError | null): void
 }
 
-type ControllerData = Omit<WorkspaceState, 'setMode' | 'setDockTab' | 'setDockOpen' | 'setLeftOpen' | 'setFocusMode' | 'setActivePageId' | 'setSelectedId' | 'setZoom' | 'setPreviewOpen' | 'setTool' | 'setViewportPreset' | 'requestInspectorFocus' | 'setCandidatePreview' | 'setRequestState' | 'setCommandError'>
+type ControllerData = Omit<WorkspaceState, 'setMode' | 'setDockTab' | 'setDockOpen' | 'setLeftOpen' | 'setFocusMode' | 'setPaletteOpen' | 'setPanning' | 'setActivePageId' | 'setSelectedId' | 'setZoom' | 'setPreviewOpen' | 'setTool' | 'setViewportPreset' | 'requestInspectorFocus' | 'setCandidatePreview' | 'setRequestState' | 'setCommandError'>
 
 export function createWorkspaceController(init: ControllerData): WorkspaceController {
   const listeners = new Set<() => void>()
@@ -137,6 +143,8 @@ export function createWorkspaceController(init: ControllerData): WorkspaceContro
     setDockOpen: (dockOpen: boolean) => set({ dockOpen }),
     setLeftOpen: (leftOpen: boolean) => set({ leftOpen }),
     setFocusMode: (focusMode: boolean) => set({ focusMode }),
+    setPaletteOpen: (paletteOpen: boolean) => set({ paletteOpen }),
+    setPanning: (panning: boolean) => set({ panning }),
     setActivePageId: (activePageId: PageId | null) => set({ activePageId }),
     setSelectedId: (selectedId: ElementId | null) => set({ selectedId }),
     setZoom: (zoom: number) => set({ zoom }),
@@ -237,6 +245,8 @@ export function WorkspaceControllerProvider({
       dockOpen: false,
       leftOpen: true,
       focusMode: false,
+      paletteOpen: false,
+      panning: false,
       activePageId: null,
       selectedId: null,
       zoom: 100,

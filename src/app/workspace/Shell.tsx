@@ -37,6 +37,9 @@ import { RecoveryScreen } from './RecoveryScreen'
 import { describeLoadError } from './load-errors'
 import { QuilStore } from '../store'
 import { newCommandId, newId } from '../command-id'
+import { useWorkspaceShortcuts } from './shortcuts'
+import { CommandPalette } from './CommandPalette'
+import { affectedCount } from '../../core'
 import { PersistenceError } from '../../persistence/repository'
 import { Card } from '../../ui/primitives/Card'
 import { Button } from '../../ui/primitives/Button'
@@ -72,40 +75,12 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
     saveLayoutDebounced(layoutRef.current)
   }
 
-  // Keyboard shortcuts: V select (clear), H hand, / insert text, Z undo,
-  // Shift+Z redo. Each dispatches one command through the store.
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (store.getLifecycle() !== 'ready' || !store.isLeader()) return
-      const state = store.getState()
-      if (e.key === 'v' || e.key === 'V' || e.key === 'h' || e.key === 'H') {
-        ws.setSelectedId(null)
-      } else if (e.key === '/' ) {
-        const pageId = ws.activePageId ?? [...state.pages.keys()][0] ?? null
-        const parent = pageId ? state.pages.get(pageId)?.sectionIds[0] : undefined
-        if (!pageId || !parent) return
-        const result = store.dispatch({
-          type: 'add_element',
-          commandId: newCommandId('add') as never,
-          baseRev: state.rev,
-          elementId: newId('el') as never,
-          parentId: parent,
-          kind: 'text',
-          props: { text: 'Text element' },
-        })
-        if (!result.ok) ws.setCommandError(result.error)
-      } else if (e.key === 'z' && !e.shiftKey) {
-        const result = store.dispatch({ type: 'undo', commandId: newCommandId('undo') as never })
-        if (!result.ok) ws.setCommandError(result.error)
-      } else if (e.key === 'z' && e.shiftKey) {
-        const result = store.dispatch({ type: 'redo', commandId: newCommandId('redo') as never })
-        if (!result.ok) ws.setCommandError(result.error)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [store, ws])
+  // Keyboard completion (IMP-023): one hook driven by src/app/keymap.ts —
+  // palette toggle, V/H//, Z undo, Shift+Z redo, Space-hold pan, Delete with
+  // safeguards, Escape ordering. The production guard lives here.
+  // readOnly already encodes leadership (Shell derives it after init), so the
+  // guard needs no repository call on the key path.
+  const shortcuts = useWorkspaceShortcuts({ store, enabled: !readOnly })
 
   // Overlay backdrop closes whichever region is open (one at a time).
   // Compact regime (1101–1280px): the dock is an overlay drawer, collapsed by
@@ -126,6 +101,8 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      // The palette and pan consume Escape first (shortcuts hook ordering).
+      if (ws.paletteOpen || ws.panning) return
       if (overlayOpen) {
         e.preventDefault()
         if (overlay && ws.leftOpen) {
@@ -156,7 +133,12 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
   return (
     <div
       className='quil-workspace'
+      data-testid='workspace-root'
       data-stale-banner={showStaleBanner ? 'shown' : undefined}
+      data-selected={ws.selectedId ?? undefined}
+      data-panning={ws.panning ? 'true' : undefined}
+      data-palette={ws.paletteOpen ? 'open' : 'closed'}
+      data-mode={ws.mode}
       style={{
         display: 'grid',
         gridTemplateRows: 'auto auto minmax(0, 1fr)', // header and strip grow with content — never overlap
@@ -170,6 +152,29 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
       }}
     >
       {showStaleBanner && <StaleBanner onRefresh={() => { window.location.reload() }} />}
+      {ws.paletteOpen && <CommandPalette store={store} onClose={() => ws.setPaletteOpen(false)} />}
+      {(() => {
+        // Delete safeguard dialog (S5): State + reason + confirm/cancel.
+        const id = shortcuts.deleteCandidate
+        const node = id ? store.getState().nodes.get(id) : undefined
+        if (!id || !node) return null
+        const rules = affectedCount(store.getState(), { kind: 'instance', elementId: id })
+        const reasons: string[] = []
+        if (node.childIds.length > 0) reasons.push(`${node.childIds.length} child element${node.childIds.length !== 1 ? 's' : ''} would be removed too`)
+        if (rules > 0) reasons.push(`${rules} approved rule${rules !== 1 ? 's' : ''} reference${rules !== 1 ? '' : 's'} this element`)
+        return (
+          <div data-testid="delete-confirm" role="alertdialog" aria-label="Confirm delete" style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--backdrop)', zIndex: 'var(--z-modal)' }}>
+            <div style={{ width: 'min(420px, calc(100% - 2 * var(--space-4)))', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-dialog)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontWeight: 'var(--weight-body)' }}>Delete this {node.kind}?</span>
+              <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>{reasons.join(' · ')}</span>
+              <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'flex-end' }}>
+                <button data-testid="delete-cancel" onClick={shortcuts.cancelDelete} style={{ minHeight: 'var(--hit-area-standard)', padding: '0 var(--space-3)', background: 'var(--elevated)', color: 'var(--text)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)', cursor: 'pointer' }}>Cancel</button>
+                <button data-testid="delete-confirm-yes" onClick={shortcuts.confirmDelete} style={{ minHeight: 'var(--hit-area-standard)', padding: '0 var(--space-3)', background: 'var(--danger)', color: 'var(--text)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)', cursor: 'pointer' }}>Delete</button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
       <TopBar store={store} />
       <ActivityStrip store={store} />
 
@@ -543,8 +548,8 @@ function LimitedSupport({ onBlueprint, onReview }: { onBlueprint: () => void; on
   )
 }
 
-export function Shell({ projectId }: { projectId: ProjectId }): React.ReactElement {
-  const [store] = React.useState(() => new QuilStore(createProjectState(projectId, 'Untitled Project')))
+export function Shell({ projectId, store: injectedStore }: { projectId: ProjectId; store?: QuilStore }): React.ReactElement {
+  const [store] = React.useState(() => injectedStore ?? new QuilStore(createProjectState(projectId, 'Untitled Project')))
   const [lifecycle, setLifecycle] = React.useState(store.getLifecycle())
   const [initError, setInitError] = React.useState<unknown>(null)
   const [readOnly, setReadOnly] = React.useState(false)
@@ -554,6 +559,12 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
   React.useEffect(() => {
     let cancelled = false
     setLifecycle(store.getLifecycle())
+    if (injectedStore) {
+      // Injected stores (tests) arrive ready — the caller owns their state;
+      // no IndexedDB load, no lock acquisition.
+      if (!cancelled) setLifecycle('ready')
+      return () => { cancelled = true }
+    }
     store
       .init()
       .then(() => {
