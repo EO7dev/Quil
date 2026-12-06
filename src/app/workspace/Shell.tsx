@@ -31,6 +31,10 @@ import { RightDock } from './RightDock'
 import { CanvasCol } from './CanvasCol'
 import { SpecPanel } from '../intake-flow/SpecPanel'
 import { ReviewBoard } from './ReviewBoard'
+import { RulesSurface } from './RulesSurface'
+import { StaleBanner } from './StaleBanner'
+import { RecoveryScreen } from './RecoveryScreen'
+import { describeLoadError } from './load-errors'
 import { QuilStore } from '../store'
 import { newCommandId, newId } from '../command-id'
 import { PersistenceError } from '../../persistence/repository'
@@ -40,55 +44,8 @@ import { Icon } from '../../ui/Icon'
 import { WorkspaceControllerProvider, useWorkspace, useMediaQuery } from './controller'
 import { loadLayout, makeLayoutSaver, type WorkspaceLayout } from './layout-prefs'
 
-function RecoveryScreen({ title, body, testId }: { title: string; body: string; testId: string }): React.ReactElement {
-  return (
-    <div
-      role="alert"
-      data-testid={testId}
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--shell)',
-        color: 'var(--text)',
-        fontFamily: 'var(--font-sans)',
-      }}
-    >
-      <Card padded style={{ maxWidth: 480 }}>
-        <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>
-          {title}
-        </h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-4)' }}>
-          {body}
-        </p>
-        <Link to="/projects">
-          <Button variant="accent">Back to projects</Button>
-        </Link>
-      </Card>
-    </div>
-  )
-}
 
 /** One short, non-technical sentence for a typed persistence failure. */
-function describeLoadError(err: unknown): string {
-  if (err instanceof PersistenceError) {
-    switch (err.code) {
-      case 'FUTURE_SCHEMA':
-        return 'This project was saved by a newer version of Quil. Update the app and reload.'
-      case 'CORRUPT_SNAPSHOT':
-        return 'The saved project data is damaged and no intact backup snapshot could be restored.'
-      case 'STALE_BASE':
-        return 'The saved changes could not be replayed onto the project snapshot.'
-      default:
-        return 'The project could not be loaded from browser storage.'
-    }
-  }
-  if (err instanceof Error && /timed out/i.test(err.message)) {
-    return 'Loading the project from browser storage timed out.'
-  }
-  return 'The project could not be loaded from browser storage.'
-}
 
 /** The composed workspace: grid rows header/strip/body, resizable body columns.
  * Keyboard shortcuts live here (inside the provider) so V/H can drive the
@@ -96,6 +53,13 @@ function describeLoadError(err: unknown): string {
 function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolean }): React.ReactElement {
   const ws = useWorkspace()
   const overlay = ws.narrow // <1100px — left nav and dock are overlays
+
+  // DEC-008: a non-leader tab that received a flush holds stale state. The
+  // banner warns and offers a manual refresh; it never reloads by itself and
+  // nothing is merged. Blocks mutations, not navigation.
+  const [staleSaveStatus, setStaleSaveStatus] = React.useState(store.getSaveStatus())
+  React.useEffect(() => store.onSaveStatus(setStaleSaveStatus), [store])
+  const showStaleBanner = readOnly && staleSaveStatus === 'unsaved'
 
   // Panel widths persist per DEC-011 (localStorage `quil.layout`, separate
   // from project data). Initial sizes come from storage (clamped); resize
@@ -192,6 +156,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
   return (
     <div
       className='quil-workspace'
+      data-stale-banner={showStaleBanner ? 'shown' : undefined}
       style={{
         display: 'grid',
         gridTemplateRows: 'auto auto minmax(0, 1fr)', // header and strip grow with content — never overlap
@@ -204,6 +169,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
         overflow: 'hidden',
       }}
     >
+      {showStaleBanner && <StaleBanner onRefresh={() => { window.location.reload() }} />}
       <TopBar store={store} />
       <ActivityStrip store={store} />
 
@@ -514,6 +480,7 @@ function CentreRegion({ store }: { store: QuilStore }): React.ReactElement {
         </div>
       )}
       {ws.mode === 'review' && <ReviewBoard store={store} />}
+      {ws.mode === 'rules' && <RulesSurface store={store} />}
     </div>
   )
 }
@@ -637,6 +604,7 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
         testId="workspace-not-found"
         title="Project not found"
         body="No project exists for this link. Projects are created through the intake flow — start a new project there."
+        onProjects={() => { window.location.href = '/projects' }}
       />
     )
   }
@@ -647,6 +615,14 @@ export function Shell({ projectId }: { projectId: ProjectId }): React.ReactEleme
         testId="workspace-load-error"
         title="Project could not be loaded"
         body={describeLoadError(initError)}
+        onRetry={async () => {
+          // Real retry: rerun the loader. A failure keeps this screen up with
+          // the mapped message; success flips the lifecycle to ready.
+          await store.init()
+          setLifecycle(store.getLifecycle())
+          setReadOnly(!store.isLeader())
+        }}
+        onProjects={() => { window.location.href = '/projects' }}
       />
     )
   }

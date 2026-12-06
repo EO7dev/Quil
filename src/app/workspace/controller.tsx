@@ -23,7 +23,7 @@ import type { CandidateId, ElementId, PageId } from '../../core'
 import type { CommandError } from '../../core/commands'
 import type { QuilStore } from '../store'
 
-export type WorkspaceMode = 'blueprint' | 'design' | 'review'
+export type WorkspaceMode = 'blueprint' | 'design' | 'review' | 'rules'
 export type DockTab = 'build' | 'inspect'
 export type WorkspaceTool = 'select' | 'insert'
 
