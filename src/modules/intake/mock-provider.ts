@@ -168,18 +168,37 @@ function extractUpdates(
         break
       }
       case 'primaryAction': {
+        // Keywords must map to VALID enum values: 'buy'/'appointment'/'signup'
+        // are not options of the slot, and an invalid value is dropped by the
+        // command bus — which made the option labels users click unusable.
         const match = SLOT_KEYWORDS.primaryAction.find((k) => norm.includes(k))
-        if (match) { value = match; evidence = match; }
+        const canonical: Record<string, string> = {
+          purchase: 'purchase',
+          buy: 'purchase',
+          book: 'book',
+          appointment: 'book',
+          'sign-up': 'sign-up',
+          signup: 'sign-up',
+          contact: 'contact',
+          donate: 'donate',
+          inform: 'inform',
+        }
+        const mapped = match !== undefined ? canonical[match] : undefined
+        if (mapped !== undefined && match !== undefined) { value = mapped; evidence = match; }
         break
       }
       case 'pages': {
         // page-list items are { name, purpose } objects (intake-schema
         // _pageChoiceSchema) — plain string names fail slot validation and
         // left the slot permanently missing, looping the same question.
-        const names = userTurn.match(/"([^"]+)"/g)?.map((m) => m.slice(1, -1))
+        const matches = userTurn.match(/"([^"]+)"/g)
+        const names = matches?.map((m) => m.slice(1, -1))
         if (names && names.length > 0) {
           value = names.slice(0, 12).map((n) => ({ name: n, purpose: n }))
-          evidence = names.join(', ')
+          // Evidence must be a normalized substring of the user's message
+          // (validateTurn enforces it): quote the names exactly as they appear
+          // instead of comma-joining, which never matches '..."Home" "Work"...'.
+          evidence = (matches ?? []).slice(0, 12).join(' ')
         }
         break
       }

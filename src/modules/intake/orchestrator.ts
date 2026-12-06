@@ -352,7 +352,7 @@ export async function step(
         next.kind === 'done'
           ? ''
           : next.kind === 'confirm'
-            ? `Confirm: ${next.slots.join(', ')}`
+            ? `Confirm: ${next.slots.map((k) => getSlotDef(k)?.label ?? k).join(', ')}`
             : next.question,
       turnRecords: nextTurnRecords,
       complete: cov.complete,

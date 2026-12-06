@@ -38,8 +38,11 @@ export default function Projects(): React.ReactElement {
 
   const load = React.useCallback(() => {
     setState({ kind: 'loading' })
+    // A fresh tab reaches this page without any prior init: open the database
+    // first (idempotent) or listProjects() would read an unopened handle.
     projectRepository
-      .listProjects()
+      .init()
+      .then(() => projectRepository.listProjects())
       .then((list) => setState({ kind: 'ready', projects: list }))
       .catch((err: unknown) =>
         setState({ kind: 'error', message: err instanceof Error ? err.message : 'Failed to load projects' })
@@ -137,7 +140,7 @@ export default function Projects(): React.ReactElement {
             }}
           >
             <span>{state.message}</span>
-            <Button variant="solid" onClick={() => load()}>
+            <Button variant="solid" data-testid="projects-retry" onClick={() => load()}>
               <RefreshCcw size={14} strokeWidth={1.5} aria-hidden="true" />
               Retry
             </Button>
@@ -204,6 +207,11 @@ export default function Projects(): React.ReactElement {
                 <span style={{ color: 'var(--text-muted)', fontSize: 'var(--type-body)' }}>
                   No projects match “{query}”.
                 </span>
+                <div style={{ marginTop: 'var(--space-3)' }}>
+                  <Button variant="secondary" data-testid="projects-clear-search" onClick={() => setQuery('')}>
+                    Clear search
+                  </Button>
+                </div>
               </Card>
             ) : (
               <ul role="list" style={{ listStyle: 'none', margin: 0, padding: 0, maxWidth: 700, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
@@ -224,6 +232,7 @@ export default function Projects(): React.ReactElement {
                   >
                     <button
                       type="button"
+                      data-testid={`project-open-${project.id}`}
                       onClick={() => handleOpen(project.id)}
                       style={{
                         flex: 1,
