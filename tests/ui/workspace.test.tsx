@@ -139,7 +139,7 @@ describe('canvas renders the document', () => {
     )
     // The page name shows both in the tab strip and in the empty-state copy.
     expect(screen.getAllByText(/Empty page/).length).toBeGreaterThan(0)
-    expect(screen.getByText(/nothing designed yet/)).toBeTruthy()
+    expect(screen.getByText(/no sections on this page yet/i)).toBeTruthy()
   })
 })
 
