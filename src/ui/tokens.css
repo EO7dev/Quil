@@ -120,6 +120,8 @@
   /* ---------- Duration (DEC-014: dock 160, popover 120, selection 100, dialog 200) ---------- */
   --duration-fast: 120ms;        /* popovers, tooltips */
   --duration-normal: 160ms;      /* dock transitions */
+  --duration-dock: 160ms;        /* TOK-060: dock/panel enter transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* TOK-064 */
   --duration-slow: 200ms;        /* dialogs */
   --duration-selection: 100ms;   /* selection overlays */
   --duration-tooltip: 120ms;
@@ -171,6 +173,7 @@
   [data-theme='quil-dark'] {
     --duration-fast: 0ms;
     --duration-normal: 0ms;
+    --duration-dock: 0ms;
     --duration-slow: 0ms;
     --duration-selection: 0ms;
     --duration-tooltip: 0ms;
@@ -201,4 +204,32 @@
     --panel-c-max: 100vw;
     --canvas-min: 100vw;
   }
+}
+
+/* Coarse pointer: controls promote to the 44px touch target (--hit-area-touch).
+   Precision pointer input keeps the standard hit areas. */
+@media (pointer: coarse) {
+  .quil-workspace button,
+  .quil-workspace [role='button'],
+  .quil-workspace [role='menuitem'],
+  .quil-workspace [role='tab'] {
+    min-height: var(--hit-area-touch);
+    min-width: var(--hit-area-touch);
+  }
+}
+
+/* Dock/panel enter transitions (TOK-060, DEC-014): transform + opacity only —
+   layout dimensions are never animated. Durations collapse to 0ms under
+   prefers-reduced-motion via the token overrides above. */
+@keyframes quil-dock-in-left {
+  from { transform: translateX(-8px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes quil-dock-in-right {
+  from { transform: translateX(8px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes quil-sheet-in {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }

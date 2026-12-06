@@ -16,13 +16,13 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, Maximize2, Minimize2 } from 'lucide-react'
+import { ChevronDown, Maximize2, PanelLeft } from 'lucide-react'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
 import { Toast } from '../../ui/primitives/Toast'
 import { newCommandId } from '../command-id'
 import type { QuilStore } from '../store'
-import { useWorkspace, type WorkspaceMode } from './controller'
+import { useWorkspace, type WorkspaceMode, useWorkspaceSelector } from './controller'
 import { describeApplyError } from './apply-messages'
 
 const MODES: { id: WorkspaceMode; label: string }[] = [
@@ -46,6 +46,13 @@ const iconBtn = {
 
 /** CMP-004 — project dropdown. Only destinations that really exist. */
 export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement {
+  let phone = false
+  try {
+    phone = useWorkspaceSelector((st) => st.phone)
+  } catch {
+    phone = false
+  }
+  void store
   const projectName = useSyncExternalStore(
     (cb) => store.subscribeSlice((s) => s.name, cb),
     () => store.getState().name || 'Untitled Project'
@@ -74,7 +81,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
       <Link to="/" style={{ textDecoration: 'none', fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-title)', color: 'var(--text)', letterSpacing: '-0.02em' }}>
         Quil
       </Link>
-      <div ref={menuRef} style={{ position: 'relative', minWidth: 0 }}>
+      <div ref={menuRef} style={{ position: 'relative', minWidth: 0, display: phone ? 'none' : undefined }}>
         <button
           type="button"
           aria-haspopup="menu"
@@ -133,7 +140,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
 
 /** CMP-003 — mode switch, wired through the single workspace controller. */
 export function ModeSwitch(): React.ReactElement {
-  const { mode, setMode, previewOpen, setPreviewOpen } = useWorkspace()
+  const { mode, setMode, previewOpen, setPreviewOpen, phone } = useWorkspace()
   return (
     <div
       role="radiogroup"
@@ -145,9 +152,13 @@ export function ModeSwitch(): React.ReactElement {
         border: 'var(--border-width) solid var(--border)',
         borderRadius: 'var(--radius-control)',
         padding: 'var(--space-1)',
+        flexShrink: 1,
+        minWidth: 0,
+        overflow: 'hidden',
       }}
     >
       {MODES.map((m) => {
+        void phone
         const active = mode === m.id
         return (
           <button
@@ -161,16 +172,18 @@ export function ModeSwitch(): React.ReactElement {
               if (previewOpen) setPreviewOpen(false)
             }}
             style={{
-              minHeight: 'var(--hit-area)',
-              padding: '0 var(--space-3)',
+              minHeight: phone ? 'var(--hit-area-touch)' : 'var(--hit-area)',
+              padding: phone ? '0 var(--space-2)' : '0 var(--space-3)',
               background: active ? 'var(--selected)' : 'transparent',
               color: active ? 'var(--text)' : 'var(--text-secondary)',
               border: active ? 'var(--border-width) solid var(--accent)' : 'var(--border-width) solid transparent',
               borderRadius: 'calc(var(--radius-control) - 2px)',
               fontFamily: 'var(--font-sans)',
-              fontSize: 'var(--type-control)',
+              fontSize: phone ? 'var(--type-data)' : 'var(--type-control)',
               fontWeight: 'var(--weight-control)',
               cursor: 'pointer',
+              flexShrink: 1,
+              minWidth: 0,
             }}
           >
             {m.label}
@@ -286,7 +299,7 @@ export function UndoRedoControls({ store }: { store: QuilStore }): React.ReactEl
 
 /** AppHeader (CMP-002): composition of the parts above. Not fixed. */
 export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
-  const { narrow, compact, focusMode, setFocusMode, previewOpen, setPreviewOpen } = useWorkspace()
+  const { narrow, compact, phone, focusMode, setFocusMode, previewOpen, setPreviewOpen } = useWorkspace()
 
   return (
     <header
@@ -319,13 +332,14 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
         {!narrow && <UndoRedoControls store={store} />}
         <button
           type="button"
+          id="focus-mode-toggle"
           onClick={() => setFocusMode(!focusMode)}
           title={focusMode ? 'Exit focus mode' : 'Focus mode — hide side panels'}
           aria-label={focusMode ? 'Exit focus mode' : 'Enter focus mode'}
           aria-pressed={focusMode}
-          style={{ ...iconBtn, background: focusMode ? 'var(--selected)' : 'var(--panel)' }}
+          style={{ ...iconBtn, background: focusMode ? 'var(--selected)' : 'var(--panel)', display: phone ? 'none' : undefined }}
         >
-          {focusMode ? <Minimize2 size={16} strokeWidth={1.5} aria-hidden="true" /> : <Maximize2 size={16} strokeWidth={1.5} aria-hidden="true" />}
+          {focusMode ? <PanelLeft size={16} strokeWidth={1.5} aria-hidden="true" /> : <Maximize2 size={16} strokeWidth={1.5} aria-hidden="true" />}
         </button>
         {/* Collapse order step 1: Preview hides below 1280. Real read-only preview. */}
         {!compact && (

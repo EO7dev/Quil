@@ -149,12 +149,52 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
   const dockAsOverlay = !overlay && ws.compact
   const overlayOpen = (overlay && (ws.leftOpen || ws.dockOpen)) || (dockAsOverlay && ws.dockOpen)
 
+  // Toggle triggers — Escape closes an overlay and returns focus to the
+  // control that opened it (keyboard gate requirement).
+  const leftToggleRef = React.useRef<HTMLButtonElement | null>(null)
+  const dockToggleRef = React.useRef<HTMLButtonElement | null>(null)
+  const dockCompactToggleRef = React.useRef<HTMLButtonElement | null>(null)
+
+  // Escape: close the open overlay (focus → its trigger), else exit focus
+  // mode (focus → the header toggle). Editable fields keep their own Escape
+  // behaviour (F-04 guard: shortcuts ignored while typing).
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (overlayOpen) {
+        e.preventDefault()
+        if (overlay && ws.leftOpen) {
+          ws.setLeftOpen(false)
+          leftToggleRef.current?.focus()
+        } else if (dockAsOverlay) {
+          ws.setDockOpen(false)
+          dockCompactToggleRef.current?.focus()
+        } else if (ws.dockOpen) {
+          ws.setDockOpen(false)
+          dockToggleRef.current?.focus()
+        } else {
+          ws.setLeftOpen(false)
+          leftToggleRef.current?.focus()
+        }
+        return
+      }
+      if (ws.focusMode) {
+        e.preventDefault()
+        ws.setFocusMode(false)
+        document.getElementById('focus-mode-toggle')?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [overlay, overlayOpen, dockAsOverlay, ws])
+
   return (
     <div
       className='quil-workspace'
       style={{
         display: 'grid',
-        gridTemplateRows: 'var(--header-h) var(--strip-h) minmax(0, 1fr)',
+        gridTemplateRows: 'auto auto minmax(0, 1fr)', // header and strip grow with content — never overlap
         height: '100dvh',
         background: 'var(--shell)',
         color: 'var(--text)',
@@ -167,52 +207,51 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
       <TopBar store={store} />
       <ActivityStrip store={store} />
 
-      {/* Read-only banner (DEC-008): clear warning + manual refresh only. */}
-      {readOnly && (
-        <div
-          role="status"
-          aria-live="polite"
-          data-testid="workspace-readonly-banner"
-          style={{
-            position: 'absolute',
-            top: 'calc(var(--header-h) + var(--strip-h))',
-            left: 0,
-            right: 0,
-            zIndex: 'var(--z-banner)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 'var(--space-3)',
-            padding: 'var(--space-2) var(--space-4)',
-            background: 'var(--warning-bg)',
-            borderBottom: 'var(--border-width) solid var(--border)',
-            color: 'var(--warning)',
-            fontSize: 'var(--type-data)',
-          }}
-        >
-          <span>Another tab is editing this project. This view is read-only.</span>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
+      <div style={{ position: 'relative', minHeight: 0, display: 'flex' }}>
+                {/* Read-only banner (DEC-008): clear warning + manual refresh only. */}
+          {readOnly && (
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="workspace-readonly-banner"
             style={{
-              minHeight: 'var(--hit-area)',
-              padding: '0 var(--space-3)',
-              background: 'var(--elevated)',
-              color: 'var(--text)',
-              border: 'var(--border-width) solid var(--border)',
-              borderRadius: 'var(--radius-control)',
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              zIndex: 'var(--z-banner)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 'var(--space-3)',
+              padding: 'var(--space-2) var(--space-4)',
+              background: 'var(--warning-bg)',
+              borderBottom: 'var(--border-width) solid var(--border)',
+              color: 'var(--warning)',
               fontSize: 'var(--type-data)',
-              fontWeight: 'var(--weight-control)',
-              cursor: 'pointer',
-              flexShrink: 0,
             }}
           >
-            Refresh
-          </button>
-        </div>
-      )}
+            <span>Another tab is editing this project. This view is read-only.</span>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              style={{
+                minHeight: 'var(--hit-area)',
+                padding: '0 var(--space-3)',
+                background: 'var(--elevated)',
+                color: 'var(--text)',
+                border: 'var(--border-width) solid var(--border)',
+                borderRadius: 'var(--radius-control)',
+                fontSize: 'var(--type-data)',
+                fontWeight: 'var(--weight-control)',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              Refresh
+            </button>
+          </div>
+        )}
 
-      <div style={{ position: 'relative', minHeight: 0, display: 'flex' }}>
         {overlayOpen && (
           <div
             onClick={() => {
@@ -228,21 +267,45 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
           <>
             {ws.leftOpen && (
               <div
+                data-testid="left-overlay"
                 style={{
                   position: 'absolute',
                   top: 0,
                   bottom: 0,
                   left: 0,
-                  width: 'min(var(--left-w), 85vw)',
+                  width: '240px', // spec §4: left panel 240px default below 1100
                   zIndex: 'calc(var(--z-dock) + 1)',
+                  background: 'var(--elevated)',
                   borderRight: 'var(--border-width) solid var(--border)',
+                  transition: 'opacity var(--duration-dock) var(--ease-out), transform var(--duration-dock) var(--ease-out)',
+                  animation: 'quil-dock-in-left var(--duration-dock) var(--ease-out)',
                 }}
               >
                 <LeftNav store={store} />
               </div>
             )}
-            {ws.dockOpen && (
+            {ws.dockOpen && (ws.phone ? (
               <div
+                data-testid="dock-sheet"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  maxHeight: 'min(70vh, 480px)',
+                  zIndex: 'calc(var(--z-dock) + 1)',
+                  background: 'var(--elevated)',
+                  borderTop: 'var(--border-width) solid var(--border)',
+                  overflowY: 'auto',
+                  transition: 'opacity var(--duration-dock) var(--ease-out), transform var(--duration-dock) var(--ease-out)',
+                  animation: 'quil-sheet-in var(--duration-dock) var(--ease-out)',
+                }}
+              >
+                <RightDock store={store} />
+              </div>
+            ) : (
+              <div
+                data-testid="dock-overlay"
                 style={{
                   position: 'absolute',
                   top: 0,
@@ -250,12 +313,15 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
                   right: 0,
                   width: 'min(var(--right-w), 92vw)',
                   zIndex: 'calc(var(--z-dock) + 1)',
+                  background: 'var(--elevated)',
                   borderLeft: 'var(--border-width) solid var(--border)',
+                  transition: 'opacity var(--duration-dock) var(--ease-out), transform var(--duration-dock) var(--ease-out)',
+                  animation: 'quil-dock-in-right var(--duration-dock) var(--ease-out)',
                 }}
               >
                 <RightDock store={store} />
               </div>
-            )}
+            ))}
             <CentreRegion store={store} />
           </>
         ) : (
@@ -309,6 +375,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
             default; reopened via the dock toggle). */}
         {dockAsOverlay && ws.dockOpen && (
           <div
+            data-testid="dock-overlay"
             style={{
               position: 'absolute',
               top: 0,
@@ -316,8 +383,10 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
               right: 0,
               width: 'min(var(--right-w), 80vw)',
               zIndex: 'var(--z-dock)',
+              background: 'var(--elevated)',
               borderLeft: 'var(--border-width) solid var(--border)',
-              background: 'var(--panel)',
+              transition: 'opacity var(--duration-dock) var(--ease-out), transform var(--duration-dock) var(--ease-out)',
+              animation: 'quil-dock-in-right var(--duration-dock) var(--ease-out)',
             }}
           >
             <RightDock store={store} />
@@ -329,6 +398,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
           <div style={{ position: 'absolute', bottom: 'var(--space-3)', right: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)', zIndex: 'calc(var(--z-dock) + 2)' }}>
             <button
               type="button"
+              ref={leftToggleRef}
               aria-label="Toggle project navigation"
               aria-pressed={ws.leftOpen}
               onClick={() => {
@@ -352,6 +422,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
             </button>
             <button
               type="button"
+              ref={dockToggleRef}
               aria-label="Toggle build and inspect dock"
               aria-pressed={ws.dockOpen}
               onClick={() => {
@@ -379,6 +450,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
           <div style={{ position: 'absolute', bottom: 'var(--space-3)', right: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)', zIndex: 'calc(var(--z-dock) + 2)' }}>
             <button
               type="button"
+              ref={dockCompactToggleRef}
               aria-label="Toggle build and inspect dock"
               aria-pressed={ws.dockOpen}
               title={ws.dockOpen ? 'Hide the dock' : 'Show the dock'}
@@ -425,7 +497,10 @@ function CentreRegion({ store }: { store: QuilStore }): React.ReactElement {
       data-testid={`centre-${ws.mode}`}
       style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', background: ws.mode === 'design' ? 'var(--canvas)' : 'var(--shell)' }}
     >
-      {ws.mode === 'design' && (
+      {ws.mode === 'design' && ws.phone && !ws.previewOpen && (
+        <LimitedSupport onBlueprint={() => ws.setMode('blueprint')} onReview={() => ws.setMode('review')} />
+      )}
+      {ws.mode === 'design' && !ws.phone && (
         <CanvasCol store={store} />
       )}
       {ws.mode === 'blueprint' && (
@@ -443,6 +518,64 @@ function CentreRegion({ store }: { store: QuilStore }): React.ReactElement {
           <DecisionList store={store} onSelectElement={(id) => ws.setSelectedId(id)} />
         </div>
       )}
+    </div>
+  )
+}
+
+/** Below 768px the Design canvas cannot offer precision editing — the mode
+ * says so honestly (03 §4) and routes to the surfaces that DO work: page
+ * browsing (drawer), Blueprint and Review. No claim of mobile precision. */
+function LimitedSupport({ onBlueprint, onReview }: { onBlueprint: () => void; onReview: () => void }): React.ReactElement {
+  const rowStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 'var(--space-3)',
+    padding: 'var(--space-3)',
+    border: 'var(--border-width) solid var(--border)',
+    borderRadius: 'var(--radius-control)',
+    background: 'var(--panel)',
+  }
+  return (
+    <div
+      data-testid="design-limited"
+      style={{
+        flex: 1,
+        minHeight: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        gap: 'var(--space-3)',
+        padding: 'var(--space-4)',
+        background: 'var(--canvas)',
+        overflowY: 'auto',
+      }}
+    >
+      <p style={{ margin: 0, fontSize: 'var(--type-body)', color: 'var(--text)' }}>
+        Limited support on this screen size.
+      </p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', maxWidth: 420 }}>
+        <div style={rowStyle}>
+          <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)' }}>Browse pages — works. Open the pages drawer with the navigation toggle.</span>
+        </div>
+        <div style={rowStyle}>
+          <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)' }}>Blueprint — works. Edit and approve the page specification.</span>
+          <Button variant="secondary" data-testid="limited-blueprint" onClick={onBlueprint}>
+            Open Blueprint
+          </Button>
+        </div>
+        <div style={rowStyle}>
+          <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)' }}>Review — works. Compare and approve generated alternatives.</span>
+          <Button variant="secondary" data-testid="limited-review" onClick={onReview}>
+            Open Review
+          </Button>
+        </div>
+        <div style={rowStyle}>
+          <span style={{ fontSize: 'var(--type-body)', color: 'var(--text-secondary)' }}>
+            Precision canvas editing is not supported here — open Quil on a desktop screen.
+          </span>
+        </div>
+      </div>
     </div>
   )
 }
