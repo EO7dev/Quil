@@ -2,14 +2,23 @@
 //
 // DEC-010 (binding, 2026-12-04): BYOK keys are session-only — memory only,
 // never plaintext in localStorage, project data, logs, URLs or prompts. The
-// adapter must never be constructed from a half-configured state (a key
-// without a valid http(s) endpoint resolves to null → mock provider), and
+// adapter must never be constructed from a half-configured state (a missing
+// key, model or endpoint resolves to null → the Connect-a-model state), and
 // every storage failure must degrade to null rather than throw.
+//
+// The NON-secret parts (provider kind, baseUrl, model) are persisted in
+// localStorage so the user does not retype them; the key never is.
 
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
-import { getStoredProviderConfig, setStoredProviderConfig } from '../../src/app/byok'
+import {
+  getStoredProviderConfig,
+  getPersistedProviderPrefs,
+  setStoredProviderConfig,
+  validateProviderConfig,
+} from '../../src/app/byok'
 
 const LEGACY_KEY = 'quil.provider'
+const PREFS_KEY = 'quil.providerPrefs'
 
 function fakeStorage(): Storage {
   const store = new Map<string, string>()
@@ -53,7 +62,9 @@ function storageDump(): Record<string, string> {
   return out
 }
 
-describe('provider config storage (DEC-010: session-only, memory only)', () => {
+const VALID = { provider: 'anthropic' as const, apiKey: 'sk-test-key', baseUrl: 'https://provider.example.com', model: 'claude-sonnet-5-5' }
+
+describe('provider config storage (DEC-010: key session-only, memory only)', () => {
   beforeEach(() => {
     withStorage(true)
     setStoredProviderConfig(null)
@@ -67,29 +78,53 @@ describe('provider config storage (DEC-010: session-only, memory only)', () => {
     expect(getStoredProviderConfig()).toBeNull()
   })
 
-  it('round-trips a valid key + endpoint within the session', () => {
-    setStoredProviderConfig({ apiKey: 'sk-test-key', baseUrl: 'https://provider.example.com' })
-    expect(getStoredProviderConfig()).toEqual({ apiKey: 'sk-test-key', baseUrl: 'https://provider.example.com' })
+  it('round-trips a full valid config within the session', () => {
+    setStoredProviderConfig(VALID)
+    expect(getStoredProviderConfig()).toEqual(VALID)
+  })
+
+  it('rejects a key with no model (half-configured trap)', () => {
+    setStoredProviderConfig({ ...VALID, model: '' })
+    expect(getStoredProviderConfig()).toBeNull()
   })
 
   it('rejects a key with no endpoint (the placeholder trap)', () => {
-    setStoredProviderConfig({ apiKey: 'sk-only-a-key', baseUrl: '' })
+    setStoredProviderConfig({ ...VALID, baseUrl: '' })
     expect(getStoredProviderConfig()).toBeNull()
   })
 
   it('rejects a non-http(s) endpoint', () => {
-    setStoredProviderConfig({ apiKey: 'sk-k', baseUrl: 'ftp://provider.example.com' })
+    setStoredProviderConfig({ ...VALID, baseUrl: 'ftp://provider.example.com' })
     expect(getStoredProviderConfig()).toBeNull()
-    setStoredProviderConfig({ apiKey: 'sk-k', baseUrl: 'provider.example.com' })
+    setStoredProviderConfig({ ...VALID, baseUrl: 'provider.example.com' })
     expect(getStoredProviderConfig()).toBeNull()
   })
 
-  it('never persists the key to localStorage (no plaintext at rest)', () => {
-    setStoredProviderConfig({ apiKey: 'sk-secret-value', baseUrl: 'https://p.example.com' })
+  it('rejects an unknown provider kind', () => {
+    setStoredProviderConfig({ ...VALID, provider: 'cohere' as never })
+    expect(getStoredProviderConfig()).toBeNull()
+  })
+
+  it('persists provider/baseUrl/model but NEVER the key', () => {
+    setStoredProviderConfig({ ...VALID, apiKey: 'sk-secret-value' })
     expect(getStoredProviderConfig()?.apiKey).toBe('sk-secret-value')
     const dump = storageDump()
-    expect(Object.keys(dump)).toEqual([])
+    expect(Object.keys(dump)).toEqual([PREFS_KEY])
     expect(JSON.stringify(dump)).not.toContain('sk-secret-value')
+    expect(JSON.parse(dump[PREFS_KEY]!)).toEqual({ provider: 'anthropic', baseUrl: VALID.baseUrl, model: VALID.model })
+  })
+
+  it('exposes the persisted prefs (without any key) for Settings prefill', () => {
+    setStoredProviderConfig(VALID)
+    expect(getPersistedProviderPrefs()).toEqual({ provider: 'anthropic', baseUrl: VALID.baseUrl, model: VALID.model })
+  })
+
+  it('clearing removes both the session config and the persisted prefs', () => {
+    setStoredProviderConfig(VALID)
+    setStoredProviderConfig(null)
+    expect(getStoredProviderConfig()).toBeNull()
+    expect(getPersistedProviderPrefs()).toBeNull()
+    expect(Object.keys(storageDump())).toEqual([])
   })
 
   it('removes any legacy plaintext key from localStorage', () => {
@@ -101,18 +136,22 @@ describe('provider config storage (DEC-010: session-only, memory only)', () => {
   it('returns null when storage is unavailable entirely (guarded, no throw)', () => {
     withStorage(false)
     expect(getStoredProviderConfig()).toBeNull()
-    expect(() => setStoredProviderConfig({ apiKey: 'sk-k', baseUrl: 'https://p.example.com' })).not.toThrow()
-    expect(getStoredProviderConfig()).toEqual({ apiKey: 'sk-k', baseUrl: 'https://p.example.com' })
+    expect(() => setStoredProviderConfig(VALID)).not.toThrow()
+    expect(getStoredProviderConfig()).toEqual(VALID)
+    // Prefs are lost without storage — degrade, never throw.
+    expect(getPersistedProviderPrefs()).toBeNull()
   })
 
-  it('clearing removes the config', () => {
-    setStoredProviderConfig({ apiKey: 'sk-k', baseUrl: 'https://p.example.com' })
-    setStoredProviderConfig(null)
-    expect(getStoredProviderConfig()).toBeNull()
+  it('degrades to null prefs on corrupt stored JSON', () => {
+    setStoredProviderConfig(VALID)
+    ;(globalThis.localStorage as Storage).setItem(PREFS_KEY, '{not json')
+    expect(getPersistedProviderPrefs()).toBeNull()
   })
 
-  it('does not store an invalid config', () => {
-    setStoredProviderConfig({ apiKey: 'sk-k', baseUrl: 'not-a-url' })
-    expect(getStoredProviderConfig()).toBeNull()
+  it('validation covers key, model and baseUrl with specific messages', () => {
+    expect(validateProviderConfig(VALID)).toBeNull()
+    expect(validateProviderConfig({ ...VALID, apiKey: '' })).toMatch(/API key/i)
+    expect(validateProviderConfig({ ...VALID, model: ' ' })).toMatch(/model/i)
+    expect(validateProviderConfig({ ...VALID, baseUrl: 'nope' })).toMatch(/http/i)
   })
 })

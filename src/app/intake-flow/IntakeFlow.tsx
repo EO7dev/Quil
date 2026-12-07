@@ -51,9 +51,10 @@ export function IntakeFlow(): React.ReactElement {
   const wide = useMediaQuery('(min-width: 1040px)')
   const byokConfigured = getStoredProviderConfig() !== null
 
-  // Pick provider: the real BYOK adapter when a key AND endpoint are configured,
-  // otherwise the deterministic mock. See src/app/provider-config.ts. An
-  // explicit demo switch (after a shown failure) pins the labelled mock.
+  // Pick provider: the real BYOK adapter when a full config is stored, null
+  // when not (the gate shows Connect-a-model — never a silent mock), or the
+  // explicit labelled mock after the user chooses the demo. See
+  // src/app/provider-config.ts.
   const provider = React.useMemo(
     () => (demoProvider ? mockProvider : resolveIntakeProvider()),
     [demoProvider]
@@ -84,6 +85,14 @@ export function IntakeFlow(): React.ReactElement {
   }
 
   const handleUserTurn = async (userTurn: string): Promise<void> => {
+    // Defensive: no provider is configured and the demo was not chosen —
+    // surface the Connect-a-model state instead of calling a mock.
+    if (!provider) {
+      setFailedProvider(false)
+      setProviderError('No model connected — add your provider key in Settings to run intake with a real model.')
+      setStage('key')
+      return
+    }
     setProviderError(null)
     lastTurnText.current = userTurn
     let result: IntakeTurnResult
@@ -452,19 +461,48 @@ export function IntakeFlow(): React.ReactElement {
         <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', marginBottom: 'var(--space-7)' }}>
           Decide once. Quil remembers your decisions and applies them to every page.
         </p>
-        <p style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', marginBottom: 'var(--space-7)' }}>
-          {getStoredProviderConfig()
-            ? 'Your AI provider is configured. Real generation is on.'
-            : 'No AI provider configured yet — Quil will use its built-in mock provider, which works offline. Add a key and endpoint in Settings for real generation.'}
-        </p>
-        <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'center' }}>
-          <Link to="/settings" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
-            <span data-testid="gate-settings">Open settings</span>
-          </Link>
-          <Button variant="accent" onClick={handleStart}>
-            Start designing
-          </Button>
-        </div>
+        {getStoredProviderConfig() ? (
+          <>
+            <p style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', marginBottom: 'var(--space-7)' }}>
+              Your AI provider is configured. Real generation is on.
+            </p>
+            <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'center' }}>
+              <Link to="/settings" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
+                <span data-testid="gate-settings">Open settings</span>
+              </Link>
+              <Button variant="accent" onClick={handleStart}>
+                Start designing
+              </Button>
+            </div>
+          </>
+        ) : (
+          <div data-testid="connect-model" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+            <h2 style={{ fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-heading)', margin: 0, color: 'var(--text)' }}>
+              Connect a model
+            </h2>
+            <p style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', margin: 0 }}>
+              Quil needs a real AI model to run intake and generation. No provider is configured, so nothing runs yet — the built-in offline mock never runs silently.
+            </p>
+            <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link to="/settings" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
+                <Button variant="accent">
+                  <span data-testid="connect-model-settings">Open Settings</span>
+                </Button>
+              </Link>
+              <Button
+                variant="secondary"
+                data-testid="intake-demo-start"
+                onClick={() => {
+                  setDemoProvider(true)
+                  handleStart()
+                }}
+                title="Explicit, labelled offline mock — no AI, no network"
+              >
+                Use the offline demo (no AI)
+              </Button>
+            </div>
+          </div>
+        )}
       </Card>
     </div>
   )
@@ -473,7 +511,10 @@ export function IntakeFlow(): React.ReactElement {
     <div style={{ minHeight: '100vh', background: 'var(--shell)', color: 'var(--text)', fontFamily: 'var(--font-sans)', display: 'flex', flexDirection: 'column' }}>
       <header style={{ padding: 'var(--space-4) var(--space-7)', borderBottom: 'var(--border-width) solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)' }}>Quil · Intake</span>
-        <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>{session.turnIdCounter} turns</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+          {demoProvider && <Chip variant="default">Offline demo — no AI</Chip>}
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>{session.turnIdCounter} turns</span>
+        </span>
       </header>
 
       <div style={{ padding: 'var(--space-7)', flex: 1, overflowY: 'auto' }}>

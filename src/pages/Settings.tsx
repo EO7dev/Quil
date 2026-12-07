@@ -3,16 +3,35 @@
 //
 // BYOK per DEC-010: the key lives in MEMORY for this session only (src/app/byok.ts).
 // It is never written to localStorage, never shown as persistent or "secure",
-// and must be re-entered in a new session. No connection test exists, so none
-// is offered (DEC-005: unavailable controls are hidden, not faked). No theme
-// switcher — dark-only launch (DEC-018). The model is whatever the configured
-// endpoint serves (the adapters send no model parameter), stated as such.
+// and must be re-entered in a new session. The non-secret parts (provider
+// kind, endpoint, model) ARE persisted so they survive a reload.
+//
+// The Test-connection button is real: it sends a tiny request through the same
+// transport (src/app/llm-transport.ts) the adapters use and reports the mapped
+// error verbatim — nothing is faked (DEC-005: no fake controls).
 //
 // The key field is type="password" and is never logged or echoed anywhere
 // else (grep-tested in tests/ui/phase11-rules.test.tsx).
 
 import React from 'react'
-import { getStoredProviderConfig, setStoredProviderConfig } from '../app/byok'
+import {
+  DEFAULT_BASE_URLS,
+  getPersistedProviderPrefs,
+  getStoredProviderConfig,
+  setStoredProviderConfig,
+  validateProviderConfig,
+} from '../app/byok'
+import { complete, type ProviderKind } from '../app/llm-transport'
+
+const PROVIDER_LABELS: Array<{ kind: ProviderKind; label: string }> = [
+  { kind: 'anthropic', label: 'Anthropic' },
+  { kind: 'openai', label: 'OpenAI-compatible' },
+]
+
+const MODEL_PLACEHOLDERS: Record<ProviderKind, string> = {
+  anthropic: 'claude-sonnet-5-5',
+  openai: 'model id from your provider dashboard',
+}
 
 /** The keyboard shortcuts that actually exist in the workspace (Shell.tsx).
  * Listed read-only: they are facts, not preferences with fake toggles. */
@@ -26,29 +45,83 @@ const SHORTCUTS: Array<{ keys: string; action: string }> = [
 
 export default function Settings(): React.ReactElement {
   const stored = getStoredProviderConfig()
+  const prefs = getPersistedProviderPrefs()
+
+  const [provider, setProvider] = React.useState<ProviderKind>(stored?.provider ?? prefs?.provider ?? 'anthropic')
   const [apiKey, setApiKey] = React.useState(stored?.apiKey ?? '')
-  const [baseUrl, setBaseUrl] = React.useState(stored?.baseUrl ?? '')
+  const [model, setModel] = React.useState(stored?.model ?? prefs?.model ?? '')
+  const [baseUrl, setBaseUrl] = React.useState(
+    stored?.baseUrl ?? prefs?.baseUrl ?? DEFAULT_BASE_URLS[provider]
+  )
   const [saved, setSaved] = React.useState(stored !== null)
+  const [testState, setTestState] = React.useState<'idle' | 'testing' | 'ok' | 'fail'>('idle')
+  const [testMessage, setTestMessage] = React.useState('')
 
   const trimmedKey = apiKey.trim()
   const trimmedUrl = baseUrl.trim()
+  const trimmedModel = model.trim()
   const urlValid = /^https?:\/\/[^\s]+$/.test(trimmedUrl)
-  const canSave = trimmedKey.length > 0 && urlValid
+  const canSave = trimmedKey.length > 0 && trimmedModel.length > 0 && urlValid
   const disabledReason = trimmedKey.length === 0
     ? 'Enter an API key to enable saving.'
-    : 'Enter a valid http(s) endpoint to enable saving.'
+    : trimmedModel.length === 0
+      ? 'Enter a model name to enable saving.'
+      : 'Enter a valid http(s) endpoint to enable saving.'
+
+  const handleProviderChange = (kind: ProviderKind): void => {
+    setProvider(kind)
+    setSaved(false)
+    // Prefill the endpoint for the chosen provider — but never clobber an
+    // endpoint the user typed themselves (OpenRouter, a local server…).
+    setBaseUrl((current) =>
+      current.trim() === '' || current.trim() === DEFAULT_BASE_URLS[provider]
+        ? DEFAULT_BASE_URLS[kind]
+        : current
+    )
+  }
 
   const handleSave = (): void => {
     if (!canSave) return
-    setStoredProviderConfig({ apiKey: trimmedKey, baseUrl: trimmedUrl })
+    setStoredProviderConfig({ provider, baseUrl: trimmedUrl, model: trimmedModel, apiKey: trimmedKey })
     setSaved(true)
+    setTestState('idle')
+    setTestMessage('')
   }
 
   const handleClear = (): void => {
     setStoredProviderConfig(null)
     setApiKey('')
-    setBaseUrl('')
+    setModel('')
+    setBaseUrl(DEFAULT_BASE_URLS[provider])
     setSaved(false)
+    setTestState('idle')
+    setTestMessage('')
+  }
+
+  const handleTest = async (): Promise<void> => {
+    const invalid = validateProviderConfig({ provider, baseUrl: trimmedUrl, model: trimmedModel, apiKey: trimmedKey })
+    if (invalid) {
+      setTestState('fail')
+      setTestMessage(invalid)
+      return
+    }
+    setTestState('testing')
+    setTestMessage('Sending a tiny request…')
+    try {
+      await complete(
+        { provider, baseUrl: trimmedUrl, model: trimmedModel, apiKey: trimmedKey },
+        {
+          system: 'You are a connection test for Quil. Reply with the single word: ok',
+          user: 'ping',
+          maxTokens: 16,
+        }
+      )
+      setTestState('ok')
+      setTestMessage(`Connection OK — ${trimmedModel} replied.`)
+    } catch (err) {
+      setTestState('fail')
+      setTestMessage(err instanceof Error ? err.message : 'Connection failed')
+    }
   }
 
   const inputStyle: React.CSSProperties = {
@@ -75,6 +148,29 @@ export default function Settings(): React.ReactElement {
     background: 'var(--panel)',
     border: 'var(--border-width) solid var(--border)',
     borderRadius: 'var(--radius-dialog)',
+  }
+  const buttonStyle = (enabled: boolean): React.CSSProperties => ({
+    minHeight: 'var(--hit-area-standard)',
+    padding: '0 var(--space-4)',
+    background: enabled ? 'var(--accent)' : 'var(--elevated)',
+    color: enabled ? 'var(--accent-on-accent)' : 'var(--text-secondary)',
+    border: enabled ? 'var(--border-width) solid var(--border)' : '1px dashed var(--border)',
+    borderRadius: 'var(--radius-control)',
+    fontFamily: 'var(--font-sans)',
+    fontSize: 'var(--type-control)',
+    fontWeight: 'var(--weight-control)',
+    cursor: enabled ? 'pointer' : 'not-allowed',
+  })
+  const ghostButtonStyle: React.CSSProperties = {
+    minHeight: 'var(--hit-area-standard)',
+    padding: '0 var(--space-3)',
+    background: 'transparent',
+    border: 'var(--border-width) solid var(--border)',
+    borderRadius: 'var(--radius-control)',
+    fontFamily: 'var(--font-sans)',
+    fontSize: 'var(--type-control)',
+    color: 'var(--text-secondary)',
+    cursor: 'pointer',
   }
 
   return (
@@ -113,6 +209,49 @@ export default function Settings(): React.ReactElement {
             Provider
           </span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+            <label htmlFor="byok-provider" style={labelStyle}>
+              Kind
+            </label>
+            <select
+              id="byok-provider"
+              data-testid="settings-provider"
+              value={provider}
+              onChange={(e) => handleProviderChange(e.target.value as ProviderKind)}
+              style={{ ...inputStyle, fontFamily: 'var(--font-sans)' }}
+            >
+              {PROVIDER_LABELS.map((p) => (
+                <option key={p.kind} value={p.kind}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+            <label htmlFor="byok-model" style={labelStyle}>
+              Model
+            </label>
+            <input
+              id="byok-model"
+              data-testid="settings-model"
+              type="text"
+              autoComplete="off"
+              value={model}
+              onChange={(e) => {
+                setModel(e.target.value)
+                setSaved(false)
+              }}
+              placeholder={MODEL_PLACEHOLDERS[provider]}
+              style={inputStyle}
+            />
+            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+              {provider === 'anthropic'
+                ? 'A Claude model id, e.g. claude-sonnet-5-5 — use any model your provider serves.'
+                : 'The model id exactly as your provider dashboard lists it (e.g. an OpenRouter or local-server id).'}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
             <label htmlFor="byok-key" style={labelStyle}>
               API key
             </label>
@@ -131,25 +270,44 @@ export default function Settings(): React.ReactElement {
             />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-            <label htmlFor="byok-url" style={labelStyle}>
-              Provider endpoint
-            </label>
-            <input
-              id="byok-url"
-              data-testid="settings-endpoint"
-              value={baseUrl}
-              onChange={(e) => {
-                setBaseUrl(e.target.value)
-                setSaved(false)
+          {/* Endpoint under Advanced: prefilled per provider, editable for
+              OpenRouter, local servers and other compatible hosts. */}
+          <details>
+            <summary
+              style={{
+                cursor: 'pointer',
+                fontSize: 'var(--type-label)',
+                color: 'var(--text-secondary)',
+                letterSpacing: 'var(--tracking-label)',
+                minHeight: 'var(--hit-area)',
               }}
-              placeholder="https://your-provider.example.com"
-              style={inputStyle}
-            />
-            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-              {trimmedUrl.length > 0 && !urlValid ? 'Must be an absolute http(s) URL.' : 'A full URL, e.g. https://… — no path needed.'}
-            </span>
-          </div>
+            >
+              Advanced — endpoint
+            </summary>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', marginTop: 'var(--space-2)' }}>
+              <label htmlFor="byok-url" style={labelStyle}>
+                Provider endpoint
+              </label>
+              <input
+                id="byok-url"
+                data-testid="settings-endpoint"
+                value={baseUrl}
+                onChange={(e) => {
+                  setBaseUrl(e.target.value)
+                  setSaved(false)
+                }}
+                placeholder={DEFAULT_BASE_URLS[provider]}
+                style={inputStyle}
+              />
+              <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+                {trimmedUrl.length > 0 && !urlValid
+                  ? 'Must be an absolute http(s) URL.'
+                  : provider === 'anthropic'
+                    ? 'An Anthropic Messages-compatible origin. Any compatible gateway works by changing this.'
+                    : 'A chat-completions base URL, e.g. https://api.openai.com/v1 or your OpenRouter / local-server URL.'}
+              </span>
+            </div>
+          </details>
 
           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
             <button
@@ -157,69 +315,46 @@ export default function Settings(): React.ReactElement {
               onClick={handleSave}
               disabled={!canSave}
               title={canSave ? 'Store the key for this session' : disabledReason}
-              style={{
-                minHeight: 'var(--hit-area-standard)',
-                padding: '0 var(--space-4)',
-                background: canSave ? 'var(--accent)' : 'var(--elevated)',
-                color: canSave ? 'var(--accent-on-accent)' : 'var(--text-secondary)',
-                border: canSave ? 'var(--border-width) solid var(--border)' : '1px dashed var(--border)',
-                borderRadius: 'var(--radius-control)',
-                fontFamily: 'var(--font-sans)',
-                fontSize: 'var(--type-control)',
-                fontWeight: 'var(--weight-control)',
-                cursor: canSave ? 'pointer' : 'not-allowed',
-              }}
+              style={buttonStyle(canSave)}
             >
               Save
             </button>
             <button
-              data-testid="settings-clear"
-              onClick={handleClear}
-              style={{
-                minHeight: 'var(--hit-area-standard)',
-                padding: '0 var(--space-3)',
-                background: 'transparent',
-                border: 'var(--border-width) solid var(--border)',
-                borderRadius: 'var(--radius-control)',
-                fontFamily: 'var(--font-sans)',
-                fontSize: 'var(--type-control)',
-                color: 'var(--danger)',
-                cursor: 'pointer',
-              }}
+              data-testid="settings-test"
+              onClick={() => void handleTest()}
+              disabled={testState === 'testing'}
+              title="Send a tiny request through the real transport"
+              style={ghostButtonStyle}
             >
+              {testState === 'testing' ? 'Testing…' : 'Test connection'}
+            </button>
+            <button data-testid="settings-clear" onClick={handleClear} style={{ ...ghostButtonStyle, color: 'var(--danger)' }}>
               Clear
             </button>
             <span aria-live="polite" data-testid="settings-status" style={{ fontSize: 'var(--type-data)', color: saved ? 'var(--text)' : 'var(--text-secondary)' }}>
-              {saved ? 'Provider configured for this session' : 'Not configured — using the mock provider'}
+              {saved ? 'Provider configured for this session' : 'Not configured — connect a model to enable generation'}
             </span>
           </div>
-          {!canSave && trimmedKey.length + trimmedUrl.length > 0 && (
+          <span aria-live="polite" data-testid="settings-test-result" style={{ fontSize: 'var(--type-data)', color: testState === 'ok' ? 'var(--text)' : testState === 'fail' ? 'var(--danger)' : 'var(--text-secondary)' }}>
+            {testMessage}
+          </span>
+          {!canSave && trimmedKey.length + trimmedModel.length + trimmedUrl.length > 0 && (
             <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
               {disabledReason}
             </span>
           )}
         </section>
 
-        {/* Model — the honest situation: the adapters send no model parameter. */}
-        <section style={sectionStyle}>
-          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
-            Model
-          </span>
-          <span data-testid="settings-model" style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>
-            provider default
-          </span>
-          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-            Quil sends no model parameter — the endpoint's default model answers. Configure the model on the provider side.
-          </span>
-        </section>
-
-        {/* Storage — what is kept, and where (no "secure", no "persistent"). */}
+        {/* Storage — what is kept, and where (no "secure", no "persistent" key). */}
         <section style={sectionStyle}>
           <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
             Storage
           </span>
           <span data-testid="settings-storage" style={{ fontSize: 'var(--type-body)', color: 'var(--text)' }}>
             API key: memory for this session only — never written to browser storage, cleared when the tab closes. Re-enter it next session.
+          </span>
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+            Provider, endpoint and model name: saved in this browser (localStorage) so you do not retype them. They are not secret.
           </span>
           <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
             Projects: saved in this browser (IndexedDB) so they reopen here. They are not synced anywhere.

@@ -183,7 +183,9 @@ describe('app router (entry surface)', () => {
     window.history.pushState({}, '', '/new')
     render(<Router />)
     expect(screen.getByTestId('intake-flow')).toBeTruthy()
-    expect(screen.getByText('Start designing')).toBeTruthy()
+    // Unconfigured: the gate is the honest Connect-a-model state.
+    expect(screen.getByTestId('connect-model')).toBeTruthy()
+    expect(screen.getByTestId('connect-model-settings').textContent).toMatch(/Settings/)
   })
 
   it('routes /projects to the projects page', () => {
