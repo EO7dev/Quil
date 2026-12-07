@@ -5,6 +5,13 @@
 // no pointer events. Discovery/intake typing is covered by TST-006; this flow
 // picks up at the workspace with the document the intake would have produced.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
+
+// The golden flow exercises the panel mechanics; pin the labelled mock — an
+// unconfigured app never silently falls back to it (SCR-003).
+vi.mock('../../src/app/provider-config', async () => {
+  const { mockProvider } = await import('../../src/modules/variants/mock-provider')
+  return { resolveVariantProvider: () => mockProvider }
+})
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'

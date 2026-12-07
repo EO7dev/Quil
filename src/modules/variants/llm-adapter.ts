@@ -1,17 +1,43 @@
 // Direct-LLM adapter for the variant generator (Part 5.3).
 //
-// Speaks the Anthropic Messages API shape so a user's key goes straight from
-// their browser to their provider — no Quil proxy to host. Any
-// Anthropic-compatible gateway works by changing baseUrl.
+// The transport is INJECTED (a `complete(config, req)` function from
+// src/app/llm-transport.ts, built by src/app/provider-config.ts), so a user's
+// key goes straight from their browser to their provider — no Quil proxy.
+// The transport speaks the provider's wire shape (Anthropic Messages or
+// OpenAI-compatible). Self-contained by module rule (modules may not import
+// each other): the adapter receives the transport, it never imports app/
+// state itself, and it owns key redaction as defense in depth.
 //
-// Self-contained by module rule (modules may not import each other): its own
-// deadline, size caps and key redaction, mirroring byok-adapter. Every
-// response is parsed with variantOutputSchema — unknown keys, over-cap
+// Every response is parsed with variantOutputSchema — unknown keys, over-cap
 // candidate counts and non-JSON bodies fail closed with VariantProviderError.
+// Transport failures map onto VariantProviderError preserving the transport's
+// `recoverable` semantics.
 //
 // Untrusted text (the page context the app derived from user answers, and any
 // instruction the user typed) is escaped before it enters the message so it
 // cannot close the prompt's delimiters early.
+
+// Injected transport contract (structural). The real implementation lives in
+// src/app/llm-transport.ts (app/ composes; modules import core/ only, so the
+// transport arrives via constructor injection and matches this shape).
+export type ProviderKind = 'anthropic' | 'openai'
+
+export interface LlmConfig {
+  provider: ProviderKind
+  baseUrl: string
+  model: string
+  apiKey: string
+}
+
+export interface CompleteRequest {
+  system: string
+  user: string
+  maxTokens: number
+  signal?: AbortSignal
+}
+
+/** Injected transport: resolves to the model's plain text. */
+export type CompleteFn = (config: LlmConfig, req: CompleteRequest) => Promise<string>
 
 import type { VariantContext, VariantOutput } from './schemas'
 import type { VariantProvider } from './provider'
@@ -20,12 +46,10 @@ import { variantOutputSchema } from './schemas'
 import { VARIANT_SYSTEM_PROMPT } from './prompts'
 
 export interface LlmAdapterOptions {
-  apiKey: string
-  /** Origin of an Anthropic-compatible Messages API, e.g. https://api.anthropic.com */
-  baseUrl: string
-  fetchImpl?: typeof fetch
-  deadlineMs?: number
-  maxResponseBytes?: number
+  /** Full provider config: kind, endpoint, model, key (memory only). */
+  config: LlmConfig
+  /** Injected transport (src/app/llm-transport.ts complete()). */
+  complete: CompleteFn
   maxTokens?: number
 }
 
@@ -53,27 +77,25 @@ export function delimit(tag: string, text: string): string {
 }
 
 export class LlmAdapter implements VariantProvider {
-  private apiKey: string
-  private baseUrl: string
-  private fetchImpl: typeof fetch
-  private deadlineMs: number
-  private maxResponseBytes: number
+  private config: LlmConfig
+  private complete: CompleteFn
   private maxTokens: number
 
   constructor(options: LlmAdapterOptions) {
-    this.apiKey = options.apiKey
-    this.baseUrl = options.baseUrl.replace(/\/$/, '')
-    this.fetchImpl = options.fetchImpl ?? fetch
-    this.deadlineMs = options.deadlineMs ?? 30000
-    this.maxResponseBytes = options.maxResponseBytes ?? 200000
+    this.config = { ...options.config }
+    this.complete = options.complete
     this.maxTokens = options.maxTokens ?? 8192
   }
 
-  /** Redact the key from any message so it can never reach a log or the UI. */
+  /** Redact the key from any message so it can never reach a log or the UI.
+   * Defense in depth: the transport redacts its own errors already. */
   private redact(message: string): string {
-    return message
+    const key = this.config.apiKey
+    const out = key ? message.split(key).join('[REDACTED KEY]') : message
+    return out
       .replace(/sk-[A-Za-z0-9_-]{20,}/g, '[REDACTED KEY]')
-      .replace(/x-api-key:\s*\S+/gi, 'x-api-key: [REDACTED KEY]')
+      .replace(/Bearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [REDACTED KEY]')
+      .replace(/(x-api-key|authorization)\s*:\s*\S+/gi, '$1: [REDACTED KEY]')
   }
 
   async proposeVariants(input: {
@@ -89,78 +111,39 @@ export class LlmAdapter implements VariantProvider {
       .filter(Boolean)
       .join('\n')
 
-    const bodyStr = JSON.stringify({
-      system: VARIANT_SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: userMessage }],
-      max_tokens: this.maxTokens,
-    })
-
-    const controller = new AbortController()
-    const deadline = setTimeout(() => controller.abort(), this.deadlineMs)
-
-    const combined = new AbortController()
-    input.signal?.addEventListener('abort', () => combined.abort(), { once: true })
-    if (input.signal?.aborted) combined.abort()
-    // The deadline aborts the same combined signal the caller's signal feeds.
-    controller.signal.addEventListener('abort', () => combined.abort(), { once: true })
-
     try {
-      const res = await this.fetchImpl(`${this.baseUrl}/v1/messages`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-api-key': this.apiKey,
-          'anthropic-version': '2023-06-01',
-        },
-        body: bodyStr,
-        signal: combined.signal,
+      const modelText = await this.complete(this.config, {
+        system: VARIANT_SYSTEM_PROMPT,
+        user: userMessage,
+        maxTokens: this.maxTokens,
+        signal: input.signal,
       })
-
-      if (!res.ok) {
-        const body = await res.text().catch(() => '')
-        throw new VariantProviderError(
-          'INVALID_RESPONSE',
-          this.redact(`Provider returned ${res.status}: ${body.slice(0, 500)}`),
-          'provider-response',
-          'propose-variants',
-          true
-        )
-      }
-
-      const contentLength = Number(res.headers.get('content-length') ?? '0')
-      if (contentLength > 0 && contentLength > this.maxResponseBytes) {
-        throw new VariantProviderError('TOO_LARGE', `Response ${contentLength} bytes exceeds cap`, 'provider-response', 'propose-variants', false)
-      }
-
-      const text = await res.text()
-      if (new TextEncoder().encode(text).length > this.maxResponseBytes) {
-        throw new VariantProviderError('TOO_LARGE', 'Response body exceeds size cap', 'provider-response', 'propose-variants', false)
-      }
-
-      const json = JSON.parse(text) as { content?: Array<{ type?: string; text?: string }> }
-      const modelText = (json.content ?? [])
-        .filter((block) => block.type === 'text' || block.text !== undefined)
-        .map((block) => block.text ?? '')
-        .join('\n')
-      if (!modelText.trim()) {
-        throw new VariantProviderError('INVALID_RESPONSE', 'Model returned no text content', 'provider-response', 'propose-variants', true)
-      }
-
       return variantOutputSchema.parse(extractJson(modelText))
     } catch (err) {
       if (err instanceof VariantProviderError) throw err
+      // ZodError (schema violation) surfaces raw, as before — fail closed.
       if (err instanceof SyntaxError) {
         throw new VariantProviderError('INVALID_RESPONSE', 'Provider returned non-JSON', 'provider-response', 'propose-variants', true)
       }
-      throw err
-    } finally {
-      clearTimeout(deadline)
+      const message = err instanceof Error ? err.message : String(err)
+      const recoverable = typeof err === 'object' && err !== null && 'recoverable' in err
+        ? Boolean((err as { recoverable?: boolean }).recoverable)
+        : true
+      throw new VariantProviderError(
+        typeof err === 'object' && err !== null && 'code' in err && typeof (err as { code?: unknown }).code === 'string'
+          ? (err as { code: string }).code
+          : 'INVALID_RESPONSE',
+        this.redact(message),
+        'provider-response',
+        'propose-variants',
+        recoverable
+      )
     }
   }
 
   /** Clear the key from memory. */
   destroy(): void {
-    this.apiKey = ''
+    this.config = { ...this.config, apiKey: '' }
   }
 }
 

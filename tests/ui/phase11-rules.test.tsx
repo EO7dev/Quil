@@ -212,19 +212,24 @@ describe('P11 Settings honesty', () => {
     expect(src).toMatch(/session/i)
   })
 
-  it('no connection test and no theme switcher (DEC-018)', () => {
+  it('has a REAL connection test (tiny request through the transport) and no theme switcher (DEC-018)', () => {
     const src = stripComments(fs.readFileSync('src/pages/Settings.tsx', 'utf8'))
-    expect(src.toLowerCase()).not.toMatch(/connection test|test connection/)
+    // The test connection button is real, not decorative: it calls the same
+    // transport complete() the adapters use (spec: BYOK works with real models).
+    expect(src.toLowerCase()).toMatch(/test connection/)
+    expect(src).toMatch(/complete\(/)
     expect(src).not.toMatch(/theme|light mode/i)
   })
 
-  it('shows the real model situation (provider default) and a storage explanation', () => {
+  it('model is a user input (no provider-default fiction) and a storage explanation is shown', () => {
     render(
       <MemoryRouter initialEntries={['/settings']}>
         <SettingsPage />
       </MemoryRouter>
     )
-    expect(screen.getByTestId('settings-model').textContent).toMatch(/provider default|endpoint/i)
+    const model = screen.getByTestId('settings-model') as HTMLInputElement
+    expect(model.getAttribute('type')).toBe('text')
+    expect(model.getAttribute('type')).not.toBe('password')
     expect(screen.getByTestId('settings-storage').textContent).toMatch(/memory|session/i)
     // The key input must never render the key as plain text.
     const key = screen.getByTestId('settings-key') as HTMLInputElement
@@ -309,7 +314,7 @@ describe('P11 secret grep test', () => {
     byok.getStoredProviderConfig()
     expect(window.localStorage.getItem('quil.provider')).toBeNull()
     // Logs: configuring a key must not log it.
-    byok.setStoredProviderConfig({ apiKey: 'sk-gate-secret-456', baseUrl: 'https://y.example.com' })
+    byok.setStoredProviderConfig({ provider: 'anthropic', apiKey: 'sk-gate-secret-456', baseUrl: 'https://y.example.com', model: 'claude-sonnet-5-5' })
     const logged = [...logSpy.mock.calls, ...errSpy.mock.calls].flat().join(' ')
     expect(logged).not.toContain('sk-gate-secret-456')
     expect(window.localStorage.getItem('quil.provider')).toBeNull()

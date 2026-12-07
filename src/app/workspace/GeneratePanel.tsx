@@ -19,6 +19,7 @@
 
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
+import { Link } from 'react-router-dom'
 import { buildVariantContext, affectedCount, formatValue } from '../../core'
 import { applicableDecisions } from '../../core/decisions/resolver'
 import { X } from 'lucide-react'
@@ -120,6 +121,11 @@ export function GeneratePanel({
 
   const page = pageId ? store.getState().pages.get(pageId) : undefined
 
+  // Model connection state for this session. Null when no full BYOK config is
+  // stored — the panel then shows the Connect-a-model state and the run button
+  // stays disabled. Never falls back to the mock (SCR-003).
+  const providerConfigured = React.useMemo(() => resolveVariantProvider() !== null, [revKey])
+
   // Generation targets on this screen: sections and buttons (the two component
   // definitions that exist), newest first.
   const targets = React.useMemo(() => {
@@ -199,8 +205,18 @@ export function GeneratePanel({
       abortRef.current = abortController
       const abortTimer = setTimeout(() => abortController.abort(), GENERATION_TIMEOUT_MS)
 
+      // No model connected: surface the Connect-a-model state — never a
+      // silent mock fallback (SCR-003).
+      const provider = resolveVariantProvider()
+      if (!provider) {
+        clearTimeout(abortTimer)
+        abortRef.current = null
+        setError('Connect a model in Settings — generation needs a real provider. The offline mock never runs silently.')
+        return
+      }
+
       try {
-        const output = await resolveVariantProvider().proposeVariants({
+        const output = await provider.proposeVariants({
           context: contextResult.context,
           instruction: instruction.trim() ? instruction.trim() : null,
           signal: abortController.signal,
@@ -343,6 +359,19 @@ export function GeneratePanel({
         Page generation is unavailable — alternatives target elements and sections only.
       </span>
 
+      {/* No model connected: honest Connect-a-model state, run button disabled. */}
+      {!providerConfigured && (
+        <div data-testid="connect-model" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: 'var(--space-3)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)' }}>
+          <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontWeight: 'var(--weight-body)' }}>Connect a model</span>
+          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+            Variant generation needs a real AI provider. Add your Anthropic or OpenAI-compatible key in Settings — the offline mock never runs silently.
+          </span>
+          <Link to="/settings" style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)', cursor: 'pointer' }}>
+            <span data-testid="connect-model-settings">Open Settings</span>
+          </Link>
+        </div>
+      )}
+
       {/* Target chip */}
       <div style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>
         {targets.length === 0 && (
@@ -423,7 +452,7 @@ export function GeneratePanel({
         variant="accent"
         data-testid="generate-run"
         onClick={() => void generate()}
-        disabled={busy || !target || !targetDef}
+        disabled={busy || !target || !targetDef || !providerConfigured}
       >
         {busy ? 'Generating…' : 'Generate alternatives'}
       </Button>

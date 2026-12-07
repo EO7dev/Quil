@@ -32,7 +32,6 @@ export { mockProvider, MockProvider } from './mock-provider'
 
 export { RequestLayer, requestLayer, CircuitOpenError, RequestTimeoutError, RequestTooLargeError, RequestUnavailableError } from './request-layer'
 
-export { ByokAdapter, createByokAdapter } from './adapters/byok-adapter'
 
 export {
   createIntakeSession,

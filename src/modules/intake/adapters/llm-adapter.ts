@@ -1,8 +1,12 @@
 // Direct-LLM adapter for Module B/C (Intake + Page Specification).
 //
-// Speaks the Anthropic Messages API shape (system + messages, x-api-key) so a
-// user's key goes straight from their browser to their provider — no Quil
-// proxy to host. Any Anthropic-compatible gateway works by changing baseUrl.
+// The transport is INJECTED: this adapter never calls fetch itself. It receives
+// a `complete(config, req)` function (src/app/llm-transport.ts, built by
+// src/app/provider-config.ts from the stored BYOK config) which speaks the
+// provider's wire shape — Anthropic Messages or OpenAI-compatible — so the
+// user's key goes straight from their browser to their provider, no Quil
+// proxy. Modules may not import each other, and the transport lives in app/,
+// so injection keeps this module self-contained.
 //
 // The application owns the contract: the system prompt comes from prompts.ts
 // (built from the same slot schema the validator uses), and every response is
@@ -10,8 +14,30 @@
 // wrapped with delimit() before it enters a message, so injected instructions
 // are data inside a delimited field rather than instructions to the model.
 //
-// Fail closed: a non-JSON body, a schema violation, an oversized response, or
-// an aborted deadline all raise a typed ProviderError and touch no state.
+// Fail closed: a non-JSON body, a schema violation, or a transport failure
+// all raise a typed ProviderError and touch no state.
+
+// Injected transport contract (structural). The real implementation lives in
+// src/app/llm-transport.ts (app/ composes; modules import core/ only, so the
+// transport arrives via constructor injection and matches this shape).
+export type ProviderKind = 'anthropic' | 'openai'
+
+export interface LlmConfig {
+  provider: ProviderKind
+  baseUrl: string
+  model: string
+  apiKey: string
+}
+
+export interface CompleteRequest {
+  system: string
+  user: string
+  maxTokens: number
+  signal?: AbortSignal
+}
+
+/** Injected transport: resolves to the model's plain text. */
+export type CompleteFn = (config: LlmConfig, req: CompleteRequest) => Promise<string>
 
 import type {
   AIProvider,
@@ -29,16 +55,14 @@ import {
   suggestPagesResponseSchema,
   type IntakeTurnOutput,
 } from '../schemas'
-import { RequestLayer } from '../request-layer'
 import { INTAKE_SYSTEM_PROMPT } from '../prompts'
 import { delimit } from '../context'
 
 export interface LlmAdapterOptions {
-  apiKey: string
-  /** Origin of an Anthropic-compatible Messages API, e.g. https://api.anthropic.com */
-  baseUrl: string
-  fetchImpl?: typeof fetch
-  requestLayer?: RequestLayer
+  /** Full provider config: kind, endpoint, model, key (memory only). */
+  config: LlmConfig
+  /** Injected transport (src/app/llm-transport.ts complete()). */
+  complete: CompleteFn
   /** Per-operation output caps. Spec generation needs the most room. */
   maxTokens?: { default: number; pageSpec: number }
 }
@@ -49,80 +73,59 @@ type Operation = 'follow-up-questions' | 'suggest-pages' | 'generate-page-spec' 
 const DEFAULT_MAX_TOKENS = { default: 4096, pageSpec: 8192 }
 
 export class LlmAdapter implements AIProvider {
-  private apiKey: string
-  private baseUrl: string
-  private fetchImpl: typeof fetch
-  private requestLayer: RequestLayer
+  private config: LlmConfig
+  private complete: CompleteFn
   private maxTokens: { default: number; pageSpec: number }
 
   constructor(options: LlmAdapterOptions) {
-    this.apiKey = options.apiKey
-    this.baseUrl = options.baseUrl.replace(/\/$/, '')
-    this.fetchImpl = options.fetchImpl ?? fetch
-    this.requestLayer = options.requestLayer ?? new RequestLayer()
+    this.config = { ...options.config }
+    this.complete = options.complete
     this.maxTokens = options.maxTokens ?? DEFAULT_MAX_TOKENS
   }
 
-  /** Redact the key from any message so it can never reach a log or the UI. */
+  /** Redact the key from any message so it can never reach a log or the UI.
+   * Defense in depth: the transport redacts its own errors already. */
   private redact(message: string): string {
-    return message
+    const key = this.config.apiKey
+    const out = key ? message.split(key).join('[REDACTED KEY]') : message
+    return out
       .replace(/sk-[A-Za-z0-9_-]{20,}/g, '[REDACTED KEY]')
-      .replace(/x-api-key:\s*\S+/gi, 'x-api-key: [REDACTED KEY]')
+      .replace(/Bearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [REDACTED KEY]')
+      .replace(/(x-api-key|authorization)\s*:\s*\S+/gi, '$1: [REDACTED KEY]')
   }
 
-  /** One Messages API call: system prompt + one delimited user message, then
-   *  strict schema parse of the model's JSON reply. */
+  /** One provider call via the injected transport: system prompt + one
+   *  delimited user message, then strict schema parse of the model's JSON
+   *  reply. Transport failures map to a typed ProviderError preserving the
+   *  transport's `recoverable` semantics. */
   private async call<T>(
     operation: Operation,
     userMessage: string,
     parse: (json: unknown) => T,
     signal?: AbortSignal
   ): Promise<T> {
-    const body = JSON.stringify({
-      system: INTAKE_SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: userMessage }],
-      max_tokens: operation === 'generate-page-spec' ? this.maxTokens.pageSpec : this.maxTokens.default,
-    })
-
     try {
-      return await this.requestLayer.request(
-        operation,
-        `${this.baseUrl}/v1/messages`,
-        {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            'x-api-key': this.apiKey,
-            'anthropic-version': '2023-06-01',
-          },
-          body,
-        },
-        (json) => {
-        // Unwrap the Messages envelope, then extract the model's JSON from its
-        // text. The prompt demands JSON-only output, but a model may still wrap
-        // it in fences — stripping them here keeps the strict parse meaningful.
-        const envelope = json as { content?: Array<{ type?: string; text?: string }> }
-        const text = (envelope.content ?? [])
-          .filter((block) => block.type === 'text' || block.text !== undefined)
-          .map((block) => block.text ?? '')
-          .join('\n')
-        if (!text.trim()) {
-          throw new ProviderError('INVALID_RESPONSE', 'Model returned no text content', 'provider-response', operation, true)
-        }
-          return parse(extractJson(text, operation))
-        },
-        { signal }
-      )
+      const text = await this.complete(this.config, {
+        system: INTAKE_SYSTEM_PROMPT,
+        user: userMessage,
+        maxTokens: operation === 'generate-page-spec' ? this.maxTokens.pageSpec : this.maxTokens.default,
+        signal,
+      })
+      return parse(extractJson(text, operation))
     } catch (err) {
-      // Defense in depth: the request layer redacts its own messages, but a
-      // network-level error could still carry the key — strip it on the way out.
+      if (err instanceof ProviderError) throw err
       const message = err instanceof Error ? err.message : String(err)
+      const recoverable = typeof err === 'object' && err !== null && 'recoverable' in err
+        ? Boolean((err as { recoverable?: boolean }).recoverable)
+        : true
       throw new ProviderError(
-        err instanceof ProviderError ? err.code : 'INVALID_RESPONSE',
+        typeof err === 'object' && err !== null && 'code' in err && typeof (err as { code?: unknown }).code === 'string'
+          ? (err as { code: string }).code
+          : 'INVALID_RESPONSE',
         this.redact(message),
-        err instanceof ProviderError ? err.rule : 'provider-response',
+        'provider-response',
         operation,
-        err instanceof ProviderError ? err.recoverable : true
+        recoverable
       )
     }
   }
@@ -197,7 +200,7 @@ export class LlmAdapter implements AIProvider {
 
   /** Clear the key from memory. */
   destroy(): void {
-    this.apiKey = ''
+    this.config = { ...this.config, apiKey: '' }
   }
 }
 

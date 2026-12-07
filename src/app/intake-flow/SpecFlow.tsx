@@ -10,6 +10,7 @@
 
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
+import { Link } from 'react-router-dom'
 import type {
   ElementId,
   PageId,
@@ -83,7 +84,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
 
   const intakeProvider = React.useMemo(resolveIntakeProvider, [])
 
-  const variantProvider = React.useMemo<VariantProvider>(resolveVariantProvider, [])
+  const variantProvider = React.useMemo<VariantProvider | null>(resolveVariantProvider, [])
 
   const pages = React.useMemo(() => [...state.pages.values()], [state])
 
@@ -115,7 +116,9 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
 
   const handlePageTurn = async (userTurn: string): Promise<void> => {
     const pageId = selectedPageId
-    if (!pageId || !pageIntakeSession) return
+    // Defensive: the render guard shows Connect-a-model when unconfigured, but
+    // a late turn must never dereference a null provider.
+    if (!pageId || !pageIntakeSession || !intakeProvider) return
     setProviderError(null)
 
     let result: IntakeTurnResult
@@ -150,7 +153,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
     const pageId = selectedPageId
     if (!pageId) return
     const page = state.pages.get(pageId)
-    if (!page) return
+    if (!page || !intakeProvider) return
 
     const answers: Record<string, string> = {}
     for (const [k, v] of pageAnswers) {
@@ -333,6 +336,11 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
       return
     }
 
+    if (!variantProvider) {
+      setProviderError('Connect a model in Settings — generation needs a real provider.')
+      return
+    }
+
     try {
       const output = await variantProvider.proposeVariants({ context: contextResult.context, instruction: null })
       const candidates = output.candidates.map((c, i) => ({
@@ -385,6 +393,28 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   }
 
   // ── Render ────────────────────────────────────────────────────────────
+
+  // No model connected: show the Connect-a-model state instead of the flow —
+  // never a silent mock fallback (SCR-003). The intakeProvider/variantProvider
+  // memos are null when no full BYOK config is stored for this session.
+  if (!intakeProvider || !variantProvider) {
+    return (
+      <Card padded style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', height: '100%' }}>
+        <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>AI rail · Design</div>
+        <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: 0 }} data-testid="connect-model">
+          Connect a model
+        </h1>
+        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: 0 }}>
+          Page specs and variant generation need a real AI provider. Add your Anthropic or OpenAI-compatible key in Settings — nothing runs against the built-in mock.
+        </p>
+        <Link to="/settings" style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
+          <Button variant="accent">
+            <span data-testid="connect-model-settings">Open Settings</span>
+          </Button>
+        </Link>
+      </Card>
+    )
+  }
 
   if (stage === 'pick-page') {
     return (

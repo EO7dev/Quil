@@ -1,0 +1,265 @@
+// Shared LLM transport — the ONE place that talks to a real model provider.
+//
+// Lives in src/app/ (neutral ground): modules may not import each other, so
+// both the intake and variant adapters receive this function INJECTED via
+// their constructor options instead of importing anything from a sibling
+// module. The transport speaks two shapes:
+//
+//   anthropic — POST {baseUrl}/v1/messages        (x-api-key, anthropic-version)
+//   openai    — POST {baseUrl}/chat/completions   (Authorization: Bearer)
+//
+// Defensive standard (AGENTS.md): every call has a deadline and an
+// AbortController, the response body is size-capped, and every failure is a
+// typed TransportError with a message that has the API key redacted out —
+// never a raw TypeError, never a leaked key. Callers (the module adapters)
+// map TransportError onto their own typed ProviderError / VariantProviderError
+// preserving `recoverable`.
+
+export type ProviderKind = 'anthropic' | 'openai'
+
+export interface LlmConfig {
+  provider: ProviderKind
+  baseUrl: string
+  model: string
+  apiKey: string
+}
+
+export interface CompleteRequest {
+  system: string
+  user: string
+  maxTokens: number
+  signal?: AbortSignal
+}
+
+/** Injected into the module adapters: resolves to the model's plain text. */
+export type CompleteFn = (config: LlmConfig, req: CompleteRequest) => Promise<string>
+
+export const ANTHROPIC_DEFAULT_BASE_URL = 'https://api.anthropic.com'
+export const OPENAI_DEFAULT_BASE_URL = 'https://api.openai.com/v1'
+
+export type TransportErrorCode =
+  | 'CONFIG'
+  | 'AUTH'
+  | 'NOT_FOUND'
+  | 'RATE_LIMITED'
+  | 'PROVIDER'
+  | 'NETWORK'
+  | 'TIMEOUT'
+  | 'CANCELLED'
+  | 'INVALID_RESPONSE'
+  | 'TOO_LARGE'
+
+/** Typed transport failure. `recoverable` keeps the adapters' semantics:
+ *  rate limits and provider hiccups may succeed on retry; a rejected key,
+ *  a wrong model name or an oversized response will not. */
+export class TransportError extends Error {
+  readonly code: TransportErrorCode
+  readonly recoverable: boolean
+  constructor(code: TransportErrorCode, message: string, recoverable: boolean) {
+    super(message)
+    this.name = 'TransportError'
+    this.code = code
+    this.recoverable = recoverable
+  }
+}
+
+export interface TransportOptions {
+  fetchImpl?: typeof fetch
+  /** Whole-request deadline in ms. Default 30000. */
+  deadlineMs?: number
+  /** Maximum response body bytes. Default 200000 (~200KB). */
+  maxResponseBytes?: number
+}
+
+const DEFAULT_DEADLINE_MS = 30000
+const DEFAULT_MAX_RESPONSE_BYTES = 200000
+
+// BYOK keys must never appear in error messages, logs or reports (AGENTS.md).
+// Beyond the shape-based patterns, the caller's literal key is stripped first:
+// a short or unusual key still matches even when no regex would.
+function redactKey(message: string, apiKey: string): string {
+  let out = message
+  if (apiKey) out = out.split(apiKey).join('[REDACTED KEY]')
+  return out
+    // sk-… and sk-ant-… (the sk- pattern covers both; length-guarded)
+    .replace(/sk-[A-Za-z0-9_-]{20,}/g, '[REDACTED KEY]')
+    // Bearer tokens and header echoes
+    .replace(/Bearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [REDACTED KEY]')
+    .replace(/(x-api-key|authorization)\s*:\s*\S+/gi, '$1: [REDACTED KEY]')
+}
+
+function normalizeBaseUrl(baseUrl: string, fallback: string): string {
+  const trimmed = baseUrl.trim()
+  return (trimmed || fallback).replace(/\/+$/, '')
+}
+
+function isHttpUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+function joinBlocks(blocks: Array<{ type?: string; text?: string } | undefined>): string {
+  return (blocks ?? [])
+    .filter((block) => block !== undefined && (block.type === 'text' || block.text !== undefined))
+    .map((block) => block?.text ?? '')
+    .join('\n')
+}
+
+/** Build a `complete` function (injectable, testable with a fake fetch). */
+export function createComplete(options: TransportOptions = {}): CompleteFn {
+  const fetchImpl = options.fetchImpl ?? fetch
+  const deadlineMs = options.deadlineMs ?? DEFAULT_DEADLINE_MS
+  const maxResponseBytes = options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES
+
+  return async (config: LlmConfig, req: CompleteRequest): Promise<string> => {
+    // Config gate — a half-configured transport must fail loudly, not guess.
+    if ((config.provider !== 'anthropic' && config.provider !== 'openai')) {
+      throw new TransportError('CONFIG', 'Unknown provider kind', false)
+    }
+    if (!config.apiKey.trim()) throw new TransportError('CONFIG', 'API key is missing', false)
+    if (!config.model.trim()) throw new TransportError('CONFIG', 'Model name is missing', false)
+
+    const baseUrl = normalizeBaseUrl(config.baseUrl, config.provider === 'anthropic' ? ANTHROPIC_DEFAULT_BASE_URL : OPENAI_DEFAULT_BASE_URL)
+    if (!isHttpUrl(baseUrl)) {
+      throw new TransportError('CONFIG', 'Provider endpoint must be an absolute http(s) URL', false)
+    }
+
+    const key = config.apiKey
+    let url: string
+    let headers: Record<string, string>
+    let body: Record<string, unknown>
+
+    if (config.provider === 'anthropic') {
+      url = `${baseUrl}/v1/messages`
+      headers = {
+        'content-type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        // Browser → Anthropic CORS requires this opt-in header, or the
+        // preflight fails and fetch reports an opaque network error.
+        'anthropic-dangerous-direct-browser-access': 'true',
+      }
+      body = {
+        model: config.model,
+        max_tokens: req.maxTokens,
+        system: req.system,
+        messages: [{ role: 'user', content: req.user }],
+      }
+    } else {
+      url = `${baseUrl}/chat/completions`
+      headers = {
+        'content-type': 'application/json',
+        Authorization: `Bearer ${key}`,
+      }
+      // OpenAI's own API now expects max_completion_tokens; compatible
+      // servers (OpenRouter, vLLM, Ollama…) still speak max_tokens.
+      let host = ''
+      try {
+        host = new URL(baseUrl).hostname
+      } catch {
+        // Unreachable — isHttpUrl already validated the URL.
+      }
+      const tokenCap = host === 'api.openai.com' ? { max_completion_tokens: req.maxTokens } : { max_tokens: req.maxTokens }
+      body = {
+        model: config.model,
+        messages: [
+          { role: 'system', content: req.system },
+          { role: 'user', content: req.user },
+        ],
+        ...tokenCap,
+      }
+    }
+
+    // Deadline + caller signal combined into one controller. An already-
+    // aborted caller signal rejects immediately — no request is sent.
+    if (req.signal?.aborted) {
+      throw new TransportError('CANCELLED', 'Request cancelled', true)
+    }
+    const controller = new AbortController()
+    const deadline = setTimeout(() => controller.abort(), deadlineMs)
+    const combined = new AbortController()
+    if (req.signal?.aborted) combined.abort()
+    req.signal?.addEventListener('abort', () => combined.abort(), { once: true })
+    controller.signal.addEventListener('abort', () => combined.abort(), { once: true })
+
+    let res: Response
+    try {
+      res = await fetchImpl(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        signal: combined.signal,
+      })
+    } catch (err) {
+      clearTimeout(deadline)
+      if (combined.signal.aborted) {
+        throw req.signal?.aborted
+          ? new TransportError('CANCELLED', 'Request cancelled', true)
+          : new TransportError('TIMEOUT', `Request timed out after ${Math.round(deadlineMs / 1000)}s`, true)
+      }
+      // fetch rejects with TypeError on network failure, DNS failure and
+      // CORS blocks alike — never surface the raw error.
+      throw new TransportError(
+        'NETWORK',
+        `Could not reach the provider at ${baseUrl} — check the endpoint, the network, and that the provider allows browser requests`,
+        true
+      )
+    }
+
+    clearTimeout(deadline)
+
+    if (!res.ok) {
+      const bodyText = await res.text().catch(() => '')
+      const detail = redactKey(bodyText.slice(0, 500), key)
+      if (res.status === 401 || res.status === 403) {
+        throw new TransportError('AUTH', `API key rejected by the provider (${res.status})${detail ? `: ${detail}` : ''}`, false)
+      }
+      if (res.status === 404) {
+        throw new TransportError('NOT_FOUND', `Model or endpoint not found: check the model name (${res.status})${detail ? `: ${detail}` : ''}`, false)
+      }
+      if (res.status === 429) {
+        throw new TransportError('RATE_LIMITED', `Provider rate limited the request (${res.status})${detail ? `: ${detail}` : ''}`, true)
+      }
+      if (res.status >= 500 && res.status < 600) {
+        throw new TransportError('PROVIDER', `Provider error (${res.status})${detail ? `: ${detail}` : ''}`, true)
+      }
+      throw new TransportError('INVALID_RESPONSE', `Provider returned ${res.status}${detail ? `: ${detail}` : ''}`, true)
+    }
+
+    // Size caps: content-length when declared, then the actual body.
+    const contentLength = Number(res.headers.get('content-length') ?? '0')
+    if (contentLength > 0 && contentLength > maxResponseBytes) {
+      throw new TransportError('TOO_LARGE', `Response ${contentLength} bytes exceeds cap`, false)
+    }
+    const text = await res.text()
+    if (new TextEncoder().encode(text).length > maxResponseBytes) {
+      throw new TransportError('TOO_LARGE', 'Response body exceeds size cap', false)
+    }
+
+    let json: unknown
+    try {
+      json = JSON.parse(text)
+    } catch {
+      throw new TransportError('INVALID_RESPONSE', 'Provider returned non-JSON', true)
+    }
+
+    if (config.provider === 'anthropic') {
+      const envelope = json as { content?: Array<{ type?: string; text?: string }> }
+      const out = joinBlocks(envelope.content ?? [])
+      if (!out.trim()) throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
+      return out
+    }
+
+    const completion = json as { choices?: Array<{ message?: { content?: string | null } }> }
+    const out = completion.choices?.[0]?.message?.content ?? ''
+    if (!out.trim()) throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
+    return out
+  }
+}
+
+/** The transport the app injects into the adapters. */
+export const complete: CompleteFn = createComplete()

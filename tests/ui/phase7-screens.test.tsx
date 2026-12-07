@@ -145,7 +145,7 @@ async function seedAndRender(): Promise<QuilStore> {
 describe('SCR-003 start turn', () => {
   it('asks "What are you building?" with three examples that fill without submitting', async () => {
     await seedAndRender()
-    fireEvent.click(screen.getByText('Start designing'))
+    fireEvent.click(screen.getByText('Use the offline demo (no AI)'))
     // Start prompt is present.
     expect(screen.getByText(/What are you building/i)).toBeTruthy()
     // No question turn has begun yet — the engine has not been fed anything.
@@ -172,7 +172,7 @@ describe('SCR-003 confirmed vs inferred + progress', () => {
     // The component renders both lists from the session via the same helpers
     // the flow uses — assert the DOM contract through a live flow instead.
     await seedAndRender()
-    fireEvent.click(screen.getByText('Start designing'))
+    fireEvent.click(screen.getByText('Use the offline demo (no AI)'))
     const input = screen.getByTestId('intake-start-input')
     fireEvent.change(input, { target: { value: 'A small booking site for a barber shop called Sharp' } })
     fireEvent.submit(input.closest('form')!)
@@ -192,7 +192,7 @@ describe('SCR-003 confirmed vs inferred + progress', () => {
 describe('SCR-003 skip and edit semantics', () => {
   it('Skip does not render for required-only questions; drafts survive across turns', async () => {
     await seedAndRender()
-    fireEvent.click(screen.getByText('Start designing'))
+    fireEvent.click(screen.getByText('Use the offline demo (no AI)'))
     const input = screen.getByTestId('intake-start-input') as HTMLTextAreaElement
     fireEvent.change(input, { target: { value: 'A booking site for a barber shop. The audience is walk-in clients.' } })
     fireEvent.submit(input.closest('form')!)
@@ -223,7 +223,7 @@ describe('SCR-003 provider failure honesty', () => {
   it('shows error + Retry + explicit demo option and mutates nothing before the user chooses', async () => {
     // A configured BYOK provider is what makes silent fallback dishonest.
     const byok = await import('../../src/app/byok')
-    vi.spyOn(byok, 'getStoredProviderConfig').mockReturnValue({ apiKey: 'test', baseUrl: 'https://example.invalid' })
+    vi.spyOn(byok, 'getStoredProviderConfig').mockReturnValue({ provider: 'anthropic', apiKey: 'test', baseUrl: 'https://example.invalid', model: 'test-model' })
     h.fail = true
     await seedAndRender()
     fireEvent.click(screen.getByText('Start designing'))
@@ -260,7 +260,7 @@ describe('SCR-003 two runs, two persisted IDs', () => {
       const store = makeStore(`proj-run-${run}`)
       await projectRepository.init()
       renderAt(<IntakeFlow />, '/new')
-      fireEvent.click(screen.getByText('Start designing'))
+      fireEvent.click(screen.getByText('Use the offline demo (no AI)'))
       const input = screen.getByTestId('intake-start-input')
       fireEvent.change(input, {
         target: {

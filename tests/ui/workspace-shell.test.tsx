@@ -114,10 +114,12 @@ describe('right contextual dock (Build / Inspect)', () => {
   it('Build is the default tab and shows the generate surface', () => {
     const store = makeStore()
     render(
-      <WorkspaceControllerProvider store={store}>
-        <ControllerProbe />
-        <RightDock store={store} />
-      </WorkspaceControllerProvider>
+      <MemoryRouter>
+        <WorkspaceControllerProvider store={store}>
+          <ControllerProbe />
+          <RightDock store={store} />
+        </WorkspaceControllerProvider>
+      </MemoryRouter>
     )
     expect(screen.getByTestId('probe').getAttribute('data-dock-tab')).toBe('build')
     expect(screen.getByTestId('generate-panel')).toBeTruthy()
@@ -126,9 +128,11 @@ describe('right contextual dock (Build / Inspect)', () => {
   it('switching to Inspect without a selection shows the honest empty state', () => {
     const store = makeStore()
     render(
-      <WorkspaceControllerProvider store={store}>
-        <RightDock store={store} />
-      </WorkspaceControllerProvider>
+      <MemoryRouter>
+        <WorkspaceControllerProvider store={store}>
+          <RightDock store={store} />
+        </WorkspaceControllerProvider>
+      </MemoryRouter>
     )
     fireEvent.click(screen.getByTestId('dock-inspect'))
     expect(screen.getByText('Nothing selected')).toBeTruthy()
