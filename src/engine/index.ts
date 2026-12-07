@@ -40,3 +40,7 @@ export {
   createWorkspaceStore,
   createIntakeStore,
 } from './projects'
+
+// Use cases (Phase 4)
+export { buildProjectFromIntake } from './usecases/create-project'
+export type { IntakePageInput, CreateProjectResult } from './usecases/create-project'

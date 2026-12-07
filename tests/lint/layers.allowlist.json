@@ -10,11 +10,6 @@
     "reason": "Phase 4b: mock provider choice extracts to engine (DI at the call site)"
   },
   {
-    "from": "src/app/intake-flow/IntakeFlow.tsx",
-    "to": "src/core",
-    "reason": "F4/Phase 4a: second write path (applyCommand on locally built state) moves to engine/usecases/create-project.ts"
-  },
-  {
     "from": "src/app/intake-flow/SpecFlow.tsx",
     "to": "src/modules/intake",
     "reason": "Phase 4b: page-scope intake turn extracts to engine/usecases/intake-turn.ts"
