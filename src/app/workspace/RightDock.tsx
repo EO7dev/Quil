@@ -10,7 +10,7 @@
 
 import * as React from 'react'
 import { Hammer, MousePointerClick } from 'lucide-react'
-import type { QuilStore } from '../store'
+import type { QuilStore } from '../../engine/store'
 import { GeneratePanel } from './GeneratePanel'
 import { Inspector } from './Inspector'
 import { useWorkspace, type DockTab } from './controller'

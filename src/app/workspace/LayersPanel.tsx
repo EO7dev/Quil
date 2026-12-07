@@ -5,8 +5,8 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import type { DesignElement, ElementId, PageId, ProjectState } from '../../core'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
+import type { QuilStore } from '../../engine/store'
+import { newCommandId } from '../../engine/command-id'
 import { useWorkspace } from './controller'
 
 function labelFor(node: DesignElement): string {

@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { referenceProject } from '../../src/core'
-import { QuilStore } from '../../src/app/store'
+import { QuilStore } from '../../src/engine/store'
 import { FallbackLock } from '../../src/persistence/indexeddb-repository'
 import { resolveElement } from '../../src/core/decisions'
 import { projectRepository } from '../../src/persistence'

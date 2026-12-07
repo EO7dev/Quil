@@ -15,7 +15,7 @@ import {
   getPersistedProviderPrefs,
   setStoredProviderConfig,
   validateProviderConfig,
-} from '../../src/app/byok'
+} from '../../src/engine/ai/byok'
 
 const LEGACY_KEY = 'quil.provider'
 const PREFS_KEY = 'quil.providerPrefs'

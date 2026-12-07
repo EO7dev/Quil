@@ -6,7 +6,7 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 // h.fail chooses a hard-failing provider; otherwise the deterministic mock
 // (identical to the unconfigured default) is returned.
 const h = vi.hoisted(() => ({ fail: false }))
-vi.mock('../../src/app/provider-config', async () => {
+vi.mock('../../src/engine/ai/provider-config', async () => {
   const { mockProvider } = await import('../../src/modules/intake/mock-provider')
   return {
     resolveIntakeProvider: () =>
@@ -22,8 +22,8 @@ import { projectRepository } from '../../src/persistence'
 import Landing from '../../src/pages/Landing'
 import Projects from '../../src/pages/Projects'
 import { IntakeFlow } from '../../src/app/intake-flow/IntakeFlow'
-import { QuilStore } from '../../src/app/store'
-import { newCommandId } from '../../src/app/command-id'
+import { QuilStore } from '../../src/engine/store'
+import { newCommandId } from '../../src/engine/command-id'
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -222,7 +222,7 @@ describe('SCR-003 provider failure honesty', () => {
 
   it('shows error + Retry + explicit demo option and mutates nothing before the user chooses', async () => {
     // A configured BYOK provider is what makes silent fallback dishonest.
-    const byok = await import('../../src/app/byok')
+    const byok = await import('../../src/engine/ai/byok')
     vi.spyOn(byok, 'getStoredProviderConfig').mockReturnValue({ provider: 'anthropic', apiKey: 'test', baseUrl: 'https://example.invalid', model: 'test-model' })
     h.fail = true
     await seedAndRender()

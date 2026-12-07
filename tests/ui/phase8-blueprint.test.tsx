@@ -3,8 +3,8 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { applyCommand, createProjectState, validatePageSpec, type PageId, type ProjectId } from '../../src/core'
-import { QuilStore } from '../../src/app/store'
-import { newCommandId } from '../../src/app/command-id'
+import { QuilStore } from '../../src/engine/store'
+import { newCommandId } from '../../src/engine/command-id'
 import { SpecPanel } from '../../src/app/intake-flow/SpecPanel'
 
 beforeEach(() => {

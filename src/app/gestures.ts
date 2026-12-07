@@ -1,7 +1,7 @@
 import type { ElementId } from '../core'
 import { elementIdSchema } from '../core'
-import type { QuilStore } from './store'
-import { newCommandId } from './command-id'
+import type { QuilStore } from '../engine/store'
+import { newCommandId } from '../engine/command-id'
 import { baseResizeValue, clampResize, cssPropertyFor, resizeHandles, resizeValueFor, type ResizeProperty } from './resize'
 
 /**

@@ -5,7 +5,7 @@
 // Root causes and details: .zcode/pre-ui/PRE_UI_AUDIT.md
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import { referenceProject } from '../../src/core'
-import { QuilStore } from '../../src/app/store'
+import { QuilStore } from '../../src/engine/store'
 import { FallbackLock, DexieProjectRepository, type QuilDB } from '../../src/persistence/indexeddb-repository'
 import { projectRepository } from '../../src/persistence'
 import type { PersistenceError } from '../../src/persistence/repository'

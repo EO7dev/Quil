@@ -31,8 +31,8 @@ import {
 } from '../../core'
 import { getSlotDef } from '../../core/intake-schema'
 import type { SpecOp } from '../../core/spec-ops'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
+import type { QuilStore } from '../../engine/store'
+import { newCommandId } from '../../engine/command-id'
 import { useMediaQuery } from '../workspace/controller'
 import { Button } from '../../ui/primitives/Button'
 import {

@@ -1,8 +1,8 @@
 import { describe, expect, it, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
-import { QuilStore } from '../../src/app/store'
-import { newCommandId } from '../../src/app/command-id'
+import { QuilStore } from '../../src/engine/store'
+import { newCommandId } from '../../src/engine/command-id'
 import type React from 'react'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
@@ -10,7 +10,7 @@ import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 // The panel resolves its provider itself; these tests are about the panel
 // mechanics (tray, approval), so pin the labelled mock explicitly. An
 // unconfigured app never silently uses the mock (SCR-003).
-vi.mock('../../src/app/provider-config', async () => {
+vi.mock('../../src/engine/ai/provider-config', async () => {
   const { mockProvider } = await import('../../src/modules/variants/mock-provider')
   return { resolveVariantProvider: () => mockProvider }
 })

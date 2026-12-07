@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { referenceProject, emptyProject } from '../../src/core'
 import type { ElementId } from '../../src/core'
-import { defaultPropsFor, duplicateCommands, insertParent } from '../../src/app/element-ops'
+import { defaultPropsFor, duplicateCommands, insertParent } from '../../src/engine/element-ops'
 
 const home = 'page-home' as never
 const id = (v: string) => v as ElementId

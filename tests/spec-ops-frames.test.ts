@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyCommand, createProjectState } from '../src/core'
 import type { PageId, ProjectId } from '../src/core'
-import { newCommandId } from '../src/app/command-id'
+import { newCommandId } from '../src/engine/command-id'
 
 describe('add_section (Spec tab frame creation)', () => {
   it('creates a frame with a pending status and its first element', () => {

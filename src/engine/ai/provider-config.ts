@@ -11,10 +11,10 @@
 
 import { complete } from './llm-transport'
 import type { LlmConfig } from './llm-transport'
-import { createLlmAdapter as createIntakeLlm } from '../modules/intake/adapters/llm-adapter'
-import type { AIProvider } from '../modules/intake/provider'
-import { createLlmAdapter as createVariantLlm } from '../modules/variants/llm-adapter'
-import type { VariantProvider } from '../modules/variants/provider'
+import { createLlmAdapter as createIntakeLlm } from '../../modules/intake/adapters/llm-adapter'
+import type { AIProvider } from '../../modules/intake/provider'
+import { createLlmAdapter as createVariantLlm } from '../../modules/variants/llm-adapter'
+import type { VariantProvider } from '../../modules/variants/provider'
 import { getStoredProviderConfig } from './byok'
 
 function storedConfig(): LlmConfig | null {

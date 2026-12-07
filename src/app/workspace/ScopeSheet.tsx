@@ -11,8 +11,8 @@
 import * as React from 'react'
 import { affectedCount, formatValue } from '../../core'
 import type { CandidateId, DecisionScope, ElementId, NodeKind, PageId, ProjectState } from '../../core'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
+import type { QuilStore } from '../../engine/store'
+import { newCommandId } from '../../engine/command-id'
 import { describeApplyError } from './apply-messages'
 import { Button } from '../../ui/primitives/Button'
 

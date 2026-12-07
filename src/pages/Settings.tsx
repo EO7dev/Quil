@@ -20,10 +20,10 @@ import {
   getStoredProviderConfig,
   setStoredProviderConfig,
   validateProviderConfig,
-} from '../app/byok'
-import { complete, type ProviderKind } from '../app/llm-transport'
+} from '../engine/ai/byok'
+import { complete, type ProviderKind } from '../engine/ai/llm-transport'
 import { ModelCombobox } from '../app/settings/ModelCombobox'
-import { VERIFIED_MODELS } from '../app/verified-models'
+import { VERIFIED_MODELS } from '../engine/ai/verified-models'
 
 const PROVIDER_LABELS: Array<{ kind: ProviderKind; label: string }> = [
   { kind: 'anthropic', label: 'Anthropic' },

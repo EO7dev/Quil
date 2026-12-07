@@ -13,7 +13,7 @@ import { createResolverMemo, resolveElement } from '../../src/core'
 import { buildGenerationContext, buildVariantContext } from '../../src/core/generation'
 import { mockProvider } from '../../src/modules/variants/mock-provider'
 import { validateCandidate } from '../../src/core/generation'
-import { newCommandId, newId } from '../../src/app/command-id'
+import { newCommandId, newId } from '../../src/engine/command-id'
 
 function dispatch(state: ProjectState, cmd: unknown): ProjectState {
   const result = applyCommand(state, cmd)

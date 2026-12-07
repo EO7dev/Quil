@@ -3,8 +3,8 @@ import fs from 'node:fs'
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { QuilStore } from '../../src/app/store'
-import { newCommandId } from '../../src/app/command-id'
+import { QuilStore } from '../../src/engine/store'
+import { newCommandId } from '../../src/engine/command-id'
 import {
   createProjectState, resolveElement, precedenceChain, affectedCount, formatValue,
   type ElementId, type PageId, type ProjectId, type DecisionScope,
@@ -308,7 +308,7 @@ describe('P11 secret grep test', () => {
     const legacy = { apiKey: 'sk-gate-secret-123', baseUrl: 'https://x.example.com' }
     window.localStorage.setItem('quil.provider', JSON.stringify(legacy))
     vi.resetModules()
-    const byok = await import('../../src/app/byok')
+    const byok = await import('../../src/engine/ai/byok')
     const logSpy = vi.spyOn(console, 'log')
     const errSpy = vi.spyOn(console, 'error')
     byok.getStoredProviderConfig()
