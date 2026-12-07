@@ -1,7 +1,7 @@
 # Quil Workspace State Contract
 
 **Date:** 2026-12-03 · **Authority:** the seven-agent compiled reports (`.zcode/plans/design-plan-report.md`, `design-constitution-report.md`, `ui-surface-graph.md`, `behaviour-state-report.md`, `style-layout-report.md`, `repo-cartography-report.md`, `PIPELINE.md`); conforming detail in `.zcode/workspace/WORKSPACE_SPEC.json` / `.md`.
-**Relationship to ARCHITECTURE_CONTRACT:** this document specializes `.zcode/pre-ui/ARCHITECTURE_CONTRACT.md` to the workspace surfaces. Where both speak, the architecture contract's rules are binding; this document adds the workspace-level ownership, lifecycle, and flow definitions. Verified against the actual source (`src/core/*`, `src/app/store.ts`, `src/persistence/*`) and the behaviour-state report.
+**Relationship to ARCHITECTURE_CONTRACT:** this document specializes `.zcode/pre-ui/ARCHITECTURE_CONTRACT.md` to the workspace surfaces. Where both speak, the architecture contract's rules are binding; this document adds the workspace-level ownership, lifecycle, and flow definitions. Verified against the actual source (`src/core/*`, `src/engine/store.ts`, `src/persistence/*`) and the behaviour-state report.
 **Composition reference:** the authoritative workspace composition — left navigation Pages/Layers/Rules, centre modes Blueprint/Design/Review, right dock tabs Build/Inspect, header with project menu/mode switch/save state/undo/redo/preview — is defined by the seven-agent compiled design and WORKSPACE_SPEC §2; this document governs the state rules behind those surfaces.
 
 ---

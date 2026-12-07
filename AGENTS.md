@@ -23,11 +23,12 @@ The MVP proves one thing: a user decides once, and Quil preserves and applies th
 9. Persistence is write-behind and never on the interaction path. It saves the complete state (document, decisions including superseded ones, asset references, history metadata) atomically.
 10. Do not claim a guarantee that no validator or test checks.
 
-## Module boundaries (enforced by lint; do not weaken the rule)
-core/ imports nothing from app/, modules/ or persistence/.
+## Module boundaries (enforced by lint and tests/lint/layers.test.ts; do not weaken the rule)
+core/ imports nothing from app/, modules/ or persistence/. It is pure domain.
 modules/* may import core/ but never each other; they talk through commands and events.
 persistence/ imports core/ only.
-app/ composes everything.
+engine/ (framework-free application layer, ENG-EXTRACT-001) composes core, modules and persistence; engine internals import siblings directly, never via the barrel, and must not import react, react-router or any UI module.
+app/, pages/ and ui/ are the UI layer: they use engine/ only through the public barrel `src/engine/index.ts` — never modules/, persistence/, dexie, deep engine paths, or `applyCommand` from core. ui/ imports only ui/. Ownership: `docs/COLLABORATION.md`.
 
 ## Performance contract: the editor must feel instant
 - Interaction state (drag, resize, scrub, typing) is ephemeral. It renders straight to the DOM at frame rate. Only the final result is committed, as ONE coalesced command on release.
@@ -67,7 +68,7 @@ Assume every input is hostile, malformed, stale, duplicated or late. Assume ever
 Summary (3 lines). Files changed and why. Commands run with actual results (pass/fail counts). Failure modes considered, each with the test that covers it. Performance numbers against budget (if relevant). Known limitations, open risks, assumptions you made. Questions.
 
 ## Stop and ask before
-Changing a shared interface, schema or scope semantics. Adding a dependency. Touching code outside the task's scope. Weakening a test, lint rule or validator. Anything that stores or sends secrets or user content to a new place.
+Changing a shared interface, schema or scope semantics. Adding a dependency. Touching code outside the task's scope. Weakening a test, lint rule or validator. Anything that stores or sends secrets or user content to a new place. Changing `src/engine/index.ts` (the public barrel) or any error code — these are shared contracts owned by both roles (`docs/COLLABORATION.md`).
 
 ## Definition of done
 Acceptance criteria met. Adversarial tests present and passing. Typecheck, lint and the full suite green. Budgets met. Docs updated if a contract changed. No TODO that hides a missing failure path.
