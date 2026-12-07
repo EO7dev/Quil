@@ -6,19 +6,20 @@ The UI must be a presentation and interaction layer over the capabilities below.
 
 ---
 
-## 1. Module boundaries (enforced by lint; do not weaken)
+## 1. Module boundaries (enforced by lint and tests/lint/layers.test.ts; do not weaken)
 
 ```
 src/core/          pure domain: commands, apply, state, decisions, specs, intake-schema, validation
 src/modules/       intake/, variants/: AI orchestration, adapters, schemas (import core, never each other)
 src/persistence/   Dexie repository, migration, serialize, save-status (imports core only)
-src/app/           composition: QuilStore (single command bus + write-behind), workspace modules, intake flow
+src/engine/        application layer (ENG-EXTRACT-001): QuilStore, command ids, element ops, AI transport + BYOK config, persistence door, use cases
 src/ui/            token-styled primitives (Button, Card, …) — no domain logic
+src/app/           UI composition: workspace modules, intake flow, settings
 src/pages/         route components (Landing, Projects, Workspace, Settings)
 ```
 
 - `core/` imports nothing from app/modules/persistence; no React, DOM, network, or AI-provider imports there.
-- The UI may import from `app/`, `ui/`, `core/` types, and the repository's *types* — but all document mutation goes through `QuilStore.dispatch`.
+- The UI may import from `app/`, `ui/`, and the **engine barrel** (`src/engine/index.ts`) — never `modules/` or `persistence/` directly, never deep `engine/*` paths, never `applyCommand` from core, never dexie. All document mutation goes through `QuilStore.dispatch` (the store itself is `src/engine/store.ts`, reached via the barrel).
 
 ## 2. State ownership
 
@@ -43,7 +44,7 @@ Rules the UI must obey:
 
 1. Every document mutation is a typed command through `store.dispatch` — canvas gestures, inspector edits, AI approvals, undo/redo, spec edits. No component mutates `ProjectState`, its Maps, or any derived copy.
 2. Handle `ApplyResult` errors. Expected UI-relevant codes: `READ_ONLY` (another tab owns writes → show read-only banner, disable mutation controls, keep navigation), `BLOCKED` (store not usable), `STALE_BASE` / `STALE_SPEC` (refresh and re-apply), `CONFLICT_NEEDS_CONFIRMATION` (orphaned approved decisions → explicit confirm), `PROPERTY_INVALID`, `BOUNDS_EXCEEDED`, `INVARIANT_VIOLATION`.
-3. Commands carry `commandId` (use `newCommandId()` from `src/app/command-id`) and `baseRev` from `store.getState().rev` at dispatch time; undo/redo take no baseRev. Replays are idempotent by commandId.
+3. Commands carry `commandId` (use `newCommandId()` from the engine barrel `src/engine`) and `baseRev` from `store.getState().rev` at dispatch time; undo/redo take no baseRev. Replays are idempotent by commandId.
 4. Interaction performance: drag/resize/scrub/typing render ephemeral state straight to the DOM; commit **one** coalesced command on release (use `gestureId` on `set_property` for coalescing). Never dispatch per pointer-move.
 5. Selection/overlay layers must not re-render canvas content; subscribe per-element.
 
@@ -85,14 +86,14 @@ Rules the UI must obey:
 
 ## 9. Services the UI may call
 
-- `newCommandId()`, `newId()` (`src/app/command-id.ts`, `src/core/ids.ts`)
+- `newCommandId()`, `newId()` (engine barrel `src/engine`, from `src/engine/command-id.ts`; `newId()` also in `src/core/ids.ts`)
 - Resolver (`src/core/decisions`) for rendering resolved props — read-only, memoized (`createResolverMemo`)
-- `src/app/resolve.ts`, gestures/pan/resize modules for canvas interaction
-- Intake orchestrator (`src/modules/intake`) and variants module (`src/modules/variants`) with injected provider (mock vs BYOK real adapter from `src/app/byok.ts`); never label the mock as live AI
-- Element ops helpers (`src/app/element-ops.ts`) that build typed commands
+- gestures/pan/resize modules for canvas interaction
+- Intake orchestrator (`src/modules/intake`) and variants module (`src/modules/variants`) with injected provider (explicitly-labelled demo vs BYOK real adapter; resolved via the engine barrel — `src/engine/ai/provider-config.ts`); never label the mock as live AI
+- Element ops helpers (`src/engine/element-ops.ts`, via the engine barrel) that build typed commands
 
 Nothing in `src/ui/` or `src/pages/` may import Dexie, BroadcastChannel, or navigator.locks directly.
 
 ## 10. Definition of done for the UI phase (carried from AGENTS.md)
 
-Acceptance criteria met; adversarial tests present; typecheck/lint/full suite green; no second editor (`src/app/editor.tsx` behaviour must be reused, not forked); no TODO hiding a missing failure path; docs updated when a contract changes.
+Acceptance criteria met; adversarial tests present; typecheck/lint/full suite green; no second editor implementation (reuse the workspace editing behaviour, not a fork); no TODO hiding a missing failure path; docs updated when a contract changes.

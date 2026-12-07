@@ -78,6 +78,59 @@ export default tseslint.config(
     }
   },
   {
+    files: ['src/engine/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['react', 'react-dom', 'react-router', 'react-router-dom', '**/app/**', '**/pages/**', '**/ui/**'],
+              message: 'engine/ is framework-free: no React, no router and no UI imports.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ['src/app/**/*.{ts,tsx}', 'src/pages/**/*.{ts,tsx}', 'src/router.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/modules', '**/modules/**', '**/persistence', '**/persistence/**', 'dexie', '**/engine/*', '**/engine/*/**'],
+              message: 'UI uses the engine barrel (src/engine) only — never modules/, persistence/, dexie or deep engine paths.'
+            },
+            {
+              group: ['**/core', '**/core/apply', '**/core/index'],
+              importNames: ['applyCommand'],
+              message: 'UI must not import applyCommand: document writes go through QuilStore.dispatch or engine use cases.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ['src/ui/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/modules', '**/modules/**', '**/persistence', '**/persistence/**', 'dexie', '**/engine', '**/engine/**'],
+              message: 'src/ui imports only src/ui primitives — never modules/, persistence/, dexie or the engine.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     files: ['tests/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/ban-ts-comment': 'off'

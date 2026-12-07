@@ -8,7 +8,7 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 
 // The golden flow exercises the panel mechanics; pin the labelled mock — an
 // unconfigured app never silently falls back to it (SCR-003).
-vi.mock('../../src/app/provider-config', async () => {
+vi.mock('../../src/engine/ai/provider-config', async () => {
   const { mockProvider } = await import('../../src/modules/variants/mock-provider')
   return { resolveVariantProvider: () => mockProvider }
 })
@@ -17,8 +17,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { createProjectState, applyCommand, type PageId, type ProjectId } from '../../src/core'
 import type { PageSpec } from '../../src/core/specs'
-import { QuilStore } from '../../src/app/store'
-import { newCommandId } from '../../src/app/command-id'
+import { QuilStore } from '../../src/engine/store'
+import { newCommandId } from '../../src/engine/command-id'
 import { Shell } from '../../src/app/workspace/Shell'
 
 beforeEach(() => {

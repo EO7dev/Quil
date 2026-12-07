@@ -10,8 +10,8 @@ import SettingsPage from '../../src/pages/Settings'
 
 const h = vi.hoisted(() => ({ impl: async () => 'ok' }))
 
-vi.mock('../../src/app/llm-transport', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/app/llm-transport')>()
+vi.mock('../../src/engine/ai/llm-transport', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/engine/ai/llm-transport')>()
   return {
     ...actual,
     complete: (config: unknown, req: unknown) => {
@@ -22,7 +22,7 @@ vi.mock('../../src/app/llm-transport', async (importOriginal) => {
   }
 })
 
-import { setStoredProviderConfig } from '../../src/app/byok'
+import { setStoredProviderConfig } from '../../src/engine/ai/byok'
 
 function fill(v: { key?: string; model?: string; url?: string }): void {
   if (v.key !== undefined) fireEvent.change(screen.getByTestId('settings-key'), { target: { value: v.key } })
@@ -101,7 +101,7 @@ describe('Settings — Test connection', () => {
 
   it('surfaces the specific mapped provider error verbatim on failure', async () => {
     h.impl = async () => {
-      throw new (await import('../../src/app/llm-transport')).TransportError(
+      throw new (await import('../../src/engine/ai/llm-transport')).TransportError(
         'NOT_FOUND',
         'Model or endpoint not found: check the model name (404)',
         false

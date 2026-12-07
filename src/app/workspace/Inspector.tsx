@@ -7,9 +7,11 @@
 import * as React from 'react'
 import { useSyncExternalStore, useState } from 'react'
 import type { ElementId, NodeKind } from '../../core'
-import type { QuilStore } from '../store'
+import {
+  newCommandId,
+  type QuilStore,
+} from '../../engine'
 import { propsSchemas } from '../../core/elements'
-import { newCommandId } from '../command-id'
 import { describeApplyError } from './apply-messages'
 import { useWorkspace, useWorkspaceSelector } from './controller'
 import { colourTargets } from '../colour'

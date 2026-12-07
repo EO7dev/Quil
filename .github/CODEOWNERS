@@ -1,0 +1,44 @@
+# Code Owners — last matching pattern wins. Both roles are currently @EO7dev;
+# split the handles here when logic and UI/UX ownership diverge.
+# NOTE: "Require review from Code Owners" must be enabled in branch protection
+# (a repository setting — this file alone does not enforce it).
+
+# Logic-owned
+/src/core/ @EO7dev
+/src/modules/ @EO7dev
+/src/persistence/ @EO7dev
+/src/engine/ @EO7dev
+/src/config/ @EO7dev
+/scripts/bench.ts @EO7dev
+/scripts/bench2.ts @EO7dev
+/docs/PERF.md @EO7dev
+/docs/SECURITY.md @EO7dev
+/tests/ @EO7dev
+
+# UI/UX-owned
+/src/ui/ @EO7dev
+/src/pages/ @EO7dev
+/src/app/ @EO7dev
+/src/router.tsx @EO7dev
+/design/ @EO7dev
+/index.html @EO7dev
+/tailwind.config.js @EO7dev
+/postcss.config.js @EO7dev
+/scripts/token-lint.mjs @EO7dev
+/scripts/contrast-check.mjs @EO7dev
+/docs/KEYMAP.md @EO7dev
+/tests/ui/ @EO7dev
+/tests/app/ @EO7dev
+
+# Shared — both must approve
+/src/engine/index.ts @EO7dev @EO7dev
+/src/core/commands.ts @EO7dev @EO7dev
+/AGENTS.md @EO7dev @EO7dev
+/docs/ARCHITECTURE.md @EO7dev @EO7dev
+/docs/COLLABORATION.md @EO7dev @EO7dev
+/docs/adr/ @EO7dev @EO7dev
+/docs/templates/ @EO7dev @EO7dev
+/eslint.config.js @EO7dev @EO7dev
+/package.json @EO7dev @EO7dev
+/tests/lint/ @EO7dev @EO7dev
+/.github/ @EO7dev @EO7dev

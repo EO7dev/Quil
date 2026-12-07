@@ -9,14 +9,14 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
-import { QuilStore } from '../../src/app/store'
-import { newCommandId } from '../../src/app/command-id'
+import { QuilStore } from '../../src/engine/store'
+import { newCommandId } from '../../src/engine/command-id'
 import { IntakeFlow } from '../../src/app/intake-flow/IntakeFlow'
 import { SpecFlow } from '../../src/app/intake-flow/SpecFlow'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 import { mockProvider } from '../../src/modules/intake/mock-provider'
-import { setStoredProviderConfig } from '../../src/app/byok'
+import { setStoredProviderConfig } from '../../src/engine/ai/byok'
 
 beforeEach(() => {
   setStoredProviderConfig(null)

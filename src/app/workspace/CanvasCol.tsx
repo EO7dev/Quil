@@ -9,11 +9,13 @@ import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Lock } from 'lucide-react'
 import type { ElementId } from '../../core'
-import { newCommandId } from '../command-id'
+import {
+  newCommandId,
+  type QuilStore,
+} from '../../engine'
 import { CanvasCard } from './CanvasCard'
 import { ZoomRow } from './ZoomRow'
 import { ToolStrip } from './ToolStrip'
-import type { QuilStore } from '../store'
 import { useWorkspace, useWorkspaceSelector } from './controller'
 
 /** Fit zoom for the current viewport preview: deterministic clamp of the

@@ -23,7 +23,7 @@ import { describe, expect, it } from 'vitest'
 import { projectRepository, serializeProjectState } from '../../src/persistence'
 import { createProjectState, applyCommand } from '../../src/core'
 import type { PageId, ProjectId } from '../../src/core'
-import { newCommandId } from '../../src/app/command-id'
+import { newCommandId } from '../../src/engine/command-id'
 
 /** Canonical FNV-1a — what the documented algorithm computes. */
 function checksum(data: string): number {

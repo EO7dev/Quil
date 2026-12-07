@@ -21,8 +21,10 @@ import {
   scopeLabel, scopeTarget,
   type DecisionScope, type DesignDecision, type ElementId, type PageId,
 } from '../../core'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
+import {
+  newCommandId,
+  type QuilStore,
+} from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { useWorkspace } from './controller'
 import { describeApplyError } from './apply-messages'

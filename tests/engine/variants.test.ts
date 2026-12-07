@@ -1,0 +1,166 @@
+// ENG-EXTRACT-001 Phase 4d — tests for proposeCandidates / approveCandidate.
+import { describe, expect, it, vi } from 'vitest'
+import { createProjectState } from '../../src/core'
+import { QuilStore } from '../../src/engine/store'
+import {
+  approveCandidate,
+  proposeCandidates,
+  GENERATION_TIMEOUT_MS,
+  type VariantCandidate,
+} from '../../src/engine/usecases/variants'
+import type { VariantProvider } from '../../src/modules/variants/provider'
+
+function storeWithElement(): { store: QuilStore; elementRev: number } {
+  const store = new QuilStore(createProjectState('proj-variants-fixture' as never, 'X'))
+  const d = (cmd: Record<string, unknown>): void => {
+    const r = store.dispatch(cmd as never)
+    if (!r.ok) throw new Error(r.error.message)
+  }
+  d({ type: 'add_page', commandId: 'cmd-add-page', baseRev: store.getState().rev, pageId: 'page-home-1', name: 'Home' })
+  d({ type: 'add_section', commandId: 'cmd-add-sec', baseRev: store.getState().rev, sectionId: 'sec-page-home-1-hero', pageId: 'page-home-1', props: { padding: { value: 24 } } })
+  d({ type: 'add_element', commandId: 'cmd-add-el', baseRev: store.getState().rev, elementId: 'el-page-home-1-hero-title', parentId: 'sec-page-home-1-hero', kind: 'button', props: { label: 'Go', bgColor: '#1C1C1A', textColor: '#F5F3EC' } })
+  const element = store.getState().nodes.get('el-page-home-1-hero-title' as never)
+  if (!element) throw new Error('element missing')
+  return { store, elementRev: element.rev }
+}
+
+function providerWith(candidates: Array<Record<string, unknown>> = [], impl?: Partial<VariantProvider>): VariantProvider {
+  return {
+    proposeVariants: vi.fn(async () => ({ candidates }) as never),
+    ...impl,
+  } satisfies VariantProvider
+}
+
+const TARGET = { id: 'el-page-home-1-hero-title' as never, targetType: 'button' as never, rev: 1 }
+
+describe('proposeCandidates — failure paths first', () => {
+  it('exposes the 30 s timeout constant (abort wiring moved with the logic)', () => {
+    expect(GENERATION_TIMEOUT_MS).toBe(30000)
+  })
+
+  it('maps a caller abort to ABORTED without recording anything', async () => {
+    const { store } = storeWithElement()
+    const provider: VariantProvider = {
+      proposeVariants: () =>
+        new Promise((_resolve, reject) => {
+          const domException = new DOMException('aborted', 'AbortError')
+          reject(domException)
+        }),
+    }
+    const controller = new AbortController()
+    const result = await proposeCandidates({ store, target: TARGET, instruction: '', provider, signal: controller.signal })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toEqual({ code: 'ABORTED' })
+    expect(store.getState().candidateTrail).toHaveLength(0)
+  })
+
+  it('returns a zero-candidates result as ok (empty, not an error)', async () => {
+    const { store } = storeWithElement()
+    const result = await proposeCandidates({ store, target: TARGET, instruction: '', provider: providerWith([]) })
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.candidates).toEqual([])
+  })
+
+  it('returns CONTEXT_INVALID with the builder message for a missing target', async () => {
+    const { store } = storeWithElement()
+    const result = await proposeCandidates({
+      store,
+      target: { id: 'el-missing' as never, targetType: 'button' as never, rev: 1 },
+      instruction: '',
+      provider: providerWith(),
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toEqual({ code: 'CONTEXT_INVALID', message: 'Target element el-missing not found' })
+  })
+})
+
+describe('proposeCandidates — happy path', () => {
+  it('maps provider output to candidates with ids, element baseRev and targetId', async () => {
+    const { store, elementRev } = storeWithElement()
+    const revBefore = store.getState().rev
+    const result = await proposeCandidates({
+      store,
+      target: TARGET,
+      instruction: 'make it bolder',
+      provider: providerWith([
+        { componentDefId: 'button', props: { text: 'Buy' }, explanation: 'stronger CTA', uses: ['primary'], deviatesFrom: [] },
+      ]),
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.candidates).toHaveLength(1)
+    const c = result.candidates[0]!
+    expect(c.id).toBe(`cand-${TARGET.id}-${revBefore}-0`)
+    expect(c.baseRev).toBe(elementRev)
+    expect(c.targetId).toBe(TARGET.id)
+    expect(c.explanation).toBe('stronger CTA')
+  })
+
+  it('records each proposal in the trail as proposed', async () => {
+    const { store } = storeWithElement()
+    await proposeCandidates({
+      store,
+      target: TARGET,
+      instruction: '',
+      provider: providerWith([{ componentDefId: 'button', props: {}, explanation: 'e', uses: [], deviatesFrom: [] }]),
+    })
+    const trail = store.getState().candidateTrail
+    expect(trail).toHaveLength(1)
+    expect(trail[0]!.outcome).toBe('proposed')
+  })
+
+  it('is idempotent by commandId when replayed (double propose records distinct proposals)', async () => {
+    const { store } = storeWithElement()
+    const provider = providerWith([{ componentDefId: 'button', props: {}, explanation: 'e', uses: [], deviatesFrom: [] }])
+    await proposeCandidates({ store, target: TARGET, instruction: '', provider })
+    const first = store.getState().candidateTrail.length
+    await proposeCandidates({ store, target: TARGET, instruction: '', provider })
+    expect(store.getState().candidateTrail.length).toBe(first + 1)
+  })
+})
+
+describe('approveCandidate', () => {
+  function makeCandidate(store: QuilStore): VariantCandidate {
+    return {
+      id: 'cand-x-0' as never,
+      componentDefId: 'button',
+      props: { bgColor: '#202024', textColor: '#F5F3EC' },
+      explanation: 'e',
+      uses: [],
+      deviatesFrom: [],
+      baseRev: store.getState().nodes.get(TARGET.id as never)!.rev,
+      targetId: TARGET.id,
+    }
+  }
+
+  it('applies at instance scope and records the approval', async () => {
+    const { store } = storeWithElement()
+    const c = makeCandidate(store)
+    const r = approveCandidate({ store, candidate: c, scope: 'instance', target: { id: TARGET.id, kind: 'heading', pageId: 'page-home-1' as never } })
+    expect(r.ok).toBe(true)
+    // An approval is a decision: applied at the chosen scope, resolved from
+    // the registry — never written straight into node.props (AGENTS rule 5).
+    expect(store.getState().decisions.size).toBe(2)
+    const approved = store.getState().candidateTrail.filter((t) => t.outcome === 'approved')
+    expect(approved).toHaveLength(1)
+  })
+
+  it('maps all three scopes without erroring on well-formed input', async () => {
+    for (const scope of ['global', 'screen', 'instance'] as const) {
+      const { store } = storeWithElement()
+      const c = makeCandidate(store)
+      const r = approveCandidate({ store, candidate: c, scope, target: { id: TARGET.id, kind: 'heading', pageId: 'page-home-1' as never } })
+      expect(r.ok).toBe(true)
+    }
+  })
+
+  it('rebases a stale baseRev cleanly onto disjoint properties (AGENTS concurrency rule)', async () => {
+    const { store } = storeWithElement()
+    const c = { ...makeCandidate(store), baseRev: 9999 }
+    const r = approveCandidate({ store, candidate: c, scope: 'instance', target: { id: TARGET.id, kind: 'heading', pageId: 'page-home-1' as never } })
+    expect(r.ok).toBe(true)
+    expect(store.getState().decisions.size).toBe(2)
+  })
+})

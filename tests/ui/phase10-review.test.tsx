@@ -3,8 +3,8 @@ import fs from 'node:fs'
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { QuilStore } from '../../src/app/store'
-import { newCommandId } from '../../src/app/command-id'
+import { QuilStore } from '../../src/engine/store'
+import { newCommandId } from '../../src/engine/command-id'
 import { createProjectState, applyCommand, affectedCount, type ElementId, type PageId, type ProjectId, type DecisionScope } from '../../src/core'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
 import { ReviewBoard } from '../../src/app/workspace/ReviewBoard'
@@ -14,7 +14,7 @@ import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 // Controllable provider: the cancel test needs a request that hangs until
 // aborted; other tests in this file never click generate.
 const providerDeferred: { reject?: (e: Error) => void } = {}
-vi.mock('../../src/app/provider-config', () => ({
+vi.mock('../../src/engine/ai/provider-config', () => ({
   resolveVariantProvider: () => ({
     proposeVariants: ({ signal }: { signal: AbortSignal }) =>
       new Promise((_resolve, reject) => {

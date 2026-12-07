@@ -8,13 +8,13 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import SettingsPage from '../../src/pages/Settings'
 
-vi.mock('../../src/app/llm-transport', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/app/llm-transport')>()
+vi.mock('../../src/engine/ai/llm-transport', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/engine/ai/llm-transport')>()
   return { ...actual, complete: async () => 'ok' }
 })
 
-import { setStoredProviderConfig } from '../../src/app/byok'
-import { VERIFIED_MODELS } from '../../src/app/verified-models'
+import { setStoredProviderConfig } from '../../src/engine/ai/byok'
+import { VERIFIED_MODELS } from '../../src/engine/ai/verified-models'
 
 function fill(v: { key?: string; model?: string; url?: string }): void {
   if (v.key !== undefined) fireEvent.change(screen.getByTestId('settings-key'), { target: { value: v.key } })

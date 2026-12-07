@@ -15,9 +15,10 @@ import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { affectedCount, detectContradictions, formatValue, scopeLabel, scopeTarget } from '../../core'
 import type { Contradiction, DecisionScope, ElementId } from '../../core'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
-
+import {
+  newCommandId,
+  type QuilStore,
+} from '../../engine'
 export function DecisionList({
   store,
   onSelectElement,

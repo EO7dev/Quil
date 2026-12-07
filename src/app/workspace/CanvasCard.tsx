@@ -14,7 +14,9 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { createResolverMemo, resolveElement, spacingValue, type DesignElement, type ElementId, type PageId, type ProjectState, type ResolverMemo } from '../../core'
-import type { QuilStore } from '../store'
+import {
+  type QuilStore,
+} from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { boxFor } from '../overlay-box'
 

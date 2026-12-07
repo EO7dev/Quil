@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { newCommandId } from '../../src/app/command-id'
+import { newCommandId } from '../../src/engine/command-id'
 import { commandIdSchema } from '../../src/core'
 
 describe('newCommandId', () => {

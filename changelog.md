@@ -1,5 +1,10 @@
 # Changelog — Phase 6: Targeted Generation
 
+## ENG-EXTRACT-001 — Engine layer extraction (2026-12-07)
+
+Behaviour-preserving refactor: created `src/engine/`, a framework-free application layer. Moved (never copied) the command bus (`store.ts`), command ids, resolve, element ops, and the AI stack (`llm-transport.ts`, `byok.ts`, `provider-config.ts`, `verified-models.ts`) out of `src/app/`; added the persistence door (`engine/projects.ts`) and use cases (`create-project`, `intake-turn`, `page-spec`, `variants`). The UI now imports the engine barrel only — never `modules/`, `persistence/`, dexie or `applyCommand` — enforced by `tests/lint/layers.test.ts` (allowlist now empty) and ESLint boundary rules. No UI string, visual, dependency or lower-layer change. Full map: `docs/ARCHITECTURE.md`.
+
+
 This file records where the implemented Phase 6 differs from the original plan in
 `Quil Coding-Agent Prompt Pack (1).md`, and why. Contracts in `AGENTS.md` were not
 weakened: candidates remain untrusted input, approvals still go through

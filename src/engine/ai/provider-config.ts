@@ -11,15 +11,24 @@
 
 import { complete } from './llm-transport'
 import type { LlmConfig } from './llm-transport'
-import { createLlmAdapter as createIntakeLlm } from '../modules/intake/adapters/llm-adapter'
-import type { AIProvider } from '../modules/intake/provider'
-import { createLlmAdapter as createVariantLlm } from '../modules/variants/llm-adapter'
-import type { VariantProvider } from '../modules/variants/provider'
+import { createLlmAdapter as createIntakeLlm } from '../../modules/intake/adapters/llm-adapter'
+import type { AIProvider } from '../../modules/intake/provider'
+import { createLlmAdapter as createVariantLlm } from '../../modules/variants/llm-adapter'
+import type { VariantProvider } from '../../modules/variants/provider'
 import { getStoredProviderConfig } from './byok'
+import { mockProvider } from '../../modules/intake/mock-provider'
 
 function storedConfig(): LlmConfig | null {
   const config = getStoredProviderConfig()
   return config ? { provider: config.provider, baseUrl: config.baseUrl, model: config.model, apiKey: config.apiKey } : null
+}
+
+/** The explicitly-labelled demo intake provider (IntakeFlow's demo switch), or
+ * null when BYOK is not configured. The mock never runs as an automatic
+ * default (SCR-003); the demo choice is made at the UI call site. */
+export function resolveIntakeProviderOrDemo(demo: boolean): AIProvider | null {
+  if (demo) return mockProvider
+  return resolveIntakeProvider()
 }
 
 /** The intake provider, or null when BYOK is not configured. */

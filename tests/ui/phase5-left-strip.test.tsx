@@ -3,8 +3,8 @@
 import { describe, expect, it, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
-import { QuilStore } from '../../src/app/store'
-import { newCommandId } from '../../src/app/command-id'
+import { QuilStore } from '../../src/engine/store'
+import { newCommandId } from '../../src/engine/command-id'
 import {
   WorkspaceControllerProvider,
   useWorkspace,
@@ -14,7 +14,7 @@ import { LayersPanel } from '../../src/app/workspace/LayersPanel'
 import { Inspector } from '../../src/app/workspace/Inspector'
 import { ActivityStrip } from '../../src/app/workspace/ActivityStrip'
 import { deriveStripState } from '../../src/app/workspace/strip-state'
-import type { QuilStore as Store } from '../../src/app/store'
+import type { QuilStore as Store } from '../../src/engine/store'
 
 afterEach(cleanup)
 

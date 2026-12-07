@@ -10,8 +10,10 @@ import * as React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Command } from 'cmdk'
 import { LayoutGrid, MousePointer2, GitCompare, ListChecks, Eye, Undo2, Redo2, Plus, Settings, ZoomIn, ZoomOut, Maximize2, PanelLeft, PanelRight } from 'lucide-react'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
+import {
+  newCommandId,
+  type QuilStore,
+} from '../../engine'
 import { useWorkspace } from './controller'
 import { KEYMAP } from '../keymap'
 

@@ -17,8 +17,10 @@ import { useSyncExternalStore } from 'react'
 import { TriangleAlert, GitCompare, Check } from 'lucide-react'
 import { buildGenerationContext, formatValue, validateCandidate, detectContradictions } from '../../core'
 import type { CandidateId, ElementId, ProjectState } from '../../core'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
+import {
+  newCommandId,
+  type QuilStore,
+} from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { useWorkspace, useControllerInstance, type ControllerCandidate } from './controller'
 import { ScopeSheet, type ScopeSheetCandidate } from './ScopeSheet'

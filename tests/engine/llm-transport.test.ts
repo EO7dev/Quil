@@ -12,7 +12,7 @@ import {
   ANTHROPIC_DEFAULT_BASE_URL,
   OPENAI_DEFAULT_BASE_URL,
   type LlmConfig,
-} from '../../src/app/llm-transport'
+} from '../../src/engine/ai/llm-transport'
 
 const KEY = 'sk-ant-test-key-0123456789abcdefghij'
 

@@ -19,15 +19,20 @@ import type {
   DecisionScope,
   DesignElement,
 } from '../../core'
-import { applyCommand, createResolverMemo, resolveElement } from '../../core'
-import { pageSpecSchema, sectionRoles, validatePageSpec, type PageSpec, type SpecSection, type SpecElement } from '../../core/specs'
+import { createResolverMemo, resolveElement } from '../../core'
+import { pageSpecSchema, type PageSpec, type SpecSection, type SpecElement } from '../../core/specs'
 import { slotDefsFor, type SlotValue } from '../../core/intake-schema'
-import { newCommandId } from '../command-id'
-import { resolveIntakeProvider, resolveVariantProvider } from '../provider-config'
-import { createIntakeSession, step, type IntakeTurnResult } from '../../modules/intake'
+import {
+  buildPageSpecFromSuggestion,
+  createIntakeSession,
+  newCommandId,
+  QuilStore,
+  resolveIntakeProvider,
+  resolveVariantProvider,
+  runIntakeTurn,
+  type VariantProvider,
+} from '../../engine'
 import { buildVariantContext } from '../../core/generation'
-import type { VariantProvider } from '../../modules/variants/provider'
-import { QuilStore } from '../store'
 import { BlueprintEditor } from '../workspace/BlueprintEditor'
 import { DecisionDock } from '../workspace/DecisionDock'
 import { Button } from '../../ui/primitives/Button'
@@ -121,29 +126,33 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
     if (!pageId || !pageIntakeSession || !intakeProvider) return
     setProviderError(null)
 
-    let result: IntakeTurnResult
-    try {
-      result = await step(pageIntakeSession, userTurn, intakeProvider, store.getState().rev)
-    } catch (err) {
-      setProviderError(err instanceof Error ? err.message : 'Page question failed')
+    const outcome = await runIntakeTurn({
+      session: pageIntakeSession,
+      userTurn,
+      provider: intakeProvider,
+      store,
+      scope: { kind: 'page', pageId },
+      byokConfigured: false,
+    })
+    if (outcome.kind === 'provider-throw') {
+      setProviderError(outcome.error instanceof Error ? outcome.error.message : 'Page question failed')
       return
     }
-    setPageIntakeSession(result.session)
-    setPageAnswers(result.session.slots)
-    setPageComplete(result.session.complete)
+    // provider-failure cannot occur without BYOK configured; narrowed below.
+    if (outcome.kind !== 'advanced') return
 
-    if (result.command) {
+    setPageIntakeSession(outcome.session)
+    setPageAnswers(outcome.session.slots)
+    setPageComplete(outcome.session.complete)
+
+    if (outcome.commandError) {
       // The orchestrator builds project-scoped commands; per-page answers are
       // re-scoped so they land in pageIntake for this page. A rejected command
       // must surface, but must NOT swallow the done signal below.
-      const scoped = { ...result.command, scope: { kind: 'page', pageId } as never }
-      const applied = store.dispatch(scoped)
-      if (!applied.ok) {
-        setProviderError(applied.error.message)
-      }
+      setProviderError(outcome.commandError)
     }
 
-    if (result.done) {
+    if (outcome.done) {
       setStage('spec')
       await suggestSpec()
     }
@@ -165,43 +174,19 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
         { brief: state.brief, answers, pageName: page.name },
         undefined
       )
-      // Built as plain input, not a typed PageSpec: the set_page_spec command
-      // schema is the authority and applies any defaults (e.g. frame status).
-      const spec = {
+      const built = buildPageSpecFromSuggestion({
+        suggested,
         pageId,
-        name: suggested.name || page.name,
-        purpose: suggested.purpose || '',
-        version: 1,
-        status: 'draft',
-        basedOnIntakeRev: state.intakeRev,
-        sections: suggested.sections.map((s, si) => ({
-          key: s.key,
-          // The provider's section key names the role when it matches a
-          // canonical role; anything else becomes a custom frame.
-          role: (sectionRoles as readonly string[]).includes(s.key)
-            ? (s.key as PageSpec['sections'][number]['role'])
-            : 'custom',
-          roleLabel: (sectionRoles as readonly string[]).includes(s.key) ? undefined : s.key,
-          purpose: s.purpose,
-          goal: s.purpose,
-          layout: 'stack',
-          emphasis: 'primary',
-          elements: s.elements.map((e, ei) => ({
-            key: `${s.key}-el-${ei}`,
-            kind: e.kind,
-            purpose: e.purpose,
-            required: e.required,
-          })),
-        })),
-      }
-      const errors = validatePageSpec(spec as PageSpec)
-      if (errors.length > 0) {
-        setProviderError('Suggested spec failed validation: ' + errors.join('; '))
+        pageName: page.name,
+        intakeRev: state.intakeRev,
+      })
+      if (!built.ok) {
+        setProviderError('Suggested spec failed validation: ' + built.errors.join('; '))
         return
       }
-      setSuggestedSpec(spec as PageSpec)
+      setSuggestedSpec(built.spec)
       setSpecDraft(
-        spec.sections.flatMap((section) =>
+        built.spec.sections.flatMap((section) =>
           section.elements.map((el) => ({
             id: el.key,
             kind: el.kind,

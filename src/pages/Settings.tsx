@@ -15,16 +15,16 @@
 
 import React from 'react'
 import {
+  complete,
   DEFAULT_BASE_URLS,
   getPersistedProviderPrefs,
   getStoredProviderConfig,
   setStoredProviderConfig,
   validateProviderConfig,
-} from '../app/byok'
-import { complete, type ProviderKind } from '../app/llm-transport'
+  VERIFIED_MODELS,
+  type ProviderKind,
+} from '../engine'
 import { ModelCombobox } from '../app/settings/ModelCombobox'
-import { VERIFIED_MODELS } from '../app/verified-models'
-
 const PROVIDER_LABELS: Array<{ kind: ProviderKind; label: string }> = [
   { kind: 'anthropic', label: 'Anthropic' },
   { kind: 'openai', label: 'OpenAI-compatible' },

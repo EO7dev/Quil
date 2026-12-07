@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyCommand, createProjectState, resolveElement } from '../../src/core'
 import type { ElementId, PageId, ProjectId } from '../../src/core'
-import { newCommandId } from '../../src/app/command-id'
+import { newCommandId } from '../../src/engine/command-id'
 
 function build(): { state: ReturnType<typeof createProjectState>; pageId: PageId; buttonId: ElementId } {
   const pageId = 'page-home' as PageId

@@ -33,3 +33,6 @@ export declare function splitDeferred(findings: AntiSlopFinding[]): {
   fatal: AntiSlopFinding[]
   deferred: DeferredFinding[]
 }
+
+export declare const SCAN_ROOTS: string[]
+export declare const HEX_EXEMPT: Set<string>

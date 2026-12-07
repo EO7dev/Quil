@@ -11,8 +11,10 @@
 
 import * as React from 'react'
 import type { ElementId } from '../../core'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
+import {
+  newCommandId,
+  type QuilStore,
+} from '../../engine'
 import { matchKeymap } from '../keymap'
 import { useWorkspace } from './controller'
 

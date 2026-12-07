@@ -20,13 +20,17 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { buildVariantContext, affectedCount, formatValue } from '../../core'
+import { affectedCount, formatValue } from '../../core'
 import { applicableDecisions } from '../../core/decisions/resolver'
 import { X } from 'lucide-react'
 import type { CandidateId, CandidateOutcome, ElementId, NodeKind, PageId, ProjectState } from '../../core'
-import type { QuilStore } from '../store'
-import { newCommandId } from '../command-id'
-import { resolveVariantProvider } from '../provider-config'
+import {
+  approveCandidate,
+  newCommandId,
+  proposeCandidates,
+  resolveVariantProvider,
+  type QuilStore,
+} from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { DecisionDock } from './DecisionDock'
 import { useWorkspace, useControllerInstance, type ControllerCandidate } from './controller'
@@ -37,9 +41,6 @@ import { describeApplyError } from './apply-messages'
 type ScopeChoice = 'instance' | 'screen' | 'global'
 
 const MAX_INSTRUCTION_CHARS = 280
-
-/** Max time a variant generation request may block before the tab gives up. */
-const GENERATION_TIMEOUT_MS = 30000
 
 /** The spec section that owns a target element, if any. */
 function sectionKeyForTarget(state: ProjectState, targetId: ElementId): string | null {
@@ -188,74 +189,55 @@ export function GeneratePanel({
       const sectionKey = sectionKeyForTarget(store.getState(), target.id)
       if (sectionKey) setFrameStatus(sectionKey, 'generating')
 
-      // History: earlier proposals for this target, so a regenerate can avoid
-      // repeating what was already rejected.
-      const history = store.getState().candidateTrail
-        .filter((entry) => entry.targetId === target.id && entry.outcome !== 'approved')
-        .slice(-5)
-        .map((entry) => ({ componentDefId: entry.componentDefId, props: entry.props }))
-
-      const contextResult = buildVariantContext(store.getState(), target.id, targetDef, history)
-      if (!contextResult.ok) {
-        setError(contextResult.error.message)
-        return
-      }
-
-      const abortController = new AbortController()
-      abortRef.current = abortController
-      const abortTimer = setTimeout(() => abortController.abort(), GENERATION_TIMEOUT_MS)
-
       // No model connected: surface the Connect-a-model state — never a
       // silent mock fallback (SCR-003).
       const provider = resolveVariantProvider()
       if (!provider) {
-        clearTimeout(abortTimer)
         abortRef.current = null
         setError('Connect a model in Settings — generation needs a real provider. The offline mock never runs silently.')
         return
       }
 
+      const cancelController = new AbortController()
+      abortRef.current = cancelController
       try {
-        const output = await provider.proposeVariants({
-          context: contextResult.context,
-          instruction: instruction.trim() ? instruction.trim() : null,
-          signal: abortController.signal,
+        const result = await proposeCandidates({
+          store,
+          target: { id: target.id, targetType: targetDef, rev: target.rev },
+          instruction,
+          provider,
+          signal: cancelController.signal,
         })
-
-        const mapped: ControllerCandidate[] = output.candidates.map((candidate, index) => ({
-          id: `cand-${target.id}-${store.getState().rev}-${index}` as CandidateId,
-          componentDefId: candidate.componentDefId,
-          props: candidate.props,
-          explanation: candidate.explanation,
-          uses: candidate.uses,
-          deviatesFrom: candidate.deviatesFrom,
-          // The element's rev, not the document's: record_candidate bumps the
-          // document rev itself, which would make every fresh candidate stale.
-          baseRev: target.rev,
-          targetId: target.id,
-        }))
-
-        // Fail closed: zero candidates is a legitimate "no valid proposal", not
-        // an error the user must act on.
-        for (const candidate of mapped) recordOutcome(candidate, 'proposed')
+        if (!result.ok) {
+          switch (result.error.code) {
+            case 'ABORTED':
+              setError('Cancelled — the request was stopped. Generate alternatives to retry.')
+              break
+            case 'PROVIDER_ERROR':
+              setError(
+                result.error.cause instanceof Error
+                  ? `${result.error.cause.message} — check the provider key in Settings and retry.`
+                  : 'Generation failed — check the provider key in Settings and retry.'
+              )
+              break
+            case 'CONTEXT_INVALID':
+              setError(result.error.message)
+              break
+            default: {
+              const never: never = result.error
+              void never
+            }
+          }
+          return
+        }
+        const mapped = result.candidates
         setCandidates(() => mapped)
         setActiveId(mapped[0]?.id ?? null)
         if (sectionKey && mapped.length > 0) setFrameStatus(sectionKey, 'needs-approval')
         // Terminal success state: honest empty when the provider returned no
         // valid proposal (not an error the user must act on).
         ws.setRequestState({ status: mapped.length > 0 ? 'idle' : 'empty', error: null })
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          setError('Cancelled — the request was stopped. Generate alternatives to retry.')
-        } else {
-          setError(
-            err instanceof Error
-              ? `${err.message} — check the provider key in Settings and retry.`
-              : 'Generation failed — check the provider key in Settings and retry.'
-          )
-        }
       } finally {
-        clearTimeout(abortTimer)
         abortRef.current = null
       }
     } catch (err) {
@@ -273,41 +255,16 @@ export function GeneratePanel({
     setError(null)
     ws.setRequestState({ status: 'running', error: null })
     {
-      const scopeFor = (): Record<string, unknown> => {
-        if (scope === 'global') return { kind: 'global', targetType: target.kind }
-        if (scope === 'screen') return { kind: 'page', pageId: target.pageId, targetType: target.kind }
-        return { kind: 'instance', elementId: target.id }
-      }
-
-      const applied = store.dispatch({
-        type: 'apply_candidate',
-        commandId: newCommandId('approve') as never,
-        candidateId: candidate.id,
-        componentDefId: candidate.componentDefId,
-        baseRev: store.getState().rev,
-        targetId: candidate.targetId,
-        patches: Object.entries(candidate.props).map(([property, value]) => ({ property, value })),
-        scope: scopeFor() as never,
+      const result = approveCandidate({
+        store,
+        candidate,
+        scope,
+        target: { id: target.id, kind: target.kind, pageId: target.pageId },
       })
-      if (!applied.ok) {
-        setError(describeApplyError(applied.error))
+      if (!result.ok) {
+        setError(describeApplyError(result.error))
         return
       }
-
-      // The trail records the outcome; approval itself already applied.
-      store.dispatch({
-        type: 'record_candidate',
-        commandId: newCommandId('record-approved') as never,
-        baseRev: store.getState().rev,
-        candidateId: candidate.id,
-        targetId: candidate.targetId,
-        componentDefId: candidate.componentDefId,
-        props: candidate.props,
-        explanation: candidate.explanation,
-        uses: candidate.uses,
-        deviatesFrom: candidate.deviatesFrom,
-        outcome: 'approved',
-      })
 
       setCandidates((current) => current.filter((c) => c.id !== candidateId))
       setActiveId(null)

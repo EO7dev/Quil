@@ -9,18 +9,20 @@ import * as React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMediaQuery } from '../workspace/controller'
 import { coverage, getSlotDef, slotDefs } from '../../core/intake-schema'
-import { applyCommand, createProjectState, type ProjectState } from '../../core'
-import { createIntakeSession, step, type IntakeTurnResult, type TurnQuestion } from '../../modules/intake'
-import { mockProvider } from '../../modules/intake/mock-provider'
-import { projectRepository } from '../../persistence'
-import { QuilStore } from '../store'
+import {
+  buildProjectFromIntake,
+  createIntakeSession,
+  createIntakeStore,
+  getStoredProviderConfig,
+  newCommandId,
+  persistNewProject,
+  resolveIntakeProviderOrDemo,
+  runIntakeTurn,
+  type TurnQuestion,
+} from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { Card } from '../../ui/primitives/Card'
 import { Chip } from '../../ui/primitives/Chip'
-import { newCommandId, newId } from '../command-id'
-import { getStoredProviderConfig } from '../byok'
-import { resolveIntakeProvider } from '../provider-config'
-import { pageIdSchema } from '../../core/ids'
 
 type FlowStage = 'key' | 'start' | 'questions' | 'provider-fail' | 'stack' | 'done'
 
@@ -56,12 +58,12 @@ export function IntakeFlow(): React.ReactElement {
   // explicit labelled mock after the user chooses the demo. See
   // src/app/provider-config.ts.
   const provider = React.useMemo(
-    () => (demoProvider ? mockProvider : resolveIntakeProvider()),
+    () => resolveIntakeProviderOrDemo(demoProvider),
     [demoProvider]
   )
 
   // Temporary store for intake commands (not persisted until project is created).
-  const store = React.useMemo(() => new QuilStore(createProjectState('proj-intake' as never, 'Intake')), [])
+  const store = React.useMemo(() => createIntakeStore(), [])
 
   const buildAnswers = React.useCallback(() => {
     const out: Record<string, string> = {}
@@ -95,48 +97,50 @@ export function IntakeFlow(): React.ReactElement {
     }
     setProviderError(null)
     lastTurnText.current = userTurn
-    let result: IntakeTurnResult
-    try {
-      result = await step(session, userTurn, provider, store.getState().rev)
-    } catch (err) {
-      // Network/abort hard failure: show it, mutate nothing, offer Retry and
-      // the explicit demo option. Never silently fall back (SCR-003).
-      setFailedProvider(true)
-      setProviderError(err instanceof Error ? err.message : 'Intake turn failed')
-      if (byokConfigured) setStage('provider-fail')
-      return
-    }
-    if (result.error && byokConfigured) {
-      // The engine reports a provider failure with a fallback question. With a
-      // real provider configured, silently continuing would fake the turn —
-      // surface it and let the user Retry or choose the labelled offline demo.
-      setFailedProvider(true)
-      setProviderError(result.error)
-      setStage('provider-fail')
-      return
-    }
-    setSession(result.session)
-    setCurrentQuestion(result.question ?? null)
-    setFailedProvider(false)
-
-    if (result.command) {
-      const applied = store.dispatch(result.command)
-      if (!applied.ok) {
-        setProviderError(applied.error.message)
+    const outcome = await runIntakeTurn({ session, userTurn, provider, store, byokConfigured })
+    switch (outcome.kind) {
+      case 'provider-throw': {
+        // Network/abort hard failure: show it, mutate nothing, offer Retry and
+        // the explicit demo option. Never silently fall back (SCR-003).
+        setFailedProvider(true)
+        setProviderError(outcome.error instanceof Error ? outcome.error.message : 'Intake turn failed')
+        if (byokConfigured) setStage('provider-fail')
         return
       }
-    }
-
-    if (result.done) {
-      setStage('stack')
-      try {
-        const suggested = await provider.suggestPages(
-          { brief: store.getState().brief, answers: buildAnswers() },
-          undefined
-        )
-        setSuggestedPagesLocally(suggested.slice(0, 12))
-      } catch (err) {
-        setProviderError(err instanceof Error ? err.message : 'Could not suggest pages')
+      case 'provider-failure': {
+        // The engine reports a provider failure with a fallback question. With a
+        // real provider configured, silently continuing would fake the turn —
+        // surface it and let the user Retry or choose the labelled offline demo.
+        setFailedProvider(true)
+        setProviderError(outcome.message)
+        setStage('provider-fail')
+        return
+      }
+      case 'advanced': {
+        setSession(outcome.session)
+        setCurrentQuestion(outcome.question)
+        setFailedProvider(false)
+        if (outcome.commandError) {
+          setProviderError(outcome.commandError)
+          return
+        }
+        if (outcome.done) {
+          setStage('stack')
+          try {
+            const suggested = await provider.suggestPages(
+              { brief: store.getState().brief, answers: buildAnswers() },
+              undefined
+            )
+            setSuggestedPagesLocally(suggested.slice(0, 12))
+          } catch (err) {
+            setProviderError(err instanceof Error ? err.message : 'Could not suggest pages')
+          }
+        }
+        return
+      }
+      default: {
+        const never: never = outcome
+        void never
       }
     }
   }
@@ -205,68 +209,15 @@ export function IntakeFlow(): React.ReactElement {
       // Carry the intake the user just gave into the real project. Building the
       // new state from scratch drops those answers, and confirm_intake (rightly)
       // rejects a project whose purpose/pages slots were never filled.
-      const intake = store.getState()
-      const businessName = intake.intake.get('businessName')
-      const projectName =
-        typeof businessName?.value === 'string' && businessName.value.trim()
-          ? businessName.value
-          : 'Untitled Project'
-
-      let state = createProjectState(newId('proj') as never, projectName)
-      state = {
-        ...state,
-        intake: intake.intake,
-        intakeAnswers: intake.intakeAnswers,
-        facts: intake.facts,
-        pageIntake: intake.pageIntake,
-        brief: intake.brief,
-        turnRecords: intake.turnRecords,
-        seenTurnIds: intake.seenTurnIds,
-        intakeRev: intake.intakeRev,
-        nextFactSeq: intake.nextFactSeq,
-      } as ProjectState
-
-      const dispatchOne = (cmd: unknown): void => {
-        const applied = applyCommand(state, cmd)
-        if (!applied.ok) throw new Error(applied.error.message)
-        state = applied.state
+      const result = buildProjectFromIntake(store.getState(), pages)
+      if (!result.ok) {
+        setProviderError(result.error.message)
+        return
       }
-
-      // Record the approved stack as the project's pages slot (stated), so the
-      // page spec step and the "no repeat questions" rule see what was agreed.
-      dispatchOne({
-        type: 'set_intake_slot',
-        commandId: newCommandId('pages') as never,
-        baseRev: state.rev,
-        scope: { kind: 'project' } as never,
-        slot: 'pages',
-        value: pages.map((p) => ({ name: p.name, purpose: p.purpose })),
-      })
-
-      // Add approved pages so ids are stable and history is recorded.
-      for (let i = 0; i < pages.length; i++) {
-        const page = pages[i]!
-        const pageId = pageIdSchema.parse(`page-${page.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${i + 1}`) as never
-        dispatchOne({
-          type: 'add_page',
-          commandId: newCommandId('page') as never,
-          baseRev: state.rev,
-          pageId,
-          name: page.name,
-        })
-      }
-
-      // Confirm project intake: purpose stated + pages ≥ 1, both now satisfied.
-      dispatchOne({
-        type: 'confirm_intake',
-        commandId: newCommandId('confirm') as never,
-        baseRev: state.rev,
-        scope: { kind: 'project' } as never,
-      })
+      const state = result.state
 
       // Persist then navigate so Shell loads the saved state.
-      await projectRepository.init()
-      await projectRepository.writeSnapshot(state.projectId, state)
+      await persistNewProject(state)
       // Persist first (SCR-003 gate), show the honest completion state with
       // the created id, then navigate so Shell loads the saved project.
       setCreatedId(state.projectId)
