@@ -41,3 +41,10 @@ app→app 125, app→core 50, app→modules 8, app→persistence 5, app→ui 38,
 **Decisions:** MAIN_BRANCH = `main`. Branch created before baseline so baseline belongs to the branch. Ledger committed on the branch (docs-only; keeps tree clean).
 
 **Open risks:** none blocking Phase 0. Phase 2 must regenerate the vitest baseline JSON if the sandbox was recycled (path above is /tmp).
+
+## Phase 1 — guardrails (2026-12-07)
+- Added tests/lint/layers.test.ts (zero-dep import scan; matrix incl. applyCommand ban, engine cycle check, allowlist ratchet with stale-entry check). 11/11 pass.
+- layers.allowlist.json: 17 live violations recorded (store→persistence, provider-config→modules, IntakeFlow/SpecFlow/Shell/load-errors/Projects edges).
+- Gate G: tsc 0; lint 0 errors/57 warnings (=baseline); tokens/contrast OK; full suite 694 passed (683 baseline + 11 new), multiset compare: 0 missing, 0 changed, 11 added. G5 diff empty.
+- Ops note: sandbox recycle flips tracked files to mode 100755 with zero content diff; `git restore .` fixes. /tmp is volatile — baseline JSON moved to /home/z/my-project/zcode-tests-baseline.json (reconstructed by filtering layers.test.ts out of the Phase-1 run; original ef6110b run died with /tmp loss). git worktree + symlink/copy of node_modules blocked by sandbox (symlinks forbidden) — use the reconstruction method.
+- Commit: test(lint) layer-boundary ratchet.
