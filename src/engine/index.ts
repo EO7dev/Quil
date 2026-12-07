@@ -44,3 +44,12 @@ export {
 // Use cases (Phase 4)
 export { buildProjectFromIntake } from './usecases/create-project'
 export type { IntakePageInput, CreateProjectResult } from './usecases/create-project'
+export { runIntakeTurn } from './usecases/intake-turn'
+export type { IntakeTurnOutcome, RunIntakeTurnArgs } from './usecases/intake-turn'
+
+// Intake session construction and provider types the UI needs to keep its
+// call sites typed (session creation is part of the intake orchestration
+// domain; the UI must not import src/modules directly).
+export { createIntakeSession } from '../modules/intake'
+export type { IntakeSession, TurnQuestion } from '../modules/intake'
+export type { VariantProvider } from '../modules/variants/provider'

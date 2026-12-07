@@ -23,14 +23,15 @@ import { createResolverMemo, resolveElement } from '../../core'
 import { pageSpecSchema, sectionRoles, validatePageSpec, type PageSpec, type SpecSection, type SpecElement } from '../../core/specs'
 import { slotDefsFor, type SlotValue } from '../../core/intake-schema'
 import {
+  createIntakeSession,
   newCommandId,
   QuilStore,
   resolveIntakeProvider,
   resolveVariantProvider,
+  runIntakeTurn,
+  type VariantProvider,
 } from '../../engine'
-import { createIntakeSession, step, type IntakeTurnResult } from '../../modules/intake'
 import { buildVariantContext } from '../../core/generation'
-import type { VariantProvider } from '../../modules/variants/provider'
 import { BlueprintEditor } from '../workspace/BlueprintEditor'
 import { DecisionDock } from '../workspace/DecisionDock'
 import { Button } from '../../ui/primitives/Button'
@@ -124,29 +125,33 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
     if (!pageId || !pageIntakeSession || !intakeProvider) return
     setProviderError(null)
 
-    let result: IntakeTurnResult
-    try {
-      result = await step(pageIntakeSession, userTurn, intakeProvider, store.getState().rev)
-    } catch (err) {
-      setProviderError(err instanceof Error ? err.message : 'Page question failed')
+    const outcome = await runIntakeTurn({
+      session: pageIntakeSession,
+      userTurn,
+      provider: intakeProvider,
+      store,
+      scope: { kind: 'page', pageId },
+      byokConfigured: false,
+    })
+    if (outcome.kind === 'provider-throw') {
+      setProviderError(outcome.error instanceof Error ? outcome.error.message : 'Page question failed')
       return
     }
-    setPageIntakeSession(result.session)
-    setPageAnswers(result.session.slots)
-    setPageComplete(result.session.complete)
+    // provider-failure cannot occur without BYOK configured; narrowed below.
+    if (outcome.kind !== 'advanced') return
 
-    if (result.command) {
+    setPageIntakeSession(outcome.session)
+    setPageAnswers(outcome.session.slots)
+    setPageComplete(outcome.session.complete)
+
+    if (outcome.commandError) {
       // The orchestrator builds project-scoped commands; per-page answers are
       // re-scoped so they land in pageIntake for this page. A rejected command
       // must surface, but must NOT swallow the done signal below.
-      const scoped = { ...result.command, scope: { kind: 'page', pageId } as never }
-      const applied = store.dispatch(scoped)
-      if (!applied.ok) {
-        setProviderError(applied.error.message)
-      }
+      setProviderError(outcome.commandError)
     }
 
-    if (result.done) {
+    if (outcome.done) {
       setStage('spec')
       await suggestSpec()
     }

@@ -1,22 +1,7 @@
 [
   {
     "from": "src/app/intake-flow/IntakeFlow.tsx",
-    "to": "src/modules/intake",
-    "reason": "Phase 4b: intake turn orchestration extracts to engine/usecases/intake-turn.ts"
-  },
-  {
-    "from": "src/app/intake-flow/IntakeFlow.tsx",
     "to": "src/modules/intake/mock-provider.ts",
     "reason": "Phase 4b: mock provider choice extracts to engine (DI at the call site)"
-  },
-  {
-    "from": "src/app/intake-flow/SpecFlow.tsx",
-    "to": "src/modules/intake",
-    "reason": "Phase 4b: page-scope intake turn extracts to engine/usecases/intake-turn.ts"
-  },
-  {
-    "from": "src/app/intake-flow/SpecFlow.tsx",
-    "to": "src/modules/variants/provider.ts",
-    "reason": "Phase 4c: type import moves behind engine (VariantProvider passed as an argument)"
   }
 ]

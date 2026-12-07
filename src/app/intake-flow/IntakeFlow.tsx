@@ -9,16 +9,18 @@ import * as React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMediaQuery } from '../workspace/controller'
 import { coverage, getSlotDef, slotDefs } from '../../core/intake-schema'
-import { createIntakeSession, step, type IntakeTurnResult, type TurnQuestion } from '../../modules/intake'
 import { mockProvider } from '../../modules/intake/mock-provider'
 import {
   buildProjectFromIntake,
+  createIntakeSession,
   createIntakeStore,
   getStoredProviderConfig,
   newCommandId,
   newId,
   persistNewProject,
   resolveIntakeProvider,
+  runIntakeTurn,
+  type TurnQuestion,
 } from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { Card } from '../../ui/primitives/Card'
@@ -97,48 +99,50 @@ export function IntakeFlow(): React.ReactElement {
     }
     setProviderError(null)
     lastTurnText.current = userTurn
-    let result: IntakeTurnResult
-    try {
-      result = await step(session, userTurn, provider, store.getState().rev)
-    } catch (err) {
-      // Network/abort hard failure: show it, mutate nothing, offer Retry and
-      // the explicit demo option. Never silently fall back (SCR-003).
-      setFailedProvider(true)
-      setProviderError(err instanceof Error ? err.message : 'Intake turn failed')
-      if (byokConfigured) setStage('provider-fail')
-      return
-    }
-    if (result.error && byokConfigured) {
-      // The engine reports a provider failure with a fallback question. With a
-      // real provider configured, silently continuing would fake the turn —
-      // surface it and let the user Retry or choose the labelled offline demo.
-      setFailedProvider(true)
-      setProviderError(result.error)
-      setStage('provider-fail')
-      return
-    }
-    setSession(result.session)
-    setCurrentQuestion(result.question ?? null)
-    setFailedProvider(false)
-
-    if (result.command) {
-      const applied = store.dispatch(result.command)
-      if (!applied.ok) {
-        setProviderError(applied.error.message)
+    const outcome = await runIntakeTurn({ session, userTurn, provider, store, byokConfigured })
+    switch (outcome.kind) {
+      case 'provider-throw': {
+        // Network/abort hard failure: show it, mutate nothing, offer Retry and
+        // the explicit demo option. Never silently fall back (SCR-003).
+        setFailedProvider(true)
+        setProviderError(outcome.error instanceof Error ? outcome.error.message : 'Intake turn failed')
+        if (byokConfigured) setStage('provider-fail')
         return
       }
-    }
-
-    if (result.done) {
-      setStage('stack')
-      try {
-        const suggested = await provider.suggestPages(
-          { brief: store.getState().brief, answers: buildAnswers() },
-          undefined
-        )
-        setSuggestedPagesLocally(suggested.slice(0, 12))
-      } catch (err) {
-        setProviderError(err instanceof Error ? err.message : 'Could not suggest pages')
+      case 'provider-failure': {
+        // The engine reports a provider failure with a fallback question. With a
+        // real provider configured, silently continuing would fake the turn —
+        // surface it and let the user Retry or choose the labelled offline demo.
+        setFailedProvider(true)
+        setProviderError(outcome.message)
+        setStage('provider-fail')
+        return
+      }
+      case 'advanced': {
+        setSession(outcome.session)
+        setCurrentQuestion(outcome.question)
+        setFailedProvider(false)
+        if (outcome.commandError) {
+          setProviderError(outcome.commandError)
+          return
+        }
+        if (outcome.done) {
+          setStage('stack')
+          try {
+            const suggested = await provider.suggestPages(
+              { brief: store.getState().brief, answers: buildAnswers() },
+              undefined
+            )
+            setSuggestedPagesLocally(suggested.slice(0, 12))
+          } catch (err) {
+            setProviderError(err instanceof Error ? err.message : 'Could not suggest pages')
+          }
+        }
+        return
+      }
+      default: {
+        const never: never = outcome
+        void never
       }
     }
   }
