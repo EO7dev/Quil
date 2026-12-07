@@ -8,7 +8,7 @@ Introduced by ENG-EXTRACT-001 (2026-12-07): `src/engine/` is the framework-free 
 
 ```mermaid
 flowchart TD
-  subgraph UI["UI layer (owned by @EO7dev)"]
+  subgraph UI["UI layer (owned by @ImperioKDB)"]
     pages["src/pages, src/router.tsx"]
     app["src/app: workspace, intake-flow, settings, gestures, pan, resize, keymap, overlay-box, colour"]
     ui["src/ui: primitives, tokens"]
