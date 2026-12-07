@@ -46,7 +46,7 @@ export function Input({
           borderWidth: 'var(--border-width)',
           borderStyle: disabled ? 'dashed' : 'solid',
           borderColor: error ? 'var(--danger)' : 'var(--border)',
-          background: 'var(--panel)',
+          background: 'var(--input-bg, var(--panel))',
           color: disabled ? 'var(--text-secondary)' : 'var(--text)',
           fontFamily: 'var(--font-sans)',
           fontSize: 'var(--type-control)',

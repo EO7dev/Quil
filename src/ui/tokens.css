@@ -160,6 +160,37 @@
   --canvas-pad: 40px; /* canvas inner breathing room */
 }
 
+/* Comfortable-density scope for non-workspace CONTENT pages (Settings today,
+ * more later). The workspace keeps its dense 13px tool scale — this scope
+ * OVERRIDES tokens only inside .quil-page, so no workspace value changes
+ * (add, don't mutate). Content read on a phone needs 16px body text, 44px
+ * touch targets and 48px controls; 16px input text also prevents iOS Safari
+ * auto-zoom on focus. Secondary/helper text uses --text-secondary;
+ * --text-muted stays reserved for placeholders and disabled marks. */
+.quil-page {
+  --type-body: 1rem;            /* 16px */
+  --type-body-lh: 1.5rem;       /* 24px */
+  --type-secondary: 0.875rem;   /* 14px */
+  --type-secondary-lh: 1.25rem; /* 20px */
+  --type-label: 0.875rem;       /* 14px */
+  --type-label-lh: 1.25rem;     /* 20px */
+  --type-control: 1rem;         /* 16px — no iOS focus zoom */
+  --type-control-lh: 1.5rem;    /* 24px */
+  --type-heading: 1rem;         /* 16px */
+  --type-heading-lh: 1.5rem;    /* 24px */
+  --weight-heading: 600;        /* content-page section titles read bolder */
+  --type-page-title: 1.75rem;   /* 28px */
+  --type-page-title-lh: 2.25rem;/* 36px */
+  --control-height-lg: 48px;
+  --hit-area-standard: 44px;
+
+  /* Scope-aware primitive chrome: the primitives are inline-styled, so these
+     custom properties let .quil-page inputs/buttons restyle themselves while
+     workspace usages keep their dense defaults (var() fallback = old value). */
+  --input-bg: var(--elevated);            /* inputs visible on a --panel card */
+  --button-min-h: var(--control-height-lg); /* comfortable buttons on pages */
+}
+
 /* Landing hero display collapses on small screens (TOK-038). */
 @media (max-width: 768px) {
   :root,
@@ -208,12 +239,16 @@
 }
 
 /* Coarse pointer: controls promote to the 44px touch target (--hit-area-touch).
-   Precision pointer input keeps the standard hit areas. */
+   Precision pointer input keeps the standard hit areas. The same promotion
+   applies to content pages (.quil-page): their buttons are 48px tall via
+   --control-height-lg, icon-only controls reach 44px via --hit-area-standard. */
 @media (pointer: coarse) {
   .quil-workspace button,
   .quil-workspace [role='button'],
   .quil-workspace [role='menuitem'],
-  .quil-workspace [role='tab'] {
+  .quil-workspace [role='tab'],
+  .quil-page button,
+  .quil-page [role='button'] {
     min-height: var(--hit-area-touch);
     min-width: var(--hit-area-touch);
   }

@@ -19,7 +19,14 @@ import { VERIFIED_MODELS } from '../../src/app/verified-models'
 function fill(v: { key?: string; model?: string; url?: string }): void {
   if (v.key !== undefined) fireEvent.change(screen.getByTestId('settings-key'), { target: { value: v.key } })
   if (v.model !== undefined) fireEvent.change(screen.getByTestId('settings-model'), { target: { value: v.model } })
-  if (v.url !== undefined) fireEvent.change(screen.getByTestId('settings-endpoint'), { target: { value: v.url } })
+  if (v.url !== undefined) {
+    // The endpoint lives under the "Advanced: endpoint" disclosure — open it
+    // once (idempotent: clicking again would close it).
+    if (screen.queryByTestId('settings-endpoint') === null) {
+      fireEvent.click(screen.getByText('Advanced: endpoint'))
+    }
+    fireEvent.change(screen.getByTestId('settings-endpoint'), { target: { value: v.url } })
+  }
 }
 
 beforeEach(() => {

@@ -95,10 +95,10 @@ export function ModelCombobox({
             padding: '0 var(--space-3)',
             borderRadius: 'var(--radius-control)',
             border: 'var(--border-width) solid var(--border)',
-            background: 'var(--panel)',
+            background: 'var(--input-bg, var(--panel))',
             color: 'var(--text)',
             fontFamily: 'var(--font-mono)',
-            fontSize: 'var(--type-body)',
+            fontSize: 'var(--type-control)',
             flex: 1,
             minWidth: 0,
             boxSizing: 'border-box',
@@ -114,18 +114,18 @@ export function ModelCombobox({
             setOpen((current) => !current)
           }}
           style={{
-            minHeight: 'var(--control-height-lg)',
+            minHeight: 'var(--button-min-h, var(--control-height-lg))',
             padding: '0 var(--space-3)',
             borderRadius: 'var(--radius-control)',
             border: 'var(--border-width) solid var(--border)',
-            background: 'var(--panel)',
+            background: 'var(--input-bg, var(--panel))',
             color: 'var(--text)',
-            fontSize: 'var(--type-label)',
+            fontSize: 'var(--type-control)',
             cursor: 'pointer',
             whiteSpace: 'nowrap',
           }}
         >
-          Browse ▾
+          {open ? 'Close' : 'Browse'}
         </button>
       </div>
     </Popover>

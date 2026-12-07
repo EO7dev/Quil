@@ -4,7 +4,8 @@
 // dashed treatment) / focus ring (base.css).
 import * as React from 'react'
 
-interface SelectProps<T = string> {
+interface SelectProps<T = string>
+  extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'onChange' | 'disabled' | 'className'> {
   value: T
   onChange: (value: T) => void
   options: Array<{ value: T; label: string }>
@@ -45,7 +46,7 @@ export function Select<T = string>({
           borderWidth: 'var(--border-width)',
           borderStyle: isDisabled ? 'dashed' : 'solid',
           borderColor: 'var(--border)',
-          background: 'var(--panel)',
+          background: 'var(--input-bg, var(--panel))',
           color: isDisabled ? 'var(--text-secondary)' : 'var(--text)',
           fontFamily: 'var(--font-sans)',
           fontSize: 'var(--type-control)',

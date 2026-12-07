@@ -2,7 +2,7 @@
 // SCR-008 — Settings: provider configuration and honest capabilities.
 //
 // BYOK per DEC-010: the key lives in MEMORY for this session only (src/app/byok.ts).
-// It is never written to localStorage, never shown as persistent or "secure",
+// It is never written to localStorage, never shown as persistent or "safe",
 // and must be re-entered in a new session. The non-secret parts (provider
 // kind, endpoint, model) ARE persisted so they survive a reload.
 //
@@ -12,6 +12,15 @@
 //
 // The key field is type="password" and is never logged or echoed anywhere
 // else (grep-tested in tests/ui/phase11-rules.test.tsx).
+//
+// Layout (mobile-first redesign): the page runs in the .quil-page
+// comfortable-density scope (src/ui/tokens.css) and is composed from the
+// primitives in src/ui/primitives (Card, Input, Select, Button, Chip,
+// Collapsible) — one left edge, 640px container, sections --space-6 apart,
+// rows --space-4. Type roles: h1 = --type-page-title (NOT --type-display,
+// which is landing-hero-only), section titles = --type-heading, field labels
+// = --type-label at --text (sentence case, never uppercase), helpers =
+// --type-secondary at --text-secondary.
 
 import React from 'react'
 import {
@@ -24,6 +33,14 @@ import {
 import { complete, type ProviderKind } from '../app/llm-transport'
 import { ModelCombobox } from '../app/settings/ModelCombobox'
 import { VERIFIED_MODELS } from '../app/verified-models'
+import { KEYMAP, type KeymapEntry } from '../app/keymap'
+import { Button } from '../ui/primitives/Button'
+import { Card } from '../ui/primitives/Card'
+import { Chip } from '../ui/primitives/Chip'
+import { Collapsible } from '../ui/primitives/Collapsible'
+import { Input } from '../ui/primitives/Input'
+import { Select } from '../ui/primitives/Select'
+import { Icon } from '../ui/Icon'
 
 const PROVIDER_LABELS: Array<{ kind: ProviderKind; label: string }> = [
   { kind: 'anthropic', label: 'Anthropic' },
@@ -35,15 +52,65 @@ const MODEL_PLACEHOLDERS: Record<ProviderKind, string> = {
   openai: 'model id from your provider dashboard',
 }
 
-/** The keyboard shortcuts that actually exist in the workspace (Shell.tsx).
- * Listed read-only: they are facts, not preferences with fake toggles. */
-const SHORTCUTS: Array<{ keys: string; action: string }> = [
-  { keys: 'V', action: 'Select tool (clears selection)' },
-  { keys: 'H', action: 'Pan tool (clears selection)' },
-  { keys: '/', action: 'Insert a text element' },
-  { keys: 'Z', action: 'Undo' },
-  { keys: 'Shift+Z', action: 'Redo' },
-]
+/** Shortcut rows come from the keymap source of truth (src/app/keymap.ts) —
+ * the same table docs/KEYMAP.md is generated from. Display strings show the
+ * modifier honestly: meta bindings read "Ctrl/Cmd+K" (the keymap itself is
+ * platform-neutral Mac glyphs, matching is by e.key). */
+function displayKeys(entry: KeymapEntry): string {
+  if (entry.meta) {
+    return entry.shift
+      ? `Ctrl/Cmd+Shift+${entry.key.toUpperCase()}`
+      : `Ctrl/Cmd+${entry.key.toUpperCase()}`
+  }
+  return entry.keys
+}
+
+/** Section title ABOVE its card (16px/600 in the .quil-page scope). */
+function SectionTitle({ children }: { children: React.ReactNode }): React.ReactElement {
+  return (
+    <h2
+      style={{
+        fontSize: 'var(--type-heading)',
+        lineHeight: 'var(--type-heading-lh)',
+        fontWeight: 'var(--weight-heading)',
+        color: 'var(--text)',
+        margin: 0,
+      }}
+    >
+      {children}
+    </h2>
+  )
+}
+
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }): React.ReactElement {
+  return (
+    <label
+      htmlFor={htmlFor}
+      style={{
+        fontSize: 'var(--type-label)',
+        lineHeight: 'var(--type-label-lh)',
+        fontWeight: 'var(--weight-label)',
+        color: 'var(--text)',
+      }}
+    >
+      {children}
+    </label>
+  )
+}
+
+function FieldHelper({ children }: { children: React.ReactNode }): React.ReactElement {
+  return (
+    <span
+      style={{
+        fontSize: 'var(--type-secondary)',
+        lineHeight: 'var(--type-secondary-lh)',
+        color: 'var(--text-secondary)',
+      }}
+    >
+      {children}
+    </span>
+  )
+}
 
 export default function Settings(): React.ReactElement {
   const stored = getStoredProviderConfig()
@@ -56,8 +123,16 @@ export default function Settings(): React.ReactElement {
     stored?.baseUrl ?? prefs?.baseUrl ?? DEFAULT_BASE_URLS[provider]
   )
   const [saved, setSaved] = React.useState(stored !== null)
+  const [showKey, setShowKey] = React.useState(false)
   const [testState, setTestState] = React.useState<'idle' | 'testing' | 'ok' | 'fail'>('idle')
   const [testMessage, setTestMessage] = React.useState('')
+
+  // The keyboard section is a desktop affordance: render only for precision
+  // pointers. matchMedia is unavailable in some embeds/tests — default to
+  // visible there (fail open on a capability probe, never on data).
+  const [pointerFine] = React.useState(() =>
+    typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: fine)').matches : true
+  )
 
   const trimmedKey = apiKey.trim()
   const trimmedUrl = baseUrl.trim()
@@ -95,6 +170,7 @@ export default function Settings(): React.ReactElement {
     setApiKey('')
     setModel('')
     setBaseUrl(DEFAULT_BASE_URLS[provider])
+    setShowKey(false)
     setSaved(false)
     setTestState('idle')
     setTestMessage('')
@@ -126,57 +202,9 @@ export default function Settings(): React.ReactElement {
     }
   }
 
-  const inputStyle: React.CSSProperties = {
-    minHeight: 'var(--hit-area-standard)',
-    background: 'var(--panel)',
-    border: 'var(--border-width) solid var(--border)',
-    borderRadius: 'var(--radius-control)',
-    color: 'var(--text)',
-    padding: '0 var(--space-3)',
-    fontFamily: 'var(--font-mono)',
-    fontSize: 'var(--type-body)',
-  }
-  const labelStyle: React.CSSProperties = {
-    fontSize: 'var(--type-label)',
-    color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: 'var(--tracking-label)',
-  }
-  const sectionStyle: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'var(--space-2)',
-    padding: 'var(--space-4)',
-    background: 'var(--panel)',
-    border: 'var(--border-width) solid var(--border)',
-    borderRadius: 'var(--radius-dialog)',
-  }
-  const buttonStyle = (enabled: boolean): React.CSSProperties => ({
-    minHeight: 'var(--hit-area-standard)',
-    padding: '0 var(--space-4)',
-    background: enabled ? 'var(--accent)' : 'var(--elevated)',
-    color: enabled ? 'var(--accent-on-accent)' : 'var(--text-secondary)',
-    border: enabled ? 'var(--border-width) solid var(--border)' : '1px dashed var(--border)',
-    borderRadius: 'var(--radius-control)',
-    fontFamily: 'var(--font-sans)',
-    fontSize: 'var(--type-control)',
-    fontWeight: 'var(--weight-control)',
-    cursor: enabled ? 'pointer' : 'not-allowed',
-  })
-  const ghostButtonStyle: React.CSSProperties = {
-    minHeight: 'var(--hit-area-standard)',
-    padding: '0 var(--space-3)',
-    background: 'transparent',
-    border: 'var(--border-width) solid var(--border)',
-    borderRadius: 'var(--radius-control)',
-    fontFamily: 'var(--font-sans)',
-    fontSize: 'var(--type-control)',
-    color: 'var(--text-secondary)',
-    cursor: 'pointer',
-  }
-
   return (
     <div
+      className="quil-page"
       style={{
         minHeight: '100vh',
         background: 'var(--shell)',
@@ -186,186 +214,270 @@ export default function Settings(): React.ReactElement {
     >
       <header
         style={{
-          padding: 'var(--space-4) var(--space-7)',
+          padding: 'var(--space-3) var(--space-4)',
           display: 'flex',
           alignItems: 'center',
-          gap: 'var(--space-3)',
-          borderBottom: 'var(--border-width) solid var(--border)',
         }}
       >
-        <span style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)' }}>Quil</span>
-        <span style={{ flex: 1 }} />
+        {/* Wordmark doubles as the back/home link (the workspace is the app's
+            home surface). Anchor keeps the page router-independent. */}
+        <a
+          href="/"
+          aria-label="Quil — back to start"
+          style={{
+            fontSize: 'var(--type-heading)',
+            lineHeight: 'var(--type-heading-lh)',
+            fontWeight: 'var(--weight-heading)',
+            color: 'var(--text)',
+            textDecoration: 'none',
+            borderRadius: 'var(--radius-control)',
+          }}
+        >
+          Quil
+        </a>
       </header>
 
-      <div style={{ padding: 'var(--space-7)', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <h1 style={{ fontSize: 'var(--type-display)', fontFamily: 'var(--font-sans)', fontWeight: 'var(--weight-title)', margin: 0 }}>
-          Settings
-        </h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text)', margin: 0 }}>
-          Bring your own provider. The key is held in memory for this session only and is sent only to the endpoint below.
-        </p>
+      <main className="quil-page-container">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+          <h1>Settings</h1>
+          <p
+            style={{
+              fontSize: 'var(--type-secondary)',
+              lineHeight: 'var(--type-secondary-lh)',
+              color: 'var(--text-secondary)',
+              margin: 0,
+            }}
+          >
+            Connect a model to generate pages.
+          </p>
+        </div>
 
-        {/* Provider configuration */}
-        <section style={sectionStyle}>
-          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
-            Provider
-          </span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-            <label htmlFor="byok-provider" style={labelStyle}>
-              Kind
-            </label>
-            <select
-              id="byok-provider"
-              data-testid="settings-provider"
-              value={provider}
-              onChange={(e) => handleProviderChange(e.target.value as ProviderKind)}
-              style={{ ...inputStyle, fontFamily: 'var(--font-sans)' }}
+        {/* ---------- Model connection ---------- */}
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <SectionTitle>Model connection</SectionTitle>
+          <Card padded style={{ gap: 'var(--space-4)' }}>
+            {/* Status pill: the loudest status element — icon + text + colour
+                (never colour alone). Replaces the loose status text that used
+                to sit beside the action buttons. */}
+            <Chip
+              variant={saved ? 'ok' : 'warn'}
+              icon={saved ? 'check' : 'warning'}
+              data-testid="settings-status"
+              aria-live="polite"
+              style={{ alignSelf: 'flex-start' }}
             >
-              {PROVIDER_LABELS.map((p) => (
-                <option key={p.kind} value={p.kind}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </div>
+              {saved ? 'Provider configured for this session' : 'Not connected — connect a model to enable generation'}
+            </Chip>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-            <label htmlFor="byok-model" style={labelStyle}>
-              Model
-            </label>
-            <ModelCombobox
-              value={model}
-              onChange={(next) => {
-                setModel(next)
-                setSaved(false)
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+              <FieldLabel htmlFor="byok-provider">Provider</FieldLabel>
+              <Select<ProviderKind>
+                id="byok-provider"
+                data-testid="settings-provider"
+                value={provider}
+                onChange={handleProviderChange}
+                options={PROVIDER_LABELS.map((p) => ({ value: p.kind, label: p.label }))}
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+              <FieldLabel htmlFor="byok-model">Model</FieldLabel>
+              <ModelCombobox
+                value={model}
+                onChange={(next) => {
+                  setModel(next)
+                  setSaved(false)
+                }}
+                provider={provider}
+                placeholder={MODEL_PLACEHOLDERS[provider]}
+                inputId="byok-model"
+                inputTestId="settings-model"
+              />
+              <FieldHelper>
+                {provider === 'anthropic'
+                  ? `A Claude model id — pick from the verified list or type any model your provider serves (${VERIFIED_MODELS.anthropic.length} verified).`
+                  : `The model id exactly as your provider dashboard lists it — browse the verified OpenAI snapshot or type any id, e.g. an OpenRouter or local-server model (${VERIFIED_MODELS.openai.length} verified).`}
+              </FieldHelper>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+              <FieldLabel htmlFor="byok-key">API key</FieldLabel>
+              <div style={{ display: 'flex', gap: 'var(--space-1)', alignItems: 'stretch' }}>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <Input
+                    id="byok-key"
+                    data-testid="settings-key"
+                    type={showKey ? 'text' : 'password'}
+                    autoComplete="off"
+                    value={apiKey}
+                    maxLength={512}
+                    onChange={(e) => {
+                      setApiKey(e.target.value)
+                      setSaved(false)
+                    }}
+                    placeholder="sk-…"
+                  />
+                </div>
+                <Button
+                  variant="secondary"
+                  data-testid="settings-key-toggle"
+                  aria-pressed={showKey}
+                  aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                  title={showKey ? 'Hide API key' : 'Show API key'}
+                  onClick={() => setShowKey((s) => !s)}
+                >
+                  <Icon name={showKey ? 'previewOff' : 'preview'} aria-hidden="true" />
+                </Button>
+              </div>
+              {/* Field-level helper replaces the old blanket "Enter an API key
+                  to enable saving." beside the buttons. */}
+              {trimmedKey.length === 0 ? (
+                <FieldHelper>Enter an API key to enable saving.</FieldHelper>
+              ) : (
+                <FieldHelper>Held in memory for this session only — re-enter it next session.</FieldHelper>
+              )}
+            </div>
+
+            {/* Provider endpoint under Advanced: prefilled per provider,
+                editable so any OpenAI-compatible or Anthropic-compatible
+                endpoint works (OpenRouter, local servers, gateways). X2. */}
+            <Collapsible label="Advanced: endpoint" defaultOpen={false}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                <FieldLabel htmlFor="byok-url">Provider endpoint</FieldLabel>
+                <Input
+                  id="byok-url"
+                  data-testid="settings-endpoint"
+                  type="text"
+                  autoComplete="off"
+                  value={baseUrl}
+                  maxLength={256}
+                  onChange={(e) => {
+                    setBaseUrl(e.target.value)
+                    setSaved(false)
+                  }}
+                  placeholder={DEFAULT_BASE_URLS[provider]}
+                  error={trimmedUrl.length > 0 && !urlValid ? 'Must be an absolute http(s) URL.' : undefined}
+                />
+                <FieldHelper>
+                  {provider === 'anthropic'
+                    ? 'An Anthropic Messages-compatible origin. Any compatible gateway works by changing this.'
+                    : 'A chat-completions base URL, e.g. https://api.openai.com/v1 or your OpenRouter / local-server URL.'}
+                </FieldHelper>
+              </div>
+            </Collapsible>
+
+            <div className="quil-page-actions">
+              <Button
+                variant="primary"
+                data-testid="settings-save"
+                isDisabled={!canSave}
+                reason={canSave ? 'Store the key for this session' : disabledReason}
+                onClick={handleSave}
+              >
+                Save
+              </Button>
+              <Button
+                variant="secondary"
+                data-testid="settings-test"
+                isDisabled={testState === 'testing'}
+                reason="Send a tiny request through the real transport"
+                onClick={() => void handleTest()}
+              >
+                {testState === 'testing' ? 'Testing…' : 'Test connection'}
+              </Button>
+              <Button variant="ghost-danger" data-testid="settings-clear" onClick={handleClear}>
+                Clear
+              </Button>
+            </div>
+
+            <span
+              aria-live="polite"
+              data-testid="settings-test-result"
+              style={{
+                fontSize: 'var(--type-secondary)',
+                lineHeight: 'var(--type-secondary-lh)',
+                color:
+                  testState === 'ok'
+                    ? 'var(--text)'
+                    : testState === 'fail'
+                      ? 'var(--danger)'
+                      : 'var(--text-secondary)',
               }}
-              provider={provider}
-              placeholder={MODEL_PLACEHOLDERS[provider]}
-              inputId="byok-model"
-              inputTestId="settings-model"
-            />
-            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-              {provider === 'anthropic'
-                ? `A Claude model id — pick from the verified list or type any model your provider serves (${VERIFIED_MODELS.anthropic.length} verified).`
-                : `The model id exactly as your provider dashboard lists it — browse the verified OpenAI snapshot or type any id, e.g. an OpenRouter or local-server model (${VERIFIED_MODELS.openai.length} verified).`}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-            <label htmlFor="byok-key" style={labelStyle}>
-              API key
-            </label>
-            <input
-              id="byok-key"
-              data-testid="settings-key"
-              type="password"
-              autoComplete="off"
-              value={apiKey}
-              onChange={(e) => {
-                setApiKey(e.target.value)
-                setSaved(false)
-              }}
-              placeholder="sk-…"
-              style={inputStyle}
-            />
-          </div>
-
-          {/* Provider endpoint: a first-class field per PAG-03 / the Settings
-              surface spec — prefilled per provider, editable so any
-              OpenAI-compatible or Anthropic-compatible endpoint works
-              (OpenRouter, local servers, gateways). X2. */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-            <label htmlFor="byok-url" style={labelStyle}>
-              Provider endpoint
-            </label>
-            <input
-              id="byok-url"
-              data-testid="settings-endpoint"
-              value={baseUrl}
-              onChange={(e) => {
-                setBaseUrl(e.target.value)
-                setSaved(false)
-              }}
-              placeholder={DEFAULT_BASE_URLS[provider]}
-              style={inputStyle}
-            />
-            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-              {trimmedUrl.length > 0 && !urlValid
-                ? 'Must be an absolute http(s) URL.'
-                : provider === 'anthropic'
-                  ? 'An Anthropic Messages-compatible origin. Any compatible gateway works by changing this.'
-                  : 'A chat-completions base URL, e.g. https://api.openai.com/v1 or your OpenRouter / local-server URL.'}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button
-              data-testid="settings-save"
-              onClick={handleSave}
-              disabled={!canSave}
-              title={canSave ? 'Store the key for this session' : disabledReason}
-              style={buttonStyle(canSave)}
             >
-              Save
-            </button>
-            <button
-              data-testid="settings-test"
-              onClick={() => void handleTest()}
-              disabled={testState === 'testing'}
-              title="Send a tiny request through the real transport"
-              style={ghostButtonStyle}
-            >
-              {testState === 'testing' ? 'Testing…' : 'Test connection'}
-            </button>
-            <button data-testid="settings-clear" onClick={handleClear} style={{ ...ghostButtonStyle, color: 'var(--danger)' }}>
-              Clear
-            </button>
-            <span aria-live="polite" data-testid="settings-status" style={{ fontSize: 'var(--type-data)', color: saved ? 'var(--text)' : 'var(--text-secondary)' }}>
-              {saved ? 'Provider configured for this session' : 'Not configured — connect a model to enable generation'}
+              {testMessage}
             </span>
-          </div>
-          <span aria-live="polite" data-testid="settings-test-result" style={{ fontSize: 'var(--type-data)', color: testState === 'ok' ? 'var(--text)' : testState === 'fail' ? 'var(--danger)' : 'var(--text-secondary)' }}>
-            {testMessage}
-          </span>
-          {!canSave && trimmedKey.length + trimmedModel.length + trimmedUrl.length > 0 && (
-            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-              {disabledReason}
-            </span>
-          )}
+          </Card>
         </section>
 
-        {/* Storage — what is kept, and where (no "secure", no "persistent" key). */}
-        <section style={sectionStyle}>
-          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
-            Storage
-          </span>
-          <span data-testid="settings-storage" style={{ fontSize: 'var(--type-body)', color: 'var(--text)' }}>
-            API key: memory for this session only — never written to browser storage, cleared when the tab closes. Re-enter it next session.
-          </span>
-          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-            Provider, endpoint and model name: saved in this browser (localStorage) so you do not retype them. They are not secret.
-          </span>
-          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-            Projects: saved in this browser (IndexedDB) so they reopen here. They are not synced anywhere.
-          </span>
-          <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-            Panel layout: saved in this browser (localStorage). The key never goes there.
-          </span>
+        {/* ---------- Privacy: one short note, details disclosed ---------- */}
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <SectionTitle>Privacy</SectionTitle>
+          <Card padded style={{ gap: 'var(--space-3)' }}>
+            <span
+              data-testid="settings-storage"
+              style={{
+                fontSize: 'var(--type-body)',
+                lineHeight: 'var(--type-body-lh)',
+                color: 'var(--text)',
+              }}
+            >
+              Your API key stays in this tab's memory and is sent only to the endpoint above. Projects are saved in this browser.
+            </span>
+            <Collapsible label="Details" defaultOpen={false}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                <FieldHelper>
+                  API key: memory for this session only — never written to browser storage, cleared when the tab closes. Re-enter it next session.
+                </FieldHelper>
+                <FieldHelper>
+                  Provider, endpoint and model name: saved in this browser (localStorage) so you do not retype them. They are not secret.
+                </FieldHelper>
+                <FieldHelper>
+                  Projects: saved in this browser (IndexedDB) so they reopen here. They are not synced anywhere.
+                </FieldHelper>
+                <FieldHelper>
+                  Panel layout: saved in this browser (localStorage). The key never goes there.
+                </FieldHelper>
+              </div>
+            </Collapsible>
+          </Card>
         </section>
 
-        {/* Keyboard preferences — the shortcuts that actually exist. */}
-        <section style={sectionStyle}>
-          <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
-            Keyboard
-          </span>
-          {SHORTCUTS.map((s) => (
-            <span key={s.keys} style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--type-data)' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text)', minWidth: 72 }}>{s.keys}</span>
-              <span style={{ color: 'var(--text-secondary)' }}>{s.action}</span>
-            </span>
-          ))}
-        </section>
-      </div>
+        {/* ---------- Keyboard shortcuts: a precision-pointer affordance —
+            on touch devices there is no hardware keyboard to list. ---------- */}
+        {pointerFine && (
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+            <SectionTitle>Keyboard shortcuts</SectionTitle>
+            <Card padded style={{ gap: 'var(--space-3)' }}>
+              <Collapsible label="All shortcuts" defaultOpen={false}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                  {KEYMAP.map((entry) => (
+                    <span
+                      key={entry.id}
+                      style={{
+                        display: 'flex',
+                        gap: 'var(--space-3)',
+                        fontSize: 'var(--type-secondary)',
+                        lineHeight: 'var(--type-secondary-lh)',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          color: 'var(--text)',
+                          minWidth: 88,
+                        }}
+                      >
+                        {displayKeys(entry)}
+                      </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>{entry.runs}</span>
+                    </span>
+                  ))}
+                </div>
+              </Collapsible>
+            </Card>
+          </section>
+        )}
+      </main>
     </div>
   )
 }
