@@ -1,7 +1,1 @@
-[
-  {
-    "from": "src/app/intake-flow/IntakeFlow.tsx",
-    "to": "src/modules/intake/mock-provider.ts",
-    "reason": "Phase 4b: mock provider choice extracts to engine (DI at the call site)"
-  }
-]
+[]

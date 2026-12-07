@@ -6,13 +6,15 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 // h.fail chooses a hard-failing provider; otherwise the deterministic mock
 // (identical to the unconfigured default) is returned.
 const h = vi.hoisted(() => ({ fail: false }))
-vi.mock('../../src/engine/ai/provider-config', async () => {
+vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
   const { mockProvider } = await import('../../src/modules/intake/mock-provider')
+  const failingProvider = {
+    planIntakeTurn: async () => { throw new Error('Provider endpoint unreachable') },
+  }
   return {
-    resolveIntakeProvider: () =>
-      h.fail
-        ? { planIntakeTurn: async () => { throw new Error('Provider endpoint unreachable') } }
-        : mockProvider,
+    ...(await importOriginal<object>()),
+    resolveIntakeProvider: () => (h.fail ? failingProvider : mockProvider),
+    resolveIntakeProviderOrDemo: () => (h.fail ? failingProvider : mockProvider),
   }
 })
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'

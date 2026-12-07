@@ -26,7 +26,7 @@ export {
   validateProviderConfig,
   getStoredByokKey,
 } from './ai/byok'
-export { resolveIntakeProvider, resolveVariantProvider } from './ai/provider-config'
+export { resolveIntakeProvider, resolveIntakeProviderOrDemo, resolveVariantProvider } from './ai/provider-config'
 export { VERIFIED_MODELS } from './ai/verified-models'
 
 export { PersistenceError } from '../persistence'

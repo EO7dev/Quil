@@ -9,7 +9,6 @@ import * as React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMediaQuery } from '../workspace/controller'
 import { coverage, getSlotDef, slotDefs } from '../../core/intake-schema'
-import { mockProvider } from '../../modules/intake/mock-provider'
 import {
   buildProjectFromIntake,
   createIntakeSession,
@@ -17,7 +16,7 @@ import {
   getStoredProviderConfig,
   newCommandId,
   persistNewProject,
-  resolveIntakeProvider,
+  resolveIntakeProviderOrDemo,
   runIntakeTurn,
   type TurnQuestion,
 } from '../../engine'
@@ -59,7 +58,7 @@ export function IntakeFlow(): React.ReactElement {
   // explicit labelled mock after the user chooses the demo. See
   // src/app/provider-config.ts.
   const provider = React.useMemo(
-    () => (demoProvider ? mockProvider : resolveIntakeProvider()),
+    () => resolveIntakeProviderOrDemo(demoProvider),
     [demoProvider]
   )
 
