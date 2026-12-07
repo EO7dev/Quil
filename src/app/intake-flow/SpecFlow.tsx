@@ -20,9 +20,10 @@ import type {
   DesignElement,
 } from '../../core'
 import { createResolverMemo, resolveElement } from '../../core'
-import { pageSpecSchema, sectionRoles, validatePageSpec, type PageSpec, type SpecSection, type SpecElement } from '../../core/specs'
+import { pageSpecSchema, type PageSpec, type SpecSection, type SpecElement } from '../../core/specs'
 import { slotDefsFor, type SlotValue } from '../../core/intake-schema'
 import {
+  buildPageSpecFromSuggestion,
   createIntakeSession,
   newCommandId,
   QuilStore,
@@ -173,43 +174,19 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
         { brief: state.brief, answers, pageName: page.name },
         undefined
       )
-      // Built as plain input, not a typed PageSpec: the set_page_spec command
-      // schema is the authority and applies any defaults (e.g. frame status).
-      const spec = {
+      const built = buildPageSpecFromSuggestion({
+        suggested,
         pageId,
-        name: suggested.name || page.name,
-        purpose: suggested.purpose || '',
-        version: 1,
-        status: 'draft',
-        basedOnIntakeRev: state.intakeRev,
-        sections: suggested.sections.map((s, si) => ({
-          key: s.key,
-          // The provider's section key names the role when it matches a
-          // canonical role; anything else becomes a custom frame.
-          role: (sectionRoles as readonly string[]).includes(s.key)
-            ? (s.key as PageSpec['sections'][number]['role'])
-            : 'custom',
-          roleLabel: (sectionRoles as readonly string[]).includes(s.key) ? undefined : s.key,
-          purpose: s.purpose,
-          goal: s.purpose,
-          layout: 'stack',
-          emphasis: 'primary',
-          elements: s.elements.map((e, ei) => ({
-            key: `${s.key}-el-${ei}`,
-            kind: e.kind,
-            purpose: e.purpose,
-            required: e.required,
-          })),
-        })),
-      }
-      const errors = validatePageSpec(spec as PageSpec)
-      if (errors.length > 0) {
-        setProviderError('Suggested spec failed validation: ' + errors.join('; '))
+        pageName: page.name,
+        intakeRev: state.intakeRev,
+      })
+      if (!built.ok) {
+        setProviderError('Suggested spec failed validation: ' + built.errors.join('; '))
         return
       }
-      setSuggestedSpec(spec as PageSpec)
+      setSuggestedSpec(built.spec)
       setSpecDraft(
-        spec.sections.flatMap((section) =>
+        built.spec.sections.flatMap((section) =>
           section.elements.map((el) => ({
             id: el.key,
             kind: el.kind,
