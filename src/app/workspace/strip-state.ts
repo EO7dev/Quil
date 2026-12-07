@@ -16,7 +16,9 @@
 // status, never an event log.
 
 import type { PageId } from '../../core'
-import type { QuilStore } from '../../engine/store'
+import {
+  type QuilStore,
+} from '../../engine'
 import type { RequestState } from './controller'
 
 export type StripTone = 'danger' | 'warning' | 'accent' | 'success' | 'text-secondary'

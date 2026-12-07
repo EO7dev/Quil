@@ -20,8 +20,10 @@ import { ChevronDown, Maximize2, PanelLeft } from 'lucide-react'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
 import { Toast } from '../../ui/primitives/Toast'
-import { newCommandId } from '../../engine/command-id'
-import type { QuilStore } from '../../engine/store'
+import {
+  newCommandId,
+  type QuilStore,
+} from '../../engine'
 import { useWorkspace, type WorkspaceMode, useWorkspaceSelector } from './controller'
 import { describeApplyError } from './apply-messages'
 

@@ -30,11 +30,6 @@
     "reason": "Phase 4c: type import moves behind engine (VariantProvider passed as an argument)"
   },
   {
-    "from": "src/app/intake-flow/SpecFlow.tsx",
-    "to": "src/core",
-    "reason": "Phase 2: unused applyCommand import removed (one of two core edges; the other is a legal read-only import)"
-  },
-  {
     "from": "src/app/workspace/Shell.tsx",
     "to": "src/persistence/repository.ts",
     "reason": "Phase 3: PersistenceError re-exported from engine barrel"

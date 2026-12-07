@@ -35,8 +35,11 @@ import { RulesSurface } from './RulesSurface'
 import { StaleBanner } from './StaleBanner'
 import { RecoveryScreen } from './RecoveryScreen'
 import { describeLoadError } from './load-errors'
-import { QuilStore } from '../../engine/store'
-import { newCommandId, newId } from '../../engine/command-id'
+import {
+  newCommandId,
+  newId,
+  QuilStore,
+} from '../../engine'
 import { useWorkspaceShortcuts } from './shortcuts'
 import { CommandPalette } from './CommandPalette'
 import { affectedCount } from '../../core'
@@ -46,7 +49,6 @@ import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
 import { WorkspaceControllerProvider, useWorkspace, useMediaQuery } from './controller'
 import { loadLayout, makeLayoutSaver, type WorkspaceLayout } from './layout-prefs'
-
 
 /** One short, non-technical sentence for a typed persistence failure. */
 

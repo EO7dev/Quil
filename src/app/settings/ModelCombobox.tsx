@@ -10,9 +10,10 @@
 import * as React from 'react'
 import { Popover } from '../../ui/primitives/Popover'
 import { Command } from '../../ui/primitives/Command'
-import { VERIFIED_MODELS } from '../../engine/ai/verified-models'
-import type { ProviderKind } from '../../engine/ai/llm-transport'
-
+import {
+  VERIFIED_MODELS,
+  type ProviderKind,
+} from '../../engine'
 interface ModelComboboxProps {
   value: string
   onChange: (model: string) => void

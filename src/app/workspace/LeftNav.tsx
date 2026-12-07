@@ -18,9 +18,12 @@ import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { MoreHorizontal, Plus } from 'lucide-react'
 import type { ElementId, PageId, ProjectState } from '../../core'
-import type { QuilStore } from '../../engine/store'
+import {
+  newCommandId,
+  newId,
+  type QuilStore,
+} from '../../engine'
 import { LayersPanel } from './LayersPanel'
-import { newCommandId, newId } from '../../engine/command-id'
 import { useWorkspace } from './controller'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'

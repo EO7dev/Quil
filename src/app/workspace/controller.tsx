@@ -21,8 +21,9 @@
 import * as React from 'react'
 import type { CandidateId, ElementId, PageId } from '../../core'
 import type { CommandError } from '../../core/commands'
-import type { QuilStore } from '../../engine/store'
-
+import {
+  type QuilStore,
+} from '../../engine'
 export type WorkspaceMode = 'blueprint' | 'design' | 'review' | 'rules'
 export type DockTab = 'build' | 'inspect'
 export type WorkspaceTool = 'select' | 'insert'

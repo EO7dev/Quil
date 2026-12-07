@@ -9,9 +9,14 @@
 import * as React from 'react'
 import { MousePointer2, Plus } from 'lucide-react'
 import type { ElementId, PageId } from '../../core'
-import { defaultPropsFor, insertParent, insertableKinds } from '../../engine/element-ops'
-import { newCommandId, newId } from '../../engine/command-id'
-import type { QuilStore } from '../../engine/store'
+import {
+  defaultPropsFor,
+  insertableKinds,
+  insertParent,
+  newCommandId,
+  newId,
+  type QuilStore,
+} from '../../engine'
 import { useWorkspace } from './controller'
 import { describeApplyError } from './apply-messages'
 

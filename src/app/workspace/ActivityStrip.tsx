@@ -6,8 +6,10 @@
 // text — the dot is decorative only (aria-hidden), never the sole signal.
 
 import * as React from 'react'
-import { getStoredByokKey } from '../../engine/ai/byok'
-import type { QuilStore } from '../../engine/store'
+import {
+  getStoredByokKey,
+  type QuilStore,
+} from '../../engine'
 import { useWorkspaceSelector, useControllerInstance } from './controller'
 import { describeApplyError } from './apply-messages'
 import { Icon } from '../../ui/Icon'

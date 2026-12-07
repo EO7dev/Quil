@@ -19,15 +19,18 @@ import type {
   DecisionScope,
   DesignElement,
 } from '../../core'
-import { applyCommand, createResolverMemo, resolveElement } from '../../core'
+import { createResolverMemo, resolveElement } from '../../core'
 import { pageSpecSchema, sectionRoles, validatePageSpec, type PageSpec, type SpecSection, type SpecElement } from '../../core/specs'
 import { slotDefsFor, type SlotValue } from '../../core/intake-schema'
-import { newCommandId } from '../../engine/command-id'
-import { resolveIntakeProvider, resolveVariantProvider } from '../../engine/ai/provider-config'
+import {
+  newCommandId,
+  QuilStore,
+  resolveIntakeProvider,
+  resolveVariantProvider,
+} from '../../engine'
 import { createIntakeSession, step, type IntakeTurnResult } from '../../modules/intake'
 import { buildVariantContext } from '../../core/generation'
 import type { VariantProvider } from '../../modules/variants/provider'
-import { QuilStore } from '../../engine/store'
 import { BlueprintEditor } from '../workspace/BlueprintEditor'
 import { DecisionDock } from '../workspace/DecisionDock'
 import { Button } from '../../ui/primitives/Button'
