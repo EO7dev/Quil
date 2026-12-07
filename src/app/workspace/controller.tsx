@@ -20,6 +20,7 @@
 
 import * as React from 'react'
 import type { CandidateId, ElementId, PageId } from '../../core'
+import type { VariantCandidate } from '../../engine'
 import type { CommandError } from '../../core/commands'
 import {
   type QuilStore,
@@ -29,17 +30,10 @@ export type DockTab = 'build' | 'inspect'
 export type WorkspaceTool = 'select' | 'insert'
 
 /** One generated proposal in the tray (single owner: this controller —
- * contract §1.1 "candidate preview"). */
-export interface ControllerCandidate {
-  id: CandidateId
-  componentDefId: string
-  props: Record<string, unknown>
-  explanation: string
-  uses: string[]
-  deviatesFrom: string[]
-  baseRev: number
-  targetId: ElementId
-}
+ * contract §1.1 "candidate preview"). The shape is owned by the engine's
+ * variants use case; this alias keeps UI imports unchanged while making the
+ * engine the single source of truth (ENG-EXTRACT-001 Phase 4d). */
+export type ControllerCandidate = VariantCandidate
 
 export interface CandidatePreview {
   candidates: ControllerCandidate[]

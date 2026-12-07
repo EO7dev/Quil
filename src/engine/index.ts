@@ -48,6 +48,15 @@ export { runIntakeTurn } from './usecases/intake-turn'
 export type { IntakeTurnOutcome, RunIntakeTurnArgs } from './usecases/intake-turn'
 export { buildPageSpecFromSuggestion } from './usecases/page-spec'
 export type { BuildPageSpecArgs, BuildPageSpecResult } from './usecases/page-spec'
+export { proposeCandidates, approveCandidate, GENERATION_TIMEOUT_MS } from './usecases/variants'
+export type {
+  VariantCandidate,
+  ProposeVariantsResult,
+  ProposeCandidatesArgs,
+  ApproveCandidateResult,
+  ApproveCandidateArgs,
+  ApproveScope,
+} from './usecases/variants'
 
 // Intake session construction and provider types the UI needs to keep its
 // call sites typed (session creation is part of the intake orchestration
