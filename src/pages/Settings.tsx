@@ -22,6 +22,8 @@ import {
   validateProviderConfig,
 } from '../app/byok'
 import { complete, type ProviderKind } from '../app/llm-transport'
+import { ModelCombobox } from '../app/settings/ModelCombobox'
+import { VERIFIED_MODELS } from '../app/verified-models'
 
 const PROVIDER_LABELS: Array<{ kind: ProviderKind; label: string }> = [
   { kind: 'anthropic', label: 'Anthropic' },
@@ -231,23 +233,21 @@ export default function Settings(): React.ReactElement {
             <label htmlFor="byok-model" style={labelStyle}>
               Model
             </label>
-            <input
-              id="byok-model"
-              data-testid="settings-model"
-              type="text"
-              autoComplete="off"
+            <ModelCombobox
               value={model}
-              onChange={(e) => {
-                setModel(e.target.value)
+              onChange={(next) => {
+                setModel(next)
                 setSaved(false)
               }}
+              provider={provider}
               placeholder={MODEL_PLACEHOLDERS[provider]}
-              style={inputStyle}
+              inputId="byok-model"
+              inputTestId="settings-model"
             />
             <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
               {provider === 'anthropic'
-                ? 'A Claude model id, e.g. claude-sonnet-5-5 — use any model your provider serves.'
-                : 'The model id exactly as your provider dashboard lists it (e.g. an OpenRouter or local-server id).'}
+                ? `A Claude model id — pick from the verified list or type any model your provider serves (${VERIFIED_MODELS.anthropic.length} verified).`
+                : `The model id exactly as your provider dashboard lists it — browse the verified OpenAI snapshot or type any id, e.g. an OpenRouter or local-server model (${VERIFIED_MODELS.openai.length} verified).`}
             </span>
           </div>
 

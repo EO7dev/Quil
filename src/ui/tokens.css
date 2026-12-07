@@ -138,6 +138,7 @@
 
   /* ---------- Popover ---------- */
   --popover-min: 160px;
+  --popover-list-max-h: 240px; /* scrollable Command/combo list inside an overlay */
 
   /* ---------- Z-index stacking scale (Stage 3; no raw z-index in components) ---------- */
   --z-canvas-content: 0;
