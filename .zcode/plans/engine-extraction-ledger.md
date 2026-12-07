@@ -48,3 +48,10 @@ app→app 125, app→core 50, app→modules 8, app→persistence 5, app→ui 38,
 - Gate G: tsc 0; lint 0 errors/57 warnings (=baseline); tokens/contrast OK; full suite 694 passed (683 baseline + 11 new), multiset compare: 0 missing, 0 changed, 11 added. G5 diff empty.
 - Ops note: sandbox recycle flips tracked files to mode 100755 with zero content diff; `git restore .` fixes. /tmp is volatile — baseline JSON moved to /home/z/my-project/zcode-tests-baseline.json (reconstructed by filtering layers.test.ts out of the Phase-1 run; original ef6110b run died with /tmp loss). git worktree + symlink/copy of node_modules blocked by sandbox (symlinks forbidden) — use the reconstruction method.
 - Commit: test(lint) layer-boundary ratchet.
+
+## Phase 2 — mechanical move (2026-12-07)
+- Commit A: git mv 8 src files (4 -> engine/, 4 -> engine/ai/) + 4 test files -> tests/engine/; 116 import/vi.mock specifier rewrites via /home/z/my-project/scripts/zcode/move.mjs (dry-run -> oracle tsc). token-lint.mjs: element-ops hex exemption removed, SCAN_ROOTS/HEX_EXEMPT exported, tests/lint/token-lint-paths.test.ts added (2 tests).
+- Commit B: src/engine/index.ts barrel (exact UI symbols + PersistenceError/ProjectSummary re-exports); 25 UI files -> barrel (52 rewrites + merge); SpecFlow unused applyCommand import removed, allowlist 17->10 entries.
+- Sabotage check: vi.mock('../../src/engine/ai/llm-transport-SABOTAGE') -> test FAILS; revert -> passes. Mocks intercept.
+- Gates: tsc 0; vitest full green, multiset 0 missing/0 changed/13 added; lint:tokens OK; bench x3 production p95 0.518ms (baseline 0.491-0.529, within 10%). G5 lower-layer diff empty.
+- Script lessons (for rerun): resolveSpec must treat MOVE keys as resolvable after mv; moved files need INVERSE-map re-depthing of their own relative imports; 'from' regex needs \s* before quote; head capture must exclude the old string.
