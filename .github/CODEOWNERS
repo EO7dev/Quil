@@ -1,7 +1,7 @@
-# Code Owners — last matching pattern wins. Both roles are currently @EO7dev;
-# split the handles here when logic and UI/UX ownership diverge.
-# NOTE: "Require review from Code Owners" must be enabled in branch protection
-# (a repository setting — this file alone does not enforce it).
+
+# Code Owners — last matching pattern wins.
+# Logic and UI/UX ownership are separated.
+# NOTE: Enable "Require review from Code Owners" in branch protection.
 
 # Logic-owned
 /src/core/ @EO7dev
@@ -16,29 +16,29 @@
 /tests/ @EO7dev
 
 # UI/UX-owned
-/src/ui/ @EO7dev
-/src/pages/ @EO7dev
-/src/app/ @EO7dev
-/src/router.tsx @EO7dev
-/design/ @EO7dev
-/index.html @EO7dev
-/tailwind.config.js @EO7dev
-/postcss.config.js @EO7dev
-/scripts/token-lint.mjs @EO7dev
-/scripts/contrast-check.mjs @EO7dev
-/docs/KEYMAP.md @EO7dev
-/tests/ui/ @EO7dev
-/tests/app/ @EO7dev
+/src/ui/ @ImperioKDB
+/src/pages/ @ImperioKDB
+/src/app/ @ImperioKDB
+/src/router.tsx @ImperioKDB
+/design/ @ImperioKDB
+/index.html @ImperioKDB
+/tailwind.config.js @ImperioKDB
+/postcss.config.js @ImperioKDB
+/scripts/token-lint.mjs @ImperioKDB
+/scripts/contrast-check.mjs @ImperioKDB
+/docs/KEYMAP.md @ImperioKDB
+/tests/ui/ @ImperioKDB
+/tests/app/ @ImperioKDB
 
-# Shared — both must approve
-/src/engine/index.ts @EO7dev @EO7dev
-/src/core/commands.ts @EO7dev @EO7dev
-/AGENTS.md @EO7dev @EO7dev
-/docs/ARCHITECTURE.md @EO7dev @EO7dev
-/docs/COLLABORATION.md @EO7dev @EO7dev
-/docs/adr/ @EO7dev @EO7dev
-/docs/templates/ @EO7dev @EO7dev
-/eslint.config.js @EO7dev @EO7dev
-/package.json @EO7dev @EO7dev
-/tests/lint/ @EO7dev @EO7dev
-/.github/ @EO7dev @EO7dev
+# Shared contracts — either listed owner can approve
+/src/engine/index.ts @EO7dev @ImperioKDB
+/src/core/commands.ts @EO7dev @ImperioKDB
+/AGENTS.md @EO7dev @ImperioKDB
+/docs/ARCHITECTURE.md @EO7dev @ImperioKDB
+/docs/COLLABORATION.md @EO7dev @ImperioKDB
+/docs/adr/ @EO7dev @ImperioKDB
+/docs/templates/ @EO7dev @ImperioKDB
+/eslint.config.js @EO7dev @ImperioKDB
+/package.json @EO7dev @ImperioKDB
+/tests/lint/ @EO7dev @ImperioKDB
+/.github/ @EO7dev @ImperioKDB
