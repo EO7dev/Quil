@@ -1,6 +1,6 @@
 # Quil — definitive product and interface redesign
 
-**Status:** implementation specification. Supersedes previous visual, positioning and workspace instructions, including conflicting UI sections in AGENTS.md, PRODUCT.md, design/DESIGN.md and spec/workspace.md. Preserve correctness, security and persistence contracts unless a tested migration explicitly replaces them. This is a plan, not a claim that implementation has been completed. **2026-12-04 reconciliation (IMP-001):** the §3 visual direction is Deep Obsidian (dark-only launch), approved by the user; documentation reconciliation complete, implementation NOT_STARTED.
+**Status:** implementation specification. Supersedes previous visual, positioning and workspace instructions, including conflicting UI sections in AGENTS.md, PRODUCT.md, design/archive/DESIGN.md (archived) and spec/workspace.md. Preserve correctness, security and persistence contracts unless a tested migration explicitly replaces them. This is a plan, not a claim that implementation has been completed. **2026-12-04 reconciliation (IMP-001):** the §3 visual direction is Deep Obsidian (dark-only launch), approved by the user; documentation reconciliation complete, implementation NOT_STARTED.
 
 ## 1. Product direction
 

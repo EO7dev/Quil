@@ -28,7 +28,8 @@ describe('Button state matrix', () => {
     const el = screen.getByRole('button', { name: 'Save' })
     expect(el.style.background).toBe('var(--accent)')
     expect(el.style.color).toBe('var(--accent-on-accent)')
-    expect(el.style.minHeight).toBe('var(--control-height-lg)')
+    // Scope-aware height: --button-min-h inside .quil-page, dense fallback here.
+    expect(el.style.minHeight).toBe('var(--button-min-h, var(--control-height-lg))')
   })
   it('hover: fill change to --hover (no filter, no opacity)', () => {
     render(<Button variant="secondary">Cancel</Button>)
@@ -124,7 +125,8 @@ describe('Input state matrix', () => {
   it('default: panel fill, control height, token border', () => {
     render(<Input aria-label="Project name" />)
     const el = screen.getByLabelText('Project name')
-    expect(el.style.background).toBe('var(--panel)')
+    // Scope-aware surface: --input-bg inside .quil-page (elevated), dense --panel fallback here.
+    expect(el.style.background).toBe('var(--input-bg, var(--panel))')
     expect(el.style.minHeight).toBe('var(--control-height-lg)')
     expect(el.getAttribute('style')).toContain('var(--border)')
   })
@@ -161,7 +163,8 @@ describe('Select state matrix', () => {
         options={[{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }]} />
     )
     const el = screen.getByLabelText('Kind') as HTMLSelectElement
-    expect(el.style.background).toBe('var(--panel)')
+    // Scope-aware surface: --input-bg inside .quil-page (elevated), dense --panel fallback here.
+    expect(el.style.background).toBe('var(--input-bg, var(--panel))')
     el.focus()
     expect(document.activeElement).toBe(el)
     fireEvent.change(el, { target: { value: 'b' } })

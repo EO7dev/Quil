@@ -2,18 +2,21 @@
 // Solid-fill button (DEC-016: pressed state is a fill change, never a transform
 // or mechanical edge). Variants (Phase 2): 'primary' (accent fill, 36px),
 // 'secondary' (elevated fill, 32px), 'tertiary' (text-only, 32px), 'danger'
-// (danger wash fill, 32px). 'accent'/'solid' remain as legacy aliases so the
-// public API keeps working (accent→primary, solid→secondary).
+// (danger wash fill, 32px), 'ghost-danger' (transparent fill, danger text —
+// destructive actions that must not look filled, e.g. Settings Clear).
+// 'accent'/'solid' remain as legacy aliases so the public API keeps working
+// (accent→primary, solid→secondary).
 //
 // States: default / hover / active(pressed) / focus-visible (base.css 2px
 // --focus ring) / disabled-with-reason (DEC-019 — never dimmed) / loading.
 // Contrast-verified pairs (scripts/contrast-check.mjs): accent-on-accent on
 // accent 7.91 · text on hover 14.14 · text on selected 12.91 · danger on
-// danger-bg 7.72 · accent-on-accent on danger 9.92 · text-secondary on panel 9.80.
+// danger-bg 7.72 · accent-on-accent on danger 9.92 · text-secondary on panel 9.80
+// · danger on panel 7.94 (ghost-danger text on card surfaces).
 import * as React from 'react'
 import { Icon } from '../Icon'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'ghost-danger'
   | 'accent' | 'solid' // legacy aliases (accent→primary, solid→secondary)
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -42,6 +45,7 @@ export function Button({
   const [hovered, setHovered] = React.useState(false)
   const isAccent = variant === 'accent' || variant === 'primary'
   const isDanger = variant === 'danger'
+  const isGhostDanger = variant === 'ghost-danger'
   const isTertiary = variant === 'tertiary'
   const inactive = isDisabled || isLoading
 
@@ -54,18 +58,20 @@ export function Button({
         : 'var(--accent)'
       : isDanger
         ? 'var(--danger-bg)'
-        : isPressed
-          ? 'var(--selected)'
-          : isTertiary
-            ? hovered ? 'var(--hover)' : 'transparent'
-            : hovered ? 'var(--hover)' : 'var(--elevated)'
+        : isGhostDanger
+          ? hovered ? 'var(--danger-bg)' : 'transparent'
+          : isPressed
+            ? 'var(--selected)'
+            : isTertiary
+              ? hovered ? 'var(--hover)' : 'transparent'
+              : hovered ? 'var(--hover)' : 'var(--elevated)'
   const color = inactive
     ? 'var(--text-secondary)'
     : isAccent
       ? isPressed
         ? 'var(--text)'       // readable pressed pair (was accent-on-accent 1.18:1)
         : 'var(--accent-on-accent)'
-      : isDanger
+      : isDanger || isGhostDanger
         ? 'var(--danger)'
         : isTertiary
           ? hovered ? 'var(--text)' : 'var(--text-secondary)'
@@ -94,7 +100,12 @@ export function Button({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 'var(--space-2)',
-        minHeight: isAccent ? 'var(--control-height-lg)' : 'var(--control-height)',
+        // Content pages (.quil-page) raise every button to the comfortable
+        // height via --button-min-h; the workspace keeps the dense scale via
+        // the per-variant fallback.
+        minHeight: isAccent
+          ? 'var(--button-min-h, var(--control-height-lg))'
+          : 'var(--button-min-h, var(--control-height))',
         minWidth: 'var(--hit-area)',
         padding: '0 var(--space-3)',
         background: bg,

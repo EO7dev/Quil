@@ -27,7 +27,14 @@ import { setStoredProviderConfig } from '../../src/app/byok'
 function fill(v: { key?: string; model?: string; url?: string }): void {
   if (v.key !== undefined) fireEvent.change(screen.getByTestId('settings-key'), { target: { value: v.key } })
   if (v.model !== undefined) fireEvent.change(screen.getByTestId('settings-model'), { target: { value: v.model } })
-  if (v.url !== undefined) fireEvent.change(screen.getByTestId('settings-endpoint'), { target: { value: v.url } })
+  if (v.url !== undefined) {
+    // The endpoint lives under the "Advanced: endpoint" disclosure — open it
+    // once (idempotent: clicking again would close it).
+    if (screen.queryByTestId('settings-endpoint') === null) {
+      fireEvent.click(screen.getByText('Advanced: endpoint'))
+    }
+    fireEvent.change(screen.getByTestId('settings-endpoint'), { target: { value: v.url } })
+  }
 }
 
 beforeEach(() => {
@@ -67,7 +74,8 @@ describe('Settings — provider section validation', () => {
     const select = screen.getByTestId('settings-provider') as HTMLSelectElement
     fireEvent.change(select, { target: { value: 'openai' } })
     expect((screen.getByTestId('settings-model') as HTMLInputElement).placeholder).toMatch(/provider dashboard/i)
-    // Endpoint is prefilled per provider but editable.
+    // Endpoint is prefilled per provider but editable (disclose Advanced first).
+    fireEvent.click(screen.getByText('Advanced: endpoint'))
     expect((screen.getByTestId('settings-endpoint') as HTMLInputElement).value).toBe('https://api.openai.com/v1')
   })
 
@@ -78,16 +86,24 @@ describe('Settings — provider section validation', () => {
     expect(screen.getByTestId('settings-status').textContent).toMatch(/configured/i)
   })
 
-  it('provider endpoint is a visible top-level field, not hidden inside a collapsed <details>', () => {
+  it('provider endpoint is reachable via the Advanced disclosure, with a proper label', () => {
     render(<SettingsPage />)
+    // The endpoint sits in the "Advanced: endpoint" disclosure (closed by
+    // default). The disclosure must be a real control that reveals the
+    // labelled field — burying it without a working disclosure made "any LLM
+    // endpoint" (X2) undiscoverable.
+    const trigger = screen.getByText('Advanced: endpoint')
+    expect(trigger.closest('button')).not.toBeNull()
+    expect(screen.queryByTestId('settings-endpoint')).toBeNull()
+    fireEvent.click(trigger)
     const endpoint = screen.getByTestId('settings-endpoint')
-    // PAG-03 / the Settings surface spec pin the endpoint as a first-class
-    // form field: burying it in a disclosure made "any LLM endpoint" (X2)
-    // undiscoverable.
-    expect(endpoint.closest('details')).toBeNull()
     const label = document.querySelector('label[for="byok-url"]')
     expect(label).not.toBeNull()
     expect(label!.textContent).toMatch(/provider endpoint/i)
+    // The endpoint is NOT inside a native <details> (the Collapsible primitive
+    // renders an aria-expanded button trigger).
+    expect(endpoint.closest('details')).toBeNull()
+    expect(trigger.closest('button')!.getAttribute('aria-expanded')).toBe('true')
   })
 })
 

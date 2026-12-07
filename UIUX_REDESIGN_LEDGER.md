@@ -5,7 +5,7 @@ Execution mode: inline (executing-plans). Spec = UIUX-REDESIGN.md brief.
 ## Rulings
 - UIUX-REDESIGN.md supersedes AGENTS.md / PRODUCT.md UI contract.
 - `quil-workspace-functionality.json` is the reference spec.
-- `design/DESIGN.md` (light theme) and `design/tokens.css` are superseded by UIUX-REDESIGN.md (Ink/Paper palette).
+- `design/archive/DESIGN.md` (light theme, archived under `design/archive/`) and `design/archive/tokens.css` are superseded by UIUX-REDESIGN.md (Ink/Paper palette).
 - `src/ui/tokens.css` uses Ink (#121110 bg) / Paper (#EFEBE2 bg) palette with `--quil-*` tokens.
 - `--quil-font-grotesk` = Bricolage Grotesque, `--quil-font-mono` = Martian Mono.
 - Accent = #FF6A3D (used ONLY for approved decisions, selection, focus — never decoration).
