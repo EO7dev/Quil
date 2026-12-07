@@ -22,6 +22,8 @@ import {
   validateProviderConfig,
 } from '../app/byok'
 import { complete, type ProviderKind } from '../app/llm-transport'
+import { ModelCombobox } from '../app/settings/ModelCombobox'
+import { VERIFIED_MODELS } from '../app/verified-models'
 
 const PROVIDER_LABELS: Array<{ kind: ProviderKind; label: string }> = [
   { kind: 'anthropic', label: 'Anthropic' },
@@ -231,23 +233,21 @@ export default function Settings(): React.ReactElement {
             <label htmlFor="byok-model" style={labelStyle}>
               Model
             </label>
-            <input
-              id="byok-model"
-              data-testid="settings-model"
-              type="text"
-              autoComplete="off"
+            <ModelCombobox
               value={model}
-              onChange={(e) => {
-                setModel(e.target.value)
+              onChange={(next) => {
+                setModel(next)
                 setSaved(false)
               }}
+              provider={provider}
               placeholder={MODEL_PLACEHOLDERS[provider]}
-              style={inputStyle}
+              inputId="byok-model"
+              inputTestId="settings-model"
             />
             <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
               {provider === 'anthropic'
-                ? 'A Claude model id, e.g. claude-sonnet-5-5 — use any model your provider serves.'
-                : 'The model id exactly as your provider dashboard lists it (e.g. an OpenRouter or local-server id).'}
+                ? `A Claude model id — pick from the verified list or type any model your provider serves (${VERIFIED_MODELS.anthropic.length} verified).`
+                : `The model id exactly as your provider dashboard lists it — browse the verified OpenAI snapshot or type any id, e.g. an OpenRouter or local-server model (${VERIFIED_MODELS.openai.length} verified).`}
             </span>
           </div>
 
@@ -270,44 +270,33 @@ export default function Settings(): React.ReactElement {
             />
           </div>
 
-          {/* Endpoint under Advanced: prefilled per provider, editable for
-              OpenRouter, local servers and other compatible hosts. */}
-          <details>
-            <summary
-              style={{
-                cursor: 'pointer',
-                fontSize: 'var(--type-label)',
-                color: 'var(--text-secondary)',
-                letterSpacing: 'var(--tracking-label)',
-                minHeight: 'var(--hit-area)',
+          {/* Provider endpoint: a first-class field per PAG-03 / the Settings
+              surface spec — prefilled per provider, editable so any
+              OpenAI-compatible or Anthropic-compatible endpoint works
+              (OpenRouter, local servers, gateways). X2. */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+            <label htmlFor="byok-url" style={labelStyle}>
+              Provider endpoint
+            </label>
+            <input
+              id="byok-url"
+              data-testid="settings-endpoint"
+              value={baseUrl}
+              onChange={(e) => {
+                setBaseUrl(e.target.value)
+                setSaved(false)
               }}
-            >
-              Advanced — endpoint
-            </summary>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', marginTop: 'var(--space-2)' }}>
-              <label htmlFor="byok-url" style={labelStyle}>
-                Provider endpoint
-              </label>
-              <input
-                id="byok-url"
-                data-testid="settings-endpoint"
-                value={baseUrl}
-                onChange={(e) => {
-                  setBaseUrl(e.target.value)
-                  setSaved(false)
-                }}
-                placeholder={DEFAULT_BASE_URLS[provider]}
-                style={inputStyle}
-              />
-              <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-                {trimmedUrl.length > 0 && !urlValid
-                  ? 'Must be an absolute http(s) URL.'
-                  : provider === 'anthropic'
-                    ? 'An Anthropic Messages-compatible origin. Any compatible gateway works by changing this.'
-                    : 'A chat-completions base URL, e.g. https://api.openai.com/v1 or your OpenRouter / local-server URL.'}
-              </span>
-            </div>
-          </details>
+              placeholder={DEFAULT_BASE_URLS[provider]}
+              style={inputStyle}
+            />
+            <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
+              {trimmedUrl.length > 0 && !urlValid
+                ? 'Must be an absolute http(s) URL.'
+                : provider === 'anthropic'
+                  ? 'An Anthropic Messages-compatible origin. Any compatible gateway works by changing this.'
+                  : 'A chat-completions base URL, e.g. https://api.openai.com/v1 or your OpenRouter / local-server URL.'}
+            </span>
+          </div>
 
           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
             <button

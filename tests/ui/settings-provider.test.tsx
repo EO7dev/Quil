@@ -77,6 +77,18 @@ describe('Settings — provider section validation', () => {
     fireEvent.click(screen.getByTestId('settings-save'))
     expect(screen.getByTestId('settings-status').textContent).toMatch(/configured/i)
   })
+
+  it('provider endpoint is a visible top-level field, not hidden inside a collapsed <details>', () => {
+    render(<SettingsPage />)
+    const endpoint = screen.getByTestId('settings-endpoint')
+    // PAG-03 / the Settings surface spec pin the endpoint as a first-class
+    // form field: burying it in a disclosure made "any LLM endpoint" (X2)
+    // undiscoverable.
+    expect(endpoint.closest('details')).toBeNull()
+    const label = document.querySelector('label[for="byok-url"]')
+    expect(label).not.toBeNull()
+    expect(label!.textContent).toMatch(/provider endpoint/i)
+  })
 })
 
 describe('Settings — Test connection', () => {
