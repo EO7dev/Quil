@@ -10,8 +10,7 @@
 import * as React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { MoreHorizontal, Plus, RefreshCcw, Search, Trash2 } from 'lucide-react'
-import { projectRepository } from '../persistence'
-import type { ProjectSummary } from '../persistence/repository'
+import { deleteProject, listProjects, type ProjectSummary } from '../engine'
 import { Button } from '../ui/primitives/Button'
 import { Card } from '../ui/primitives/Card'
 import { Dialog } from '../ui/primitives/Dialog'
@@ -38,11 +37,7 @@ export default function Projects(): React.ReactElement {
 
   const load = React.useCallback(() => {
     setState({ kind: 'loading' })
-    // A fresh tab reaches this page without any prior init: open the database
-    // first (idempotent) or listProjects() would read an unopened handle.
-    projectRepository
-      .init()
-      .then(() => projectRepository.listProjects())
+    listProjects()
       .then((list) => setState({ kind: 'ready', projects: list }))
       .catch((err: unknown) =>
         setState({ kind: 'error', message: err instanceof Error ? err.message : 'Failed to load projects' })
@@ -64,7 +59,7 @@ export default function Projects(): React.ReactElement {
     if (!deleteTarget) return
     setDeleting(true)
     try {
-      await projectRepository.delete(deleteTarget.id)
+      await deleteProject(deleteTarget.id)
       setDeleteTarget(null)
       // Refresh the list from the repository — never mutate the local cache
       // into a state the persistence layer does not agree with.

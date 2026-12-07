@@ -11,11 +11,6 @@
   },
   {
     "from": "src/app/intake-flow/IntakeFlow.tsx",
-    "to": "src/persistence",
-    "reason": "Phase 3: persistence moves behind engine/projects.ts"
-  },
-  {
-    "from": "src/app/intake-flow/IntakeFlow.tsx",
     "to": "src/core",
     "reason": "F4/Phase 4a: second write path (applyCommand on locally built state) moves to engine/usecases/create-project.ts"
   },
@@ -28,25 +23,5 @@
     "from": "src/app/intake-flow/SpecFlow.tsx",
     "to": "src/modules/variants/provider.ts",
     "reason": "Phase 4c: type import moves behind engine (VariantProvider passed as an argument)"
-  },
-  {
-    "from": "src/app/workspace/Shell.tsx",
-    "to": "src/persistence/repository.ts",
-    "reason": "Phase 3: PersistenceError re-exported from engine barrel"
-  },
-  {
-    "from": "src/app/workspace/load-errors.ts",
-    "to": "src/persistence",
-    "reason": "Phase 3: PersistenceError re-exported from engine barrel"
-  },
-  {
-    "from": "src/pages/Projects.tsx",
-    "to": "src/persistence",
-    "reason": "Phase 3: listProjects/delete move behind engine/projects.ts"
-  },
-  {
-    "from": "src/pages/Projects.tsx",
-    "to": "src/persistence/repository.ts",
-    "reason": "Phase 3: ProjectSummary type re-exported from engine barrel"
   }
 ]

@@ -23,7 +23,7 @@ import * as React from 'react'
 import { Link } from 'react-router-dom'
 import { Group, Panel, Separator } from 'react-resizable-panels'
 import { LayoutGrid, Hammer } from 'lucide-react'
-import { createProjectState, type ProjectId } from '../../core'
+import { type ProjectId } from '../../core'
 import { TopBar } from './TopBar'
 import { ActivityStrip } from './ActivityStrip'
 import { LeftNav } from './LeftNav'
@@ -36,14 +36,15 @@ import { StaleBanner } from './StaleBanner'
 import { RecoveryScreen } from './RecoveryScreen'
 import { describeLoadError } from './load-errors'
 import {
+  createWorkspaceStore,
   newCommandId,
   newId,
-  QuilStore,
+  PersistenceError,
+  type QuilStore,
 } from '../../engine'
-import { useWorkspaceShortcuts } from './shortcuts'
 import { CommandPalette } from './CommandPalette'
+import { useWorkspaceShortcuts } from './shortcuts'
 import { affectedCount } from '../../core'
-import { PersistenceError } from '../../persistence/repository'
 import { Card } from '../../ui/primitives/Card'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
@@ -551,7 +552,7 @@ function LimitedSupport({ onBlueprint, onReview }: { onBlueprint: () => void; on
 }
 
 export function Shell({ projectId, store: injectedStore }: { projectId: ProjectId; store?: QuilStore }): React.ReactElement {
-  const [store] = React.useState(() => injectedStore ?? new QuilStore(createProjectState(projectId, 'Untitled Project')))
+  const [store] = React.useState(() => injectedStore ?? createWorkspaceStore(projectId))
   const [lifecycle, setLifecycle] = React.useState(store.getLifecycle())
   const [initError, setInitError] = React.useState<unknown>(null)
   const [readOnly, setReadOnly] = React.useState(false)

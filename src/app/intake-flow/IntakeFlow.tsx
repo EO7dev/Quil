@@ -12,12 +12,12 @@ import { coverage, getSlotDef, slotDefs } from '../../core/intake-schema'
 import { applyCommand, createProjectState, type ProjectState } from '../../core'
 import { createIntakeSession, step, type IntakeTurnResult, type TurnQuestion } from '../../modules/intake'
 import { mockProvider } from '../../modules/intake/mock-provider'
-import { projectRepository } from '../../persistence'
 import {
+  createIntakeStore,
   getStoredProviderConfig,
   newCommandId,
   newId,
-  QuilStore,
+  persistNewProject,
   resolveIntakeProvider,
 } from '../../engine'
 import { Button } from '../../ui/primitives/Button'
@@ -64,7 +64,7 @@ export function IntakeFlow(): React.ReactElement {
   )
 
   // Temporary store for intake commands (not persisted until project is created).
-  const store = React.useMemo(() => new QuilStore(createProjectState('proj-intake' as never, 'Intake')), [])
+  const store = React.useMemo(() => createIntakeStore(), [])
 
   const buildAnswers = React.useCallback(() => {
     const out: Record<string, string> = {}
@@ -268,8 +268,7 @@ export function IntakeFlow(): React.ReactElement {
       })
 
       // Persist then navigate so Shell loads the saved state.
-      await projectRepository.init()
-      await projectRepository.writeSnapshot(state.projectId, state)
+      await persistNewProject(state)
       // Persist first (SCR-003 gate), show the honest completion state with
       // the created id, then navigate so Shell loads the saved project.
       setCreatedId(state.projectId)

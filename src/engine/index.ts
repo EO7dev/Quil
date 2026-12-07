@@ -31,3 +31,12 @@ export { VERIFIED_MODELS } from './ai/verified-models'
 
 export { PersistenceError } from '../persistence'
 export type { ProjectSummary } from '../persistence'
+
+// Persistence door and store factories (Phase 3)
+export {
+  listProjects,
+  deleteProject,
+  persistNewProject,
+  createWorkspaceStore,
+  createIntakeStore,
+} from './projects'

@@ -2,7 +2,7 @@
 // SCR-008 recovery copy: every PersistenceError code gets a distinct message
 // AND a concrete remedy (an action the user can take), per the phase gate.
 
-import { PersistenceError } from '../../persistence'
+import { PersistenceError } from '../../engine'
 
 export function describeLoadError(err: unknown): string {
   if (err instanceof PersistenceError) {
