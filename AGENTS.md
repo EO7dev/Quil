@@ -30,6 +30,10 @@ persistence/ imports core/ only.
 engine/ (framework-free application layer, ENG-EXTRACT-001) composes core, modules and persistence; engine internals import siblings directly, never via the barrel, and must not import react, react-router or any UI module.
 app/, pages/ and ui/ are the UI layer: they use engine/ only through the public barrel `src/engine/index.ts` — never modules/, persistence/, dexie, deep engine paths, or `applyCommand` from core. ui/ imports only ui/. Ownership: `docs/COLLABORATION.md`.
 
+## Product contract (docs/contract/, CONTRACT-EXTRACT-001)
+
+The machine-extracted cross-layer contract lives in `docs/contract/`: `QUIL_FUNCTIONALITY` (engine capabilities, command payloads, error catalog, state model, limits, barrel API), `QUIL_UI_PROPS` (per-surface props, dispatches with a per-site schema check, needs), `QUIL_UNRESOLVED` (open gaps with owners and acceptance criteria), `QUIL_RESOLVED` (verified matches). The JSON is generated — never hand-edit it. Hand-curation goes in `docs/contract/annotations/`. After changing `src/engine/index.ts`, `src/core` schemas or UI surfaces run `npm run contract:generate && npm run contract:check` and commit the regenerated artifacts; CI regenerates and validates (S1–S7). Issue ids (`U-###`) and capability ids (`FN-*`, `UI-*`) are permanent — never reuse or renumber. Closing an issue requires proof: `verifiedBy` (or `dismiss` with a reason) in `annotations/reconciliation.json`. See `docs/contract/README.md`.
+
 ## Performance contract: the editor must feel instant
 - Interaction state (drag, resize, scrub, typing) is ephemeral. It renders straight to the DOM at frame rate. Only the final result is committed, as ONE coalesced command on release.
 - A committed command must go command > resolve > render within the same frame for instance-scope edits on a 500-element page. Budgets live in docs/PERF.md.

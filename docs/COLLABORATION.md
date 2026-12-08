@@ -19,12 +19,12 @@ Two owners, one contract. Roles, change classes and the per-feature workflow. Ha
 |---|---|---|
 | UI-only | copy, layout, token use | UI owner alone |
 | Engine-internal | provider retry, persistence tuning, no API change | Logic owner alone |
-| Contract change | new engine function, new command, new error code, changed return type | Both approve; contract PR first |
+| Contract change | new engine function, new command, new error code, changed return type | Both approve; contract PR first; regenerate `docs/contract/` and attach it |
 | Data-affecting | schema or migration | Logic owner authors; UI owner reviews UX impact |
 
 ## Workflow per feature (vertical slice, contract first)
 
-1. Fill [`docs/templates/FEATURE_CONTRACT.md`](./templates/FEATURE_CONTRACT.md). Land a **contract PR** (types, zod schemas, stub returning fixtures, the contract doc). Both approve.
+1. Fill [`docs/templates/FEATURE_CONTRACT.md`](./templates/FEATURE_CONTRACT.md). Land a **contract PR** (types, zod schemas, stub returning fixtures, the contract doc). Both approve. Record the demand side first: add the unmet need to `docs/contract/QUIL_UI_PROPS` (it shows up in `QUIL_UNRESOLVED` with an owner), then implement the capability and re-run `npm run contract:generate && npm run contract:check` so the need resolves.
 2. In parallel: the logic owner implements behind the same signature (test-first); the UI owner builds against the stub and the mock provider.
 3. Integration PR swaps stub for implementation. **No UI diff is expected;** if there is one, the contract was wrong, so update it.
 4. One end-to-end test in `tests/ui/` per feature (pattern: `tests/ui/phase12-golden-flow.test.tsx`). Cross-review: logic reviews how the UI calls `dispatch` and handles errors; UI reviews whether state and errors are renderable.

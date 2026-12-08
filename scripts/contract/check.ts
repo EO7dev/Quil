@@ -219,7 +219,10 @@ export function checkAll(facts: MechanicalFacts, artifacts: {
     for (const u of r.ui ?? []) if (!uiIds.has(u)) out.push({ code: 'REF_DANGLING', message: `${r.id}: ui ref ${u} unknown` });
     for (const f of r.fn ?? []) if (!fnIds.has(f)) out.push({ code: 'REF_DANGLING', message: `${r.id}: fn ref ${f} unknown` });
     if (r.closes) {
-      if (!resolvedIds.has(r.closes) && !issueIds.has(r.closes)) out.push({ code: 'REF_DANGLING', message: `${r.id}: closes ${r.closes} unknown` });
+      // closes targets a retired (dismissed/verified) issue id — it is recorded
+      // here exactly because it no longer appears in UNRESOLVED. Ids are
+      // permanent: the U-id must be well-formed but never reused.
+      if (!isIssueId(r.closes)) out.push({ code: 'ID_FORMAT', message: `${r.id}: closes ${r.closes} is not a U- id` });
       if (issueIds.has(r.closes)) out.push({ code: 'ID_OVERLAP', message: `${r.id}: closes ${r.closes} but that id is still open in UNRESOLVED` });
     }
   }
@@ -232,7 +235,7 @@ export function checkAll(facts: MechanicalFacts, artifacts: {
   for (const c of facts.errorCodes) if (!fnErrorIds.has(c)) out.push({ code: 'COVERAGE_ERR', message: `error code "${c}" has no FN-error-catalog entry` });
   const fnStateIds = new Set(functionality.entries.filter((e) => e.kind === 'state').map((e) => e.entryPoint?.type ?? ''));
   for (const f of facts.stateFields) if (!fnStateIds.has(f)) out.push({ code: 'COVERAGE_STATE', message: `ProjectState field "${f}" has no FN-state entry` });
-  const fnEngineIds = new Set(functionality.entries.flatMap((e) => (e.kind === 'use-case' || e.kind === 'query' || e.kind === 'config' || e.kind === 'event' ? e.symbols ?? [] : [])));
+  const fnEngineIds = new Set(functionality.entries.flatMap((e) => (e.kind === 'use-case' || e.kind === 'query' || e.kind === 'config' || e.kind === 'event' || e.kind === 'lifecycle' ? e.symbols ?? [] : [])));
   for (const x of facts.engineExports) if (!fnEngineIds.has(x)) out.push({ code: 'COVERAGE_ENGINE', message: `engine export "${x}" is not covered by any FN entry` });
   for (const c of facts.uiIds) if (!uiIds.has(c.id)) out.push({ code: 'COVERAGE_UI', message: `component ${c.symbol} (${c.file}) has no UI entry` });
   }

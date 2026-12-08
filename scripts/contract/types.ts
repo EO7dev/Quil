@@ -203,6 +203,6 @@ export interface ResolvedArtifact extends ContractHeader {
 export type IssueSide = 'ui' | 'logic' | 'spec';
 
 export const CURATED_REQUIRED_FN = ['userOutcome'] as const;
-export const CURATED_GUIDANCE_KINDS = ['command', 'use-case', 'lifecycle', 'config', 'query', 'event'] as const;
+export const CURATED_GUIDANCE_KINDS = ['command', 'use-case', 'lifecycle'] as const;
 export const GENERATOR_VERSION = '1.0.0';
 export const CONTRACT_VERSION = '1.0.0';

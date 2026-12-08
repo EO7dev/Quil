@@ -38,6 +38,8 @@
 /docs/COLLABORATION.md @EO7dev @ImperioKDB
 /docs/adr/ @EO7dev @ImperioKDB
 /docs/templates/ @EO7dev @ImperioKDB
+/docs/contract/ @EO7dev @ImperioKDB
+/scripts/contract/ @EO7dev @ImperioKDB
 /eslint.config.js @EO7dev @ImperioKDB
 /package.json @EO7dev @ImperioKDB
 /tests/lint/ @EO7dev @ImperioKDB
