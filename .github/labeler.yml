@@ -1,0 +1,22 @@
+# Configuration for actions/labeler@v4 (see https://github.com/actions/labeler).
+# Applies labels to pull requests based on the paths that are modified.
+
+ui:
+  - src/ui/**
+  - design/**
+  - "*.css"
+
+engine:
+  - src/engine/**
+
+app:
+  - src/app/**
+
+contract:
+  - docs/contract/**
+  - scripts/contract/**
+  - tests/contract/**
+
+documentation:
+  - docs/**
+  - "*.md"
