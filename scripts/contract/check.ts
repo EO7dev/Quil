@@ -6,6 +6,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type {
   FunctionalityArtifact,
   ResolvedArtifact,
@@ -15,7 +16,9 @@ import type {
 import { CURATED_GUIDANCE_KINDS, CURATED_REQUIRED_FN } from './types';
 import { isFnId, isIssueId, isResolvedId, isUiId } from './ids';
 
-export const ROOT = path.resolve(import.meta.dirname, '../..');
+// `import.meta.dirname` needs Node >= 20.11; derive the path from
+// `import.meta.url` so the contract kit also runs on Node 18.
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const DOCS = path.join(ROOT, 'docs/contract');
 
 export interface CheckIssue {
