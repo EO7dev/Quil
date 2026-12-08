@@ -1,0 +1,66 @@
+{
+  "U-001": {
+    "dismiss": "All flagged imports are sanctioned by the architecture contract: docs/ARCHITECTURE.md dependency matrix allows app → core for 'types, schemas, pure read helpers only', and every flagged symbol (resolveElement, createResolverMemo, propsSchemas, spacingValue) is a pure read helper or schema. The layers test (tests/lint/layers.test.ts) enforces the exact allowlist and passes."
+  },
+  "U-002": {
+    "severity": "minor",
+    "owner": "logic",
+    "detail": "docs/ARCHITECTURE.md §'Engine public API' predates the barrel's final shape: type-only exports are not listed and some value exports (createWorkspaceStore, createIntakeStore, deleteProject, persistNewProject, getPersistedProviderPrefs, getStoredProviderConfig, setStoredProviderConfig, getStoredByokKey, resolveIntakeProviderOrDemo, insertableKinds, defaultPropsFor, newId, GENERATION_TIMEOUT_MS, approveCandidate) are missing from the table. Code is the source of truth; the doc lags."
+  },
+  "U-006": {
+    "severity": "major",
+    "owner": "both",
+    "detail": "VERIFIED AT RUNTIME: designCommandSchema.safeParse({type:'batch', commandId, baseRev, commands:[…]}) fails with \"Unrecognized key(s) in object: 'baseRev'\" — batchCommandSchema is .strict() and has no baseRev key. The Inspector duplicate action (src/app/workspace/Inspector.tsx:543) sends baseRev, so every duplicate click returns INVALID_COMMAND and applies nothing. Note the dispatcher's STALE_BASE guard runs after schema parsing, so dropping baseRev is safe only if the batch is rebuilt from fresh state — recommend adding baseRev to batchCommandSchema (and leaf schemas already accept it) OR removing it from the payload; either is a contract change that both owners approve.",
+    "options": [
+      { "label": "Add baseRev to batchCommandSchema (and apply the dispatcher's STALE_BASE guard to batch)", "tradeoff": "keeps concurrency protection for multi-part edits; schema change, both owners approve" },
+      { "label": "Drop baseRev from the Inspector payload", "tradeoff": "one-line UI fix, but batch loses its concurrency guard (state could move between build and apply)" }
+    ],
+    "recommended": "Add baseRev to batchCommandSchema — batch is exactly the case where a stale base is dangerous, and the dispatcher already implements the guard.",
+    "acceptance": "tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites."
+  },
+  "U-007": {
+    "verifiedBy": [
+      "curated: READ_ONLY never reaches commandError — the UI handles it one level earlier via controller.readOnly (src/app/workspace/controller.tsx:83,258-265), which disables edit affordances, and LeftNav renders 'Read-only — another tab is editing this project' (src/app/workspace/LeftNav.tsx:41)",
+      "curated: BLOCKED never reaches commandError — dispatch is only reachable in an editable lifecycle; Workspace gates mount/load/recovery on store lifecycle (src/pages/Workspace.tsx), so a BLOCKED state renders as loading/recovery instead of a command error"
+    ]
+  },
+  "U-008": {
+    "detail": "QuilStore.dispatch(command: unknown) (src/engine/store.ts:164) accepts untyped input, and the UI builds payloads inline with `as never` casts. Mechanical counts: 42 dispatch call lines across 16 files in src/app + src/pages; 6 dispatch sites cast the whole payload at the boundary (cast-bypass); 50 `as never` occurrences overall (most on commandId: `newCommandId('x') as never`). The boundary is therefore checked only at runtime — zod rejects bad payloads with INVALID_COMMAND. Recommendation (NOT implemented in this task, per non-goals): typed command builders exported from the engine barrel (e.g. engine.cmd.setProperty({…}) returning a validated Command), which also fixes the D4 mismatch (U-006) class permanently."
+  },
+  "U-009": {
+    "type": "DEBT",
+    "severity": "minor",
+    "owner": "ui",
+    "title": "tests/ui/phase6-responsive.test.tsx is order-dependent (observed once in a full vitest run)",
+    "detail": "Full-suite run 1 failed 'overlay surfaces (S2) › the left drawer is elevated with a border and 240px default width' (expected null, got the left-overlay div); the same test passed in isolation twice and in full-suite run 2 (745/745). Suspected worker-state pollution (matchMedia / overflow stubs or module-scope viewport state leaking from another test file). Recorded during CONTRACT-EXTRACT-001 baseline; not fixed here (task changes no product or test code).",
+    "ui": [],
+    "fn": [],
+    "evidence": { "ui": ["tests/ui/phase6-responsive.test.tsx"], "logic": [], "spec": [] },
+    "options": [
+      { "label": "Reset matchMedia / overflow stubs in the test's beforeEach", "tradeoff": "small test-only change" },
+      { "label": "Run the file in its own vitest worker (config change)", "tradeoff": "masks the leak instead of fixing it" }
+    ],
+    "recommended": "Reset the browser-API stubs in beforeEach; add a repeat-run guard in CI (vitest --sequence.sequential once a week) to catch regressions.",
+    "acceptance": "10 consecutive full `npx vitest run` executions pass with zero failures.",
+    "status": "open",
+    "source": "curated"
+  },
+  "U-010": {
+    "type": "DEBT",
+    "severity": "minor",
+    "owner": "ui",
+    "title": "src/app/gestures.ts is dead code — no module imports it",
+    "detail": "gestures.ts dispatches set_property from pointer handlers and is listed as UI-owned in docs/ARCHITECTURE.md §'Old → new path map', but no file in src/ imports it (grep over src/**/*.{ts,tsx} finds no importer). Its dispatch sites are contract-tracked via the UI-root-gestures-helpers pseudo-surface. Either re-wire it into the canvas interaction path or delete it.",
+    "ui": ["UI-root-gestures-helpers"],
+    "fn": [],
+    "evidence": { "ui": ["src/app/gestures.ts:64-80"], "logic": [], "spec": ["docs/ARCHITECTURE.md §Old → new path map"] },
+    "options": [
+      { "label": "Delete the module", "tradeoff": "smallest; git history keeps it recoverable" },
+      { "label": "Re-wire into CanvasCol gesture handling", "tradeoff": "only if the gesture behaviour is still wanted" }
+    ],
+    "recommended": "Confirm with the UI owner whether gesture-driven commit is still the design; if not, delete.",
+    "acceptance": "contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.",
+    "status": "open",
+    "source": "curated"
+  }
+}
