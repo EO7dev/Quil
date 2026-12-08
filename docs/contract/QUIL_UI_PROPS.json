@@ -1,10 +1,4441 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "a1fce718d116a90c9846c75760acb8a3f8954552",
+  "sourceCommit": "ffc66de0b90b1edb4ea6f52527c49f10ddfeee40",
   "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
   "generator": "1.0.0",
-  "entries": [],
+  "entries": [
+    {
+      "id": "UI-intake-flow-IntakeFlow",
+      "file": "src/app/intake-flow/IntakeFlow.tsx",
+      "symbol": "IntakeFlow",
+      "kind": "surface",
+      "mountedIn": [
+        "route /workspace/new (intake session)"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useMediaQuery"
+        ]
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "TurnQuestion",
+        "buildProjectFromIntake",
+        "createIntakeSession",
+        "createIntakeStore",
+        "getStoredProviderConfig",
+        "newCommandId",
+        "persistNewProject",
+        "resolveIntakeProviderOrDemo",
+        "runIntakeTurn"
+      ],
+      "navigates": [
+        "useNavigate / navigate()"
+      ],
+      "needs": [
+        {
+          "id": "UI-intake-flow-IntakeFlow.N1",
+          "kind": "engine-call",
+          "key": "TurnQuestion",
+          "purpose": "Calls engine.TurnQuestion through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N2",
+          "kind": "engine-call",
+          "key": "buildProjectFromIntake",
+          "purpose": "Calls engine.buildProjectFromIntake through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-buildProjectFromIntake"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N3",
+          "kind": "engine-call",
+          "key": "createIntakeSession",
+          "purpose": "Calls engine.createIntakeSession through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-createIntakeSession"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N4",
+          "kind": "engine-call",
+          "key": "createIntakeStore",
+          "purpose": "Calls engine.createIntakeStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-createIntakeStore"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N5",
+          "kind": "engine-call",
+          "key": "getStoredProviderConfig",
+          "purpose": "Calls engine.getStoredProviderConfig through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-getStoredProviderConfig"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N6",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N7",
+          "kind": "engine-call",
+          "key": "persistNewProject",
+          "purpose": "Calls engine.persistNewProject through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-persistNewProject"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N8",
+          "kind": "engine-call",
+          "key": "resolveIntakeProviderOrDemo",
+          "purpose": "Calls engine.resolveIntakeProviderOrDemo through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-resolveIntakeProviderOrDemo"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N9",
+          "kind": "engine-call",
+          "key": "runIntakeTurn",
+          "purpose": "Calls engine.runIntakeTurn through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-runIntakeTurn"
+        },
+        {
+          "id": "UI-intake-flow-IntakeFlow.N10",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Runs the guided intake conversation: questions, answers, dynamic facts and confirmation, then hands off to project creation.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/intake-flow/IntakeFlow.tsx:31-723"
+      ],
+      "symbols": [
+        "IntakeFlow"
+      ]
+    },
+    {
+      "id": "UI-intake-flow-SpecFlow",
+      "file": "src/app/intake-flow/SpecFlow.tsx",
+      "symbol": "SpecFlow",
+      "kind": "surface",
+      "mountedIn": [
+        "IntakeFlow › blueprint stage"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "unknown",
+          "site": "src/app/intake-flow/SpecFlow.tsx:243",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/intake-flow/SpecFlow.tsx:258",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/intake-flow/SpecFlow.tsx:268",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/intake-flow/SpecFlow.tsx:366",
+          "staticCheck": "dynamic",
+          "keys": null
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "VariantProvider",
+        "buildPageSpecFromSuggestion",
+        "createIntakeSession",
+        "newCommandId",
+        "resolveIntakeProvider",
+        "resolveVariantProvider",
+        "runIntakeTurn"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-intake-flow-SpecFlow.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N2",
+          "kind": "engine-call",
+          "key": "VariantProvider",
+          "purpose": "Calls engine.VariantProvider through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N3",
+          "kind": "engine-call",
+          "key": "buildPageSpecFromSuggestion",
+          "purpose": "Calls engine.buildPageSpecFromSuggestion through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-buildPageSpecFromSuggestion"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N4",
+          "kind": "engine-call",
+          "key": "createIntakeSession",
+          "purpose": "Calls engine.createIntakeSession through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-createIntakeSession"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N5",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N6",
+          "kind": "engine-call",
+          "key": "resolveIntakeProvider",
+          "purpose": "Calls engine.resolveIntakeProvider through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-resolveIntakeProvider"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N7",
+          "kind": "engine-call",
+          "key": "resolveVariantProvider",
+          "purpose": "Calls engine.resolveVariantProvider through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-resolveVariantProvider"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N8",
+          "kind": "engine-call",
+          "key": "runIntakeTurn",
+          "purpose": "Calls engine.runIntakeTurn through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-runIntakeTurn"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N9",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "stale"
+      ],
+      "hotPath": false,
+      "purpose": "Blueprint flow for page specs: provider suggestion, bounded spec edits, orphan confirmation, approval and skeleton instantiation.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/intake-flow/SpecFlow.tsx:57-555"
+      ],
+      "symbols": [
+        "SpecFlow"
+      ]
+    },
+    {
+      "id": "UI-intake-flow-SpecPanel",
+      "file": "src/app/intake-flow/SpecPanel.tsx",
+      "symbol": "SpecPanel",
+      "kind": "surface",
+      "mountedIn": [
+        "SpecFlow › section list"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "pageId",
+          "type": "(string & BRAND<\"PageId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onPageChange",
+          "type": "(id: string & BRAND<\"PageId\">) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onApproved",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useMediaQuery"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "edit_page_spec",
+          "site": "src/app/intake-flow/SpecPanel.tsx:159",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId",
+            "baseSpecVersion",
+            "ops"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "instantiate_spec_skeleton",
+          "site": "src/app/intake-flow/SpecPanel.tsx:189",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "approve_page_spec",
+          "site": "src/app/intake-flow/SpecPanel.tsx:201",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId",
+            "baseSpecVersion"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-intake-flow-SpecPanel.N1",
+          "kind": "command",
+          "key": "edit_page_spec",
+          "purpose": "Dispatches edit_page_spec at src/app/intake-flow/SpecPanel.tsx:159",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-edit_page_spec"
+        },
+        {
+          "id": "UI-intake-flow-SpecPanel.N2",
+          "kind": "command",
+          "key": "instantiate_spec_skeleton",
+          "purpose": "Dispatches instantiate_spec_skeleton at src/app/intake-flow/SpecPanel.tsx:189",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-instantiate_spec_skeleton"
+        },
+        {
+          "id": "UI-intake-flow-SpecPanel.N3",
+          "kind": "command",
+          "key": "approve_page_spec",
+          "purpose": "Dispatches approve_page_spec at src/app/intake-flow/SpecPanel.tsx:201",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-approve_page_spec"
+        },
+        {
+          "id": "UI-intake-flow-SpecPanel.N4",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-intake-flow-SpecPanel.N5",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Panel for editing one page-spec section inline (role, content, order) during the blueprint flow.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/intake-flow/SpecPanel.tsx:108-455"
+      ],
+      "symbols": [
+        "SpecPanel"
+      ]
+    },
+    {
+      "id": "UI-pages-Landing",
+      "file": "src/pages/Landing.tsx",
+      "symbol": "Landing",
+      "kind": "presentational",
+      "mountedIn": [
+        "route /"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Marketing landing page (no engine interaction).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/pages/Landing.tsx:32-271"
+      ],
+      "symbols": [
+        "Landing"
+      ]
+    },
+    {
+      "id": "UI-pages-Projects",
+      "file": "src/pages/Projects.tsx",
+      "symbol": "Projects",
+      "kind": "surface",
+      "mountedIn": [
+        "route /projects"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "ProjectSummary",
+        "deleteProject",
+        "listProjects"
+      ],
+      "navigates": [
+        "useNavigate / navigate()"
+      ],
+      "needs": [
+        {
+          "id": "UI-pages-Projects.N1",
+          "kind": "engine-call",
+          "key": "ProjectSummary",
+          "purpose": "Calls engine.ProjectSummary through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-pages-Projects.N2",
+          "kind": "engine-call",
+          "key": "deleteProject",
+          "purpose": "Calls engine.deleteProject through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-deleteProject"
+        },
+        {
+          "id": "UI-pages-Projects.N3",
+          "kind": "engine-call",
+          "key": "listProjects",
+          "purpose": "Calls engine.listProjects through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-listProjects"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Lists persisted projects; open, create and delete.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/pages/Projects.tsx:30-378"
+      ],
+      "symbols": [
+        "Projects"
+      ]
+    },
+    {
+      "id": "UI-pages-Settings",
+      "file": "src/pages/Settings.tsx",
+      "symbol": "Settings",
+      "kind": "surface",
+      "mountedIn": [
+        "route /settings"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "DEFAULT_BASE_URLS",
+        "ProviderKind",
+        "VERIFIED_MODELS",
+        "complete",
+        "getPersistedProviderPrefs",
+        "getStoredProviderConfig",
+        "setStoredProviderConfig",
+        "validateProviderConfig"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-pages-Settings.N1",
+          "kind": "engine-call",
+          "key": "DEFAULT_BASE_URLS",
+          "purpose": "Calls engine.DEFAULT_BASE_URLS through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-DEFAULT_BASE_URLS"
+        },
+        {
+          "id": "UI-pages-Settings.N2",
+          "kind": "engine-call",
+          "key": "ProviderKind",
+          "purpose": "Calls engine.ProviderKind through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-pages-Settings.N3",
+          "kind": "engine-call",
+          "key": "VERIFIED_MODELS",
+          "purpose": "Calls engine.VERIFIED_MODELS through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-VERIFIED_MODELS"
+        },
+        {
+          "id": "UI-pages-Settings.N4",
+          "kind": "engine-call",
+          "key": "complete",
+          "purpose": "Calls engine.complete through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-complete"
+        },
+        {
+          "id": "UI-pages-Settings.N5",
+          "kind": "engine-call",
+          "key": "getPersistedProviderPrefs",
+          "purpose": "Calls engine.getPersistedProviderPrefs through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-getPersistedProviderPrefs"
+        },
+        {
+          "id": "UI-pages-Settings.N6",
+          "kind": "engine-call",
+          "key": "getStoredProviderConfig",
+          "purpose": "Calls engine.getStoredProviderConfig through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-getStoredProviderConfig"
+        },
+        {
+          "id": "UI-pages-Settings.N7",
+          "kind": "engine-call",
+          "key": "setStoredProviderConfig",
+          "purpose": "Calls engine.setStoredProviderConfig through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-setStoredProviderConfig"
+        },
+        {
+          "id": "UI-pages-Settings.N8",
+          "kind": "engine-call",
+          "key": "validateProviderConfig",
+          "purpose": "Calls engine.validateProviderConfig through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-validateProviderConfig"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Provider/model/BYOK settings; validates and stores the provider configuration (key never persisted).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/pages/Settings.tsx:48-371"
+      ],
+      "symbols": [
+        "Settings"
+      ]
+    },
+    {
+      "id": "UI-pages-Workspace",
+      "file": "src/pages/Workspace.tsx",
+      "symbol": "Workspace",
+      "kind": "presentational",
+      "mountedIn": [
+        "route /workspace/:projectId"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "loading",
+        "error",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Route wrapper that creates the workspace store for the :projectId route and mounts the workspace Shell.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/pages/Workspace.tsx:14-50"
+      ],
+      "symbols": [
+        "Workspace"
+      ]
+    },
+    {
+      "id": "UI-root-gestures-helpers",
+      "file": "src/app/gestures.ts",
+      "symbol": "gestures (module handlers)",
+      "kind": "surface",
+      "mountedIn": [
+        "CanvasCol › drag/resize overlays"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "unknown",
+          "site": "src/app/gestures.ts:71",
+          "staticCheck": "dynamic",
+          "keys": null
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-root-gestures-helpers.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-root-gestures-helpers.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "error"
+      ],
+      "hotPath": true,
+      "purpose": "Pointer gesture handlers that commit drag/resize as ONE coalesced set_property command on release (module-level handlers, no React component).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/gestures.ts:1-194"
+      ],
+      "symbols": [
+        "attachGestures"
+      ]
+    },
+    {
+      "id": "UI-settings-ModelCombobox",
+      "file": "src/app/settings/ModelCombobox.tsx",
+      "symbol": "ModelCombobox",
+      "kind": "surface",
+      "mountedIn": [
+        "Settings › provider section"
+      ],
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onChange",
+          "type": "(model: string) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "provider",
+          "type": "ProviderKind",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "inputId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "inputTestId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "ProviderKind",
+        "VERIFIED_MODELS"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-settings-ModelCombobox.N1",
+          "kind": "engine-call",
+          "key": "ProviderKind",
+          "purpose": "Calls engine.ProviderKind through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-settings-ModelCombobox.N2",
+          "kind": "engine-call",
+          "key": "VERIFIED_MODELS",
+          "purpose": "Calls engine.VERIFIED_MODELS through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-VERIFIED_MODELS"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Model picker for the settings screen, fed by the verified per-provider model lists.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/settings/ModelCombobox.tsx:26-134"
+      ],
+      "symbols": [
+        "ModelCombobox"
+      ]
+    },
+    {
+      "id": "UI-workspace-ActivityStrip",
+      "file": "src/app/workspace/ActivityStrip.tsx",
+      "symbol": "ActivityStrip",
+      "kind": "surface",
+      "mountedIn": [
+        "Shell › bottom strip"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "getStoredByokKey"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-ActivityStrip.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-ActivityStrip.N2",
+          "kind": "engine-call",
+          "key": "getStoredByokKey",
+          "purpose": "Calls engine.getStoredByokKey through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-CFG-getStoredByokKey"
+        },
+        {
+          "id": "UI-workspace-ActivityStrip.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Global 48px feedback strip; renders dismissible command-error rows driven by controller.commandError.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ActivityStrip.tsx:19-125"
+      ],
+      "symbols": [
+        "ActivityStrip"
+      ]
+    },
+    {
+      "id": "UI-workspace-BlueprintEditor",
+      "file": "src/app/workspace/BlueprintEditor.tsx",
+      "symbol": "BlueprintEditor",
+      "kind": "presentational",
+      "mountedIn": [
+        "LeftNav › blueprint mode"
+      ],
+      "props": [
+        {
+          "name": "elements",
+          "type": "BlueprintElement[]",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onChange",
+          "type": "(elements: BlueprintElement[]) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onApprove",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Page-spec blueprint editing surface (presentational composition; the logic lives in SpecFlow).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/BlueprintEditor.tsx:41-91"
+      ],
+      "symbols": [
+        "BlueprintEditor"
+      ]
+    },
+    {
+      "id": "UI-workspace-CanvasCard",
+      "file": "src/app/workspace/CanvasCard.tsx",
+      "symbol": "CanvasCard",
+      "kind": "surface",
+      "mountedIn": [
+        "CanvasCol › element list"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "pageId",
+          "type": "(string & BRAND<\"PageId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "selectedId",
+          "type": "(string & BRAND<\"ElementId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: (string & BRAND<\"ElementId\">) | null) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "zoom",
+          "type": "number | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onGenerate",
+          "type": "(() => void) | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onOpenBlueprint",
+          "type": "(() => void) | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onActivate",
+          "type": "((id: string & BRAND<\"ElementId\">) => void) | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "viewportWidth",
+          "type": "number | null | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-CanvasCard.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error",
+        "stale"
+      ],
+      "hotPath": true,
+      "purpose": "One element card on the canvas: renders committed element state; gesture previews render on the overlay, never through React state.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/CanvasCard.tsx:51-490"
+      ],
+      "symbols": [
+        "CanvasCard"
+      ]
+    },
+    {
+      "id": "UI-workspace-CanvasCol",
+      "file": "src/app/workspace/CanvasCol.tsx",
+      "symbol": "CanvasCol",
+      "kind": "surface",
+      "mountedIn": [
+        "Shell › canvas area"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "preview",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "instantiate_spec_skeleton",
+          "site": "src/app/workspace/CanvasCol.tsx:56",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-CanvasCol.N1",
+          "kind": "command",
+          "key": "instantiate_spec_skeleton",
+          "purpose": "Dispatches instantiate_spec_skeleton at src/app/workspace/CanvasCol.tsx:56",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-instantiate_spec_skeleton"
+        },
+        {
+          "id": "UI-workspace-CanvasCol.N2",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-CanvasCol.N3",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": true,
+      "purpose": "Canvas column hosting element cards and the drag/resize overlay layer.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/CanvasCol.tsx:36-150"
+      ],
+      "symbols": [
+        "CanvasCol"
+      ]
+    },
+    {
+      "id": "UI-workspace-CommandPalette",
+      "file": "src/app/workspace/CommandPalette.tsx",
+      "symbol": "CommandPalette",
+      "kind": "surface",
+      "mountedIn": [
+        "Shell › cmd+k overlay"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [
+        "useNavigate / navigate()"
+      ],
+      "needs": [
+        {
+          "id": "UI-workspace-CommandPalette.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-CommandPalette.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Keyboard command palette dispatching commands by name.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/CommandPalette.tsx:87-180"
+      ],
+      "symbols": [
+        "CommandPalette"
+      ]
+    },
+    {
+      "id": "UI-workspace-DecisionDock",
+      "file": "src/app/workspace/DecisionDock.tsx",
+      "symbol": "DecisionDock",
+      "kind": "presentational",
+      "mountedIn": [
+        "RightDock › rules dock"
+      ],
+      "props": [
+        {
+          "name": "variants",
+          "type": "VariantElement[]",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "activeVariantId",
+          "type": "string | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onPreview",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onApprove",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onReject",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onRegenerate",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onRebase",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Decision/rule dock shell (presentational; content comes from ReviewBoard / RulesSurface).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/DecisionDock.tsx:28-63"
+      ],
+      "symbols": [
+        "DecisionDock"
+      ]
+    },
+    {
+      "id": "UI-workspace-DecisionList",
+      "file": "src/app/workspace/DecisionList.tsx",
+      "symbol": "DecisionList",
+      "kind": "surface",
+      "mountedIn": [
+        "ReviewBoard › decisions list"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onSelectElement",
+          "type": "(id: string & BRAND<\"ElementId\">) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onReviewSpec",
+          "type": "(() => void) | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "supersede_decision",
+          "site": "src/app/workspace/DecisionList.tsx:62",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "decisionId"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "set_property",
+          "site": "src/app/workspace/DecisionList.tsx:72",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "targetId",
+            "property",
+            "value",
+            "scope"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "set_property",
+          "site": "src/app/workspace/DecisionList.tsx:85",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "targetId",
+            "property",
+            "value"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-DecisionList.N1",
+          "kind": "command",
+          "key": "supersede_decision",
+          "purpose": "Dispatches supersede_decision at src/app/workspace/DecisionList.tsx:62",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-supersede_decision"
+        },
+        {
+          "id": "UI-workspace-DecisionList.N2",
+          "kind": "command",
+          "key": "set_property",
+          "purpose": "Dispatches set_property at src/app/workspace/DecisionList.tsx:72",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-set_property"
+        },
+        {
+          "id": "UI-workspace-DecisionList.N3",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-DecisionList.N4",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Lists decisions with evidence; supersede/adopt actions dispatch on the constraint registry.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/DecisionList.tsx:22-220"
+      ],
+      "symbols": [
+        "DecisionList"
+      ]
+    },
+    {
+      "id": "UI-workspace-EMPTY_PREVIEW",
+      "file": "src/app/workspace/controller.tsx",
+      "symbol": "EMPTY_PREVIEW",
+      "kind": "surface",
+      "mountedIn": [
+        "WorkspaceControllerProvider › preview area"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "VariantCandidate"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-EMPTY_PREVIEW.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-EMPTY_PREVIEW.N2",
+          "kind": "engine-call",
+          "key": "VariantCandidate",
+          "purpose": "Calls engine.VariantCandidate through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-workspace-EMPTY_PREVIEW.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Controller placeholder: empty preview state rendered by the workspace controller.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/controller.tsx:43-43"
+      ],
+      "symbols": [
+        "EMPTY_PREVIEW"
+      ]
+    },
+    {
+      "id": "UI-workspace-GeneratePanel",
+      "file": "src/app/workspace/GeneratePanel.tsx",
+      "symbol": "GeneratePanel",
+      "kind": "surface",
+      "mountedIn": [
+        "RightDock › build tab"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "pageId",
+          "type": "(string & BRAND<\"PageId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "targetId",
+          "type": "(string & BRAND<\"ElementId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onTargetChange",
+          "type": "(id: (string & BRAND<\"ElementId\">) | null) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useControllerInstance",
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "edit_page_spec",
+          "site": "src/app/workspace/GeneratePanel.tsx:158",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId",
+            "baseSpecVersion",
+            "ops"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "record_candidate",
+          "site": "src/app/workspace/GeneratePanel.tsx:169",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "candidateId",
+            "targetId",
+            "componentDefId",
+            "props",
+            "explanation",
+            "uses",
+            "deviatesFrom",
+            "outcome"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "approveCandidate",
+        "newCommandId",
+        "proposeCandidates",
+        "resolveVariantProvider"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-GeneratePanel.N1",
+          "kind": "command",
+          "key": "edit_page_spec",
+          "purpose": "Dispatches edit_page_spec at src/app/workspace/GeneratePanel.tsx:158",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-edit_page_spec"
+        },
+        {
+          "id": "UI-workspace-GeneratePanel.N2",
+          "kind": "command",
+          "key": "record_candidate",
+          "purpose": "Dispatches record_candidate at src/app/workspace/GeneratePanel.tsx:169",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-record_candidate"
+        },
+        {
+          "id": "UI-workspace-GeneratePanel.N3",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-GeneratePanel.N4",
+          "kind": "engine-call",
+          "key": "approveCandidate",
+          "purpose": "Calls engine.approveCandidate through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-approveCandidate"
+        },
+        {
+          "id": "UI-workspace-GeneratePanel.N5",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-GeneratePanel.N6",
+          "kind": "engine-call",
+          "key": "proposeCandidates",
+          "purpose": "Calls engine.proposeCandidates through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-proposeCandidates"
+        },
+        {
+          "id": "UI-workspace-GeneratePanel.N7",
+          "kind": "engine-call",
+          "key": "resolveVariantProvider",
+          "purpose": "Calls engine.resolveVariantProvider through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-resolveVariantProvider"
+        },
+        {
+          "id": "UI-workspace-GeneratePanel.N8",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "stale"
+      ],
+      "hotPath": false,
+      "purpose": "Build tab: propose AI variants, preview on the overlay, approve at a chosen scope or reject with reason.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/GeneratePanel.tsx:74-479"
+      ],
+      "symbols": [
+        "GeneratePanel"
+      ]
+    },
+    {
+      "id": "UI-workspace-IDLE_REQUEST",
+      "file": "src/app/workspace/controller.tsx",
+      "symbol": "IDLE_REQUEST",
+      "kind": "surface",
+      "mountedIn": [
+        "WorkspaceControllerProvider › preview area"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "VariantCandidate"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-IDLE_REQUEST.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-IDLE_REQUEST.N2",
+          "kind": "engine-call",
+          "key": "VariantCandidate",
+          "purpose": "Calls engine.VariantCandidate through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-workspace-IDLE_REQUEST.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Controller placeholder: idle request state rendered by the workspace controller.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/controller.tsx:52-52"
+      ],
+      "symbols": [
+        "IDLE_REQUEST"
+      ]
+    },
+    {
+      "id": "UI-workspace-Inspector",
+      "file": "src/app/workspace/Inspector.tsx",
+      "symbol": "Inspector",
+      "kind": "surface",
+      "mountedIn": [
+        "RightDock › inspect tab"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "elementId",
+          "type": "(string & BRAND<\"ElementId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "set_property",
+          "site": "src/app/workspace/Inspector.tsx:202",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "targetId",
+            "property",
+            "value"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "batch",
+          "site": "src/app/workspace/Inspector.tsx:543",
+          "staticCheck": "unknown-keys",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "commands"
+          ],
+          "missing": [],
+          "unknown": [
+            "baseRev"
+          ]
+        },
+        {
+          "type": "remove_element",
+          "site": "src/app/workspace/Inspector.tsx:581",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "elementId"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-Inspector.N1",
+          "kind": "command",
+          "key": "set_property",
+          "purpose": "Dispatches set_property at src/app/workspace/Inspector.tsx:202",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-set_property"
+        },
+        {
+          "id": "UI-workspace-Inspector.N2",
+          "kind": "command",
+          "key": "batch",
+          "purpose": "Dispatches batch at src/app/workspace/Inspector.tsx:543",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-batch"
+        },
+        {
+          "id": "UI-workspace-Inspector.N3",
+          "kind": "command",
+          "key": "remove_element",
+          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:581",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-remove_element"
+        },
+        {
+          "id": "UI-workspace-Inspector.N4",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-Inspector.N5",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-Inspector.N6",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty",
+        "error",
+        "stale"
+      ],
+      "hotPath": true,
+      "purpose": "Inspect tab: edit the selected element’s properties (typed fields, duplicate, delete guard).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/Inspector.tsx:133-608"
+      ],
+      "symbols": [
+        "Inspector"
+      ]
+    },
+    {
+      "id": "UI-workspace-LayersPanel",
+      "file": "src/app/workspace/LayersPanel.tsx",
+      "symbol": "LayersPanel",
+      "kind": "surface",
+      "mountedIn": [
+        "LeftNav › layers"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "pageId",
+          "type": "(string & BRAND<\"PageId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "selectedId",
+          "type": "(string & BRAND<\"ElementId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string & BRAND<\"ElementId\">) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "move_element",
+          "site": "src/app/workspace/LayersPanel.tsx:83",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "elementId",
+            "newParentId",
+            "index"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-LayersPanel.N1",
+          "kind": "command",
+          "key": "move_element",
+          "purpose": "Dispatches move_element at src/app/workspace/LayersPanel.tsx:83",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-move_element"
+        },
+        {
+          "id": "UI-workspace-LayersPanel.N2",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-LayersPanel.N3",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Layers tree with reorder/move and the delete confirmation guard.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/LayersPanel.tsx:35-164"
+      ],
+      "symbols": [
+        "LayersPanel"
+      ]
+    },
+    {
+      "id": "UI-workspace-LeftNav",
+      "file": "src/app/workspace/LeftNav.tsx",
+      "symbol": "LeftNav",
+      "kind": "surface",
+      "mountedIn": [
+        "Shell › left strip"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "add_page",
+          "site": "src/app/workspace/LeftNav.tsx:97",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId",
+            "name"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "rename_page",
+          "site": "src/app/workspace/LeftNav.tsx:108",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId",
+            "name"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "remove_page",
+          "site": "src/app/workspace/LeftNav.tsx:118",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "set_starting_page",
+          "site": "src/app/workspace/LeftNav.tsx:127",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "pageId"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId",
+        "newId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-LeftNav.N1",
+          "kind": "command",
+          "key": "add_page",
+          "purpose": "Dispatches add_page at src/app/workspace/LeftNav.tsx:97",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-add_page"
+        },
+        {
+          "id": "UI-workspace-LeftNav.N2",
+          "kind": "command",
+          "key": "rename_page",
+          "purpose": "Dispatches rename_page at src/app/workspace/LeftNav.tsx:108",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-rename_page"
+        },
+        {
+          "id": "UI-workspace-LeftNav.N3",
+          "kind": "command",
+          "key": "remove_page",
+          "purpose": "Dispatches remove_page at src/app/workspace/LeftNav.tsx:118",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-remove_page"
+        },
+        {
+          "id": "UI-workspace-LeftNav.N4",
+          "kind": "command",
+          "key": "set_starting_page",
+          "purpose": "Dispatches set_starting_page at src/app/workspace/LeftNav.tsx:127",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-set_starting_page"
+        },
+        {
+          "id": "UI-workspace-LeftNav.N5",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-LeftNav.N6",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-LeftNav.N7",
+          "kind": "engine-call",
+          "key": "newId",
+          "purpose": "Calls engine.newId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Project navigation strip: pages, blueprint, sitemap, review and settings entries.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/LeftNav.tsx:78-431"
+      ],
+      "symbols": [
+        "LeftNav"
+      ]
+    },
+    {
+      "id": "UI-workspace-Lock",
+      "file": "src/app/workspace/Lock.tsx",
+      "symbol": "Lock",
+      "kind": "presentational",
+      "mountedIn": [
+        "Shell › banner area"
+      ],
+      "props": [
+        {
+          "name": "locked",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onToggle",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Multi-tab lock indicator (presentational).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/Lock.tsx:15-27"
+      ],
+      "symbols": [
+        "Lock"
+      ]
+    },
+    {
+      "id": "UI-workspace-ModeSwitch",
+      "file": "src/app/workspace/TopBar.tsx",
+      "symbol": "ModeSwitch",
+      "kind": "surface",
+      "mountedIn": [
+        "TopBar › centre"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-ModeSwitch.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-ModeSwitch.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-ModeSwitch.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Mode switch control in the top bar (design/blueprint/review).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/TopBar.tsx:145-198"
+      ],
+      "symbols": [
+        "ModeSwitch"
+      ]
+    },
+    {
+      "id": "UI-workspace-ProjectMenu",
+      "file": "src/app/workspace/TopBar.tsx",
+      "symbol": "ProjectMenu",
+      "kind": "surface",
+      "mountedIn": [
+        "TopBar › left"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspaceSelector"
+        ]
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-ProjectMenu.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-ProjectMenu.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-ProjectMenu.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "loading",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Project menu in the top bar (open, save state, close).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/TopBar.tsx:51-142"
+      ],
+      "symbols": [
+        "ProjectMenu"
+      ]
+    },
+    {
+      "id": "UI-workspace-QuestionCard",
+      "file": "src/app/workspace/QuestionCard.tsx",
+      "symbol": "QuestionCard",
+      "kind": "presentational",
+      "mountedIn": [
+        "IntakeFlow › question list"
+      ],
+      "props": [
+        {
+          "name": "question",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "options",
+          "type": "string[]",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onAnswer",
+          "type": "(answer: string) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onSkip",
+          "type": "(() => void) | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "One intake question card (presentational).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/QuestionCard.tsx:17-72"
+      ],
+      "symbols": [
+        "QuestionCard"
+      ]
+    },
+    {
+      "id": "UI-workspace-RecoveryScreen",
+      "file": "src/app/workspace/RecoveryScreen.tsx",
+      "symbol": "RecoveryScreen",
+      "kind": "presentational",
+      "mountedIn": [
+        "pages/Workspace › on PersistenceError"
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onRetry",
+          "type": "(() => Promise<void>) | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onProjects",
+          "type": "(() => void) | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Full-screen recovery for persistence failure (banner-surface error rendering).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/RecoveryScreen.tsx:13-89"
+      ],
+      "symbols": [
+        "RecoveryScreen"
+      ]
+    },
+    {
+      "id": "UI-workspace-ReviewBoard",
+      "file": "src/app/workspace/ReviewBoard.tsx",
+      "symbol": "ReviewBoard",
+      "kind": "surface",
+      "mountedIn": [
+        "LeftNav › review mode"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useControllerInstance",
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "record_candidate",
+          "site": "src/app/workspace/ReviewBoard.tsx:63",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "candidateId",
+            "targetId",
+            "componentDefId",
+            "props",
+            "explanation",
+            "uses",
+            "deviatesFrom",
+            "outcome"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "supersede_decision",
+          "site": "src/app/workspace/ReviewBoard.tsx:252",
+          "staticCheck": "cast-bypass",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "decisionId"
+          ]
+        },
+        {
+          "type": "set_property",
+          "site": "src/app/workspace/ReviewBoard.tsx:254",
+          "staticCheck": "cast-bypass",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "targetId",
+            "property",
+            "value",
+            "scope"
+          ]
+        },
+        {
+          "type": "set_property",
+          "site": "src/app/workspace/ReviewBoard.tsx:256",
+          "staticCheck": "cast-bypass",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "targetId",
+            "property",
+            "value"
+          ]
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-ReviewBoard.N1",
+          "kind": "command",
+          "key": "record_candidate",
+          "purpose": "Dispatches record_candidate at src/app/workspace/ReviewBoard.tsx:63",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-record_candidate"
+        },
+        {
+          "id": "UI-workspace-ReviewBoard.N2",
+          "kind": "command",
+          "key": "supersede_decision",
+          "purpose": "Dispatches supersede_decision at src/app/workspace/ReviewBoard.tsx:252",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-supersede_decision"
+        },
+        {
+          "id": "UI-workspace-ReviewBoard.N3",
+          "kind": "command",
+          "key": "set_property",
+          "purpose": "Dispatches set_property at src/app/workspace/ReviewBoard.tsx:254",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-set_property"
+        },
+        {
+          "id": "UI-workspace-ReviewBoard.N4",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-ReviewBoard.N5",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error",
+        "stale"
+      ],
+      "hotPath": false,
+      "purpose": "Review mode: candidate trail, decision list, contradiction fixes (dispatches supersede/set_property fixes).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ReviewBoard.tsx:44-324"
+      ],
+      "symbols": [
+        "ReviewBoard"
+      ]
+    },
+    {
+      "id": "UI-workspace-RightDock",
+      "file": "src/app/workspace/RightDock.tsx",
+      "symbol": "RightDock",
+      "kind": "surface",
+      "mountedIn": [
+        "Shell › right dock"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-RightDock.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Right dock hosting the Build/Inspect/Rules tabs.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/RightDock.tsx:25-109"
+      ],
+      "symbols": [
+        "RightDock"
+      ]
+    },
+    {
+      "id": "UI-workspace-RulesSurface",
+      "file": "src/app/workspace/RulesSurface.tsx",
+      "symbol": "RulesSurface",
+      "kind": "surface",
+      "mountedIn": [
+        "RightDock › rules tab"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "supersede_decision",
+          "site": "src/app/workspace/RulesSurface.tsx:108",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "decisionId"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "supersede_decision",
+          "site": "src/app/workspace/RulesSurface.tsx:120",
+          "staticCheck": "cast-bypass",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "decisionId"
+          ]
+        },
+        {
+          "type": "set_property",
+          "site": "src/app/workspace/RulesSurface.tsx:124",
+          "staticCheck": "cast-bypass",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "targetId",
+            "property",
+            "value",
+            "scope"
+          ]
+        },
+        {
+          "type": "set_property",
+          "site": "src/app/workspace/RulesSurface.tsx:128",
+          "staticCheck": "cast-bypass",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "targetId",
+            "property",
+            "value"
+          ]
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-RulesSurface.N1",
+          "kind": "command",
+          "key": "supersede_decision",
+          "purpose": "Dispatches supersede_decision at src/app/workspace/RulesSurface.tsx:108",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-supersede_decision"
+        },
+        {
+          "id": "UI-workspace-RulesSurface.N2",
+          "kind": "command",
+          "key": "set_property",
+          "purpose": "Dispatches set_property at src/app/workspace/RulesSurface.tsx:124",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-set_property"
+        },
+        {
+          "id": "UI-workspace-RulesSurface.N3",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-RulesSurface.N4",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-RulesSurface.N5",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Rules surface: decision evidence, contradictions and their fixes; renders controller.commandError inline.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/RulesSurface.tsx:52-332"
+      ],
+      "symbols": [
+        "RulesSurface"
+      ]
+    },
+    {
+      "id": "UI-workspace-SaveStateChip",
+      "file": "src/app/workspace/TopBar.tsx",
+      "symbol": "SaveStateChip",
+      "kind": "surface",
+      "mountedIn": [
+        "TopBar › right"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-SaveStateChip.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-SaveStateChip.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-SaveStateChip.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Save status chip (dirty/saving/saved) driven by store save status.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/TopBar.tsx:208-252"
+      ],
+      "symbols": [
+        "SaveStateChip"
+      ]
+    },
+    {
+      "id": "UI-workspace-ScopePicker",
+      "file": "src/app/workspace/ScopePicker.tsx",
+      "symbol": "ScopePicker",
+      "kind": "presentational",
+      "mountedIn": [
+        "GeneratePanel › approve row"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "any",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "elementId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "property",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Scope choice control for candidate apply (presentational).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ScopePicker.tsx:14-33"
+      ],
+      "symbols": [
+        "ScopePicker"
+      ]
+    },
+    {
+      "id": "UI-workspace-ScopeSheet",
+      "file": "src/app/workspace/ScopeSheet.tsx",
+      "symbol": "ScopeSheet",
+      "kind": "surface",
+      "mountedIn": [
+        "GeneratePanel › approve flow"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "candidate",
+          "type": "ScopeSheetCandidate",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "pageId",
+          "type": "(string & BRAND<\"PageId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "resolvedProps",
+          "type": "Record<string, unknown>",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "apply_candidate",
+          "site": "src/app/workspace/ScopeSheet.tsx:71",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "candidateId",
+            "componentDefId",
+            "baseRev",
+            "targetId",
+            "patches",
+            "scope"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "record_candidate",
+          "site": "src/app/workspace/ScopeSheet.tsx:85",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "candidateId",
+            "targetId",
+            "componentDefId",
+            "props",
+            "explanation",
+            "uses",
+            "deviatesFrom",
+            "outcome"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-ScopeSheet.N1",
+          "kind": "command",
+          "key": "apply_candidate",
+          "purpose": "Dispatches apply_candidate at src/app/workspace/ScopeSheet.tsx:71",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-apply_candidate"
+        },
+        {
+          "id": "UI-workspace-ScopeSheet.N2",
+          "kind": "command",
+          "key": "record_candidate",
+          "purpose": "Dispatches record_candidate at src/app/workspace/ScopeSheet.tsx:85",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-record_candidate"
+        },
+        {
+          "id": "UI-workspace-ScopeSheet.N3",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-ScopeSheet.N4",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-ScopeSheet.N5",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Scope sheet for applying a candidate at instance/page/global with confirmation.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ScopeSheet.tsx:46-214"
+      ],
+      "symbols": [
+        "ScopeSheet"
+      ]
+    },
+    {
+      "id": "UI-workspace-ScreenTabs",
+      "file": "src/app/workspace/ScreenTabs.tsx",
+      "symbol": "ScreenTabs",
+      "kind": "presentational",
+      "mountedIn": [
+        "Shell › canvas header"
+      ],
+      "props": [
+        {
+          "name": "screens",
+          "type": "Screen[]",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "activeScreenId",
+          "type": "string | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onScreenChange",
+          "type": "(id: string | null) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Page tabs across the top of the canvas (presentational).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ScreenTabs.tsx:30-55"
+      ],
+      "symbols": [
+        "ScreenTabs"
+      ]
+    },
+    {
+      "id": "UI-workspace-Shell",
+      "file": "src/app/workspace/Shell.tsx",
+      "symbol": "Shell",
+      "kind": "surface",
+      "mountedIn": [
+        "pages/Workspace › content"
+      ],
+      "props": [
+        {
+          "name": "projectId",
+          "type": "string & BRAND<\"ProjectId\">",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "store",
+          "type": "QuilStore | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "undo",
+          "site": "src/app/workspace/shortcuts.ts:111",
+          "staticCheck": "cast-bypass",
+          "keys": [
+            "type"
+          ]
+        },
+        {
+          "type": "redo",
+          "site": "src/app/workspace/shortcuts.ts:114",
+          "staticCheck": "cast-bypass",
+          "keys": [
+            "type"
+          ]
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/shortcuts.ts:122",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/shortcuts.ts:150",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/shortcuts.ts:93",
+          "staticCheck": "dynamic",
+          "keys": null
+        }
+      ],
+      "engineCalls": [
+        "PersistenceError",
+        "QuilStore",
+        "createWorkspaceStore",
+        "newCommandId",
+        "newId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-Shell.N1",
+          "kind": "command",
+          "key": "undo",
+          "purpose": "Dispatches undo at src/app/workspace/shortcuts.ts:111",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-undo"
+        },
+        {
+          "id": "UI-workspace-Shell.N2",
+          "kind": "command",
+          "key": "redo",
+          "purpose": "Dispatches redo at src/app/workspace/shortcuts.ts:114",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-redo"
+        },
+        {
+          "id": "UI-workspace-Shell.N3",
+          "kind": "engine-call",
+          "key": "PersistenceError",
+          "purpose": "Calls engine.PersistenceError through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-PersistenceError"
+        },
+        {
+          "id": "UI-workspace-Shell.N4",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-Shell.N5",
+          "kind": "engine-call",
+          "key": "createWorkspaceStore",
+          "purpose": "Calls engine.createWorkspaceStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-createWorkspaceStore"
+        },
+        {
+          "id": "UI-workspace-Shell.N6",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-Shell.N7",
+          "kind": "engine-call",
+          "key": "newId",
+          "purpose": "Calls engine.newId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newId"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Workspace shell composing nav strip, top bar, canvas and docks; installs keyboard shortcuts.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/Shell.tsx:554-649"
+      ],
+      "symbols": [
+        "Shell"
+      ]
+    },
+    {
+      "id": "UI-workspace-SitemapBoard",
+      "file": "src/app/workspace/SitemapBoard.tsx",
+      "symbol": "SitemapBoard",
+      "kind": "presentational",
+      "mountedIn": [
+        "LeftNav › sitemap"
+      ],
+      "props": [
+        {
+          "name": "screens",
+          "type": "ScreenItem[]",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onReorder",
+          "type": "(ids: string[]) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "activeScreenId",
+          "type": "string | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Sitemap overview board across pages (presentational).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/SitemapBoard.tsx:32-63"
+      ],
+      "symbols": [
+        "SitemapBoard"
+      ]
+    },
+    {
+      "id": "UI-workspace-StaleBanner",
+      "file": "src/app/workspace/StaleBanner.tsx",
+      "symbol": "StaleBanner",
+      "kind": "presentational",
+      "mountedIn": [
+        "Shell › banner area"
+      ],
+      "props": [
+        {
+          "name": "onRefresh",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "error",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Read-only / stale banner (presentational).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/StaleBanner.tsx:12-37"
+      ],
+      "symbols": [
+        "StaleBanner"
+      ]
+    },
+    {
+      "id": "UI-workspace-ToolStrip",
+      "file": "src/app/workspace/ToolStrip.tsx",
+      "symbol": "ToolStrip",
+      "kind": "surface",
+      "mountedIn": [
+        "Shell › canvas toolbar"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "pageId",
+          "type": "(string & BRAND<\"PageId\">) | null",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "add_element",
+          "site": "src/app/workspace/ToolStrip.tsx:62",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "elementId",
+            "parentId",
+            "kind",
+            "props"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "defaultPropsFor",
+        "insertParent",
+        "insertableKinds",
+        "newCommandId",
+        "newId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-ToolStrip.N1",
+          "kind": "command",
+          "key": "add_element",
+          "purpose": "Dispatches add_element at src/app/workspace/ToolStrip.tsx:62",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-add_element"
+        },
+        {
+          "id": "UI-workspace-ToolStrip.N2",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-ToolStrip.N3",
+          "kind": "engine-call",
+          "key": "defaultPropsFor",
+          "purpose": "Calls engine.defaultPropsFor through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-defaultPropsFor"
+        },
+        {
+          "id": "UI-workspace-ToolStrip.N4",
+          "kind": "engine-call",
+          "key": "insertParent",
+          "purpose": "Calls engine.insertParent through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-insertParent"
+        },
+        {
+          "id": "UI-workspace-ToolStrip.N5",
+          "kind": "engine-call",
+          "key": "insertableKinds",
+          "purpose": "Calls engine.insertableKinds through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-insertableKinds"
+        },
+        {
+          "id": "UI-workspace-ToolStrip.N6",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-ToolStrip.N7",
+          "kind": "engine-call",
+          "key": "newId",
+          "purpose": "Calls engine.newId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newId"
+        },
+        {
+          "id": "UI-workspace-ToolStrip.N8",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Insert toolbar for element kinds (enablement from insertableKinds, defaults from defaultPropsFor).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ToolStrip.tsx:35-153"
+      ],
+      "symbols": [
+        "ToolStrip"
+      ]
+    },
+    {
+      "id": "UI-workspace-TopBar",
+      "file": "src/app/workspace/TopBar.tsx",
+      "symbol": "TopBar",
+      "kind": "surface",
+      "mountedIn": [
+        "Shell › top bar"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-TopBar.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-TopBar.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-TopBar.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "loading",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Top bar composing project menu, mode switch, save chip, undo/redo and zoom.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/TopBar.tsx:304-369"
+      ],
+      "symbols": [
+        "TopBar"
+      ]
+    },
+    {
+      "id": "UI-workspace-UndoRedoControls",
+      "file": "src/app/workspace/TopBar.tsx",
+      "symbol": "UndoRedoControls",
+      "kind": "surface",
+      "mountedIn": [
+        "TopBar › right"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/TopBar.tsx:268",
+          "staticCheck": "dynamic",
+          "keys": [
+            "type",
+            "commandId"
+          ]
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/TopBar.tsx:281",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/TopBar.tsx:292",
+          "staticCheck": "dynamic",
+          "keys": null
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-UndoRedoControls.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-UndoRedoControls.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-UndoRedoControls.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Undo/redo buttons mirroring the keyboard-shortcut semantics.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/TopBar.tsx:256-301"
+      ],
+      "symbols": [
+        "UndoRedoControls"
+      ]
+    },
+    {
+      "id": "UI-workspace-WorkspaceControllerProvider",
+      "file": "src/app/workspace/controller.tsx",
+      "symbol": "WorkspaceControllerProvider",
+      "kind": "surface",
+      "mountedIn": [
+        "pages/Workspace › wraps Shell"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useMediaQuery"
+        ]
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "VariantCandidate"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-WorkspaceControllerProvider.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-WorkspaceControllerProvider.N2",
+          "kind": "engine-call",
+          "key": "VariantCandidate",
+          "purpose": "Calls engine.VariantCandidate through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-workspace-WorkspaceControllerProvider.N3",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
+        }
+      ],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
+      "states": [
+        "loading",
+        "error"
+      ],
+      "hotPath": false,
+      "purpose": "Creates and provides the workspace controller (ephemeral interaction state, selection, dock tabs, commandError).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/controller.tsx:222-305"
+      ],
+      "symbols": [
+        "WorkspaceControllerProvider"
+      ]
+    },
+    {
+      "id": "UI-workspace-ZoomRow",
+      "file": "src/app/workspace/ZoomRow.tsx",
+      "symbol": "ZoomRow",
+      "kind": "presentational",
+      "mountedIn": [
+        "Shell › bottom-right"
+      ],
+      "props": [
+        {
+          "name": "zoom",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "onZoomChange",
+          "type": "(z: number) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "fitZoom",
+          "type": "number | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [],
+      "navigates": [],
+      "needs": [],
+      "errorsHandled": [],
+      "states": [
+        "empty"
+      ],
+      "hotPath": false,
+      "purpose": "Zoom controls (presentational).",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ZoomRow.tsx:8-28"
+      ],
+      "symbols": [
+        "ZoomRow"
+      ]
+    }
+  ],
   "appendix": {
-    "primitives": []
+    "primitives": [
+      {
+        "symbol": "APPROVED_ICON_NAMES",
+        "file": "src/ui/Icon.tsx",
+        "count": 2
+      },
+      {
+        "symbol": "Button",
+        "file": "src/ui/primitives/Button.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Card",
+        "file": "src/ui/primitives/Card.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Chip",
+        "file": "src/ui/primitives/Chip.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Collapsible",
+        "file": "src/ui/primitives/Collapsible.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Command",
+        "file": "src/ui/primitives/Command.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Dialog",
+        "file": "src/ui/primitives/Dialog.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "FeatherPen",
+        "file": "src/ui/primitives/FeatherPen.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Icon",
+        "file": "src/ui/Icon.tsx",
+        "count": 2
+      },
+      {
+        "symbol": "Input",
+        "file": "src/ui/primitives/Input.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Popover",
+        "file": "src/ui/primitives/Popover.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "ScrollArea",
+        "file": "src/ui/primitives/ScrollArea.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Select",
+        "file": "src/ui/primitives/Select.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Separator",
+        "file": "src/ui/primitives/Separator.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Switch",
+        "file": "src/ui/primitives/Switch.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Tabs",
+        "file": "src/ui/primitives/Tabs.tsx",
+        "count": 4
+      },
+      {
+        "symbol": "TabsContent",
+        "file": "src/ui/primitives/Tabs.tsx",
+        "count": 4
+      },
+      {
+        "symbol": "TabsList",
+        "file": "src/ui/primitives/Tabs.tsx",
+        "count": 4
+      },
+      {
+        "symbol": "TabsTrigger",
+        "file": "src/ui/primitives/Tabs.tsx",
+        "count": 4
+      },
+      {
+        "symbol": "Textarea",
+        "file": "src/ui/primitives/Textarea.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Toast",
+        "file": "src/ui/primitives/Toast.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "ToggleGroup",
+        "file": "src/ui/primitives/ToggleGroup.tsx",
+        "count": 1
+      },
+      {
+        "symbol": "Tooltip",
+        "file": "src/ui/primitives/Tooltip.tsx",
+        "count": 1
+      }
+    ]
   }
 }

@@ -1,0 +1,1032 @@
+{
+  "FN-CFG-DEFAULT_BASE_URLS": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "userOutcome": "Default provider API base URLs the settings screen pre-fills."
+  },
+  "FN-CFG-VERIFIED_MODELS": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "userOutcome": "Verified per-provider model lists the settings screen offers."
+  },
+  "FN-CFG-getPersistedProviderPrefs": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "userOutcome": "Read the persisted provider/model preferences (non-secret)."
+  },
+  "FN-CFG-getStoredByokKey": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "userOutcome": "Read the BYOK key from session storage (memory-only per DEC-010); never logged, never persisted, never sent anywhere but the provider call."
+  },
+  "FN-CFG-getStoredProviderConfig": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "userOutcome": "Read the stored provider configuration (kind, model, base URL \u2014 no key)."
+  },
+  "FN-CFG-setStoredProviderConfig": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "userOutcome": "Store the provider configuration chosen in Settings."
+  },
+  "FN-CFG-validateProviderConfig": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "userOutcome": "Validate a provider configuration before it is stored or used."
+  },
+  "FN-CMD-add_element": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Insert a new element into an existing container."
+  },
+  "FN-CMD-add_page": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Create a new page in the project."
+  },
+  "FN-CMD-add_section": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Insert a new section (a top-level container on a page)."
+  },
+  "FN-CMD-apply_candidate": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "loading": "Preview happens through an overlay that never touches the committed document; only apply_candidate mutates state.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Promote an AI-proposed variant into approved decisions at an explicit scope (instance/page/global) \u2014 the only proposal-to-constraint path."
+  },
+  "FN-CMD-apply_intake_update": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Apply the answers/slots/facts from one intake turn as a batch."
+  },
+  "FN-CMD-approve_page_spec": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Approve a page-spec revision, enabling skeleton instantiation."
+  },
+  "FN-CMD-batch": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "BATCH_FAILED: Apply the parts one at a time to find the failing one. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate)."
+  },
+  "FN-CMD-confirm_intake": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Confirm the extracted intake for a project or page scope, locking it for generation."
+  },
+  "FN-CMD-edit_intake_fact": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Correct one extracted intake fact, keeping version history (v4)."
+  },
+  "FN-CMD-edit_page_spec": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "loading": "A stale baseSpecVersion fails with STALE_SPEC; orphan confirmations are explicit (confirmOrphans).",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Apply a bounded op list to an existing page spec (at most 20 ops, baseSpecVersion guard, explicit orphan confirmation)."
+  },
+  "FN-CMD-instantiate_spec_skeleton": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Create the document skeleton (sections/frames) demanded by an approved page spec."
+  },
+  "FN-CMD-move_element": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Reparent or reorder an element within its page (drag in Layers)."
+  },
+  "FN-CMD-record_candidate": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Record an AI proposal on the candidate trail without touching the document (preview/reject)."
+  },
+  "FN-CMD-redo": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "EMPTY_REDO: Redo becomes available after an undo. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Re-apply the most recently undone command."
+  },
+  "FN-CMD-remove_element": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "loading": "Elements with approved instance-scope decisions require explicit confirmation before deletion.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Delete an element; dependent decisions become orphaned but stay in history."
+  },
+  "FN-CMD-remove_page": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "loading": "Removing a page with approved decisions raises CONFLICT_NEEDS_CONFIRMATION first.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Delete a page; orphaned approved decisions require explicit confirmation."
+  },
+  "FN-CMD-rename_page": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Rename a page."
+  },
+  "FN-CMD-set_brief": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Set the project brief that feeds generation context."
+  },
+  "FN-CMD-set_intake_answer": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Answer one intake question (legacy v3 flat answers store)."
+  },
+  "FN-CMD-set_intake_slot": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Set one page-intake slot value (v4)."
+  },
+  "FN-CMD-set_page_spec": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Replace the page spec (what a page must contain) for one page."
+  },
+  "FN-CMD-set_property": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Change one property of one element \u2014 the most common edit (inspector fields, canvas gestures, approved AI values all end here)."
+  },
+  "FN-CMD-set_starting_page": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Choose which page the project opens on."
+  },
+  "FN-CMD-supersede_decision": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Explicitly retire an approved rule, keeping history."
+  },
+  "FN-CMD-undo": {
+    "refs": [
+      "AGENTS#2 (one command bus)",
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "EMPTY_HISTORY: Make a change first \u2014 undo becomes available after any command. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
+      "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+      "stale": "Offer re-apply on the current version (STALE_BASE)."
+    },
+    "userOutcome": "Step back one committed command."
+  },
+  "FN-ERR-BATCH_FAILED": {
+    "meaning": "A multi-part change failed, so none of its parts were applied.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Apply the parts one at a time to find the failing one. (rendered on the activity-strip surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "A multi-part change failed, so none of its parts were applied."
+  },
+  "FN-ERR-BLOCKED": {
+    "meaning": "This project is not in an editable state right now.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Reload the project; if it still fails, reopen it from Projects. (rendered on the banner surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "This project is not in an editable state right now."
+  },
+  "FN-ERR-BOUNDS_EXCEEDED": {
+    "meaning": "A project limit was reached (pages, history depth or spec size).",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Remove unneeded content or undo earlier steps, then retry. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "A project limit was reached (pages, history depth or spec size)."
+  },
+  "FN-ERR-CANDIDATE_INVALID": {
+    "meaning": "This proposal is incomplete and cannot be applied.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Reject it and generate again with a clearer instruction. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "This proposal is incomplete and cannot be applied."
+  },
+  "FN-ERR-CONFLICT_NEEDS_CONFIRMATION": {
+    "meaning": "Applying this would orphan approved decisions on removed elements.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Review the affected decisions and confirm to proceed. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "Applying this would orphan approved decisions on removed elements."
+  },
+  "FN-ERR-CROSS_PAGE_MOVE": {
+    "meaning": "Layers can only be reordered within their own page.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Move the element within this page, or delete and recreate it on the target page. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "Layers can only be reordered within their own page."
+  },
+  "FN-ERR-CYCLE": {
+    "meaning": "That move would place an element inside itself.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Choose a different container. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "That move would place an element inside itself."
+  },
+  "FN-ERR-DECISION_CONFLICT": {
+    "meaning": "This conflicts with an approved rule at the same scope.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Review the conflicting rule in Rules, then supersede it explicitly. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "This conflicts with an approved rule at the same scope."
+  },
+  "FN-ERR-DECISION_DUPLICATE": {
+    "meaning": "An approved rule with exactly these settings already exists.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Edit the existing rule instead of adding a copy. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "An approved rule with exactly these settings already exists."
+  },
+  "FN-ERR-DECISION_TARGET_UNKNOWN": {
+    "meaning": "The rule points at an element that no longer exists.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Open Rules and re-point or remove the rule. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The rule points at an element that no longer exists."
+  },
+  "FN-ERR-DECISION_ZERO_MATCH": {
+    "meaning": "The rule matched no elements on this page.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Widen the rule scope or check the target element. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The rule matched no elements on this page."
+  },
+  "FN-ERR-DUPLICATE_ID": {
+    "meaning": "That element id already exists in the project.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Retry the action \u2014 a fresh id will be generated. (rendered on the activity-strip surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "That element id already exists in the project."
+  },
+  "FN-ERR-EMPTY_HISTORY": {
+    "meaning": "There is nothing to undo yet.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Make a change first \u2014 undo becomes available after any command. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "There is nothing to undo yet."
+  },
+  "FN-ERR-EMPTY_REDO": {
+    "meaning": "There is nothing to redo.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Redo becomes available after an undo. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "There is nothing to redo."
+  },
+  "FN-ERR-INVALID_COMMAND": {
+    "meaning": "That action was built with an invalid request.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Undo the last action and try it again. (rendered on the activity-strip surface)"
+    },
+    "uiRecoverable": false,
+    "userOutcome": "That action was built with an invalid request."
+  },
+  "FN-ERR-INVARIANT_VIOLATION": {
+    "meaning": "The change would break a structural rule of the document.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Undo the preceding step and retry in a different order. (rendered on the activity-strip surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The change would break a structural rule of the document."
+  },
+  "FN-ERR-PARENT_LEAF": {
+    "meaning": "Elements cannot be nested inside that kind of element.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Insert into a section or frame instead. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "Elements cannot be nested inside that kind of element."
+  },
+  "FN-ERR-PARENT_MISSING": {
+    "meaning": "The container this element was added to no longer exists.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Select a frame or section and insert again. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The container this element was added to no longer exists."
+  },
+  "FN-ERR-PROPERTY_INVALID": {
+    "meaning": "The value entered is not valid for this property.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Correct the value \u2014 the field states the expected format. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The value entered is not valid for this property."
+  },
+  "FN-ERR-PROPERTY_UNKNOWN": {
+    "meaning": "That property is not part of this element type.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Check the Inspect panel for supported properties. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "That property is not part of this element type."
+  },
+  "FN-ERR-READ_ONLY": {
+    "meaning": "Another tab is editing this project, so this view is read-only.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Make edits in the tab that owns the project, or take over from there. (rendered on the banner surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "Another tab is editing this project, so this view is read-only."
+  },
+  "FN-ERR-SPEC_OP_FAILED": {
+    "meaning": "The blueprint edit breaks a structural rule (header first, footer last, unique sections).",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Adjust the section order or role, then re-apply the edit. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The blueprint edit breaks a structural rule (header first, footer last, unique sections)."
+  },
+  "FN-ERR-STALE_BASE": {
+    "meaning": "The change was built against a version that is no longer current.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Re-apply the change on the current version. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The change was built against a version that is no longer current."
+  },
+  "FN-ERR-STALE_SPEC": {
+    "meaning": "The blueprint changed while this edit was being made.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Reload the blueprint and re-apply the edit. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The blueprint changed while this edit was being made."
+  },
+  "FN-ERR-TARGET_MISSING": {
+    "meaning": "The element this action pointed at no longer exists.",
+    "refs": [
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
+    ],
+    "uiGuidance": {
+      "error": "Select the element again and retry. (rendered on the inline surface)"
+    },
+    "uiRecoverable": true,
+    "userOutcome": "The element this action pointed at no longer exists."
+  },
+  "FN-EVT-apply-error-surface": {
+    "userOutcome": "Every command failure surfaces as a specific, visible message (never silent, never a raw internal string)."
+  },
+  "FN-LC-QuilStore": {
+    "uiGuidance": {
+      "empty": "lifecycle \"empty\": project has no pages \u2014 onboarding state.",
+      "error": "PersistenceError surfaces through RecoveryScreen.",
+      "loading": "lifecycle \"loading\": no store yet \u2014 render the loading screen; dispatch is unavailable.",
+      "readOnly": "Non-leader tabs get READ_ONLY on dispatch and render the multi-tab banner.",
+      "stale": "save-status shows dirty \u2192 saving \u2192 saved; never block interaction on it."
+    },
+    "userOutcome": "The one command bus plus write-behind store per workspace/intake: dispatch, slice subscriptions, lifecycle and save status."
+  },
+  "FN-LIM-maxBatchSize": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxBatchSize = 100."
+  },
+  "FN-LIM-maxBriefLength": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxBriefLength = 5000."
+  },
+  "FN-LIM-maxCandidatePatches": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxCandidatePatches = 20."
+  },
+  "FN-LIM-maxCandidateTrail": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxCandidateTrail = 200."
+  },
+  "FN-LIM-maxDecisions": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxDecisions = 10000."
+  },
+  "FN-LIM-maxDepth": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxDepth = 32."
+  },
+  "FN-LIM-maxFactAnswer": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxFactAnswer = 500."
+  },
+  "FN-LIM-maxFacts": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxFacts = 40."
+  },
+  "FN-LIM-maxFactsPerTurn": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxFactsPerTurn = 6."
+  },
+  "FN-LIM-maxHistory": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxHistory = 200."
+  },
+  "FN-LIM-maxIntakeAnswers": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxIntakeAnswers = 50."
+  },
+  "FN-LIM-maxNameLength": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxNameLength = 100."
+  },
+  "FN-LIM-maxNodesPerPage": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxNodesPerPage = 5000."
+  },
+  "FN-LIM-maxPageTurns": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxPageTurns = 8."
+  },
+  "FN-LIM-maxPages": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxPages = 50."
+  },
+  "FN-LIM-maxProjectTurns": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxProjectTurns = 15."
+  },
+  "FN-LIM-maxSeenIds": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxSeenIds = 1024."
+  },
+  "FN-LIM-maxSeenTurnIds": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxSeenTurnIds = 1024."
+  },
+  "FN-LIM-maxSpecElementsPerSection": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxSpecElementsPerSection = 20."
+  },
+  "FN-LIM-maxSpecOpsPerCommand": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxSpecOpsPerCommand = 20."
+  },
+  "FN-LIM-maxSpecSections": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxSpecSections = 20."
+  },
+  "FN-LIM-maxTextLength": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxTextLength = 10000."
+  },
+  "FN-LIM-maxTurnRecords": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxTurnRecords = 50."
+  },
+  "FN-LIM-maxTurnText": {
+    "uiGuidance": {
+      "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+    },
+    "userOutcome": "Hard cap the UI honours in validation and counters: maxTurnText = 2000."
+  },
+  "FN-QRY-createIntakeStore": {
+    "userOutcome": "Create a store backing an intake session."
+  },
+  "FN-QRY-createWorkspaceStore": {
+    "userOutcome": "Load a project and create its workspace store (single writer per project via Web Locks; other tabs open read-only)."
+  },
+  "FN-QRY-defaultPropsFor": {
+    "userOutcome": "Default props for an element kind; insert flows pre-fill them."
+  },
+  "FN-QRY-insertParent": {
+    "userOutcome": "Compute the insert-parent target for a new element (typed factory for tree edits)."
+  },
+  "FN-QRY-insertableKinds": {
+    "userOutcome": "Which element kinds may be inserted; insert affordances enable and disable from this."
+  },
+  "FN-QRY-listProjects": {
+    "userOutcome": "List persisted projects for the Projects screen."
+  },
+  "FN-QRY-newCommandId": {
+    "userOutcome": "Fresh branded command id (idempotency keys)."
+  },
+  "FN-QRY-newId": {
+    "userOutcome": "Fresh branded id for elements, decisions and assets."
+  },
+  "FN-STATE-assets": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Asset registry referenced by elements."
+  },
+  "FN-STATE-brief": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "The project brief feeding generation."
+  },
+  "FN-STATE-candidateTrail": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "The variant trail: every AI proposal and what became of it."
+  },
+  "FN-STATE-decisions": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "The approved rule registry (constraints), scoped instance/page/global."
+  },
+  "FN-STATE-facts": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Project-level dynamic facts extracted during intake (v4)."
+  },
+  "FN-STATE-intake": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Page-intake slot values (v4)."
+  },
+  "FN-STATE-intakeAnswers": {
+    "uiAccess": "read-only slice (legacy v3)",
+    "userOutcome": "Legacy flat intake answers (v3 compatibility)."
+  },
+  "FN-STATE-intakeRev": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Bumped on every accepted intake/fact/confirm command; guards intake concurrency."
+  },
+  "FN-STATE-intakeStatus": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Project/page intake confirmation status."
+  },
+  "FN-STATE-name": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Project display name shown in the top bar and Projects screen."
+  },
+  "FN-STATE-nextDecisionSeq": {
+    "uiAccess": "internal",
+    "userOutcome": "Monotonic sequence for decision ids."
+  },
+  "FN-STATE-nextFactSeq": {
+    "uiAccess": "internal",
+    "userOutcome": "Monotonic sequence for fact ids."
+  },
+  "FN-STATE-nodes": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "The element tree (id to DesignElement) the canvas renders."
+  },
+  "FN-STATE-pageIntake": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Per-page intake slots and facts (v4)."
+  },
+  "FN-STATE-pageSpecs": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Per-page specs (what the page must contain)."
+  },
+  "FN-STATE-pages": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "The page list of the project (id to Page)."
+  },
+  "FN-STATE-projectId": {
+    "uiAccess": "internal",
+    "userOutcome": "Branded id of the open project."
+  },
+  "FN-STATE-redoStack": {
+    "uiAccess": "read-only slice (redo availability only)",
+    "userOutcome": "Bounded redo stack; cleared by any new normal command."
+  },
+  "FN-STATE-rev": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Monotonic document revision; the concurrency guard for every baseRev check."
+  },
+  "FN-STATE-schemaVersion": {
+    "uiAccess": "internal",
+    "userOutcome": "Marks the persistence schema generation (4); migration gate."
+  },
+  "FN-STATE-seenCandidateIds": {
+    "uiAccess": "internal",
+    "userOutcome": "Candidate idempotency memory."
+  },
+  "FN-STATE-seenCommandIds": {
+    "uiAccess": "internal",
+    "userOutcome": "Command idempotency memory (replays are no-ops)."
+  },
+  "FN-STATE-seenTurnIds": {
+    "uiAccess": "internal",
+    "userOutcome": "Intake-turn idempotency memory."
+  },
+  "FN-STATE-startingPageId": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Which page the workspace opens on."
+  },
+  "FN-STATE-turnRecords": {
+    "uiAccess": "read-only slice",
+    "userOutcome": "Records of intake turns for context/history."
+  },
+  "FN-STATE-undoStack": {
+    "uiAccess": "read-only slice (undo availability only)",
+    "userOutcome": "Bounded history of committed commands (undo)."
+  },
+  "FN-UC-GENERATION_TIMEOUT_MS": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Hard timeout for provider calls; the UI must not exceed or wrap it."
+  },
+  "FN-UC-PersistenceError": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence."
+  },
+  "FN-UC-approveCandidate": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Approve an AI candidate at an explicit scope and record the decision on the trail."
+  },
+  "FN-UC-buildPageSpecFromSuggestion": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Turn a provider suggestion into a validated page-spec input."
+  },
+  "FN-UC-buildProjectFromIntake": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Build the initial project state from a confirmed intake session (the only sanctioned second write path)."
+  },
+  "FN-UC-complete": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Call the configured LLM provider with a timeout and abort (transport for intake and variants)."
+  },
+  "FN-UC-createIntakeSession": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Create a typed intake session (questions, turns, variants)."
+  },
+  "FN-UC-deleteProject": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Delete a persisted project from the Projects screen."
+  },
+  "FN-UC-engine-types": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Typed shapes the UI keeps typed across the barrel boundary."
+  },
+  "FN-UC-persistNewProject": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Persist a freshly built project (write-behind, atomic)."
+  },
+  "FN-UC-proposeCandidates": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Propose AI variants for a target (timeout and abort inside; provider injected)."
+  },
+  "FN-UC-resolveIntakeProvider": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback \u2014 SCR-003)."
+  },
+  "FN-UC-resolveIntakeProviderOrDemo": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Resolve the provider or the explicitly labelled demo provider (demo only where the product says so \u2014 SCR-003)."
+  },
+  "FN-UC-resolveVariantProvider": {
+    "refs": [
+      "SCR-003 (no silent mock fallback)",
+      "DEC-010 (BYOK memory-only)"
+    ],
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Resolve the provider for variant generation; null when unconfigured."
+  },
+  "FN-UC-runIntakeTurn": {
+    "uiGuidance": {
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+    },
+    "userOutcome": "Run one intake turn (question/answer/extraction cycle) with the provider injected."
+  }
+}

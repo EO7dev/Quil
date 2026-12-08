@@ -1,7 +1,6286 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "a1fce718d116a90c9846c75760acb8a3f8954552",
+  "sourceCommit": "ffc66de0b90b1edb4ea6f52527c49f10ddfeee40",
   "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
   "generator": "1.0.0",
-  "entries": []
+  "entries": [
+    {
+      "id": "FN-CFG-DEFAULT_BASE_URLS",
+      "area": "store-lifecycle",
+      "kind": "config",
+      "name": "engine.DEFAULT_BASE_URLS",
+      "userOutcome": "Default provider API base URLs the settings screen pre-fills.",
+      "entryPoint": {
+        "via": "import { DEFAULT_BASE_URLS } from 'src/engine' (the only public door)",
+        "type": "DEFAULT_BASE_URLS"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "Record<ProviderKind, string>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Settings"
+      ],
+      "evidence": [
+        "src/engine/index.ts:22-22"
+      ],
+      "symbols": [
+        "DEFAULT_BASE_URLS"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-CFG-getPersistedProviderPrefs",
+      "area": "store-lifecycle",
+      "kind": "config",
+      "name": "engine.getPersistedProviderPrefs",
+      "userOutcome": "Read the persisted provider/model preferences (non-secret).",
+      "entryPoint": {
+        "via": "import { getPersistedProviderPrefs } from 'src/engine' (the only public door)",
+        "type": "getPersistedProviderPrefs"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => ProviderPrefs | null",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Settings"
+      ],
+      "evidence": [
+        "src/engine/index.ts:23-23"
+      ],
+      "symbols": [
+        "getPersistedProviderPrefs"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-CFG-getStoredByokKey",
+      "area": "store-lifecycle",
+      "kind": "config",
+      "name": "engine.getStoredByokKey",
+      "userOutcome": "Read the BYOK key from session storage (memory-only per DEC-010); never logged, never persisted, never sent anywhere but the provider call.",
+      "entryPoint": {
+        "via": "import { getStoredByokKey } from 'src/engine' (the only public door)",
+        "type": "getStoredByokKey"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => string | null",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-ActivityStrip"
+      ],
+      "evidence": [
+        "src/engine/index.ts:27-27"
+      ],
+      "symbols": [
+        "getStoredByokKey"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-CFG-getStoredProviderConfig",
+      "area": "store-lifecycle",
+      "kind": "config",
+      "name": "engine.getStoredProviderConfig",
+      "userOutcome": "Read the stored provider configuration (kind, model, base URL — no key).",
+      "entryPoint": {
+        "via": "import { getStoredProviderConfig } from 'src/engine' (the only public door)",
+        "type": "getStoredProviderConfig"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => LlmConfig | null",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow",
+        "UI-pages-Settings"
+      ],
+      "evidence": [
+        "src/engine/index.ts:24-24"
+      ],
+      "symbols": [
+        "getStoredProviderConfig"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-CFG-setStoredProviderConfig",
+      "area": "store-lifecycle",
+      "kind": "config",
+      "name": "engine.setStoredProviderConfig",
+      "userOutcome": "Store the provider configuration chosen in Settings.",
+      "entryPoint": {
+        "via": "import { setStoredProviderConfig } from 'src/engine' (the only public door)",
+        "type": "setStoredProviderConfig"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(config: LlmConfig | null) => void",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Settings"
+      ],
+      "evidence": [
+        "src/engine/index.ts:25-25"
+      ],
+      "symbols": [
+        "setStoredProviderConfig"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-CFG-validateProviderConfig",
+      "area": "store-lifecycle",
+      "kind": "config",
+      "name": "engine.validateProviderConfig",
+      "userOutcome": "Validate a provider configuration before it is stored or used.",
+      "entryPoint": {
+        "via": "import { validateProviderConfig } from 'src/engine' (the only public door)",
+        "type": "validateProviderConfig"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(config: LlmConfig) => string | null",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Settings"
+      ],
+      "evidence": [
+        "src/engine/index.ts:26-26"
+      ],
+      "symbols": [
+        "validateProviderConfig"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-CFG-VERIFIED_MODELS",
+      "area": "store-lifecycle",
+      "kind": "config",
+      "name": "engine.VERIFIED_MODELS",
+      "userOutcome": "Verified per-provider model lists the settings screen offers.",
+      "entryPoint": {
+        "via": "import { VERIFIED_MODELS } from 'src/engine' (the only public door)",
+        "type": "VERIFIED_MODELS"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "Record<ProviderKind, VerifiedModel[]>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Settings",
+        "UI-settings-ModelCombobox"
+      ],
+      "evidence": [
+        "src/engine/index.ts:30-30"
+      ],
+      "symbols": [
+        "VERIFIED_MODELS"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-CMD-add_element",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the add_element command",
+      "userOutcome": "Insert a new element into an existing container.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "add_element",
+        "schemaRef": "src/core/commands.ts#addElementCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "elementId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "kind",
+            "type": "enum",
+            "required": true,
+            "enumValues": [
+              "heading",
+              "text",
+              "image",
+              "button",
+              "card",
+              "navigation",
+              "form",
+              "section"
+            ]
+          },
+          {
+            "name": "parentId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "props",
+            "type": "record<unknown>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "add_element"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [],
+      "writes": [
+        "nodes"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "input.props: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-ToolStrip"
+      ],
+      "evidence": [
+        "src/core/commands.ts:88-99"
+      ],
+      "symbols": [
+        "addElementCommandSchema",
+        "'add_element'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-add_page",
+      "area": "page-specs",
+      "kind": "command",
+      "name": "Dispatch the add_page command",
+      "userOutcome": "Create a new page in the project.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "add_page",
+        "schemaRef": "src/core/commands.ts#addPageCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "name",
+            "type": "effects<string>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "add_page"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [],
+      "writes": [
+        "pages"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "input.name: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-LeftNav"
+      ],
+      "evidence": [
+        "src/core/commands.ts:322-331"
+      ],
+      "symbols": [
+        "addPageCommandSchema",
+        "'add_page'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-add_section",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the add_section command",
+      "userOutcome": "Insert a new section (a top-level container on a page).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "add_section",
+        "schemaRef": "src/core/commands.ts#addSectionCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "props",
+            "type": "record<unknown>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "sectionId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "add_section"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "pages"
+      ],
+      "writes": [
+        "nodes"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "input.props: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:100-110"
+      ],
+      "symbols": [
+        "addSectionCommandSchema",
+        "'add_section'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-apply_candidate",
+      "area": "decisions-and-scope",
+      "kind": "command",
+      "name": "Dispatch the apply_candidate command",
+      "userOutcome": "Promote an AI-proposed variant into approved decisions at an explicit scope (instance/page/global) — the only proposal-to-constraint path.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "apply_candidate",
+        "schemaRef": "src/core/commands.ts#applyCandidateCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "candidateId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "componentDefId",
+            "type": "string",
+            "required": true,
+            "bounds": "min:1 max:64"
+          },
+          {
+            "name": "patches",
+            "type": "array<object>",
+            "required": true,
+            "bounds": "min:1 max:20",
+            "unverified": false
+          },
+          {
+            "name": "scope",
+            "type": "object|object|object",
+            "required": false,
+            "unverified": false
+          },
+          {
+            "name": "targetId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "apply_candidate"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "nodes",
+        "seenCandidateIds"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "loading": "Preview happens through an overlay that never touches the committed document; only apply_candidate mutates state.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-ScopeSheet"
+      ],
+      "evidence": [
+        "src/core/commands.ts:131-153"
+      ],
+      "symbols": [
+        "applyCandidateCommandSchema",
+        "'apply_candidate'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-apply_intake_update",
+      "area": "intake",
+      "kind": "command",
+      "name": "Dispatch the apply_intake_update command",
+      "userOutcome": "Apply the answers/slots/facts from one intake turn as a batch.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "apply_intake_update",
+        "schemaRef": "src/core/commands.ts#applyIntakeUpdateCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "asked",
+            "type": "object",
+            "required": false,
+            "unverified": false
+          },
+          {
+            "name": "askedSlots",
+            "type": "array<effects<string>>",
+            "required": true,
+            "bounds": "max:12",
+            "unverified": true
+          },
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "facts",
+            "type": "array<object>",
+            "required": false,
+            "bounds": "max:6",
+            "unverified": false
+          },
+          {
+            "name": "scope",
+            "type": "object|object",
+            "required": false,
+            "unverified": false
+          },
+          {
+            "name": "turnId",
+            "type": "effects<string>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "apply_intake_update"
+            ]
+          },
+          {
+            "name": "updates",
+            "type": "array<object>",
+            "required": true,
+            "bounds": "max:8",
+            "unverified": false
+          },
+          {
+            "name": "userText",
+            "type": "string",
+            "required": true,
+            "bounds": "max:2000"
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "facts",
+        "intake",
+        "intakeRev",
+        "seenTurnIds",
+        "turnRecords"
+      ],
+      "writes": [
+        "pageIntake"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "input.askedSlots: shape unverified by the zod walker",
+        "input.turnId: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:212-268"
+      ],
+      "symbols": [
+        "applyIntakeUpdateCommandSchema",
+        "'apply_intake_update'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-approve_page_spec",
+      "area": "page-specs",
+      "kind": "command",
+      "name": "Dispatch the approve_page_spec command",
+      "userOutcome": "Approve a page-spec revision, enabling skeleton instantiation.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "approve_page_spec",
+        "schemaRef": "src/core/commands.ts#approvePageSpecCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "baseSpecVersion",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "approve_page_spec"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "intakeRev",
+        "pages",
+        "rev"
+      ],
+      "writes": [
+        "pageSpecs"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [],
+      "tests": [],
+      "consumers": [
+        "UI-intake-flow-SpecPanel"
+      ],
+      "evidence": [
+        "src/core/commands.ts:312-321"
+      ],
+      "symbols": [
+        "approvePageSpecCommandSchema",
+        "'approve_page_spec'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-batch",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the batch command",
+      "userOutcome": "Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "batch",
+        "schemaRef": "src/core/commands.ts#batchCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "commands",
+            "type": "array<object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object>",
+            "required": true,
+            "bounds": "min:1 max:100",
+            "unverified": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "batch"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "BATCH_FAILED",
+          "INVALID_COMMAND",
+          "INVARIANT_VIOLATION"
+        ]
+      },
+      "preconditions": [
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "rev"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "BATCH_FAILED: Apply the parts one at a time to find the failing one. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)",
+        "input.commands: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-Inspector"
+      ],
+      "evidence": [
+        "src/core/commands.ts:406-413"
+      ],
+      "symbols": [
+        "batchCommandSchema",
+        "'batch'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-confirm_intake",
+      "area": "intake",
+      "kind": "command",
+      "name": "Dispatch the confirm_intake command",
+      "userOutcome": "Confirm the extracted intake for a project or page scope, locking it for generation.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "confirm_intake",
+        "schemaRef": "src/core/commands.ts#confirmIntakeCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "scope",
+            "type": "object|object",
+            "required": true,
+            "unverified": false
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "confirm_intake"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "intakeRev",
+        "intakeStatus"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+      ],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:291-299"
+      ],
+      "symbols": [
+        "confirmIntakeCommandSchema",
+        "'confirm_intake'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-edit_intake_fact",
+      "area": "intake",
+      "kind": "command",
+      "name": "Dispatch the edit_intake_fact command",
+      "userOutcome": "Correct one extracted intake fact, keeping version history (v4).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "edit_intake_fact",
+        "schemaRef": "src/core/commands.ts#editIntakeFactCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "answer",
+            "type": "string",
+            "required": false,
+            "bounds": "min:1 max:500"
+          },
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "factId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "scope",
+            "type": "object|object",
+            "required": true,
+            "unverified": false
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "edit_intake_fact"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "facts",
+        "intakeRev"
+      ],
+      "writes": [
+        "pageIntake"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:280-290"
+      ],
+      "symbols": [
+        "editIntakeFactCommandSchema",
+        "'edit_intake_fact'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-edit_page_spec",
+      "area": "page-specs",
+      "kind": "command",
+      "name": "Dispatch the edit_page_spec command",
+      "userOutcome": "Apply a bounded op list to an existing page spec (at most 20 ops, baseSpecVersion guard, explicit orphan confirmation).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "edit_page_spec",
+        "schemaRef": "src/core/commands.ts#editPageSpecCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "baseSpecVersion",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "confirmOrphans",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "ops",
+            "type": "array<object|object|object|object|object|object|object|object>",
+            "required": true,
+            "bounds": "min:1 max:20",
+            "unverified": false
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "edit_page_spec"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "decisions",
+        "intakeRev",
+        "pages"
+      ],
+      "writes": [
+        "pageSpecs"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "loading": "A stale baseSpecVersion fails with STALE_SPEC; orphan confirmations are explicit (confirmOrphans).",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [],
+      "tests": [],
+      "consumers": [
+        "UI-intake-flow-SpecPanel",
+        "UI-workspace-GeneratePanel"
+      ],
+      "evidence": [
+        "src/core/commands.ts:300-311"
+      ],
+      "symbols": [
+        "editPageSpecCommandSchema",
+        "'edit_page_spec'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-instantiate_spec_skeleton",
+      "area": "page-specs",
+      "kind": "command",
+      "name": "Dispatch the instantiate_spec_skeleton command",
+      "userOutcome": "Create the document skeleton (sections/frames) demanded by an approved page spec.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "instantiate_spec_skeleton",
+        "schemaRef": "src/core/commands.ts#instantiateSpecSkeletonCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "instantiate_spec_skeleton"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "pageSpecs",
+        "pages"
+      ],
+      "writes": [
+        "assets",
+        "nodes"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [],
+      "tests": [],
+      "consumers": [
+        "UI-intake-flow-SpecPanel",
+        "UI-workspace-CanvasCol"
+      ],
+      "evidence": [
+        "src/core/commands.ts:370-378"
+      ],
+      "symbols": [
+        "instantiateSpecSkeletonCommandSchema",
+        "'instantiate_spec_skeleton'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-move_element",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the move_element command",
+      "userOutcome": "Reparent or reorder an element within its page (drag in Layers).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "move_element",
+        "schemaRef": "src/core/commands.ts#moveElementCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "elementId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "required": false,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "newParentId",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "move_element"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "nodes",
+        "pages"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-LayersPanel"
+      ],
+      "evidence": [
+        "src/core/commands.ts:120-130"
+      ],
+      "symbols": [
+        "moveElementCommandSchema",
+        "'move_element'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-record_candidate",
+      "area": "decisions-and-scope",
+      "kind": "command",
+      "name": "Dispatch the record_candidate command",
+      "userOutcome": "Record an AI proposal on the candidate trail without touching the document (preview/reject).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "record_candidate",
+        "schemaRef": "src/core/commands.ts#recordCandidateCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "candidateId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "componentDefId",
+            "type": "string",
+            "required": true,
+            "bounds": "min:1 max:64"
+          },
+          {
+            "name": "deviatesFrom",
+            "type": "array<string>",
+            "required": true,
+            "bounds": "max:5"
+          },
+          {
+            "name": "explanation",
+            "type": "effects<string>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "outcome",
+            "type": "enum",
+            "required": true,
+            "enumValues": [
+              "proposed",
+              "approved",
+              "rejected",
+              "stale"
+            ]
+          },
+          {
+            "name": "props",
+            "type": "record<unknown>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "targetId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "record_candidate"
+            ]
+          },
+          {
+            "name": "uses",
+            "type": "array<effects<string>>",
+            "required": true,
+            "bounds": "max:4",
+            "unverified": true
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "candidateTrail"
+      ],
+      "writes": [
+        "candidateTrail"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "input.explanation: shape unverified by the zod walker",
+        "input.props: shape unverified by the zod walker",
+        "input.uses: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-GeneratePanel",
+        "UI-workspace-ReviewBoard",
+        "UI-workspace-ScopeSheet"
+      ],
+      "evidence": [
+        "src/core/commands.ts:154-169"
+      ],
+      "symbols": [
+        "recordCandidateCommandSchema",
+        "'record_candidate'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-redo",
+      "area": "history",
+      "kind": "command",
+      "name": "Dispatch the redo command",
+      "userOutcome": "Re-apply the most recently undone command.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "redo",
+        "schemaRef": "src/core/commands.ts#redoCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "redo"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "EMPTY_REDO",
+          "INVALID_COMMAND",
+          "INVARIANT_VIOLATION"
+        ]
+      },
+      "preconditions": [
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "redoStack",
+        "rev"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "EMPTY_REDO: Redo becomes available after an undo. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-Shell"
+      ],
+      "evidence": [
+        "src/core/commands.ts:186-192"
+      ],
+      "symbols": [
+        "redoCommandSchema",
+        "'redo'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-remove_element",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the remove_element command",
+      "userOutcome": "Delete an element; dependent decisions become orphaned but stay in history.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "remove_element",
+        "schemaRef": "src/core/commands.ts#removeElementCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "elementId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "remove_element"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "decisions",
+        "pages"
+      ],
+      "writes": [
+        "nodes"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "loading": "Elements with approved instance-scope decisions require explicit confirmation before deletion.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-Inspector"
+      ],
+      "evidence": [
+        "src/core/commands.ts:111-119"
+      ],
+      "symbols": [
+        "removeElementCommandSchema",
+        "'remove_element'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-remove_page",
+      "area": "page-specs",
+      "kind": "command",
+      "name": "Dispatch the remove_page command",
+      "userOutcome": "Delete a page; orphaned approved decisions require explicit confirmation.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "remove_page",
+        "schemaRef": "src/core/commands.ts#removePageCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "remove_page"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "decisions",
+        "startingPageId"
+      ],
+      "writes": [
+        "nodes",
+        "pageSpecs",
+        "pages"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "loading": "Removing a page with approved decisions raises CONFLICT_NEEDS_CONFIRMATION first.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-LeftNav"
+      ],
+      "evidence": [
+        "src/core/commands.ts:332-340"
+      ],
+      "symbols": [
+        "removePageCommandSchema",
+        "'remove_page'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-rename_page",
+      "area": "page-specs",
+      "kind": "command",
+      "name": "Dispatch the rename_page command",
+      "userOutcome": "Rename a page.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "rename_page",
+        "schemaRef": "src/core/commands.ts#renamePageCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "name",
+            "type": "effects<string>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "rename_page"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "pages"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)",
+        "input.name: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-LeftNav"
+      ],
+      "evidence": [
+        "src/core/commands.ts:341-350"
+      ],
+      "symbols": [
+        "renamePageCommandSchema",
+        "'rename_page'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-set_brief",
+      "area": "intake",
+      "kind": "command",
+      "name": "Dispatch the set_brief command",
+      "userOutcome": "Set the project brief that feeds generation context.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "set_brief",
+        "schemaRef": "src/core/commands.ts#setBriefCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "brief",
+            "type": "effects<string>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "set_brief"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "brief"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)",
+        "input.brief: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:193-201"
+      ],
+      "symbols": [
+        "setBriefCommandSchema",
+        "'set_brief'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-set_intake_answer",
+      "area": "intake",
+      "kind": "command",
+      "name": "Dispatch the set_intake_answer command",
+      "userOutcome": "Answer one intake question (legacy v3 flat answers store).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "set_intake_answer",
+        "schemaRef": "src/core/commands.ts#setIntakeAnswerCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "answer",
+            "type": "effects<string>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "questionId",
+            "type": "effects<string>",
+            "required": true,
+            "unverified": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "set_intake_answer"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [],
+      "writes": [
+        "intakeAnswers"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "input.answer: shape unverified by the zod walker",
+        "input.questionId: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:202-211"
+      ],
+      "symbols": [
+        "setIntakeAnswerCommandSchema",
+        "'set_intake_answer'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-set_intake_slot",
+      "area": "intake",
+      "kind": "command",
+      "name": "Dispatch the set_intake_slot command",
+      "userOutcome": "Set one page-intake slot value (v4).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "set_intake_slot",
+        "schemaRef": "src/core/commands.ts#setIntakeSlotCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "scope",
+            "type": "object|object",
+            "required": true,
+            "unverified": false
+          },
+          {
+            "name": "slot",
+            "type": "string",
+            "required": true,
+            "bounds": "min:1 max:64"
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "set_intake_slot"
+            ]
+          },
+          {
+            "name": "value",
+            "type": "unknown",
+            "required": true,
+            "unverified": true
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "intake",
+        "intakeRev"
+      ],
+      "writes": [
+        "pageIntake"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "input.value: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:269-279"
+      ],
+      "symbols": [
+        "setIntakeSlotCommandSchema",
+        "'set_intake_slot'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-set_page_spec",
+      "area": "page-specs",
+      "kind": "command",
+      "name": "Dispatch the set_page_spec command",
+      "userOutcome": "Replace the page spec (what a page must contain) for one page.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "set_page_spec",
+        "schemaRef": "src/core/commands.ts#setPageSpecCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "spec",
+            "type": "object",
+            "required": true,
+            "unverified": false
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "set_page_spec"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "intakeRev",
+        "pages"
+      ],
+      "writes": [
+        "pageSpecs"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:360-369"
+      ],
+      "symbols": [
+        "setPageSpecCommandSchema",
+        "'set_page_spec'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-set_property",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the set_property command",
+      "userOutcome": "Change one property of one element — the most common edit (inspector fields, canvas gestures, approved AI values all end here).",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "set_property",
+        "schemaRef": "src/core/commands.ts#setPropertyCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "gestureId",
+            "type": "string",
+            "required": false,
+            "bounds": "min:1 max:64"
+          },
+          {
+            "name": "property",
+            "type": "string",
+            "required": true,
+            "bounds": "min:1 max:64"
+          },
+          {
+            "name": "scope",
+            "type": "object|object|object",
+            "required": false,
+            "unverified": false
+          },
+          {
+            "name": "targetId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "set_property"
+            ]
+          },
+          {
+            "name": "value",
+            "type": "unknown",
+            "required": true,
+            "unverified": true
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "nodes"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)",
+        "input.value: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-DecisionList",
+        "UI-workspace-Inspector",
+        "UI-workspace-ReviewBoard",
+        "UI-workspace-RulesSurface"
+      ],
+      "evidence": [
+        "src/core/commands.ts:75-87"
+      ],
+      "symbols": [
+        "setPropertyCommandSchema",
+        "'set_property'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-set_starting_page",
+      "area": "page-specs",
+      "kind": "command",
+      "name": "Dispatch the set_starting_page command",
+      "userOutcome": "Choose which page the project opens on.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "set_starting_page",
+        "schemaRef": "src/core/commands.ts#setStartingPageCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "set_starting_page"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "pages",
+        "startingPageId"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-LeftNav"
+      ],
+      "evidence": [
+        "src/core/commands.ts:351-359"
+      ],
+      "symbols": [
+        "setStartingPageCommandSchema",
+        "'set_starting_page'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-supersede_decision",
+      "area": "decisions-and-scope",
+      "kind": "command",
+      "name": "Dispatch the supersede_decision command",
+      "userOutcome": "Explicitly retire an approved rule, keeping history.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "supersede_decision",
+        "schemaRef": "src/core/commands.ts#supersedeDecisionCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "decisionId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "supersede_decision"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "decisions"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-DecisionList",
+        "UI-workspace-ReviewBoard",
+        "UI-workspace-RulesSurface"
+      ],
+      "evidence": [
+        "src/core/commands.ts:170-178"
+      ],
+      "symbols": [
+        "supersedeDecisionCommandSchema",
+        "'supersede_decision'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-undo",
+      "area": "history",
+      "kind": "command",
+      "name": "Dispatch the undo command",
+      "userOutcome": "Step back one committed command.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "undo",
+        "schemaRef": "src/core/commands.ts#undoCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "undo"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "EMPTY_HISTORY",
+          "INVALID_COMMAND",
+          "INVARIANT_VIOLATION"
+        ]
+      },
+      "preconditions": [
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "rev",
+        "undoStack"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "EMPTY_HISTORY: Make a change first — undo becomes available after any command. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
+        "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
+        "stale": "Offer re-apply on the current version (STALE_BASE)."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+      ],
+      "tests": [],
+      "consumers": [
+        "UI-workspace-Shell"
+      ],
+      "evidence": [
+        "src/core/commands.ts:179-185"
+      ],
+      "symbols": [
+        "undoCommandSchema",
+        "'undo'"
+      ],
+      "refs": [
+        "AGENTS#2 (one command bus)",
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-BATCH_FAILED",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode BATCH_FAILED",
+      "userOutcome": "A multi-part change failed, so none of its parts were applied.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "BATCH_FAILED"
+      },
+      "result": {
+        "ok": "Raised by: src/core/apply.ts:1410",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Apply the parts one at a time to find the failing one. (rendered on the activity-strip surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'BATCH_FAILED'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-BLOCKED",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode BLOCKED",
+      "userOutcome": "This project is not in an editable state right now.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "BLOCKED"
+      },
+      "result": {
+        "ok": "Raised by: src/engine/store.ts:169",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Reload the project; if it still fails, reopen it from Projects. (rendered on the banner surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'BLOCKED'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-BOUNDS_EXCEEDED",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode BOUNDS_EXCEEDED",
+      "userOutcome": "A project limit was reached (pages, history depth or spec size).",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "BOUNDS_EXCEEDED"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Remove unneeded content or undo earlier steps, then retry. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'BOUNDS_EXCEEDED'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-CANDIDATE_INVALID",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode CANDIDATE_INVALID",
+      "userOutcome": "This proposal is incomplete and cannot be applied.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "CANDIDATE_INVALID"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Reject it and generate again with a clearer instruction. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'CANDIDATE_INVALID'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-CONFLICT_NEEDS_CONFIRMATION",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode CONFLICT_NEEDS_CONFIRMATION",
+      "userOutcome": "Applying this would orphan approved decisions on removed elements.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "CONFLICT_NEEDS_CONFIRMATION"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Review the affected decisions and confirm to proceed. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'CONFLICT_NEEDS_CONFIRMATION'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-CROSS_PAGE_MOVE",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode CROSS_PAGE_MOVE",
+      "userOutcome": "Layers can only be reordered within their own page.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "CROSS_PAGE_MOVE"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Move the element within this page, or delete and recreate it on the target page. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'CROSS_PAGE_MOVE'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-CYCLE",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode CYCLE",
+      "userOutcome": "That move would place an element inside itself.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "CYCLE"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Choose a different container. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'CYCLE'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-DECISION_CONFLICT",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode DECISION_CONFLICT",
+      "userOutcome": "This conflicts with an approved rule at the same scope.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "DECISION_CONFLICT"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Review the conflicting rule in Rules, then supersede it explicitly. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'DECISION_CONFLICT'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-DECISION_DUPLICATE",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode DECISION_DUPLICATE",
+      "userOutcome": "An approved rule with exactly these settings already exists.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "DECISION_DUPLICATE"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Edit the existing rule instead of adding a copy. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'DECISION_DUPLICATE'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-DECISION_TARGET_UNKNOWN",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode DECISION_TARGET_UNKNOWN",
+      "userOutcome": "The rule points at an element that no longer exists.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "DECISION_TARGET_UNKNOWN"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Open Rules and re-point or remove the rule. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'DECISION_TARGET_UNKNOWN'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-DECISION_ZERO_MATCH",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode DECISION_ZERO_MATCH",
+      "userOutcome": "The rule matched no elements on this page.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "DECISION_ZERO_MATCH"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Widen the rule scope or check the target element. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'DECISION_ZERO_MATCH'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-DUPLICATE_ID",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode DUPLICATE_ID",
+      "userOutcome": "That element id already exists in the project.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "DUPLICATE_ID"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Retry the action — a fresh id will be generated. (rendered on the activity-strip surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'DUPLICATE_ID'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-EMPTY_HISTORY",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode EMPTY_HISTORY",
+      "userOutcome": "There is nothing to undo yet.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "EMPTY_HISTORY"
+      },
+      "result": {
+        "ok": "Raised by: src/core/apply.ts:1426",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Make a change first — undo becomes available after any command. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'EMPTY_HISTORY'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-EMPTY_REDO",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode EMPTY_REDO",
+      "userOutcome": "There is nothing to redo.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "EMPTY_REDO"
+      },
+      "result": {
+        "ok": "Raised by: src/core/apply.ts:1471",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Redo becomes available after an undo. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'EMPTY_REDO'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-INVALID_COMMAND",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode INVALID_COMMAND",
+      "userOutcome": "That action was built with an invalid request.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "INVALID_COMMAND"
+      },
+      "result": {
+        "ok": "Raised by: src/core/apply.ts:1245",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Undo the last action and try it again. (rendered on the activity-strip surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'INVALID_COMMAND'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-INVARIANT_VIOLATION",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode INVARIANT_VIOLATION",
+      "userOutcome": "The change would break a structural rule of the document.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "INVARIANT_VIOLATION"
+      },
+      "result": {
+        "ok": "Raised by: src/core/apply.ts:1298, src/core/apply.ts:1377, src/core/apply.ts:1439, src/core/apply.ts:1484",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Undo the preceding step and retry in a different order. (rendered on the activity-strip surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'INVARIANT_VIOLATION'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-PARENT_LEAF",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode PARENT_LEAF",
+      "userOutcome": "Elements cannot be nested inside that kind of element.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "PARENT_LEAF"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Insert into a section or frame instead. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'PARENT_LEAF'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-PARENT_MISSING",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode PARENT_MISSING",
+      "userOutcome": "The container this element was added to no longer exists.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "PARENT_MISSING"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Select a frame or section and insert again. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'PARENT_MISSING'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-PROPERTY_INVALID",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode PROPERTY_INVALID",
+      "userOutcome": "The value entered is not valid for this property.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "PROPERTY_INVALID"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Correct the value — the field states the expected format. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'PROPERTY_INVALID'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-PROPERTY_UNKNOWN",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode PROPERTY_UNKNOWN",
+      "userOutcome": "That property is not part of this element type.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "PROPERTY_UNKNOWN"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Check the Inspect panel for supported properties. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'PROPERTY_UNKNOWN'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-READ_ONLY",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode READ_ONLY",
+      "userOutcome": "Another tab is editing this project, so this view is read-only.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "READ_ONLY"
+      },
+      "result": {
+        "ok": "Raised by: src/engine/store.ts:183",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Make edits in the tab that owns the project, or take over from there. (rendered on the banner surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'READ_ONLY'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-SPEC_OP_FAILED",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode SPEC_OP_FAILED",
+      "userOutcome": "The blueprint edit breaks a structural rule (header first, footer last, unique sections).",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "SPEC_OP_FAILED"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Adjust the section order or role, then re-apply the edit. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'SPEC_OP_FAILED'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-STALE_BASE",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode STALE_BASE",
+      "userOutcome": "The change was built against a version that is no longer current.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "STALE_BASE"
+      },
+      "result": {
+        "ok": "Raised by: src/core/apply.ts:1278",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Re-apply the change on the current version. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'STALE_BASE'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-STALE_SPEC",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode STALE_SPEC",
+      "userOutcome": "The blueprint changed while this edit was being made.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "STALE_SPEC"
+      },
+      "result": {
+        "ok": "Raised by: unverified — no direct raise site found",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Reload the blueprint and re-apply the edit. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [
+        "raise sites unverified"
+      ],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'STALE_SPEC'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-ERR-TARGET_MISSING",
+      "area": "errors",
+      "kind": "error-catalog",
+      "name": "CommandErrorCode TARGET_MISSING",
+      "userOutcome": "The element this action pointed at no longer exists.",
+      "entryPoint": {
+        "via": "ApplyResult.error.code",
+        "type": "TARGET_MISSING"
+      },
+      "result": {
+        "ok": "Raised by: src/core/generation.ts:205, src/core/generation.ts:315, src/core/generation.ts:320",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Select the element again and retry. (rendered on the inline surface)"
+      },
+      "status": "implemented",
+      "unverified": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:36-64"
+      ],
+      "symbols": [
+        "'TARGET_MISSING'"
+      ],
+      "refs": [
+        "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-EVT-apply-error-surface",
+      "area": "errors",
+      "kind": "event",
+      "name": "Apply-result error surfacing (apply-messages table + controller.commandError)",
+      "userOutcome": "Every command failure surfaces as a specific, visible message (never silent, never a raw internal string).",
+      "entryPoint": {
+        "via": "controller.setCommandError → surface renders the message triple",
+        "type": "commandError"
+      },
+      "result": {
+        "ok": "every CommandErrorCode has a { message, remedy, where } triple; surfaces render inline / activity-strip / banner",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow",
+        "UI-intake-flow-SpecFlow",
+        "UI-workspace-ActivityStrip",
+        "UI-workspace-EMPTY_PREVIEW",
+        "UI-workspace-GeneratePanel",
+        "UI-workspace-IDLE_REQUEST",
+        "UI-workspace-Inspector",
+        "UI-workspace-ModeSwitch",
+        "UI-workspace-ProjectMenu",
+        "UI-workspace-RulesSurface",
+        "UI-workspace-SaveStateChip",
+        "UI-workspace-ScopeSheet",
+        "UI-workspace-ToolStrip",
+        "UI-workspace-TopBar",
+        "UI-workspace-UndoRedoControls",
+        "UI-workspace-WorkspaceControllerProvider"
+      ],
+      "evidence": [
+        "src/app/workspace/apply-messages.ts:1-174"
+      ],
+      "symbols": [
+        "ApplyMessage",
+        "describeApplyError"
+      ]
+    },
+    {
+      "id": "FN-LC-QuilStore",
+      "area": "store-lifecycle",
+      "kind": "lifecycle",
+      "name": "engine.QuilStore",
+      "userOutcome": "The one command bus plus write-behind store per workspace/intake: dispatch, slice subscriptions, lifecycle and save status.",
+      "entryPoint": {
+        "via": "import { QuilStore } from 'src/engine' (the only public door)",
+        "type": "QuilStore"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "typeof QuilStore",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "empty": "lifecycle \"empty\": project has no pages — onboarding state.",
+        "error": "PersistenceError surfaces through RecoveryScreen.",
+        "loading": "lifecycle \"loading\": no store yet — render the loading screen; dispatch is unavailable.",
+        "readOnly": "Non-leader tabs get READ_ONLY on dispatch and render the multi-tab banner.",
+        "stale": "save-status shows dirty → saving → saved; never block interaction on it."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-SpecFlow",
+        "UI-intake-flow-SpecPanel",
+        "UI-root-gestures-helpers",
+        "UI-workspace-ActivityStrip",
+        "UI-workspace-CanvasCard",
+        "UI-workspace-CanvasCol",
+        "UI-workspace-CommandPalette",
+        "UI-workspace-DecisionList",
+        "UI-workspace-EMPTY_PREVIEW",
+        "UI-workspace-GeneratePanel",
+        "UI-workspace-IDLE_REQUEST",
+        "UI-workspace-Inspector",
+        "UI-workspace-LayersPanel",
+        "UI-workspace-LeftNav",
+        "UI-workspace-ModeSwitch",
+        "UI-workspace-ProjectMenu",
+        "UI-workspace-ReviewBoard",
+        "UI-workspace-RightDock",
+        "UI-workspace-RulesSurface",
+        "UI-workspace-SaveStateChip",
+        "UI-workspace-ScopeSheet",
+        "UI-workspace-Shell",
+        "UI-workspace-ToolStrip",
+        "UI-workspace-TopBar",
+        "UI-workspace-UndoRedoControls",
+        "UI-workspace-WorkspaceControllerProvider"
+      ],
+      "evidence": [
+        "src/engine/index.ts:14-14"
+      ],
+      "symbols": [
+        "QuilStore"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxBatchSize",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxBatchSize",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxBatchSize = 100.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxBatchSize"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxBatchSize",
+            "type": "number",
+            "required": true,
+            "bounds": "100"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxBatchSize"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxBriefLength",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxBriefLength",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxBriefLength = 5000.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxBriefLength"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxBriefLength",
+            "type": "number",
+            "required": true,
+            "bounds": "5000"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxBriefLength"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxCandidatePatches",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxCandidatePatches",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxCandidatePatches = 20.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxCandidatePatches"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxCandidatePatches",
+            "type": "number",
+            "required": true,
+            "bounds": "20"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxCandidatePatches"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxCandidateTrail",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxCandidateTrail",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxCandidateTrail = 200.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxCandidateTrail"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxCandidateTrail",
+            "type": "number",
+            "required": true,
+            "bounds": "200"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxCandidateTrail"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxDecisions",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxDecisions",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxDecisions = 10000.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxDecisions"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxDecisions",
+            "type": "number",
+            "required": true,
+            "bounds": "10000"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxDecisions"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxDepth",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxDepth",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxDepth = 32.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxDepth"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxDepth",
+            "type": "number",
+            "required": true,
+            "bounds": "32"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxDepth"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxFactAnswer",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxFactAnswer",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxFactAnswer = 500.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxFactAnswer"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxFactAnswer",
+            "type": "number",
+            "required": true,
+            "bounds": "500"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxFactAnswer"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxFacts",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxFacts",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxFacts = 40.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxFacts"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxFacts",
+            "type": "number",
+            "required": true,
+            "bounds": "40"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxFacts"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxFactsPerTurn",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxFactsPerTurn",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxFactsPerTurn = 6.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxFactsPerTurn"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxFactsPerTurn",
+            "type": "number",
+            "required": true,
+            "bounds": "6"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxFactsPerTurn"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxHistory",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxHistory",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxHistory = 200.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxHistory"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxHistory",
+            "type": "number",
+            "required": true,
+            "bounds": "200"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxHistory"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxIntakeAnswers",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxIntakeAnswers",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxIntakeAnswers = 50.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxIntakeAnswers"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxIntakeAnswers",
+            "type": "number",
+            "required": true,
+            "bounds": "50"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxIntakeAnswers"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxNameLength",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxNameLength",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxNameLength = 100.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxNameLength"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxNameLength",
+            "type": "number",
+            "required": true,
+            "bounds": "100"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxNameLength"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxNodesPerPage",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxNodesPerPage",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxNodesPerPage = 5000.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxNodesPerPage"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxNodesPerPage",
+            "type": "number",
+            "required": true,
+            "bounds": "5000"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxNodesPerPage"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxPages",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxPages",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxPages = 50.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxPages"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxPages",
+            "type": "number",
+            "required": true,
+            "bounds": "50"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxPages"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxPageTurns",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxPageTurns",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxPageTurns = 8.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxPageTurns"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxPageTurns",
+            "type": "number",
+            "required": true,
+            "bounds": "8"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxPageTurns"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxProjectTurns",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxProjectTurns",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxProjectTurns = 15.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxProjectTurns"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxProjectTurns",
+            "type": "number",
+            "required": true,
+            "bounds": "15"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxProjectTurns"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxSeenIds",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxSeenIds",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxSeenIds = 1024.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxSeenIds"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxSeenIds",
+            "type": "number",
+            "required": true,
+            "bounds": "1024"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxSeenIds"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxSeenTurnIds",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxSeenTurnIds",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxSeenTurnIds = 1024.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxSeenTurnIds"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxSeenTurnIds",
+            "type": "number",
+            "required": true,
+            "bounds": "1024"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxSeenTurnIds"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxSpecElementsPerSection",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxSpecElementsPerSection",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxSpecElementsPerSection = 20.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxSpecElementsPerSection"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxSpecElementsPerSection",
+            "type": "number",
+            "required": true,
+            "bounds": "20"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxSpecElementsPerSection"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxSpecOpsPerCommand",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxSpecOpsPerCommand",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxSpecOpsPerCommand = 20.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxSpecOpsPerCommand"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxSpecOpsPerCommand",
+            "type": "number",
+            "required": true,
+            "bounds": "20"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxSpecOpsPerCommand"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxSpecSections",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxSpecSections",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxSpecSections = 20.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxSpecSections"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxSpecSections",
+            "type": "number",
+            "required": true,
+            "bounds": "20"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxSpecSections"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxTextLength",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxTextLength",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxTextLength = 10000.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxTextLength"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxTextLength",
+            "type": "number",
+            "required": true,
+            "bounds": "10000"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxTextLength"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxTurnRecords",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxTurnRecords",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxTurnRecords = 50.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxTurnRecords"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxTurnRecords",
+            "type": "number",
+            "required": true,
+            "bounds": "50"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxTurnRecords"
+      ]
+    },
+    {
+      "id": "FN-LIM-maxTurnText",
+      "area": "limits",
+      "kind": "limit",
+      "name": "bounds.maxTurnText",
+      "userOutcome": "Hard cap the UI honours in validation and counters: maxTurnText = 2000.",
+      "entryPoint": {
+        "via": "src/core/state.ts bounds (imported by core + engine)",
+        "type": "maxTurnText"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "maxTurnText",
+            "type": "number",
+            "required": true,
+            "bounds": "2000"
+          }
+        ]
+      },
+      "result": {
+        "ok": "exceeding the bound fails the command with BOUNDS_EXCEEDED (or a schema min/max)",
+        "errors": [
+          "BOUNDS_EXCEEDED"
+        ]
+      },
+      "uiGuidance": {
+        "error": "Approaching the cap disables the affordance; exceeding it fails the command with BOUNDS_EXCEEDED."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:156-181"
+      ],
+      "symbols": [
+        "bounds",
+        "maxTurnText"
+      ]
+    },
+    {
+      "id": "FN-QRY-createIntakeStore",
+      "area": "projects-and-persistence",
+      "kind": "query",
+      "name": "engine.createIntakeStore",
+      "userOutcome": "Create a store backing an intake session.",
+      "entryPoint": {
+        "via": "import { createIntakeStore } from 'src/engine' (the only public door)",
+        "type": "createIntakeStore"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => QuilStore",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow"
+      ],
+      "evidence": [
+        "src/engine/index.ts:41-41"
+      ],
+      "symbols": [
+        "createIntakeStore"
+      ]
+    },
+    {
+      "id": "FN-QRY-createWorkspaceStore",
+      "area": "projects-and-persistence",
+      "kind": "query",
+      "name": "engine.createWorkspaceStore",
+      "userOutcome": "Load a project and create its workspace store (single writer per project via Web Locks; other tabs open read-only).",
+      "entryPoint": {
+        "via": "import { createWorkspaceStore } from 'src/engine' (the only public door)",
+        "type": "createWorkspaceStore"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(projectId: string & BRAND<\"ProjectId\">) => QuilStore",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-Shell"
+      ],
+      "evidence": [
+        "src/engine/index.ts:40-40"
+      ],
+      "symbols": [
+        "createWorkspaceStore"
+      ]
+    },
+    {
+      "id": "FN-QRY-defaultPropsFor",
+      "area": "document-editing",
+      "kind": "query",
+      "name": "engine.defaultPropsFor",
+      "userOutcome": "Default props for an element kind; insert flows pre-fill them.",
+      "entryPoint": {
+        "via": "import { defaultPropsFor } from 'src/engine' (the only public door)",
+        "type": "defaultPropsFor"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(kind: \"heading\" | \"text\" | \"image\" | \"button\" | \"card\" | \"navigation\" | \"form\", state: ProjectState) => Record<string, unknown> | null",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-ToolStrip"
+      ],
+      "evidence": [
+        "src/engine/index.ts:17-17"
+      ],
+      "symbols": [
+        "defaultPropsFor"
+      ]
+    },
+    {
+      "id": "FN-QRY-insertableKinds",
+      "area": "document-editing",
+      "kind": "query",
+      "name": "engine.insertableKinds",
+      "userOutcome": "Which element kinds may be inserted; insert affordances enable and disable from this.",
+      "entryPoint": {
+        "via": "import { insertableKinds } from 'src/engine' (the only public door)",
+        "type": "insertableKinds"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "readonly [\"heading\", \"text\", \"image\", \"button\", \"card\", \"navigation\", \"form\"]",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-ToolStrip"
+      ],
+      "evidence": [
+        "src/engine/index.ts:17-17"
+      ],
+      "symbols": [
+        "insertableKinds"
+      ]
+    },
+    {
+      "id": "FN-QRY-insertParent",
+      "area": "document-editing",
+      "kind": "query",
+      "name": "engine.insertParent",
+      "userOutcome": "Compute the insert-parent target for a new element (typed factory for tree edits).",
+      "entryPoint": {
+        "via": "import { insertParent } from 'src/engine' (the only public door)",
+        "type": "insertParent"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(state: ProjectState, selectedId: (string & BRAND<\"ElementId\">) | null, pageId: (string & BRAND<\"PageId\">) | null) => (string & BRAND<\"Eleme",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-ToolStrip"
+      ],
+      "evidence": [
+        "src/engine/index.ts:17-17"
+      ],
+      "symbols": [
+        "insertParent"
+      ]
+    },
+    {
+      "id": "FN-QRY-listProjects",
+      "area": "projects-and-persistence",
+      "kind": "query",
+      "name": "engine.listProjects",
+      "userOutcome": "List persisted projects for the Projects screen.",
+      "entryPoint": {
+        "via": "import { listProjects } from 'src/engine' (the only public door)",
+        "type": "listProjects"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => Promise<ProjectSummary[]>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Projects"
+      ],
+      "evidence": [
+        "src/engine/index.ts:37-37"
+      ],
+      "symbols": [
+        "listProjects"
+      ]
+    },
+    {
+      "id": "FN-QRY-newCommandId",
+      "area": "store-lifecycle",
+      "kind": "query",
+      "name": "engine.newCommandId",
+      "userOutcome": "Fresh branded command id (idempotency keys).",
+      "entryPoint": {
+        "via": "import { newCommandId } from 'src/engine' (the only public door)",
+        "type": "newCommandId"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(prefix: string) => string",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow",
+        "UI-intake-flow-SpecFlow",
+        "UI-intake-flow-SpecPanel",
+        "UI-root-gestures-helpers",
+        "UI-workspace-CanvasCol",
+        "UI-workspace-CommandPalette",
+        "UI-workspace-DecisionList",
+        "UI-workspace-GeneratePanel",
+        "UI-workspace-Inspector",
+        "UI-workspace-LayersPanel",
+        "UI-workspace-LeftNav",
+        "UI-workspace-ModeSwitch",
+        "UI-workspace-ProjectMenu",
+        "UI-workspace-ReviewBoard",
+        "UI-workspace-RulesSurface",
+        "UI-workspace-SaveStateChip",
+        "UI-workspace-ScopeSheet",
+        "UI-workspace-Shell",
+        "UI-workspace-ToolStrip",
+        "UI-workspace-TopBar",
+        "UI-workspace-UndoRedoControls"
+      ],
+      "evidence": [
+        "src/engine/index.ts:16-16"
+      ],
+      "symbols": [
+        "newCommandId"
+      ]
+    },
+    {
+      "id": "FN-QRY-newId",
+      "area": "store-lifecycle",
+      "kind": "query",
+      "name": "engine.newId",
+      "userOutcome": "Fresh branded id for elements, decisions and assets.",
+      "entryPoint": {
+        "via": "import { newId } from 'src/engine' (the only public door)",
+        "type": "newId"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(prefix: string) => string",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-LeftNav",
+        "UI-workspace-Shell",
+        "UI-workspace-ToolStrip"
+      ],
+      "evidence": [
+        "src/engine/index.ts:16-16"
+      ],
+      "symbols": [
+        "newId"
+      ]
+    },
+    {
+      "id": "FN-STATE-assets",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.assets",
+      "userOutcome": "Asset registry referenced by elements.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "assets"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "assets",
+            "type": "Map<AssetId, Asset>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: FN-CMD-instantiate_spec_skeleton",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "assets"
+      ]
+    },
+    {
+      "id": "FN-STATE-brief",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.brief",
+      "userOutcome": "The project brief feeding generation.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "brief"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "brief",
+            "type": "string",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "brief"
+      ]
+    },
+    {
+      "id": "FN-STATE-candidateTrail",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.candidateTrail",
+      "userOutcome": "The variant trail: every AI proposal and what became of it.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "candidateTrail"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "candidateTrail",
+            "type": "CandidateRecord[]",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: FN-CMD-record_candidate",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "candidateTrail"
+      ]
+    },
+    {
+      "id": "FN-STATE-decisions",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.decisions",
+      "userOutcome": "The approved rule registry (constraints), scoped instance/page/global.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "decisions"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "decisions",
+            "type": "Map<DecisionId, DesignDecision>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "decisions"
+      ]
+    },
+    {
+      "id": "FN-STATE-facts",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.facts",
+      "userOutcome": "Project-level dynamic facts extracted during intake (v4).",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "facts"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "facts",
+            "type": "Map<FactId, IntakeFact>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "facts"
+      ]
+    },
+    {
+      "id": "FN-STATE-intake",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.intake",
+      "userOutcome": "Page-intake slot values (v4).",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "intake"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "intake",
+            "type": "Map<string, SlotValue>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "intake"
+      ]
+    },
+    {
+      "id": "FN-STATE-intakeAnswers",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.intakeAnswers",
+      "userOutcome": "Legacy flat intake answers (v3 compatibility).",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "intakeAnswers"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "intakeAnswers",
+            "type": "Map<string, string>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: FN-CMD-set_intake_answer",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "intakeAnswers"
+      ]
+    },
+    {
+      "id": "FN-STATE-intakeRev",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.intakeRev",
+      "userOutcome": "Bumped on every accepted intake/fact/confirm command; guards intake concurrency.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "intakeRev"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "intakeRev",
+            "type": "number",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "intakeRev"
+      ]
+    },
+    {
+      "id": "FN-STATE-intakeStatus",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.intakeStatus",
+      "userOutcome": "Project/page intake confirmation status.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "intakeStatus"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "intakeStatus",
+            "type": "IntakeStatus",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "intakeStatus"
+      ]
+    },
+    {
+      "id": "FN-STATE-name",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.name",
+      "userOutcome": "Project display name shown in the top bar and Projects screen.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "name"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "name"
+      ]
+    },
+    {
+      "id": "FN-STATE-nextDecisionSeq",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.nextDecisionSeq",
+      "userOutcome": "Monotonic sequence for decision ids.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "nextDecisionSeq"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "nextDecisionSeq",
+            "type": "number",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "nextDecisionSeq"
+      ]
+    },
+    {
+      "id": "FN-STATE-nextFactSeq",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.nextFactSeq",
+      "userOutcome": "Monotonic sequence for fact ids.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "nextFactSeq"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "nextFactSeq",
+            "type": "number",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "nextFactSeq"
+      ]
+    },
+    {
+      "id": "FN-STATE-nodes",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.nodes",
+      "userOutcome": "The element tree (id to DesignElement) the canvas renders.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "nodes"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "nodes",
+            "type": "Map<ElementId, DesignElement>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: FN-CMD-add_element, FN-CMD-add_section, FN-CMD-instantiate_spec_skeleton, FN-CMD-remove_element, FN-CMD-remove_page",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "nodes"
+      ]
+    },
+    {
+      "id": "FN-STATE-pageIntake",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.pageIntake",
+      "userOutcome": "Per-page intake slots and facts (v4).",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "pageIntake"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "pageIntake",
+            "type": "Map<PageId, PageIntake>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: FN-CMD-apply_intake_update, FN-CMD-edit_intake_fact, FN-CMD-set_intake_slot",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "pageIntake"
+      ]
+    },
+    {
+      "id": "FN-STATE-pages",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.pages",
+      "userOutcome": "The page list of the project (id to Page).",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "pages"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "pages",
+            "type": "Map<PageId, Page>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: FN-CMD-add_page, FN-CMD-remove_page",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "pages"
+      ]
+    },
+    {
+      "id": "FN-STATE-pageSpecs",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.pageSpecs",
+      "userOutcome": "Per-page specs (what the page must contain).",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "pageSpecs"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "pageSpecs",
+            "type": "Map<PageId, PageSpec>",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: FN-CMD-approve_page_spec, FN-CMD-edit_page_spec, FN-CMD-remove_page, FN-CMD-set_page_spec",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "pageSpecs"
+      ]
+    },
+    {
+      "id": "FN-STATE-projectId",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.projectId",
+      "userOutcome": "Branded id of the open project.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "projectId"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "projectId",
+            "type": "ProjectId",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "projectId"
+      ]
+    },
+    {
+      "id": "FN-STATE-redoStack",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.redoStack",
+      "userOutcome": "Bounded redo stack; cleared by any new normal command.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "redoStack"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "redoStack",
+            "type": "HistoryEntry[]",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "redoStack"
+      ]
+    },
+    {
+      "id": "FN-STATE-rev",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.rev",
+      "userOutcome": "Monotonic document revision; the concurrency guard for every baseRev check.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "rev"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "rev",
+            "type": "number",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "rev"
+      ]
+    },
+    {
+      "id": "FN-STATE-schemaVersion",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.schemaVersion",
+      "userOutcome": "Marks the persistence schema generation (4); migration gate.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "schemaVersion"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "schemaVersion",
+            "type": "4",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "schemaVersion"
+      ]
+    },
+    {
+      "id": "FN-STATE-seenCandidateIds",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.seenCandidateIds",
+      "userOutcome": "Candidate idempotency memory.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "seenCandidateIds"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "seenCandidateIds",
+            "type": "CandidateId[]",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "seenCandidateIds"
+      ]
+    },
+    {
+      "id": "FN-STATE-seenCommandIds",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.seenCommandIds",
+      "userOutcome": "Command idempotency memory (replays are no-ops).",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "seenCommandIds"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "seenCommandIds",
+            "type": "CommandId[]",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "seenCommandIds"
+      ]
+    },
+    {
+      "id": "FN-STATE-seenTurnIds",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.seenTurnIds",
+      "userOutcome": "Intake-turn idempotency memory.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "seenTurnIds"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "seenTurnIds",
+            "type": "string[]",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "seenTurnIds"
+      ]
+    },
+    {
+      "id": "FN-STATE-startingPageId",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.startingPageId",
+      "userOutcome": "Which page the workspace opens on.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "startingPageId"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "startingPageId",
+            "type": "PageId | null",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "startingPageId"
+      ]
+    },
+    {
+      "id": "FN-STATE-turnRecords",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.turnRecords",
+      "userOutcome": "Records of intake turns for context/history.",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "turnRecords"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "turnRecords",
+            "type": "TurnRecord[]",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "turnRecords"
+      ]
+    },
+    {
+      "id": "FN-STATE-undoStack",
+      "area": "store-lifecycle",
+      "kind": "state",
+      "name": "ProjectState.undoStack",
+      "userOutcome": "Bounded history of committed commands (undo).",
+      "entryPoint": {
+        "via": "store.subscribeSlice / useWorkspaceSelector (read-only)",
+        "type": "undoStack"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "undoStack",
+            "type": "HistoryEntry[]",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "written by: none of the command handlers (initialised at creation)",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/core/state.ts:124-155"
+      ],
+      "symbols": [
+        "ProjectState",
+        "undoStack"
+      ]
+    },
+    {
+      "id": "FN-UC-approveCandidate",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.approveCandidate",
+      "userOutcome": "Approve an AI candidate at an explicit scope and record the decision on the trail.",
+      "entryPoint": {
+        "via": "import { approveCandidate } from 'src/engine' (the only public door)",
+        "type": "approveCandidate"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(args: ApproveCandidateArgs) => ApproveCandidateResult",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-GeneratePanel"
+      ],
+      "evidence": [
+        "src/engine/index.ts:51-51"
+      ],
+      "symbols": [
+        "approveCandidate",
+        "ApproveCandidateArgs",
+        "ApproveCandidateResult"
+      ]
+    },
+    {
+      "id": "FN-UC-buildPageSpecFromSuggestion",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.buildPageSpecFromSuggestion",
+      "userOutcome": "Turn a provider suggestion into a validated page-spec input.",
+      "entryPoint": {
+        "via": "import { buildPageSpecFromSuggestion } from 'src/engine' (the only public door)",
+        "type": "buildPageSpecFromSuggestion"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(args: BuildPageSpecArgs) => BuildPageSpecResult",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-SpecFlow"
+      ],
+      "evidence": [
+        "src/engine/index.ts:49-49"
+      ],
+      "symbols": [
+        "buildPageSpecFromSuggestion"
+      ]
+    },
+    {
+      "id": "FN-UC-buildProjectFromIntake",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.buildProjectFromIntake",
+      "userOutcome": "Build the initial project state from a confirmed intake session (the only sanctioned second write path).",
+      "entryPoint": {
+        "via": "import { buildProjectFromIntake } from 'src/engine' (the only public door)",
+        "type": "buildProjectFromIntake"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(intake: ProjectState, pages: readonly IntakePageInput[]) => CreateProjectResult",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow"
+      ],
+      "evidence": [
+        "src/engine/index.ts:45-45"
+      ],
+      "symbols": [
+        "buildProjectFromIntake"
+      ]
+    },
+    {
+      "id": "FN-UC-complete",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.complete",
+      "userOutcome": "Call the configured LLM provider with a timeout and abort (transport for intake and variants).",
+      "entryPoint": {
+        "via": "import { complete } from 'src/engine' (the only public door)",
+        "type": "complete"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "CompleteFn",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Settings"
+      ],
+      "evidence": [
+        "src/engine/index.ts:19-19"
+      ],
+      "symbols": [
+        "complete"
+      ]
+    },
+    {
+      "id": "FN-UC-createIntakeSession",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.createIntakeSession",
+      "userOutcome": "Create a typed intake session (questions, turns, variants).",
+      "entryPoint": {
+        "via": "import { createIntakeSession } from 'src/engine' (the only public door)",
+        "type": "createIntakeSession"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => IntakeSession",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow",
+        "UI-intake-flow-SpecFlow"
+      ],
+      "evidence": [
+        "src/engine/index.ts:64-64"
+      ],
+      "symbols": [
+        "createIntakeSession"
+      ]
+    },
+    {
+      "id": "FN-UC-deleteProject",
+      "area": "projects-and-persistence",
+      "kind": "use-case",
+      "name": "engine.deleteProject",
+      "userOutcome": "Delete a persisted project from the Projects screen.",
+      "entryPoint": {
+        "via": "import { deleteProject } from 'src/engine' (the only public door)",
+        "type": "deleteProject"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(projectId: string) => Promise<void>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Projects"
+      ],
+      "evidence": [
+        "src/engine/index.ts:38-38"
+      ],
+      "symbols": [
+        "deleteProject"
+      ]
+    },
+    {
+      "id": "FN-UC-engine-types",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine type exports (no function owner)",
+      "userOutcome": "Typed shapes the UI keeps typed across the barrel boundary.",
+      "entryPoint": {
+        "via": "import type { … } from src/engine"
+      },
+      "result": {
+        "ok": "ApproveScope, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, IntakePageInput, IntakeSession, IntakeTurnOutcome, ProjectSummary, ProposeVariantsResult, ProviderKind, StoreLifecycle, TurnQuestion, VariantCandidate, VariantProvider",
+        "errors": []
+      },
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow",
+        "UI-intake-flow-SpecFlow",
+        "UI-pages-Projects",
+        "UI-pages-Settings",
+        "UI-settings-ModelCombobox",
+        "UI-workspace-EMPTY_PREVIEW",
+        "UI-workspace-IDLE_REQUEST",
+        "UI-workspace-WorkspaceControllerProvider"
+      ],
+      "evidence": [
+        "src/engine/index.ts:58-58"
+      ],
+      "symbols": [
+        "ApproveScope",
+        "BuildPageSpecArgs",
+        "BuildPageSpecResult",
+        "CreateProjectResult",
+        "IntakePageInput",
+        "IntakeSession",
+        "IntakeTurnOutcome",
+        "ProjectSummary",
+        "ProposeVariantsResult",
+        "ProviderKind",
+        "StoreLifecycle",
+        "TurnQuestion",
+        "VariantCandidate",
+        "VariantProvider"
+      ]
+    },
+    {
+      "id": "FN-UC-GENERATION_TIMEOUT_MS",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.GENERATION_TIMEOUT_MS",
+      "userOutcome": "Hard timeout for provider calls; the UI must not exceed or wrap it.",
+      "entryPoint": {
+        "via": "import { GENERATION_TIMEOUT_MS } from 'src/engine' (the only public door)",
+        "type": "GENERATION_TIMEOUT_MS"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "30000",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:51-51"
+      ],
+      "symbols": [
+        "GENERATION_TIMEOUT_MS"
+      ]
+    },
+    {
+      "id": "FN-UC-PersistenceError",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.PersistenceError",
+      "userOutcome": "Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence.",
+      "entryPoint": {
+        "via": "import { PersistenceError } from 'src/engine' (the only public door)",
+        "type": "PersistenceError"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "typeof PersistenceError",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-Shell"
+      ],
+      "evidence": [
+        "src/engine/index.ts:11-11"
+      ],
+      "symbols": [
+        "PersistenceError"
+      ]
+    },
+    {
+      "id": "FN-UC-persistNewProject",
+      "area": "projects-and-persistence",
+      "kind": "use-case",
+      "name": "engine.persistNewProject",
+      "userOutcome": "Persist a freshly built project (write-behind, atomic).",
+      "entryPoint": {
+        "via": "import { persistNewProject } from 'src/engine' (the only public door)",
+        "type": "persistNewProject"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(state: ProjectState) => Promise<void>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow"
+      ],
+      "evidence": [
+        "src/engine/index.ts:39-39"
+      ],
+      "symbols": [
+        "persistNewProject"
+      ]
+    },
+    {
+      "id": "FN-UC-proposeCandidates",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.proposeCandidates",
+      "userOutcome": "Propose AI variants for a target (timeout and abort inside; provider injected).",
+      "entryPoint": {
+        "via": "import { proposeCandidates } from 'src/engine' (the only public door)",
+        "type": "proposeCandidates"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(args: ProposeCandidatesArgs) => Promise<ProposeVariantsResult>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-GeneratePanel"
+      ],
+      "evidence": [
+        "src/engine/index.ts:51-51"
+      ],
+      "symbols": [
+        "proposeCandidates",
+        "ProposeCandidatesArgs"
+      ]
+    },
+    {
+      "id": "FN-UC-resolveIntakeProvider",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.resolveIntakeProvider",
+      "userOutcome": "Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003).",
+      "entryPoint": {
+        "via": "import { resolveIntakeProvider } from 'src/engine' (the only public door)",
+        "type": "resolveIntakeProvider"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => AIProvider | null",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-SpecFlow"
+      ],
+      "evidence": [
+        "src/engine/index.ts:29-29"
+      ],
+      "symbols": [
+        "resolveIntakeProvider"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-UC-resolveIntakeProviderOrDemo",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.resolveIntakeProviderOrDemo",
+      "userOutcome": "Resolve the provider or the explicitly labelled demo provider (demo only where the product says so — SCR-003).",
+      "entryPoint": {
+        "via": "import { resolveIntakeProviderOrDemo } from 'src/engine' (the only public door)",
+        "type": "resolveIntakeProviderOrDemo"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(demo: boolean) => AIProvider | null",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow"
+      ],
+      "evidence": [
+        "src/engine/index.ts:29-29"
+      ],
+      "symbols": [
+        "resolveIntakeProviderOrDemo"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-UC-resolveVariantProvider",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.resolveVariantProvider",
+      "userOutcome": "Resolve the provider for variant generation; null when unconfigured.",
+      "entryPoint": {
+        "via": "import { resolveVariantProvider } from 'src/engine' (the only public door)",
+        "type": "resolveVariantProvider"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => VariantProvider | null",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-SpecFlow",
+        "UI-workspace-GeneratePanel"
+      ],
+      "evidence": [
+        "src/engine/index.ts:29-29"
+      ],
+      "symbols": [
+        "resolveVariantProvider"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-UC-runIntakeTurn",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.runIntakeTurn",
+      "userOutcome": "Run one intake turn (question/answer/extraction cycle) with the provider injected.",
+      "entryPoint": {
+        "via": "import { runIntakeTurn } from 'src/engine' (the only public door)",
+        "type": "runIntakeTurn"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(args: RunIntakeTurnArgs) => Promise<IntakeTurnOutcome>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
+        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-intake-flow-IntakeFlow",
+        "UI-intake-flow-SpecFlow"
+      ],
+      "evidence": [
+        "src/engine/index.ts:47-47"
+      ],
+      "symbols": [
+        "runIntakeTurn",
+        "RunIntakeTurnArgs"
+      ]
+    }
+  ]
 }
