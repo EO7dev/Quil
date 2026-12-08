@@ -1,0 +1,462 @@
+{
+  "UI-intake-flow-IntakeFlow": {
+    "hotPath": false,
+    "mountedIn": [
+      "route /workspace/new (intake session)"
+    ],
+    "purpose": "Runs the guided intake conversation: questions, answers, dynamic facts and confirmation, then hands off to project creation.",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "read-only"
+    ]
+  },
+  "UI-intake-flow-SpecFlow": {
+    "hotPath": false,
+    "mountedIn": [
+      "IntakeFlow \u203a blueprint stage"
+    ],
+    "purpose": "Blueprint flow for page specs: provider suggestion, bounded spec edits, orphan confirmation, approval and skeleton instantiation.",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "stale"
+    ]
+  },
+  "UI-intake-flow-SpecPanel": {
+    "hotPath": false,
+    "mountedIn": [
+      "SpecFlow \u203a section list"
+    ],
+    "purpose": "Panel for editing one page-spec section inline (role, content, order) during the blueprint flow.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-pages-Landing": {
+    "hotPath": false,
+    "mountedIn": [
+      "route /"
+    ],
+    "purpose": "Marketing landing page (no engine interaction).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-pages-Projects": {
+    "hotPath": false,
+    "mountedIn": [
+      "route /projects"
+    ],
+    "purpose": "Lists persisted projects; open, create and delete.",
+    "states": [
+      "loading",
+      "empty",
+      "error"
+    ]
+  },
+  "UI-pages-Settings": {
+    "hotPath": false,
+    "mountedIn": [
+      "route /settings"
+    ],
+    "purpose": "Provider/model/BYOK settings; validates and stores the provider configuration (key never persisted).",
+    "states": [
+      "loading",
+      "empty",
+      "error"
+    ]
+  },
+  "UI-pages-Workspace": {
+    "hotPath": false,
+    "mountedIn": [
+      "route /workspace/:projectId"
+    ],
+    "purpose": "Route wrapper that creates the workspace store for the :projectId route and mounts the workspace Shell.",
+    "states": [
+      "loading",
+      "error",
+      "read-only"
+    ]
+  },
+  "UI-root-gestures-helpers": {
+    "hotPath": true,
+    "mountedIn": [
+      "CanvasCol \u203a drag/resize overlays"
+    ],
+    "purpose": "Pointer gesture handlers that commit drag/resize as ONE coalesced set_property command on release (module-level handlers, no React component).",
+    "states": [
+      "error"
+    ]
+  },
+  "UI-settings-ModelCombobox": {
+    "hotPath": false,
+    "mountedIn": [
+      "Settings \u203a provider section"
+    ],
+    "purpose": "Model picker for the settings screen, fed by the verified per-provider model lists.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-ActivityStrip": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a bottom strip"
+    ],
+    "purpose": "Global 48px feedback strip; renders dismissible command-error rows driven by controller.commandError.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-BlueprintEditor": {
+    "hotPath": false,
+    "mountedIn": [
+      "LeftNav \u203a blueprint mode"
+    ],
+    "purpose": "Page-spec blueprint editing surface (presentational composition; the logic lives in SpecFlow).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-CanvasCard": {
+    "hotPath": true,
+    "mountedIn": [
+      "CanvasCol \u203a element list"
+    ],
+    "purpose": "One element card on the canvas: renders committed element state; gesture previews render on the overlay, never through React state.",
+    "states": [
+      "empty",
+      "error",
+      "stale"
+    ]
+  },
+  "UI-workspace-CanvasCol": {
+    "hotPath": true,
+    "mountedIn": [
+      "Shell \u203a canvas area"
+    ],
+    "purpose": "Canvas column hosting element cards and the drag/resize overlay layer.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-CommandPalette": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a cmd+k overlay"
+    ],
+    "purpose": "Keyboard command palette dispatching commands by name.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-DecisionDock": {
+    "hotPath": false,
+    "mountedIn": [
+      "RightDock \u203a rules dock"
+    ],
+    "purpose": "Decision/rule dock shell (presentational; content comes from ReviewBoard / RulesSurface).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-DecisionList": {
+    "hotPath": false,
+    "mountedIn": [
+      "ReviewBoard \u203a decisions list"
+    ],
+    "purpose": "Lists decisions with evidence; supersede/adopt actions dispatch on the constraint registry.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-EMPTY_PREVIEW": {
+    "hotPath": false,
+    "mountedIn": [
+      "WorkspaceControllerProvider \u203a preview area"
+    ],
+    "purpose": "Controller placeholder: empty preview state rendered by the workspace controller.",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-GeneratePanel": {
+    "hotPath": false,
+    "mountedIn": [
+      "RightDock \u203a build tab"
+    ],
+    "purpose": "Build tab: propose AI variants, preview on the overlay, approve at a chosen scope or reject with reason.",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "stale"
+    ]
+  },
+  "UI-workspace-IDLE_REQUEST": {
+    "hotPath": false,
+    "mountedIn": [
+      "WorkspaceControllerProvider \u203a preview area"
+    ],
+    "purpose": "Controller placeholder: idle request state rendered by the workspace controller.",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-Inspector": {
+    "hotPath": true,
+    "mountedIn": [
+      "RightDock \u203a inspect tab"
+    ],
+    "purpose": "Inspect tab: edit the selected element\u2019s properties (typed fields, duplicate, delete guard).",
+    "states": [
+      "empty",
+      "error",
+      "stale"
+    ]
+  },
+  "UI-workspace-LayersPanel": {
+    "hotPath": false,
+    "mountedIn": [
+      "LeftNav \u203a layers"
+    ],
+    "purpose": "Layers tree with reorder/move and the delete confirmation guard.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-LeftNav": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a left strip"
+    ],
+    "purpose": "Project navigation strip: pages, blueprint, sitemap, review and settings entries.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-Lock": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a banner area"
+    ],
+    "purpose": "Multi-tab lock indicator (presentational).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-ModeSwitch": {
+    "hotPath": false,
+    "mountedIn": [
+      "TopBar \u203a centre"
+    ],
+    "purpose": "Mode switch control in the top bar (design/blueprint/review).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-ProjectMenu": {
+    "hotPath": false,
+    "mountedIn": [
+      "TopBar \u203a left"
+    ],
+    "purpose": "Project menu in the top bar (open, save state, close).",
+    "states": [
+      "loading",
+      "error"
+    ]
+  },
+  "UI-workspace-QuestionCard": {
+    "hotPath": false,
+    "mountedIn": [
+      "IntakeFlow \u203a question list"
+    ],
+    "purpose": "One intake question card (presentational).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-RecoveryScreen": {
+    "hotPath": false,
+    "mountedIn": [
+      "pages/Workspace \u203a on PersistenceError"
+    ],
+    "purpose": "Full-screen recovery for persistence failure (banner-surface error rendering).",
+    "states": [
+      "error"
+    ]
+  },
+  "UI-workspace-ReviewBoard": {
+    "hotPath": false,
+    "mountedIn": [
+      "LeftNav \u203a review mode"
+    ],
+    "purpose": "Review mode: candidate trail, decision list, contradiction fixes (dispatches supersede/set_property fixes).",
+    "states": [
+      "empty",
+      "error",
+      "stale"
+    ]
+  },
+  "UI-workspace-RightDock": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a right dock"
+    ],
+    "purpose": "Right dock hosting the Build/Inspect/Rules tabs.",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-RulesSurface": {
+    "hotPath": false,
+    "mountedIn": [
+      "RightDock \u203a rules tab"
+    ],
+    "purpose": "Rules surface: decision evidence, contradictions and their fixes; renders controller.commandError inline.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-SaveStateChip": {
+    "hotPath": false,
+    "mountedIn": [
+      "TopBar \u203a right"
+    ],
+    "purpose": "Save status chip (dirty/saving/saved) driven by store save status.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-ScopePicker": {
+    "hotPath": false,
+    "mountedIn": [
+      "GeneratePanel \u203a approve row"
+    ],
+    "purpose": "Scope choice control for candidate apply (presentational).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-ScopeSheet": {
+    "hotPath": false,
+    "mountedIn": [
+      "GeneratePanel \u203a approve flow"
+    ],
+    "purpose": "Scope sheet for applying a candidate at instance/page/global with confirmation.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-ScreenTabs": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a canvas header"
+    ],
+    "purpose": "Page tabs across the top of the canvas (presentational).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-Shell": {
+    "hotPath": false,
+    "mountedIn": [
+      "pages/Workspace \u203a content"
+    ],
+    "purpose": "Workspace shell composing nav strip, top bar, canvas and docks; installs keyboard shortcuts.",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "read-only"
+    ]
+  },
+  "UI-workspace-SitemapBoard": {
+    "hotPath": false,
+    "mountedIn": [
+      "LeftNav \u203a sitemap"
+    ],
+    "purpose": "Sitemap overview board across pages (presentational).",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-StaleBanner": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a banner area"
+    ],
+    "purpose": "Read-only / stale banner (presentational).",
+    "states": [
+      "error",
+      "read-only"
+    ]
+  },
+  "UI-workspace-ToolStrip": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a canvas toolbar"
+    ],
+    "purpose": "Insert toolbar for element kinds (enablement from insertableKinds, defaults from defaultPropsFor).",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-TopBar": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a top bar"
+    ],
+    "purpose": "Top bar composing project menu, mode switch, save chip, undo/redo and zoom.",
+    "states": [
+      "loading",
+      "error"
+    ]
+  },
+  "UI-workspace-UndoRedoControls": {
+    "hotPath": false,
+    "mountedIn": [
+      "TopBar \u203a right"
+    ],
+    "purpose": "Undo/redo buttons mirroring the keyboard-shortcut semantics.",
+    "states": [
+      "empty"
+    ]
+  },
+  "UI-workspace-WorkspaceControllerProvider": {
+    "hotPath": false,
+    "mountedIn": [
+      "pages/Workspace \u203a wraps Shell"
+    ],
+    "purpose": "Creates and provides the workspace controller (ephemeral interaction state, selection, dock tabs, commandError).",
+    "states": [
+      "loading",
+      "error"
+    ]
+  },
+  "UI-workspace-ZoomRow": {
+    "hotPath": false,
+    "mountedIn": [
+      "Shell \u203a bottom-right"
+    ],
+    "purpose": "Zoom controls (presentational).",
+    "states": [
+      "empty"
+    ]
+  }
+}

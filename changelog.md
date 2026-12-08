@@ -1,5 +1,9 @@
 # Changelog — Phase 6: Targeted Generation
 
+## CONTRACT-EXTRACT-001 — Cross-layer product contract (2026-12-08)
+
+Added the machine-extracted contract kit in `docs/contract/` (`QUIL_FUNCTIONALITY`, `QUIL_UI_PROPS`, `QUIL_UNRESOLVED`, `QUIL_RESOLVED` + curated `annotations/`). Every command payload, error code, state slice, bound and engine-barrel export is documented with evidence anchors into the code, and every UI surface with its props, dispatch sites (statically checked against the zod schemas) and needs. Deterministic generator (`scripts/contract/`, `npm run contract:generate`) and validator (`npm run contract:check`, S1–S7 incl. closed-world reconciliation) wired into CI; adversarial tests in `tests/contract/`. No product code changed. Findings: the Inspector duplicate action is broken at runtime (`batch` payload carries `baseRev`, rejected by the strict schema — U-006), the UI→engine boundary is runtime-only by design (6 cast-bypass sites — U-008), and `src/app/gestures.ts` is dead code (U-010).
+
 ## ENG-EXTRACT-001 — Engine layer extraction (2026-12-07)
 
 Behaviour-preserving refactor: created `src/engine/`, a framework-free application layer. Moved (never copied) the command bus (`store.ts`), command ids, resolve, element ops, and the AI stack (`llm-transport.ts`, `byok.ts`, `provider-config.ts`, `verified-models.ts`) out of `src/app/`; added the persistence door (`engine/projects.ts`) and use cases (`create-project`, `intake-turn`, `page-spec`, `variants`). The UI now imports the engine barrel only — never `modules/`, `persistence/`, dexie or `applyCommand` — enforced by `tests/lint/layers.test.ts` (allowlist now empty) and ESLint boundary rules. No UI string, visual, dependency or lower-layer change. Full map: `docs/ARCHITECTURE.md`.

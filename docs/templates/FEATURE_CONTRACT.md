@@ -1,5 +1,7 @@
 # Feature contract: <feature name>
 
+> Process note (CONTRACT-EXTRACT-001): before proposing, check `docs/contract/QUIL_UNRESOLVED.md` for an existing issue covering this change and reference its `U-###` id in *Open questions*. After landing, run `npm run contract:generate && npm run contract:check` so the generated contract reflects the new capability.
+
 One page. Fill every section before opening the contract PR (see `docs/COLLABORATION.md`). Both owners approve this document before implementation starts.
 
 - **Feature:**

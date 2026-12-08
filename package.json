@@ -68,6 +68,8 @@
   "private": true,
   "scripts": {
     "bench": "tsx scripts/bench.ts",
+    "contract:generate": "tsx scripts/contract/generate.ts",
+    "contract:check": "tsx scripts/contract/check-main.ts",
     "dev": "vite",
     "lint": "eslint .",
     "lint:tokens": "node scripts/token-lint.mjs",

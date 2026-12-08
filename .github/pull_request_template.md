@@ -18,6 +18,7 @@ PR checklist (ENG-EXTRACT-001 collaboration contract).
 ## Contract
 
 - [ ] Contract changed? Link the filled `docs/templates/FEATURE_CONTRACT.md` (contract PR first for engine API / commands / error codes).
+- [ ] `npm run contract:generate && npm run contract:check` run; regenerated `docs/contract/` artifacts included (CI enforces this).
 - [ ] `src/engine/index.ts` exports updated + API table in `docs/ARCHITECTURE.md`.
 
 ## Errors and UI
