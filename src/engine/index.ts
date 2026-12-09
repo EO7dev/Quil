@@ -58,6 +58,20 @@ export type {
   ApproveScope,
 } from './usecases/variants'
 
+// Authenticated session contract (Supabase persistent memory). The UI never
+// imports Supabase or persistence internals: auth state, typed results and
+// typed errors only. Auth is mandatory — there is no guest workspace.
+export { initSession, signIn, signUp, signOut, getAuthState, subscribeAuth } from './session'
+export type { AuthState, AuthStatus, AuthResult, AuthProviderKind } from './session'
+export { AuthError } from '../persistence/auth-gateway'
+export type { AuthErrorCode, AuthUser } from '../persistence/auth-gateway'
+
+// Cloud sync contract (Supabase persistent memory). Local save status keeps
+// its existing semantics; sync status is a separate, honest vocabulary.
+export { getSyncStatus, subscribeSyncStatus, retryProjectSync } from './cloud'
+export type { SyncSnapshot, SyncStatus, SyncConflict, RetrySyncResult } from './cloud'
+export { SyncError } from '../persistence/sync'
+
 // Intake session construction and provider types the UI needs to keep its
 // call sites typed (session creation is part of the intake orchestration
 // domain; the UI must not import src/modules directly).
