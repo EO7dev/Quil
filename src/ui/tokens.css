@@ -45,6 +45,38 @@
   --type-data: 0.75rem;          /* 12px */
   --type-data-lh: 1rem;          /* 16px */
 
+  /* Workspace reading scale requested for Quil chrome; artboard tokens below
+     preserve the existing authored-content defaults when chrome is enlarged. */
+  --workspace-type-body: 17px;
+  --workspace-type-body-lh: 26px;
+  --workspace-type-secondary: 17px;
+  --workspace-type-secondary-lh: 24px;
+  --workspace-type-control: 17px;
+  --workspace-type-control-lh: 24px;
+  --workspace-type-label: 17px;
+  --workspace-type-label-lh: 22px;
+  --workspace-type-heading: 20px;
+  --workspace-type-heading-lh: 28px;
+  --workspace-type-page-title: 28px;
+  --workspace-type-page-title-lh: 36px;
+  --workspace-type-data: 17px;
+  --workspace-type-data-lh: 24px;
+
+  --artboard-type-body: var(--type-body);
+  --artboard-type-body-lh: var(--type-body-lh);
+  --artboard-type-secondary: var(--type-secondary);
+  --artboard-type-secondary-lh: var(--type-secondary-lh);
+  --artboard-type-control: var(--type-control);
+  --artboard-type-control-lh: var(--type-control-lh);
+  --artboard-type-label: var(--type-label);
+  --artboard-type-label-lh: var(--type-label-lh);
+  --artboard-type-heading: var(--type-heading);
+  --artboard-type-heading-lh: var(--type-heading-lh);
+  --artboard-type-page-title: var(--type-page-title);
+  --artboard-type-page-title-lh: var(--type-page-title-lh);
+  --artboard-type-data: var(--type-data);
+  --artboard-type-data-lh: var(--type-data-lh);
+
   /* ---------- Weight / tracking ---------- */
   --weight-display: 600;
   --weight-title: 600;
@@ -63,6 +95,7 @@
   --canvas-paper-ink: #1A1D23; /* default ink on canvas-paper (15.33:1) */
 
   /* ---------- Text (TOK-006–008) ---------- */
+  --workspace-text: #FFFFFF;
   --text: #F2F4F8;
   --text-secondary: #B9C1CD;
   --text-muted: #8E98A8;

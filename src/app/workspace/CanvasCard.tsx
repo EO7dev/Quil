@@ -445,6 +445,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
         <div
           ref={artboardRef}
           data-testid="artboard"
+          className="quil-artboard"
           style={{
             transform: `scale(${zoom / 100})`,
             transformOrigin: 'top center',
