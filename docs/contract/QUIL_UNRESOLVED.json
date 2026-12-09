@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "12ce76894985f71f7910605cea5799754f8af22c",
-  "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
+  "sourceCommit": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab",
+  "engineApiHash": "0baf92b5830eec1dc9adc3de0c3073a0ebfa607da2a8b9ad80d1880a79c18e84",
   "generator": "1.0.0",
   "issues": [
     {
@@ -14,20 +14,31 @@
       "ui": [],
       "fn": [
         "FN-UC-approveCandidate",
+        "FN-UC-AuthError",
         "FN-QRY-createIntakeStore",
         "FN-QRY-createWorkspaceStore",
         "FN-QRY-defaultPropsFor",
         "FN-UC-deleteProject",
         "FN-UC-GENERATION_TIMEOUT_MS",
+        "FN-UC-getAuthState",
         "FN-CFG-getPersistedProviderPrefs",
         "FN-CFG-getStoredByokKey",
         "FN-CFG-getStoredProviderConfig",
+        "FN-UC-getSyncStatus",
+        "FN-UC-initSession",
         "FN-QRY-insertableKinds",
         "FN-QRY-newId",
         "FN-UC-persistNewProject",
         "FN-UC-resolveIntakeProviderOrDemo",
         "FN-UC-resolveVariantProvider",
+        "FN-UC-retryProjectSync",
         "FN-CFG-setStoredProviderConfig",
+        "FN-UC-signIn",
+        "FN-UC-signOut",
+        "FN-UC-signUp",
+        "FN-UC-subscribeAuth",
+        "FN-UC-subscribeSyncStatus",
+        "FN-UC-SyncError",
         "FN-CFG-validateProviderConfig"
       ],
       "evidence": {
@@ -53,7 +64,7 @@
       "acceptance": "contract:check rule D10: table lists every non-type barrel export.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "12ce76894985f71f7910605cea5799754f8af22c"
+      "raisedAt": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab"
     },
     {
       "id": "U-003",
@@ -162,7 +173,7 @@
       "acceptance": "contract:check rule D11: every FN-STATE/FN-LIM id and every UI id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "12ce76894985f71f7910605cea5799754f8af22c"
+      "raisedAt": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab"
     },
     {
       "id": "U-004",
@@ -212,7 +223,7 @@
       "acceptance": "contract:check rule D2: every FN-CMD id has ≥1 consumer or is listed here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "12ce76894985f71f7910605cea5799754f8af22c"
+      "raisedAt": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab"
     },
     {
       "id": "U-005",
@@ -220,10 +231,16 @@
       "severity": "info",
       "owner": "both",
       "title": "D6: engine barrel exports with no UI consumer",
-      "detail": "Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-GENERATION_TIMEOUT_MS.",
+      "detail": "Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-getSyncStatus, FN-UC-retryProjectSync, FN-UC-signOut, FN-UC-subscribeSyncStatus, FN-UC-SyncError.",
       "ui": [],
       "fn": [
-        "FN-UC-GENERATION_TIMEOUT_MS"
+        "FN-UC-AuthError",
+        "FN-UC-GENERATION_TIMEOUT_MS",
+        "FN-UC-getSyncStatus",
+        "FN-UC-retryProjectSync",
+        "FN-UC-signOut",
+        "FN-UC-subscribeSyncStatus",
+        "FN-UC-SyncError"
       ],
       "evidence": {
         "logic": [
@@ -245,7 +262,7 @@
       "acceptance": "contract:check rule D6: every FN id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "12ce76894985f71f7910605cea5799754f8af22c"
+      "raisedAt": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab"
     },
     {
       "id": "U-006",
@@ -286,7 +303,7 @@
       "acceptance": "tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "12ce76894985f71f7910605cea5799754f8af22c"
+      "raisedAt": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab"
     },
     {
       "id": "U-008",
@@ -346,7 +363,7 @@
       "acceptance": "contract:check rule D5: zero cast-bypass dispatch sites, or the issue is agreed with a dated plan.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "12ce76894985f71f7910605cea5799754f8af22c"
+      "raisedAt": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab"
     },
     {
       "id": "U-009",
@@ -379,7 +396,7 @@
       "acceptance": "10 consecutive full `npx vitest run` executions pass with zero failures.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "12ce76894985f71f7910605cea5799754f8af22c"
+      "raisedAt": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab"
     },
     {
       "id": "U-010",
@@ -416,7 +433,7 @@
       "acceptance": "contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "12ce76894985f71f7910605cea5799754f8af22c"
+      "raisedAt": "47ed88c2ec058b72cf879f9f4c1f4f8a83905bab"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 12ce76894985f71f7910605cea5799754f8af22c · `engineApiHash` bf45e1a0d5f9…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 47ed88c2ec058b72cf879f9f4c1f4f8a83905bab · `engineApiHash` 0baf92b5830e…
 
 ## If you are the UI engineer, start here
 
@@ -182,18 +182,29 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-STATE-turnRecords | state | ProjectState.turnRecords | implemented | — | Records of intake turns for context/history. | src/core/state.ts:124-155 |
 | FN-STATE-undoStack | state | ProjectState.undoStack | implemented | — | Bounded history of committed commands (undo). | src/core/state.ts:124-155 |
 | FN-UC-approveCandidate | use-case | engine.approveCandidate | implemented | UI-workspace-GeneratePanel | Approve an AI candidate at an explicit scope and record the decision on the trail. | src/engine/index.ts:51-51 |
+| FN-UC-AuthError | use-case | engine.AuthError | implemented | — | Typed authentication error (code) so the UI can offer the right recovery, e.g. sign-in for UNAUTHENTICATED. | src/engine/index.ts:66-66 |
 | FN-UC-buildPageSpecFromSuggestion | use-case | engine.buildPageSpecFromSuggestion | implemented | UI-intake-flow-SpecFlow | Turn a provider suggestion into a validated page-spec input. | src/engine/index.ts:49-49 |
 | FN-UC-buildProjectFromIntake | use-case | engine.buildProjectFromIntake | implemented | UI-intake-flow-IntakeFlow | Build the initial project state from a confirmed intake session (the only sanctioned second write path). | src/engine/index.ts:45-45 |
 | FN-UC-complete | use-case | engine.complete | implemented | UI-pages-Settings | Call the configured LLM provider with a timeout and abort (transport for intake and variants). | src/engine/index.ts:19-19 |
-| FN-UC-createIntakeSession | use-case | engine.createIntakeSession | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Create a typed intake session (questions, turns, variants). | src/engine/index.ts:64-64 |
-| FN-UC-engine-types | use-case | engine type exports (no function owner) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-pages-Projects, UI-pages-Settings, UI-settings-ModelCombobox, UI-workspace-EMPTY_PREVIEW, UI-workspace-IDLE_REQUEST, UI-workspace-WorkspaceControllerProvider | Typed shapes the UI keeps typed across the barrel boundary. | src/engine/index.ts:58-58 |
+| FN-UC-createIntakeSession | use-case | engine.createIntakeSession | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Create a typed intake session (questions, turns, variants). | src/engine/index.ts:78-78 |
+| FN-UC-engine-types | use-case | engine type exports (no function owner) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-pages-Auth, UI-pages-Projects, UI-pages-RequireAuth, UI-pages-Settings, UI-settings-ModelCombobox, UI-workspace-EMPTY_PREVIEW, UI-workspace-IDLE_REQUEST, UI-workspace-WorkspaceControllerProvider | Typed shapes the UI keeps typed across the barrel boundary. | src/engine/index.ts:58-58 |
 | FN-UC-GENERATION_TIMEOUT_MS | use-case | engine.GENERATION_TIMEOUT_MS | implemented | — | Hard timeout for provider calls; the UI must not exceed or wrap it. | src/engine/index.ts:51-51 |
+| FN-UC-getAuthState | use-case | engine.getAuthState | implemented | UI-pages-Auth, UI-pages-RequireAuth | Read the current authentication state (status, user, provider) synchronously. | src/engine/index.ts:64-64 |
+| FN-UC-getSyncStatus | use-case | engine.getSyncStatus | implemented | — | Read a project's cloud sync snapshot (status, pending ops, acked revision, conflict, error). | src/engine/index.ts:71-71 |
+| FN-UC-initSession | use-case | engine.initSession | implemented | UI-pages-RequireAuth | Restore a persisted session at startup (idempotent, single-flight). | src/engine/index.ts:64-64 |
 | FN-UC-PersistenceError | use-case | engine.PersistenceError | implemented | UI-workspace-Shell | Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence. | src/engine/index.ts:11-11 |
 | FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:51-51 |
 | FN-UC-resolveIntakeProvider | use-case | engine.resolveIntakeProvider | implemented | UI-intake-flow-SpecFlow | Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003). | src/engine/index.ts:29-29 |
 | FN-UC-resolveIntakeProviderOrDemo | use-case | engine.resolveIntakeProviderOrDemo | implemented | UI-intake-flow-IntakeFlow | Resolve the provider or the explicitly labelled demo provider (demo only where the product says so — SCR-003). | src/engine/index.ts:29-29 |
 | FN-UC-resolveVariantProvider | use-case | engine.resolveVariantProvider | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Resolve the provider for variant generation; null when unconfigured. | src/engine/index.ts:29-29 |
+| FN-UC-retryProjectSync | use-case | engine.retryProjectSync | implemented | — | Retry a failed or conflicting cloud upload for one project; the outbox is never dropped on failure. | src/engine/index.ts:71-71 |
 | FN-UC-runIntakeTurn | use-case | engine.runIntakeTurn | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Run one intake turn (question/answer/extraction cycle) with the provider injected. | src/engine/index.ts:47-47 |
+| FN-UC-signIn | use-case | engine.signIn | implemented | UI-pages-Auth | Sign in with email and password; typed result, no throws across the UI boundary. | src/engine/index.ts:64-64 |
+| FN-UC-signOut | use-case | engine.signOut | implemented | — | Sign out: remote writes stop, in-memory project state and the BYOK key are cleared, cloud projects remain recoverable. | src/engine/index.ts:64-64 |
+| FN-UC-signUp | use-case | engine.signUp | implemented | UI-pages-Auth | Create an account and open a session; typed result, no throws across the UI boundary. | src/engine/index.ts:64-64 |
+| FN-UC-subscribeAuth | use-case | engine.subscribeAuth | implemented | UI-pages-Auth, UI-pages-RequireAuth | Subscribe to authentication state changes (sign-in, sign-out, session expiry). | src/engine/index.ts:64-64 |
+| FN-UC-subscribeSyncStatus | use-case | engine.subscribeSyncStatus | implemented | — | Subscribe to a project's cloud sync status changes. | src/engine/index.ts:71-71 |
+| FN-UC-SyncError | use-case | engine.SyncError | implemented | — | Typed cloud sync error (code, target) so the UI can offer retry, export or conflict recovery. | src/engine/index.ts:73-73 |
 
 ## PLANNED — specified but not built (never treat as existing)
 
