@@ -1,6 +1,6 @@
 # QUIL_UNRESOLVED
 
-> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` ef710a805b011ada3000e937b86f51cbad28c095
+> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 38bb072357e6b8e041ff8d55e525f413f8192793
 
 | ID | Type | Severity | Owner | Status | Title | Acceptance |
 |---|---|---|---|---|---|---|

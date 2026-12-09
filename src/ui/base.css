@@ -129,6 +129,11 @@ button[aria-disabled='true'] {
   color: var(--workspace-text) !important;
 }
 
+.quil-workspace .quil-accent-text:not(.quil-artboard *),
+.quil-workspace .quil-accent-text:not(.quil-artboard *) :not(.quil-artboard, .quil-artboard *) {
+  color: var(--accent-on-accent) !important;
+}
+
 .quil-workspace :not(.quil-artboard, .quil-artboard *)::placeholder {
   color: var(--workspace-text) !important;
   opacity: 1;

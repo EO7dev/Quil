@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "ef710a805b011ada3000e937b86f51cbad28c095",
+  "sourceCommit": "38bb072357e6b8e041ff8d55e525f413f8192793",
   "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
   "generator": "1.0.0",
   "entries": [
@@ -1879,7 +1879,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/GeneratePanel.tsx:74-479"
+        "src/app/workspace/GeneratePanel.tsx:74-481"
       ],
       "symbols": [
         "GeneratePanel"
@@ -2007,7 +2007,7 @@
         },
         {
           "type": "batch",
-          "site": "src/app/workspace/Inspector.tsx:543",
+          "site": "src/app/workspace/Inspector.tsx:544",
           "staticCheck": "unknown-keys",
           "keys": [
             "type",
@@ -2022,7 +2022,7 @@
         },
         {
           "type": "remove_element",
-          "site": "src/app/workspace/Inspector.tsx:581",
+          "site": "src/app/workspace/Inspector.tsx:582",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2056,7 +2056,7 @@
           "id": "UI-workspace-Inspector.N2",
           "kind": "command",
           "key": "batch",
-          "purpose": "Dispatches batch at src/app/workspace/Inspector.tsx:543",
+          "purpose": "Dispatches batch at src/app/workspace/Inspector.tsx:544",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2068,7 +2068,7 @@
           "id": "UI-workspace-Inspector.N3",
           "kind": "command",
           "key": "remove_element",
-          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:581",
+          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:582",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2124,7 +2124,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/Inspector.tsx:133-608"
+        "src/app/workspace/Inspector.tsx:133-609"
       ],
       "symbols": [
         "Inspector"
@@ -3159,7 +3159,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/RulesSurface.tsx:52-332"
+        "src/app/workspace/RulesSurface.tsx:52-334"
       ],
       "symbols": [
         "RulesSurface"
@@ -3471,7 +3471,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/ScopeSheet.tsx:46-214"
+        "src/app/workspace/ScopeSheet.tsx:46-215"
       ],
       "symbols": [
         "ScopeSheet"
@@ -3966,7 +3966,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/ToolStrip.tsx:35-153"
+        "src/app/workspace/ToolStrip.tsx:35-154"
       ],
       "symbols": [
         "ToolStrip"

@@ -145,6 +145,7 @@ export function ScopeSheet({
               key={row.value}
               data-testid={`scope-choice-${row.value}`}
               aria-pressed={choice === row.value}
+              className={choice === row.value ? 'quil-accent-text' : undefined}
               onClick={() => setChoice(row.value)}
               style={{
                 minHeight: 'var(--hit-area-standard)',

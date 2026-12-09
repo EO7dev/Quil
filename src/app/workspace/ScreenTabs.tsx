@@ -12,7 +12,7 @@ function CoverageDot({ status }: { status: Screen['coverage'] }) {
 
 function ScreenTab({ screen, active, onClick }: { screen: Screen; active: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} style={{
+    <button className={active ? 'quil-accent-text' : undefined} onClick={onClick} style={{
       display: 'flex', alignItems: 'center', gap: 'var(--space-1)',
       padding: 'var(--space-2) var(--space-3)',
       background: active ? 'var(--accent)' : 'transparent',
@@ -39,11 +39,11 @@ export function ScreenTabs({ screens, activeScreenId, onScreenChange }: ScreenTa
       {visibleScreens.length < screens.length && (
         <button onClick={() => setOverflowOpen(!overflowOpen)} style={{ minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-2)', background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-control)', fontFamily: 'var(--font-mono)' }}>…</button>
       )}
-      <button style={{ minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-2)', background: 'var(--accent)', color: 'var(--accent-on-accent)', border: 'none', borderRadius: 'var(--radius-control)', cursor: 'pointer', fontSize: 'var(--type-control)', fontFamily: 'var(--font-mono)', fontWeight: 'var(--weight-control)' }}>+</button>
+      <button className="quil-accent-text" style={{ minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', padding: '0 var(--space-2)', background: 'var(--accent)', color: 'var(--accent-on-accent)', border: 'none', borderRadius: 'var(--radius-control)', cursor: 'pointer', fontSize: 'var(--type-control)', fontFamily: 'var(--font-mono)', fontWeight: 'var(--weight-control)' }}>+</button>
       {overflowOpen && (
         <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--panel)', border: '1px solid var(--border)', zIndex: 'var(--z-popover)', maxHeight: '200px', overflowY: 'auto', marginTop: 'var(--space-1)' }}>
           {overflowScreens.map((screen) => (
-            <button key={screen.id} onClick={() => { setOverflowOpen(false); onScreenChange(screen.id) }} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', width: '100%', padding: `var(--space-1) var(--space-3)`, background: activeScreenId === screen.id ? 'var(--accent)' : 'transparent', color: activeScreenId === screen.id ? 'var(--accent-on-accent)' : 'var(--text-secondary)', cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-control)' }}>
+            <button key={screen.id} className={activeScreenId === screen.id ? 'quil-accent-text' : undefined} onClick={() => { setOverflowOpen(false); onScreenChange(screen.id) }} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', width: '100%', padding: `var(--space-1) var(--space-3)`, background: activeScreenId === screen.id ? 'var(--accent)' : 'transparent', color: activeScreenId === screen.id ? 'var(--accent-on-accent)' : 'var(--text-secondary)', cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-control)' }}>
               <CoverageDot status={screen.coverage} />
               <span>{screen.name}</span>
             </button>

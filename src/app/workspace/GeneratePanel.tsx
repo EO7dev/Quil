@@ -344,6 +344,7 @@ export function GeneratePanel({
             <button
               key={id}
               data-testid={`generate-target-${id}`}
+              className={selected ? 'quil-accent-text' : undefined}
               onClick={() => onTargetChange(id)}
               aria-pressed={selected}
               style={{
@@ -386,6 +387,7 @@ export function GeneratePanel({
           <button
             key={choice}
             data-testid={`generate-scope-${choice}`}
+            className={scope === choice ? 'quil-accent-text' : undefined}
             onClick={() => setScope(choice)}
             aria-pressed={scope === choice}
             style={{

@@ -16,6 +16,8 @@ import { LeftNav } from '../../src/app/workspace/LeftNav'
 import { RightDock } from '../../src/app/workspace/RightDock'
 import { ToolStrip } from '../../src/app/workspace/ToolStrip'
 import { CanvasCol } from '../../src/app/workspace/CanvasCol'
+import { Button } from '../../src/ui/primitives/Button'
+import { BlueprintEditor } from '../../src/app/workspace/BlueprintEditor'
 import { Workspace } from '../../src/pages/Workspace'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
@@ -240,6 +242,62 @@ describe('workspace typography and contrast', () => {
     expect(base).toContain('color: var(--workspace-text) !important')
     expect(base).toContain(':not(.quil-artboard, .quil-artboard *)')
     expect(base).toContain('.quil-workspace .quil-artboard')
+  })
+
+  it('keeps Quil’s accent unchanged and marks accent-filled text surfaces for the accessible foreground', () => {
+    const base = fs.readFileSync('src/ui/base.css', 'utf8')
+    const tokens = fs.readFileSync('src/ui/tokens.css', 'utf8')
+    expect(tokens).toMatch(/--accent:\s*#8BA7FF/i)
+    expect(tokens).toMatch(/--accent-on-accent:\s*#0C1428/i)
+    expect(base).toContain('.quil-accent-text')
+    expect(base).toContain('.quil-accent-text:not(.quil-artboard *)')
+    expect(base).toContain('color: var(--accent-on-accent) !important')
+    for (const file of [
+      'src/app/workspace/BlueprintEditor.tsx',
+      'src/app/workspace/GeneratePanel.tsx',
+      'src/app/workspace/Inspector.tsx',
+      'src/app/workspace/Lock.tsx',
+      'src/app/workspace/RulesSurface.tsx',
+      'src/app/workspace/ScopeSheet.tsx',
+      'src/app/workspace/ScreenTabs.tsx',
+      'src/app/workspace/SitemapBoard.tsx',
+      'src/app/workspace/ToolStrip.tsx',
+    ]) {
+      expect(fs.readFileSync(file, 'utf8'), file).toContain('quil-accent-text')
+    }
+  })
+
+  it('marks only enabled, unpressed accent Buttons for the dark accent foreground', () => {
+    render(
+      <div className="quil-workspace">
+        <Button variant="accent" className="consumer-class" data-testid="accent-button">Generate</Button>
+        <Button variant="accent" isPressed data-testid="pressed-accent-button">Pressed</Button>
+        <Button variant="accent" isDisabled data-testid="disabled-accent-button">Disabled</Button>
+        <Button variant="accent" style={{ background: 'var(--panel)' }} data-testid="custom-fill-button">Custom fill</Button>
+      </div>
+    )
+    expect(screen.getByTestId('accent-button').classList.contains('quil-accent-text')).toBe(true)
+    expect(screen.getByTestId('accent-button').classList.contains('consumer-class')).toBe(true)
+    expect(screen.getByTestId('pressed-accent-button').classList.contains('quil-accent-text')).toBe(false)
+    expect(screen.getByTestId('disabled-accent-button').classList.contains('quil-accent-text')).toBe(false)
+    expect(screen.getByTestId('custom-fill-button').classList.contains('quil-accent-text')).toBe(false)
+  })
+
+  it('does not apply the accent foreground to neutral controls nested inside an accent Blueprint row', () => {
+    render(
+      <div className="quil-workspace">
+        <BlueprintEditor
+          elements={[{ id: 'heading-1', kind: 'heading', label: 'Header' }]}
+          onChange={() => undefined}
+          onApprove={() => undefined}
+        />
+      </div>
+    )
+    const label = screen.getByText('Header')
+    fireEvent.click(label)
+    expect(label.classList.contains('quil-accent-text')).toBe(true)
+    expect(label.parentElement?.querySelector('select')?.classList.contains('quil-accent-text')).toBe(false)
+    expect(label.parentElement?.querySelectorAll('button.quil-accent-text')).toHaveLength(3)
   })
 })
 

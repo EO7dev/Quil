@@ -237,6 +237,7 @@ export function Inspector({
               key={option}
               data-testid={`field-${property}-${option}`}
               aria-pressed={shown === option}
+              className={shown === option ? 'quil-accent-text' : undefined}
               onClick={() => commit(property, buildValue(property, option, 'px'))}
               style={{
                 minHeight: 'var(--hit-area-standard)',
