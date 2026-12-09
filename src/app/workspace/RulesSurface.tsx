@@ -179,6 +179,7 @@ export function RulesSurface({ store }: { store: QuilStore }): React.ReactElemen
             key={f}
             data-testid={`rules-filter-scope-${f}`}
             aria-pressed={scopeFilter === f}
+            className={scopeFilter === f ? 'quil-accent-text' : undefined}
             onClick={() => setScopeFilter(f)}
             style={{ minHeight: 'var(--hit-area-standard)', padding: '0 var(--space-2)', background: scopeFilter === f ? 'var(--accent)' : 'var(--elevated)', color: scopeFilter === f ? 'var(--accent-on-accent)' : 'var(--text)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', fontFamily: 'var(--font-mono)', fontSize: 'var(--type-data)', cursor: 'pointer' }}
           >
@@ -201,6 +202,7 @@ export function RulesSurface({ store }: { store: QuilStore }): React.ReactElemen
         <button
           data-testid="rules-filter-conflict"
           aria-pressed={conflictOnly}
+          className={conflictOnly ? 'quil-accent-text' : undefined}
           onClick={() => setConflictOnly((v) => !v)}
           style={{ minHeight: 'var(--hit-area-standard)', padding: '0 var(--space-2)', background: conflictOnly ? 'var(--accent)' : 'var(--elevated)', color: conflictOnly ? 'var(--accent-on-accent)' : 'var(--text)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', fontFamily: 'var(--font-mono)', fontSize: 'var(--type-data)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
         >

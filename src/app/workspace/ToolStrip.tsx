@@ -125,6 +125,7 @@ export function ToolStrip({
             type="button"
             title="Insert default element into this page"
             onClick={() => void insertElement('text')}
+            className="quil-accent-text"
             style={{
               minHeight: 'var(--hit-area-standard)',
               minWidth: 'var(--hit-area-standard)',

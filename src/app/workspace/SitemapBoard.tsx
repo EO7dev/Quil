@@ -21,10 +21,10 @@ interface SitemapBoardProps {
 function ScreenRow({ screen, active, onSelect, onMoveUp, onMoveDown }: { screen: ScreenItem; active: boolean; onSelect: (id: string) => void; onMoveUp: (id: string) => void; onMoveDown: (id: string) => void }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', padding: 'var(--space-1) var(--space-3)', background: active ? 'var(--accent)' : 'transparent', borderRadius: 'var(--radius-control)', cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-control)', fontWeight: active ? 'var(--weight-control)' : 'var(--weight-body)', color: active ? 'var(--accent-on-accent)' : 'var(--text)' }} onClick={() => onSelect(screen.id)}>
-      <span style={{ fontSize: 'var(--type-data)', color: active ? 'var(--accent-on-accent)' : 'var(--text-muted)' }}>{screen.coverage[0]}</span>
-      <span>{screen.name}</span>
-      <button style={{ marginLeft: 'auto', padding: 'var(--space-1)', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 'var(--type-data)' }} onClick={() => onMoveUp(screen.id)}>↑</button>
-      <button style={{ padding: 'var(--space-1)', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 'var(--type-data)' }} onClick={() => onMoveDown(screen.id)}>↓</button>
+      <span className={active ? 'quil-accent-text' : undefined} style={{ fontSize: 'var(--type-data)', color: active ? 'var(--accent-on-accent)' : 'var(--text-muted)' }}>{screen.coverage[0]}</span>
+      <span className={active ? 'quil-accent-text' : undefined}>{screen.name}</span>
+      <button className={active ? 'quil-accent-text' : undefined} style={{ marginLeft: 'auto', padding: 'var(--space-1)', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 'var(--type-data)' }} onClick={() => onMoveUp(screen.id)}>↑</button>
+      <button className={active ? 'quil-accent-text' : undefined} style={{ padding: 'var(--space-1)', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 'var(--type-data)' }} onClick={() => onMoveDown(screen.id)}>↓</button>
     </div>
   )
 }

@@ -7,10 +7,8 @@
 //            marker. Real commands: add_page (New page), rename_page /
 //            remove_page / set_starting_page via the row's More menu.
 //   Layers — the layer tree for the active page (LayersPanel, reused).
-//   Rules  — an entry row with the real approved-decision count, navigating
-//            to the Rules surface. The Rules surface is Phase 11 and no
-//            /rules route exists yet, so the row is HIDDEN (no dead link);
-//            the count wiring ships with it and goes live with the route.
+//   Rules  — an entry with the real approved-decision count, opening the
+//            existing central Rules surface.
 // Decision evidence stays in Review mode (centre) — regions are not mixed.
 // The nav never mutates state directly; all changes go through the store.
 
@@ -34,9 +32,6 @@ const TABS: { id: NavTab; label: string }[] = [
   { id: 'pages', label: 'Pages' },
   { id: 'layers', label: 'Layers' },
 ]
-
-/** The Rules surface route (/rules) ships in Phase 11 — flip to show the entry row. */
-const RULES_SURFACE_AVAILABLE = false
 
 const READ_ONLY_REASON = 'Read-only — another tab is editing this project'
 
@@ -76,7 +71,7 @@ function frameStatusText(state: ProjectState, pageId: PageId): string | null {
 }
 
 export function LeftNav({ store }: { store: QuilStore }): React.ReactElement {
-  const { activePageId, setActivePageId, selectedId, setSelectedId, readOnly } = useWorkspace()
+  const { activePageId, setActivePageId, selectedId, setSelectedId, readOnly, mode, setMode, previewOpen, setPreviewOpen } = useWorkspace()
   const [tab, setTab] = React.useState<NavTab>('pages')
   const [menuPageId, setMenuPageId] = React.useState<PageId | null>(null)
   const [renamingPageId, setRenamingPageId] = React.useState<PageId | null>(null)
@@ -132,8 +127,7 @@ export function LeftNav({ store }: { store: QuilStore }): React.ReactElement {
     })
   }
 
-  // Rules entry count (real, from the decision registry). Hidden while the
-  // Rules surface route does not exist — see RULES_SURFACE_AVAILABLE above.
+  // Rules count is derived from the live decision registry.
   const approvedRules = [...state.decisions.values()].filter((d) => d.status === 'approved').length
 
   return (
@@ -151,42 +145,76 @@ export function LeftNav({ store }: { store: QuilStore }): React.ReactElement {
       }}
     >
       <div
-        role="tablist"
-        aria-label="Navigation sections"
         style={{
           display: 'flex',
+          alignItems: 'center',
           gap: 'var(--space-1)',
           padding: 'var(--space-2) var(--space-2) 0',
           borderBottom: 'var(--border-width) solid var(--separator)',
           flex: '0 0 auto',
         }}
       >
-        {TABS.map((t) => {
-          const active = tab === t.id
-          return (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={active}
-              data-testid={`nav-${t.id}`}
-              onClick={() => setTab(t.id)}
-              style={{
-                minHeight: 'var(--hit-area-standard)',
-                padding: '0 var(--space-3)',
-                background: 'transparent',
-                color: active ? 'var(--text)' : 'var(--text-secondary)',
-                border: 'none',
-                borderBottom: active ? 'var(--focus-width) solid var(--accent)' : 'var(--focus-width) solid transparent',
-                fontFamily: 'var(--font-sans)',
-                fontSize: 'var(--type-control)',
-                fontWeight: 'var(--weight-control)',
-                cursor: 'pointer',
-              }}
-            >
-              {t.label}
-            </button>
-          )
-        })}
+        <div role="tablist" aria-label="Navigation sections" style={{ display: 'flex', gap: 'var(--space-1)' }}>
+          {TABS.map((t) => {
+            const active = tab === t.id
+            return (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={active}
+                data-testid={`nav-${t.id}`}
+                onClick={() => {
+                  setTab(t.id)
+                  if (mode === 'rules') {
+                    setMode('design')
+                    if (previewOpen) setPreviewOpen(false)
+                  }
+                }}
+                style={{
+                  minHeight: 'var(--hit-area-standard)',
+                  padding: '0 var(--space-3)',
+                  background: 'transparent',
+                  color: active ? 'var(--text)' : 'var(--text-secondary)',
+                  border: 'none',
+                  borderBottom: active ? 'var(--focus-width) solid var(--accent)' : 'var(--focus-width) solid transparent',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 'var(--type-control)',
+                  fontWeight: 'var(--weight-control)',
+                  cursor: 'pointer',
+                }}
+              >
+                {t.label}
+              </button>
+            )
+          })}
+        </div>
+        <button
+          type="button"
+          data-testid="nav-rules"
+          aria-pressed={mode === 'rules'}
+          onClick={() => {
+            setMode('rules')
+            if (previewOpen) setPreviewOpen(false)
+          }}
+          style={{
+            minHeight: 'var(--hit-area-standard)',
+            padding: '0 var(--space-3)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-2)',
+            background: mode === 'rules' ? 'var(--selected)' : 'transparent',
+            color: 'var(--text)',
+            border: 'none',
+            borderBottom: mode === 'rules' ? 'var(--focus-width) solid var(--accent)' : 'var(--focus-width) solid transparent',
+            fontFamily: 'var(--font-sans)',
+            fontSize: 'var(--type-control)',
+            fontWeight: 'var(--weight-control)',
+            cursor: 'pointer',
+          }}
+        >
+          <Icon name="rules" dense={true} aria-hidden="true" />
+          <span>Rules · {approvedRules}</span>
+        </button>
       </div>
 
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
@@ -402,19 +430,6 @@ export function LeftNav({ store }: { store: QuilStore }): React.ReactElement {
               <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
               New page
             </Button>
-            {RULES_SURFACE_AVAILABLE && (
-              <button
-                type="button"
-                data-testid="nav-rules-entry"
-                onClick={() => {
-                  /* Navigates to /rules when the Rules surface ships (Phase 11). */
-                }}
-                style={menuItemStyle(false)}
-              >
-                <Icon name="rules" dense={true} aria-hidden="true" />
-                Rules — {approvedRules} approved
-              </button>
-            )}
           </div>
         )}
         {tab === 'layers' && (

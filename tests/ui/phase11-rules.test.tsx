@@ -128,6 +128,7 @@ describe('P11 Rules surface', () => {
     renderRules(b)
     fireEvent.click(screen.getByTestId('rules-filter-scope-page'))
     expect(screen.getByTestId('rules-row-count').textContent).toMatch(/1/)
+    expect(screen.getByTestId('rules-filter-scope-page').classList.contains('quil-accent-text')).toBe(true)
   })
 
   it('precedence chain in the detail view matches the resolver winner and order', () => {

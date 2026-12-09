@@ -44,6 +44,11 @@ export function Button({
   const isDanger = variant === 'danger'
   const isTertiary = variant === 'tertiary'
   const inactive = isDisabled || isLoading
+  const accentText = isAccent && !inactive && !isPressed
+    && style?.background == null && style?.backgroundColor == null
+  const buttonClassName = [className, accentText ? 'quil-accent-text' : undefined]
+    .filter(Boolean)
+    .join(' ') || undefined
 
   // DEC-016: pressed = fill change, no transform. All pairs ≥ 7:1 (verified).
   const bg = inactive
@@ -86,7 +91,7 @@ export function Button({
       aria-busy={isLoading || undefined}
       aria-pressed={isPressed || undefined}
       title={reason ?? (props as { title?: string }).title}
-      className={className}
+      className={buttonClassName}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{

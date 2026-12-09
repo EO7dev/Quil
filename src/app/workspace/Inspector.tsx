@@ -237,6 +237,7 @@ export function Inspector({
               key={option}
               data-testid={`field-${property}-${option}`}
               aria-pressed={shown === option}
+              className={shown === option ? 'quil-accent-text' : undefined}
               onClick={() => commit(property, buildValue(property, option, 'px'))}
               style={{
                 minHeight: 'var(--hit-area-standard)',
@@ -446,7 +447,7 @@ export function Inspector({
                           ))}
                         </div>
                         {advisory && (
-                          <span data-testid={`colour-contrast-${target.property}`} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: '11px', lineHeight: '16px', color: advisory.passes ? 'var(--text-secondary)' : 'var(--text)' }}>
+                          <span data-testid={`colour-contrast-${target.property}`} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: 'var(--type-data)', lineHeight: 'var(--type-data-lh)', color: advisory.passes ? 'var(--text-secondary)' : 'var(--text)' }}>
                             {advisory.passes ? null : <TriangleAlert size={14} strokeWidth={1.75} aria-hidden="true" />}
                             {advisory.ratio.toFixed(2)}:1 on background {advisory.passes ? 'passes 4.5' : 'below 4.5'} (advisory)
                           </span>
@@ -488,7 +489,7 @@ export function Inspector({
                       </span>
                       {renderField(property)}
                       {governed && (
-                        <span data-testid={`field-governed-${property}`} style={{ fontSize: '11px', lineHeight: '16px', color: 'var(--text-secondary)' }}>
+                        <span data-testid={`field-governed-${property}`} style={{ fontSize: 'var(--type-data)', lineHeight: 'var(--type-data-lh)', color: 'var(--text-secondary)' }}>
                           Governed by a {source.toLowerCase()} decision — editing here overrides it on this element.
                         </span>
                       )}

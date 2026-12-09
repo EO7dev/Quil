@@ -87,6 +87,58 @@ button[aria-disabled='true'] {
   cursor: not-allowed;
 }
 
+/* Workspace chrome: hierarchy comes from size and weight, never dimmed text. */
+.quil-workspace {
+  --type-body: var(--workspace-type-body);
+  --type-body-lh: var(--workspace-type-body-lh);
+  --type-secondary: var(--workspace-type-secondary);
+  --type-secondary-lh: var(--workspace-type-secondary-lh);
+  --type-control: var(--workspace-type-control);
+  --type-control-lh: var(--workspace-type-control-lh);
+  --type-label: var(--workspace-type-label);
+  --type-label-lh: var(--workspace-type-label-lh);
+  --type-heading: var(--workspace-type-heading);
+  --type-heading-lh: var(--workspace-type-heading-lh);
+  --type-page-title: var(--workspace-type-page-title);
+  --type-page-title-lh: var(--workspace-type-page-title-lh);
+  --type-data: var(--workspace-type-data);
+  --type-data-lh: var(--workspace-type-data-lh);
+  font-size: var(--type-body);
+  line-height: var(--type-body-lh);
+}
+
+/* Generated/authored page content keeps the original type scale and ink. */
+.quil-workspace .quil-artboard {
+  --type-body: var(--artboard-type-body);
+  --type-body-lh: var(--artboard-type-body-lh);
+  --type-secondary: var(--artboard-type-secondary);
+  --type-secondary-lh: var(--artboard-type-secondary-lh);
+  --type-control: var(--artboard-type-control);
+  --type-control-lh: var(--artboard-type-control-lh);
+  --type-label: var(--artboard-type-label);
+  --type-label-lh: var(--artboard-type-label-lh);
+  --type-heading: var(--artboard-type-heading);
+  --type-heading-lh: var(--artboard-type-heading-lh);
+  --type-page-title: var(--artboard-type-page-title);
+  --type-page-title-lh: var(--artboard-type-page-title-lh);
+  --type-data: var(--artboard-type-data);
+  --type-data-lh: var(--artboard-type-data-lh);
+}
+
+.quil-workspace :not(.quil-artboard, .quil-artboard *) {
+  color: var(--workspace-text) !important;
+}
+
+.quil-workspace .quil-accent-text:not(.quil-artboard *),
+.quil-workspace .quil-accent-text:not(.quil-artboard *) :not(.quil-artboard, .quil-artboard *) {
+  color: var(--accent-on-accent) !important;
+}
+
+.quil-workspace :not(.quil-artboard, .quil-artboard *)::placeholder {
+  color: var(--workspace-text) !important;
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   button:not(:disabled) {
     transition: none;

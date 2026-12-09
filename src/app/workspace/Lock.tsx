@@ -17,7 +17,7 @@ export function Lock({ locked, onToggle }: LockProps): React.ReactElement {
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
       <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontWeight: 'var(--weight-label)' }}>Decision lock</div>
       <Button variant="solid" onClick={onToggle} disabled={false} style={{ minWidth: 'var(--hit-area)', minHeight: 'var(--hit-area)', padding: '0 var(--space-2)' }}>
-        <span style={{ width: 40, height: 40, borderRadius: 'var(--radius-control)', background: locked ? 'var(--accent)' : 'var(--elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: locked ? 'var(--accent-on-accent)' : 'var(--text-secondary)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)' }}>
+        <span className={locked ? 'quil-accent-text' : undefined} style={{ width: 40, height: 40, borderRadius: 'var(--radius-control)', background: locked ? 'var(--accent)' : 'var(--elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: locked ? 'var(--accent-on-accent)' : 'var(--text-secondary)', fontSize: 'var(--type-data)', fontFamily: 'var(--font-mono)' }}>
           {locked ? '🔒' : '🔓'}
         </span>
       </Button>
