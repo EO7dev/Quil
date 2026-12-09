@@ -24,11 +24,14 @@ The UI imports the engine barrel only — never `modules/`, `persistence/` or de
 
    npm i
 
-2. Copy the example env file and enable fake auth:
+2. Copy the example env file and enable the labelled demo identity:
 
    cp .env.example .env.local
 
-   Set `VITE_TEST_FAKE_AUTH=true` to sign in without Supabase credentials.
+   Authentication is mandatory before workspace access. `VITE_TEST_FAKE_AUTH=true`
+   signs you in against a deterministic, explicitly-labelled fake provider (no
+   network). For real authentication set `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_ANON_KEY` (anon key only — never a service-role key).
 
 3. Start the dev server:
 

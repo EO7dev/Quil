@@ -1028,5 +1028,77 @@
       "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Run one intake turn (question/answer/extraction cycle) with the provider injected."
+  },
+  "FN-UC-getAuthState": {
+    "userOutcome": "Read the current authentication state (status, user, provider) synchronously.",
+    "uiGuidance": {
+      "loading": "Status starts 'loading' until initSession() resolves a restored session; gate protected surfaces on it."
+    }
+  },
+  "FN-UC-initSession": {
+    "userOutcome": "Restore a persisted session at startup (idempotent, single-flight).",
+    "uiGuidance": {
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+    }
+  },
+  "FN-UC-signIn": {
+    "userOutcome": "Sign in with email and password; typed result, no throws across the UI boundary.",
+    "uiGuidance": {
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+    }
+  },
+  "FN-UC-signUp": {
+    "userOutcome": "Create an account and open a session; typed result, no throws across the UI boundary.",
+    "uiGuidance": {
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+    }
+  },
+  "FN-UC-signOut": {
+    "userOutcome": "Sign out: remote writes stop, in-memory project state and the BYOK key are cleared, cloud projects remain recoverable.",
+    "uiGuidance": {
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+    }
+  },
+  "FN-UC-subscribeAuth": {
+    "userOutcome": "Subscribe to authentication state changes (sign-in, sign-out, session expiry).",
+    "uiGuidance": {
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+    }
+  },
+  "FN-UC-getSyncStatus": {
+    "userOutcome": "Read a project's cloud sync snapshot (status, pending ops, acked revision, conflict, error).",
+    "uiGuidance": {
+      "loading": "Statuses: synced, syncing, pending, error, conflict, paused. 'paused' means the session is gone and remote writes are stopped."
+    }
+  },
+  "FN-UC-subscribeSyncStatus": {
+    "userOutcome": "Subscribe to a project's cloud sync status changes.",
+    "uiGuidance": {
+      "loading": "Render only the statuses the surface owns; 'conflict' surfaces the stale-revision recovery affordance."
+    }
+  },
+  "FN-UC-retryProjectSync": {
+    "userOutcome": "Retry a failed or conflicting cloud upload for one project; the outbox is never dropped on failure.",
+    "uiGuidance": {
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+    }
+  },
+  "FN-UC-AuthError": {
+    "userOutcome": "Typed authentication error (code) so the UI can offer the right recovery, e.g. sign-in for UNAUTHENTICATED.",
+    "uiGuidance": {
+      "error": "Check instanceof / code; never render raw provider messages."
+    }
+  },
+  "FN-UC-SyncError": {
+    "userOutcome": "Typed cloud sync error (code, target) so the UI can offer retry, export or conflict recovery.",
+    "uiGuidance": {
+      "error": "Check instanceof / code; STALE_BASE maps to conflict recovery, TIMEOUT to retry."
+    }
   }
 }

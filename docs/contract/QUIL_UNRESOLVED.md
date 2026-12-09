@@ -1,6 +1,6 @@
 # QUIL_UNRESOLVED
 
-> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 12ce76894985f71f7910605cea5799754f8af22c
+> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` dffdd87743efb647e83eea0e420e92a30029426b
 
 | ID | Type | Severity | Owner | Status | Title | Acceptance |
 |---|---|---|---|---|---|---|
@@ -57,7 +57,7 @@ Status: `open` · Source: `auto`
 
 ### U-005 — D6: engine barrel exports with no UI consumer
 
-Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-GENERATION_TIMEOUT_MS.
+Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-getSyncStatus, FN-UC-retryProjectSync, FN-UC-signOut, FN-UC-subscribeSyncStatus, FN-UC-SyncError.
 
 Options:
 - Remove from the barrel — smaller public API; breaks future planned use

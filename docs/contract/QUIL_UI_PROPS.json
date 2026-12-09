@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "12ce76894985f71f7910605cea5799754f8af22c",
-  "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
+  "sourceCommit": "dffdd87743efb647e83eea0e420e92a30029426b",
+  "engineApiHash": "0baf92b5830eec1dc9adc3de0c3073a0ebfa607da2a8b9ad80d1880a79c18e84",
   "generator": "1.0.0",
   "entries": [
     {
@@ -508,6 +508,102 @@
       ]
     },
     {
+      "id": "UI-pages-Auth",
+      "file": "src/pages/Auth.tsx",
+      "symbol": "Auth",
+      "kind": "surface",
+      "mountedIn": [
+        "route /auth"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "AuthState",
+        "getAuthState",
+        "signIn",
+        "signUp",
+        "subscribeAuth"
+      ],
+      "navigates": [
+        "useNavigate / navigate()"
+      ],
+      "needs": [
+        {
+          "id": "UI-pages-Auth.N1",
+          "kind": "engine-call",
+          "key": "AuthState",
+          "purpose": "Calls engine.AuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-pages-Auth.N2",
+          "kind": "engine-call",
+          "key": "getAuthState",
+          "purpose": "Calls engine.getAuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-getAuthState"
+        },
+        {
+          "id": "UI-pages-Auth.N3",
+          "kind": "engine-call",
+          "key": "signIn",
+          "purpose": "Calls engine.signIn through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-signIn"
+        },
+        {
+          "id": "UI-pages-Auth.N4",
+          "kind": "engine-call",
+          "key": "signUp",
+          "purpose": "Calls engine.signUp through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-signUp"
+        },
+        {
+          "id": "UI-pages-Auth.N5",
+          "kind": "engine-call",
+          "key": "subscribeAuth",
+          "purpose": "Calls engine.subscribeAuth through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-subscribeAuth"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "sign-in form",
+        "sign-up form",
+        "submitting",
+        "typed error with human copy"
+      ],
+      "hotPath": false,
+      "purpose": "Public sign-in and sign-up; the only non-marketing surface reachable without a session.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/pages/Auth.tsx:40-163"
+      ],
+      "symbols": [
+        "Auth"
+      ]
+    },
+    {
       "id": "UI-pages-Landing",
       "file": "src/pages/Landing.tsx",
       "symbol": "Landing",
@@ -612,6 +708,96 @@
       ],
       "symbols": [
         "Projects"
+      ]
+    },
+    {
+      "id": "UI-pages-RequireAuth",
+      "file": "src/pages/RequireAuth.tsx",
+      "symbol": "RequireAuth",
+      "kind": "surface",
+      "mountedIn": [
+        "wraps route /projects, /p/:projectId, /settings, /new"
+      ],
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "AuthState",
+        "getAuthState",
+        "initSession",
+        "subscribeAuth"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-pages-RequireAuth.N1",
+          "kind": "engine-call",
+          "key": "AuthState",
+          "purpose": "Calls engine.AuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-pages-RequireAuth.N2",
+          "kind": "engine-call",
+          "key": "getAuthState",
+          "purpose": "Calls engine.getAuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-getAuthState"
+        },
+        {
+          "id": "UI-pages-RequireAuth.N3",
+          "kind": "engine-call",
+          "key": "initSession",
+          "purpose": "Calls engine.initSession through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-initSession"
+        },
+        {
+          "id": "UI-pages-RequireAuth.N4",
+          "kind": "engine-call",
+          "key": "subscribeAuth",
+          "purpose": "Calls engine.subscribeAuth through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-subscribeAuth"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading (session restore)",
+        "signed-out redirect",
+        "signed-in"
+      ],
+      "hotPath": false,
+      "purpose": "Route guard: authentication is mandatory before workspace surfaces; unauthenticated users are redirected to /auth.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/pages/RequireAuth.tsx:13-47"
+      ],
+      "symbols": [
+        "RequireAuth"
       ]
     },
     {
