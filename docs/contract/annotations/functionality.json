@@ -32,7 +32,7 @@
       "SCR-003 (no silent mock fallback)",
       "DEC-010 (BYOK memory-only)"
     ],
-    "userOutcome": "Read the stored provider configuration (kind, model, base URL — no key)."
+    "userOutcome": "Read the stored provider configuration (kind, model, base URL \u2014 no key)."
   },
   "FN-CFG-setStoredProviderConfig": {
     "refs": [
@@ -51,7 +51,7 @@
   "FN-CMD-add_element": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -63,7 +63,7 @@
   "FN-CMD-add_page": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -75,7 +75,7 @@
   "FN-CMD-add_section": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -87,7 +87,7 @@
   "FN-CMD-apply_candidate": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -95,12 +95,12 @@
       "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
       "stale": "Offer re-apply on the current version (STALE_BASE)."
     },
-    "userOutcome": "Promote an AI-proposed variant into approved decisions at an explicit scope (instance/page/global) — the only proposal-to-constraint path."
+    "userOutcome": "Promote an AI-proposed variant into approved decisions at an explicit scope (instance/page/global) \u2014 the only proposal-to-constraint path."
   },
   "FN-CMD-apply_intake_update": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -112,7 +112,7 @@
   "FN-CMD-approve_page_spec": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -124,7 +124,7 @@
   "FN-CMD-batch": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "BATCH_FAILED: Apply the parts one at a time to find the failing one. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
@@ -136,7 +136,7 @@
   "FN-CMD-confirm_intake": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -148,7 +148,7 @@
   "FN-CMD-edit_intake_fact": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -160,7 +160,7 @@
   "FN-CMD-edit_page_spec": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -173,7 +173,7 @@
   "FN-CMD-instantiate_spec_skeleton": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -185,7 +185,7 @@
   "FN-CMD-move_element": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -197,7 +197,7 @@
   "FN-CMD-record_candidate": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -209,7 +209,7 @@
   "FN-CMD-redo": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "EMPTY_REDO: Redo becomes available after an undo. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
@@ -221,7 +221,7 @@
   "FN-CMD-remove_element": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -234,7 +234,7 @@
   "FN-CMD-remove_page": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -247,7 +247,7 @@
   "FN-CMD-rename_page": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -259,7 +259,7 @@
   "FN-CMD-set_brief": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -271,7 +271,7 @@
   "FN-CMD-set_intake_answer": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -283,7 +283,7 @@
   "FN-CMD-set_intake_slot": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -295,7 +295,7 @@
   "FN-CMD-set_page_spec": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -307,19 +307,19 @@
   "FN-CMD-set_property": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
       "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
       "stale": "Offer re-apply on the current version (STALE_BASE)."
     },
-    "userOutcome": "Change one property of one element — the most common edit (inspector fields, canvas gestures, approved AI values all end here)."
+    "userOutcome": "Change one property of one element \u2014 the most common edit (inspector fields, canvas gestures, approved AI values all end here)."
   },
   "FN-CMD-set_starting_page": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -331,7 +331,7 @@
   "FN-CMD-supersede_decision": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "INVALID_COMMAND: Undo the last action and try it again. | STALE_BASE: Re-apply the change on the current version.",
@@ -343,10 +343,10 @@
   "FN-CMD-undo": {
     "refs": [
       "AGENTS#2 (one command bus)",
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
-      "error": "EMPTY_HISTORY: Make a change first — undo becomes available after any command. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
+      "error": "EMPTY_HISTORY: Make a change first \u2014 undo becomes available after any command. | INVALID_COMMAND: Undo the last action and try it again. | INVARIANT_VIOLATION: Undo the preceding step and retry in a different order.",
       "readOnly": "Show the read-only banner (READ_ONLY) and disable edit affordances.",
       "stale": "Offer re-apply on the current version (STALE_BASE)."
     },
@@ -355,7 +355,7 @@
   "FN-ERR-BATCH_FAILED": {
     "meaning": "A multi-part change failed, so none of its parts were applied.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Apply the parts one at a time to find the failing one. (rendered on the activity-strip surface)"
@@ -366,7 +366,7 @@
   "FN-ERR-BLOCKED": {
     "meaning": "This project is not in an editable state right now.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Reload the project; if it still fails, reopen it from Projects. (rendered on the banner surface)"
@@ -377,7 +377,7 @@
   "FN-ERR-BOUNDS_EXCEEDED": {
     "meaning": "A project limit was reached (pages, history depth or spec size).",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Remove unneeded content or undo earlier steps, then retry. (rendered on the inline surface)"
@@ -388,7 +388,7 @@
   "FN-ERR-CANDIDATE_INVALID": {
     "meaning": "This proposal is incomplete and cannot be applied.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Reject it and generate again with a clearer instruction. (rendered on the inline surface)"
@@ -399,7 +399,7 @@
   "FN-ERR-CONFLICT_NEEDS_CONFIRMATION": {
     "meaning": "Applying this would orphan approved decisions on removed elements.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Review the affected decisions and confirm to proceed. (rendered on the inline surface)"
@@ -410,7 +410,7 @@
   "FN-ERR-CROSS_PAGE_MOVE": {
     "meaning": "Layers can only be reordered within their own page.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Move the element within this page, or delete and recreate it on the target page. (rendered on the inline surface)"
@@ -421,7 +421,7 @@
   "FN-ERR-CYCLE": {
     "meaning": "That move would place an element inside itself.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Choose a different container. (rendered on the inline surface)"
@@ -432,7 +432,7 @@
   "FN-ERR-DECISION_CONFLICT": {
     "meaning": "This conflicts with an approved rule at the same scope.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Review the conflicting rule in Rules, then supersede it explicitly. (rendered on the inline surface)"
@@ -443,7 +443,7 @@
   "FN-ERR-DECISION_DUPLICATE": {
     "meaning": "An approved rule with exactly these settings already exists.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Edit the existing rule instead of adding a copy. (rendered on the inline surface)"
@@ -454,7 +454,7 @@
   "FN-ERR-DECISION_TARGET_UNKNOWN": {
     "meaning": "The rule points at an element that no longer exists.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Open Rules and re-point or remove the rule. (rendered on the inline surface)"
@@ -465,7 +465,7 @@
   "FN-ERR-DECISION_ZERO_MATCH": {
     "meaning": "The rule matched no elements on this page.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Widen the rule scope or check the target element. (rendered on the inline surface)"
@@ -476,10 +476,10 @@
   "FN-ERR-DUPLICATE_ID": {
     "meaning": "That element id already exists in the project.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
-      "error": "Retry the action — a fresh id will be generated. (rendered on the activity-strip surface)"
+      "error": "Retry the action \u2014 a fresh id will be generated. (rendered on the activity-strip surface)"
     },
     "uiRecoverable": true,
     "userOutcome": "That element id already exists in the project."
@@ -487,10 +487,10 @@
   "FN-ERR-EMPTY_HISTORY": {
     "meaning": "There is nothing to undo yet.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
-      "error": "Make a change first — undo becomes available after any command. (rendered on the inline surface)"
+      "error": "Make a change first \u2014 undo becomes available after any command. (rendered on the inline surface)"
     },
     "uiRecoverable": true,
     "userOutcome": "There is nothing to undo yet."
@@ -498,7 +498,7 @@
   "FN-ERR-EMPTY_REDO": {
     "meaning": "There is nothing to redo.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Redo becomes available after an undo. (rendered on the inline surface)"
@@ -509,7 +509,7 @@
   "FN-ERR-INVALID_COMMAND": {
     "meaning": "That action was built with an invalid request.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Undo the last action and try it again. (rendered on the activity-strip surface)"
@@ -520,7 +520,7 @@
   "FN-ERR-INVARIANT_VIOLATION": {
     "meaning": "The change would break a structural rule of the document.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Undo the preceding step and retry in a different order. (rendered on the activity-strip surface)"
@@ -531,7 +531,7 @@
   "FN-ERR-PARENT_LEAF": {
     "meaning": "Elements cannot be nested inside that kind of element.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Insert into a section or frame instead. (rendered on the inline surface)"
@@ -542,7 +542,7 @@
   "FN-ERR-PARENT_MISSING": {
     "meaning": "The container this element was added to no longer exists.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Select a frame or section and insert again. (rendered on the inline surface)"
@@ -553,10 +553,10 @@
   "FN-ERR-PROPERTY_INVALID": {
     "meaning": "The value entered is not valid for this property.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
-      "error": "Correct the value — the field states the expected format. (rendered on the inline surface)"
+      "error": "Correct the value \u2014 the field states the expected format. (rendered on the inline surface)"
     },
     "uiRecoverable": true,
     "userOutcome": "The value entered is not valid for this property."
@@ -564,7 +564,7 @@
   "FN-ERR-PROPERTY_UNKNOWN": {
     "meaning": "That property is not part of this element type.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Check the Inspect panel for supported properties. (rendered on the inline surface)"
@@ -575,7 +575,7 @@
   "FN-ERR-READ_ONLY": {
     "meaning": "Another tab is editing this project, so this view is read-only.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Make edits in the tab that owns the project, or take over from there. (rendered on the banner surface)"
@@ -586,7 +586,7 @@
   "FN-ERR-SPEC_OP_FAILED": {
     "meaning": "The blueprint edit breaks a structural rule (header first, footer last, unique sections).",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Adjust the section order or role, then re-apply the edit. (rendered on the inline surface)"
@@ -597,7 +597,7 @@
   "FN-ERR-STALE_BASE": {
     "meaning": "The change was built against a version that is no longer current.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Re-apply the change on the current version. (rendered on the inline surface)"
@@ -608,7 +608,7 @@
   "FN-ERR-STALE_SPEC": {
     "meaning": "The blueprint changed while this edit was being made.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Reload the blueprint and re-apply the edit. (rendered on the inline surface)"
@@ -619,7 +619,7 @@
   "FN-ERR-TARGET_MISSING": {
     "meaning": "The element this action pointed at no longer exists.",
     "refs": [
-      "WORKSPACE_STATE_CONTRACT §8.2"
+      "WORKSPACE_STATE_CONTRACT \u00a78.2"
     ],
     "uiGuidance": {
       "error": "Select the element again and retry. (rendered on the inline surface)"
@@ -632,11 +632,11 @@
   },
   "FN-LC-QuilStore": {
     "uiGuidance": {
-      "empty": "lifecycle \"empty\": project has no pages — onboarding state.",
+      "empty": "lifecycle \"empty\": project has no pages \u2014 onboarding state.",
       "error": "PersistenceError surfaces through RecoveryScreen.",
-      "loading": "lifecycle \"loading\": no store yet — render the loading screen; dispatch is unavailable.",
+      "loading": "lifecycle \"loading\": no store yet \u2014 render the loading screen; dispatch is unavailable.",
       "readOnly": "Non-leader tabs get READ_ONLY on dispatch and render the multi-tab banner.",
-      "stale": "save-status shows dirty → saving → saved; never block interaction on it."
+      "stale": "save-status shows dirty \u2192 saving \u2192 saved; never block interaction on it."
     },
     "userOutcome": "The one command bus plus write-behind store per workspace/intake: dispatch, slice subscriptions, lifecycle and save status."
   },
@@ -914,78 +914,78 @@
   },
   "FN-UC-GENERATION_TIMEOUT_MS": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Hard timeout for provider calls; the UI must not exceed or wrap it."
   },
   "FN-UC-PersistenceError": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence."
   },
   "FN-UC-approveCandidate": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Approve an AI candidate at an explicit scope and record the decision on the trail."
   },
   "FN-UC-buildPageSpecFromSuggestion": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Turn a provider suggestion into a validated page-spec input."
   },
   "FN-UC-buildProjectFromIntake": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Build the initial project state from a confirmed intake session (the only sanctioned second write path)."
   },
   "FN-UC-complete": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Call the configured LLM provider with a timeout and abort (transport for intake and variants)."
   },
   "FN-UC-createIntakeSession": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Create a typed intake session (questions, turns, variants)."
   },
   "FN-UC-deleteProject": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Delete a persisted project from the Projects screen."
   },
   "FN-UC-engine-types": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Typed shapes the UI keeps typed across the barrel boundary."
   },
   "FN-UC-persistNewProject": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Persist a freshly built project (write-behind, atomic)."
   },
   "FN-UC-proposeCandidates": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Propose AI variants for a target (timeout and abort inside; provider injected)."
   },
@@ -995,10 +995,10 @@
       "DEC-010 (BYOK memory-only)"
     ],
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
-    "userOutcome": "Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003)."
+    "userOutcome": "Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback \u2014 SCR-003)."
   },
   "FN-UC-resolveIntakeProviderOrDemo": {
     "refs": [
@@ -1006,10 +1006,10 @@
       "DEC-010 (BYOK memory-only)"
     ],
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
-    "userOutcome": "Resolve the provider or the explicitly labelled demo provider (demo only where the product says so — SCR-003)."
+    "userOutcome": "Resolve the provider or the explicitly labelled demo provider (demo only where the product says so \u2014 SCR-003)."
   },
   "FN-UC-resolveVariantProvider": {
     "refs": [
@@ -1017,15 +1017,15 @@
       "DEC-010 (BYOK memory-only)"
     ],
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Resolve the provider for variant generation; null when unconfigured."
   },
   "FN-UC-runIntakeTurn": {
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
+      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
     },
     "userOutcome": "Run one intake turn (question/answer/extraction cycle) with the provider injected."
   },
@@ -1038,36 +1038,36 @@
   "FN-UC-initSession": {
     "userOutcome": "Restore a persisted session at startup (idempotent, single-flight).",
     "uiGuidance": {
-      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
-      "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
     }
   },
   "FN-UC-signIn": {
     "userOutcome": "Sign in with email and password; typed result, no throws across the UI boundary.",
     "uiGuidance": {
-      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
-      "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
     }
   },
   "FN-UC-signUp": {
     "userOutcome": "Create an account and open a session; typed result, no throws across the UI boundary.",
     "uiGuidance": {
-      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
-      "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
     }
   },
   "FN-UC-signOut": {
     "userOutcome": "Sign out: remote writes stop, in-memory project state and the BYOK key are cleared, cloud projects remain recoverable.",
     "uiGuidance": {
-      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
-      "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
     }
   },
   "FN-UC-subscribeAuth": {
     "userOutcome": "Subscribe to authentication state changes (sign-in, sign-out, session expiry).",
     "uiGuidance": {
-      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
-      "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
     }
   },
   "FN-UC-getSyncStatus": {
@@ -1085,8 +1085,8 @@
   "FN-UC-retryProjectSync": {
     "userOutcome": "Retry a failed or conflicting cloud upload for one project; the outbox is never dropped on failure.",
     "uiGuidance": {
-      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
-      "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds \u2014 the calling surface owns the in-flight indicator.",
+      "error": "Typed AuthError results \u2014 map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
     }
   },
   "FN-UC-AuthError": {
