@@ -1,5 +1,11 @@
 
 {
+  "functions": {
+    "api/llm.js": {
+      "runtime": "nodejs20.x",
+      "maxDuration": 35
+    }
+  },
   "rewrites": [
     {
       "source": "/(.*)",

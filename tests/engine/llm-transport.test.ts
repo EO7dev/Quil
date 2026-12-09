@@ -30,6 +30,13 @@ const OPENAI: LlmConfig = {
   apiKey: KEY,
 }
 
+const NVIDIA: LlmConfig = {
+  provider: 'openai',
+  baseUrl: 'https://integrate.api.nvidia.com/v1',
+  model: 'nvidia/nemotron-3-nano-30b-a3b',
+  apiKey: KEY,
+}
+
 const REQ = { system: 'You are Quil’s intake engine.', user: 'hello', maxTokens: 64 }
 
 interface Captured {
@@ -119,6 +126,16 @@ describe('transport — anthropic branch', () => {
 })
 
 describe('transport — openai-compatible branch', () => {
+  it('routes NVIDIA through the same-origin proxy to avoid provider CORS', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('nvidia ok'), captured) })
+    await expect(c(NVIDIA, REQ)).resolves.toBe('nvidia ok')
+    expect(captured.url).toBe('/api/llm')
+    expect(captured.headers.authorization).toBe(`Bearer ${KEY}`)
+    expect(captured.body.model).toBe(NVIDIA.model)
+    expect(JSON.stringify(captured.body)).not.toContain(KEY)
+  })
+
   it('posts to {base}/chat/completions with Bearer auth and system+user messages', async () => {
     const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
     const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('hi there'), captured) })

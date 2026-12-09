@@ -36,6 +36,7 @@ export type CompleteFn = (config: LlmConfig, req: CompleteRequest) => Promise<st
 
 export const ANTHROPIC_DEFAULT_BASE_URL = 'https://api.anthropic.com'
 export const OPENAI_DEFAULT_BASE_URL = 'https://api.openai.com/v1'
+const NVIDIA_BROWSER_PROXY_HOST = 'integrate.api.nvidia.com'
 
 export type TransportErrorCode =
   | 'CONFIG'
@@ -102,6 +103,14 @@ function isHttpUrl(url: string): boolean {
   }
 }
 
+function usesNvidiaBrowserProxy(baseUrl: string): boolean {
+  try {
+    return new URL(baseUrl).hostname === NVIDIA_BROWSER_PROXY_HOST
+  } catch {
+    return false
+  }
+}
+
 function joinBlocks(blocks: Array<{ type?: string; text?: string } | undefined>): string {
   return (blocks ?? [])
     .filter((block) => block !== undefined && (block.type === 'text' || block.text !== undefined))
@@ -150,7 +159,10 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         messages: [{ role: 'user', content: req.user }],
       }
     } else {
-      url = `${baseUrl}/chat/completions`
+      // NVIDIA's OpenAI-compatible endpoint does not grant browser CORS for
+      // Authorization preflights. Keep the BYOK key in memory, but send the
+      // request through Quil's same-origin, NVIDIA-only serverless proxy.
+      url = usesNvidiaBrowserProxy(baseUrl) ? '/api/llm' : `${baseUrl}/chat/completions`
       headers = {
         'content-type': 'application/json',
         Authorization: `Bearer ${key}`,
