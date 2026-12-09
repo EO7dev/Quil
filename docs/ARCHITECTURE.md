@@ -72,6 +72,8 @@ Exported from `src/engine/index.ts` (generated from the barrel; nothing else is 
 | `runIntakeTurn` | `usecases/intake-turn.ts` | one intake turn (project or page scope); provider injected |
 | `buildPageSpecFromSuggestion` | `usecases/page-spec.ts` | provider suggestion → validated page-spec input |
 | `proposeCandidates`, `approveCandidate`, `GENERATION_TIMEOUT_MS` | `usecases/variants.ts` | variant proposal (timeout/abort inside) and approval |
+| `initSession`, `signIn`, `signUp`, `signOut`, `getAuthState`, `subscribeAuth`, `AuthError` | `session.ts` | authenticated session contract; auth is mandatory, typed results, no Supabase types |
+| `getSyncStatus`, `subscribeSyncStatus`, `retryProjectSync`, `SyncError` | `cloud.ts` | cloud sync vocabulary (save ≠ synced); outbox retained on failure |
 | `createIntakeSession`, `type IntakeSession`, `type TurnQuestion`, `type VariantProvider` | re-export from `modules` | session construction and provider types the UI keeps typed |
 
 Rules: the barrel exports exactly what the UI needs — nothing speculative. Engine internals import siblings directly (never `./index`); `tests/lint/layers.test.ts` includes an import-cycle check.
