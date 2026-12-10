@@ -50,8 +50,8 @@ export async function runIntakeTurn(args: RunIntakeTurnArgs): Promise<IntakeTurn
 
   // The engine reports a provider failure with a fallback question. With a
   // real provider configured, silently continuing would fake the turn — the
-  // UI surfaces it and offers Retry / the labelled offline demo. Without BYOK
-  // the pre-existing behaviour continues with the fallback question.
+  // UI surfaces it and offers Retry. The mock provider is erased (SCR-003
+  // revised): nothing continues silently, in any scope.
   if (result.error && byokConfigured) {
     return { kind: 'provider-failure', message: result.error }
   }
