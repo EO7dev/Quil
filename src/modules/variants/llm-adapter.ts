@@ -21,9 +21,14 @@
 // src/app/llm-transport.ts (app/ composes; modules import core/ only, so the
 // transport arrives via constructor injection and matches this shape).
 export type ProviderKind = 'anthropic' | 'openai'
+export type LlmProtocol = 'anthropic' | 'openai-compatible'
+export type TransportRoute = 'direct' | 'same-origin-proxy'
 
 export interface LlmConfig {
   provider: ProviderKind
+  providerId?: string
+  protocol?: LlmProtocol
+  route?: TransportRoute
   baseUrl: string
   model: string
   apiKey: string

@@ -15,10 +15,31 @@
 // map TransportError onto their own typed ProviderError / VariantProviderError
 // preserving `recoverable`.
 
+/** UI-facing provider selection retained for backward compatibility. The
+ * optional providerId carries the actual vendor identity independently from
+ * the wire protocol. */
 export type ProviderKind = 'anthropic' | 'openai'
+export type ProviderIdentity = ProviderKind | 'nvidia' | 'openrouter' | 'custom' | (string & { readonly __providerIdentityBrand?: never })
+
+export type LlmProtocol = 'anthropic' | 'openai-compatible'
+export type TransportRoute = 'direct' | 'same-origin-proxy'
+
+export type TokenLimitField = 'max_tokens' | 'max_completion_tokens' | 'host-sensitive'
+
+export interface ProviderCapabilities {
+  protocol: LlmProtocol
+  route: TransportRoute
+  tokenLimitField: TokenLimitField
+}
 
 export interface LlmConfig {
   provider: ProviderKind
+  /** Optional vendor identity, independent from the wire protocol. */
+  providerId?: ProviderIdentity
+  /** Optional for backward compatibility; required for unknown identities. */
+  protocol?: LlmProtocol
+  /** Optional route override for a trusted same-origin proxy. */
+  route?: TransportRoute
   baseUrl: string
   model: string
   apiKey: string
@@ -37,6 +58,13 @@ export type CompleteFn = (config: LlmConfig, req: CompleteRequest) => Promise<st
 export const ANTHROPIC_DEFAULT_BASE_URL = 'https://api.anthropic.com'
 export const OPENAI_DEFAULT_BASE_URL = 'https://api.openai.com/v1'
 const NVIDIA_BROWSER_PROXY_HOST = 'integrate.api.nvidia.com'
+
+const PROVIDER_CAPABILITIES: Record<string, Omit<ProviderCapabilities, 'route'>> = {
+  anthropic: { protocol: 'anthropic', tokenLimitField: 'max_tokens' },
+  openai: { protocol: 'openai-compatible', tokenLimitField: 'host-sensitive' },
+  nvidia: { protocol: 'openai-compatible', tokenLimitField: 'max_tokens' },
+  openrouter: { protocol: 'openai-compatible', tokenLimitField: 'max_tokens' },
+}
 
 export type TransportErrorCode =
   | 'CONFIG'
@@ -103,12 +131,27 @@ function isHttpUrl(url: string): boolean {
   }
 }
 
-function usesNvidiaBrowserProxy(baseUrl: string): boolean {
+function endpointCapabilities(baseUrl: string): Pick<ProviderCapabilities, 'route'> | null {
   try {
-    return new URL(baseUrl).hostname === NVIDIA_BROWSER_PROXY_HOST
+    return new URL(baseUrl).hostname === NVIDIA_BROWSER_PROXY_HOST ? { route: 'same-origin-proxy' } : null
   } catch {
-    return false
+    return null
   }
+}
+
+/** Resolve wire behavior without making the transport depend on provider-name
+ * branches. The endpoint matcher handles legacy NVIDIA configurations and
+ * keeps its CORS workaround tied to the endpoint capability itself. */
+export function resolveProviderCapabilities(config: Pick<LlmConfig, 'provider' | 'providerId' | 'protocol' | 'route' | 'baseUrl'>): ProviderCapabilities | null {
+  const identity = config.providerId ?? config.provider
+  const registered = PROVIDER_CAPABILITIES[identity]
+  const protocol = config.protocol ?? registered?.protocol
+  if (!protocol) return null
+
+  const endpoint = endpointCapabilities(config.baseUrl)
+  const route = config.route ?? endpoint?.route ?? 'direct'
+  const tokenLimitField = registered?.tokenLimitField ?? (protocol === 'anthropic' ? 'max_tokens' : 'max_tokens')
+  return { protocol, route, tokenLimitField }
 }
 
 function joinBlocks(blocks: Array<{ type?: string; text?: string } | undefined>): string {
@@ -125,10 +168,6 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
   const maxResponseBytes = options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES
 
   return async (config: LlmConfig, req: CompleteRequest): Promise<string> => {
-    // Config gate — a half-configured transport must fail loudly, not guess.
-    if ((config.provider !== 'anthropic' && config.provider !== 'openai')) {
-      throw new TransportError('CONFIG', 'Unknown provider kind', false)
-    }
     if (!config.apiKey.trim()) throw new TransportError('CONFIG', 'API key is missing', false)
     if (!config.model.trim()) throw new TransportError('CONFIG', 'Model name is missing', false)
 
@@ -137,12 +176,15 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
       throw new TransportError('CONFIG', 'Provider endpoint must be an absolute http(s) URL', false)
     }
 
+    const capabilities = resolveProviderCapabilities({ ...config, baseUrl })
+    if (!capabilities) throw new TransportError('CONFIG', 'Provider protocol is not configured', false)
+
     const key = config.apiKey
     let url: string
     let headers: Record<string, string>
     let body: Record<string, unknown>
 
-    if (config.provider === 'anthropic') {
+    if (capabilities.protocol === 'anthropic') {
       url = `${baseUrl}/v1/messages`
       headers = {
         'content-type': 'application/json',
@@ -158,24 +200,23 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         system: req.system,
         messages: [{ role: 'user', content: req.user }],
       }
-    } else {
-      // NVIDIA's OpenAI-compatible endpoint does not grant browser CORS for
-      // Authorization preflights. Keep the BYOK key in memory, but send the
-      // request through Quil's same-origin, NVIDIA-only serverless proxy.
-      url = usesNvidiaBrowserProxy(baseUrl) ? '/api/llm' : `${baseUrl}/chat/completions`
+    } else if (capabilities.protocol === 'openai-compatible') {
+      // A same-origin route is an explicit transport capability. The BYOK key
+      // remains in memory and is sent only in the intended authorization header.
+      url = capabilities.route === 'same-origin-proxy' ? '/api/llm' : `${baseUrl}/chat/completions`
       headers = {
         'content-type': 'application/json',
         Authorization: `Bearer ${key}`,
       }
-      // OpenAI's own API now expects max_completion_tokens; compatible
-      // servers (OpenRouter, vLLM, Ollama…) still speak max_tokens.
       let host = ''
       try {
         host = new URL(baseUrl).hostname
       } catch {
         // Unreachable — isHttpUrl already validated the URL.
       }
-      const tokenCap = host === 'api.openai.com' ? { max_completion_tokens: req.maxTokens } : { max_tokens: req.maxTokens }
+      const useCompletionTokens = capabilities.tokenLimitField === 'max_completion_tokens'
+        || (capabilities.tokenLimitField === 'host-sensitive' && host === 'api.openai.com')
+      const tokenCap = useCompletionTokens ? { max_completion_tokens: req.maxTokens } : { max_tokens: req.maxTokens }
       body = {
         model: config.model,
         messages: [
@@ -184,6 +225,8 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         ],
         ...tokenCap,
       }
+    } else {
+      throw new TransportError('CONFIG', 'Provider protocol is not configured', false)
     }
 
     // Deadline + caller signal combined into one controller. An already-
@@ -206,7 +249,7 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         body: JSON.stringify(body),
         signal: combined.signal,
       })
-    } catch (err) {
+    } catch {
       clearTimeout(deadline)
       if (combined.signal.aborted) {
         throw req.signal?.aborted
@@ -259,7 +302,7 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
       throw new TransportError('INVALID_RESPONSE', 'Provider returned non-JSON', true)
     }
 
-    if (config.provider === 'anthropic') {
+    if (capabilities.protocol === 'anthropic') {
       const envelope = json as { content?: Array<{ type?: string; text?: string }> }
       const out = joinBlocks(envelope.content ?? [])
       if (!out.trim()) throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)

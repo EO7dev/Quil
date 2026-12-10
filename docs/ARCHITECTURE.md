@@ -62,7 +62,7 @@ Exported from `src/engine/index.ts` (generated from the barrel; nothing else is 
 | `QuilStore`, `type StoreLifecycle` | `store.ts` | the one command bus + write-behind store per workspace/intake |
 | `newCommandId`, `newId` | `command-id.ts` | branded ids; module-level counter singleton |
 | `insertParent`, `defaultPropsFor`, `insertableKinds` | `element-ops.ts` | typed command factories for tree edits |
-| `complete`, `type ProviderKind` | `ai/llm-transport.ts` | LLM transport (Anthropic + OpenAI-compatible) |
+| `complete`, types `LlmConfig`, `LlmProtocol`, `ProviderCapabilities`, `ProviderKind`, `TokenLimitField`, `TransportRoute` | `ai/llm-transport.ts` | LLM transport with provider identity separated from wire protocol and route capabilities |
 | `DEFAULT_BASE_URLS`, `getPersistedProviderPrefs`, `getStoredProviderConfig`, `setStoredProviderConfig`, `validateProviderConfig`, `getStoredByokKey` | `ai/byok.ts` | BYOK session-key storage and config validation (DEC-010: memory only) |
 | `resolveIntakeProvider`, `resolveIntakeProviderOrDemo`, `resolveVariantProvider` | `ai/provider-config.ts` | provider resolution; null when BYOK unconfigured, explicit labelled demo only (SCR-003) |
 | `VERIFIED_MODELS` | `ai/verified-models.ts` | verified per-provider model lists |
