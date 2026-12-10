@@ -2,8 +2,8 @@
 // Guided intake flow: BYOK gate → round-1 dynamic questions → suggested page
 // stack → user adds/edits/approves pages → project created → workspace.
 // The orchestrator (src/modules/intake/orchestrator) is pure; this layer owns
-// React state, the store, and routing. Provider failures fall back to the mock
-// provider's deterministic questions — the flow never stalls.
+// React state, the store, and routing. Provider failures surface honestly
+// with Retry — the flow never fakes a turn (SCR-003 revised: no mock).
 
 import * as React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -14,9 +14,10 @@ import {
   createIntakeSession,
   createIntakeStore,
   getStoredProviderConfig,
+  isByokConfigured,
   newCommandId,
   persistNewProject,
-  resolveIntakeProviderOrDemo,
+  resolveIntakeProvider,
   runIntakeTurn,
   type TurnQuestion,
 } from '../../engine'
@@ -25,8 +26,6 @@ import { Card } from '../../ui/primitives/Card'
 import { Chip } from '../../ui/primitives/Chip'
 
 type FlowStage = 'key' | 'start' | 'questions' | 'provider-fail' | 'stack' | 'done'
-
-const BYOK_KEY = 'quil.byokKey'
 
 export function IntakeFlow(): React.ReactElement {
   const navigate = useNavigate()
@@ -46,21 +45,15 @@ export function IntakeFlow(): React.ReactElement {
   const [startInput, setStartInput] = React.useState<string>('')
   // Honest provider failure (SCR-003): keep the turn text so Retry re-sends it.
   const lastTurnText = React.useRef<string>('')
-  const [failedProvider, setFailedProvider] = React.useState<boolean>(false)
-  // Explicit demo switch (user-chosen, labelled) — never a silent fallback.
-  const [demoProvider, setDemoProvider] = React.useState<boolean>(false)
   const [createdId, setCreatedId] = React.useState<string | null>(null)
   const wide = useMediaQuery('(min-width: 1040px)')
-  const byokConfigured = getStoredProviderConfig() !== null
+  const byokConfigured = isByokConfigured()
 
   // Pick provider: the real BYOK adapter when a full config is stored, null
-  // when not (the gate shows Connect-a-model — never a silent mock), or the
-  // explicit labelled mock after the user chooses the demo. See
-  // src/app/provider-config.ts.
-  const provider = React.useMemo(
-    () => resolveIntakeProviderOrDemo(demoProvider),
-    [demoProvider]
-  )
+  // when not (the gate shows Connect-a-model). There is no mock and no demo —
+  // nothing runs without BYOK (SCR-003 revised). See
+  // src/engine/ai/provider-config.ts.
+  const provider = React.useMemo(() => resolveIntakeProvider(), [])
 
   // Temporary store for intake commands (not persisted until project is created).
   const store = React.useMemo(() => createIntakeStore(), [])
@@ -87,10 +80,9 @@ export function IntakeFlow(): React.ReactElement {
   }
 
   const handleUserTurn = async (userTurn: string): Promise<void> => {
-    // Defensive: no provider is configured and the demo was not chosen —
-    // surface the Connect-a-model state instead of calling a mock.
+    // Defensive: no provider is configured — surface the Connect-a-model
+    // state instead of calling anything. There is no mock to fall back to.
     if (!provider) {
-      setFailedProvider(false)
       setProviderError('No model connected — add your provider key in Settings to run intake with a real model.')
       setStage('key')
       return
@@ -100,18 +92,16 @@ export function IntakeFlow(): React.ReactElement {
     const outcome = await runIntakeTurn({ session, userTurn, provider, store, byokConfigured })
     switch (outcome.kind) {
       case 'provider-throw': {
-        // Network/abort hard failure: show it, mutate nothing, offer Retry and
-        // the explicit demo option. Never silently fall back (SCR-003).
-        setFailedProvider(true)
+        // Network/abort hard failure: show it, mutate nothing, offer Retry.
+        // Never silently fall back (SCR-003 revised).
         setProviderError(outcome.error instanceof Error ? outcome.error.message : 'Intake turn failed')
         if (byokConfigured) setStage('provider-fail')
         return
       }
       case 'provider-failure': {
-        // The engine reports a provider failure with a fallback question. With a
-        // real provider configured, silently continuing would fake the turn —
-        // surface it and let the user Retry or choose the labelled offline demo.
-        setFailedProvider(true)
+        // The engine reports a provider failure with a fallback question. With
+        // a real provider configured, silently continuing would fake the turn —
+        // surface it and let the user Retry.
         setProviderError(outcome.message)
         setStage('provider-fail')
         return
@@ -119,7 +109,6 @@ export function IntakeFlow(): React.ReactElement {
       case 'advanced': {
         setSession(outcome.session)
         setCurrentQuestion(outcome.question)
-        setFailedProvider(false)
         if (outcome.commandError) {
           setProviderError(outcome.commandError)
           return
@@ -432,7 +421,7 @@ export function IntakeFlow(): React.ReactElement {
               Connect a model
             </h2>
             <p style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', margin: 0 }}>
-              Quil needs a real AI model to run intake and generation. No provider is configured, so nothing runs yet — the built-in offline mock never runs silently.
+              Quil needs a real AI model to run intake and generation. No provider is configured, so nothing runs yet — add your key in Settings to start.
             </p>
             <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link to="/settings" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
@@ -440,17 +429,6 @@ export function IntakeFlow(): React.ReactElement {
                   <span data-testid="connect-model-settings">Open Settings</span>
                 </Button>
               </Link>
-              <Button
-                variant="secondary"
-                data-testid="intake-demo-start"
-                onClick={() => {
-                  setDemoProvider(true)
-                  handleStart()
-                }}
-                title="Explicit, labelled offline mock — no AI, no network"
-              >
-                Use the offline demo (no AI)
-              </Button>
             </div>
           </div>
         )}
@@ -463,7 +441,6 @@ export function IntakeFlow(): React.ReactElement {
       <header style={{ padding: 'var(--space-4) var(--space-7)', borderBottom: 'var(--border-width) solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)' }}>Quil · Intake</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-          {demoProvider && <Chip variant="default">Offline demo — no AI</Chip>}
           <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>{session.turnIdCounter} turns</span>
         </span>
       </header>
@@ -682,7 +659,7 @@ export function IntakeFlow(): React.ReactElement {
           </p>
         </div>
         <p style={{ margin: 0, fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-          Retry the same message with your provider, or switch to the built-in offline mock (rule-based, no AI). The mock is labelled in the workspace as offline mock only.
+          Retry the same message with your provider. Nothing runs without your model — there is no offline fallback.
         </p>
         <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
           <Button
@@ -694,17 +671,6 @@ export function IntakeFlow(): React.ReactElement {
             }}
           >
             Retry
-          </Button>
-          <Button
-            variant="secondary"
-            data-testid="intake-demo"
-            onClick={() => {
-              setDemoProvider(true)
-              setStage('questions')
-              void handleUserTurn(lastTurnText.current)
-            }}
-          >
-            Use offline demo
           </Button>
         </div>
       </div>
