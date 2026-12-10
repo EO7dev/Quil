@@ -27,41 +27,48 @@
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* ---------- Type scale (authority: 13/20 app, 12/18 secondary) ---------- */
-  --type-body: 0.8125rem;        /* 13px */
-  --type-body-lh: 1.25rem;       /* 20px */
-  --type-secondary: 0.75rem;     /* 12px */
-  --type-secondary-lh: 1.125rem; /* 18px */
-  --type-control: 0.8125rem;     /* 13px */
-  --type-control-lh: 1.25rem;    /* 20px */
-  --type-label: 0.6875rem;       /* 11px */
-  --type-label-lh: 1rem;         /* 16px */
-  --type-heading: 0.875rem;      /* 14px */
-  --type-heading-lh: 1.25rem;    /* 20px */
-  --type-page-title: 1.5rem;     /* 24px */
-  --type-page-title-lh: 2rem;    /* 32px */
+  /* ---------- Type scale ----------
+     Hierarchy is carried by size + weight only.
+     Tiers (large to small):
+       display 52/600 > page-title 24/600 > heading 16/600
+       > body 14/400 = control 14/600 (same size, weight separates)
+       > secondary 12/400 = data 12/400 (mono separates)
+       > label 11/600 uppercase                                   */
   --type-display: 3.25rem;       /* 52px — landing hero only */
   --type-display-lh: 3.5rem;     /* 56px */
+  --type-page-title: 1.5rem;     /* 24px */
+  --type-page-title-lh: 2rem;    /* 32px */
+  --type-heading: 1rem;          /* 16px (was 14) */
+  --type-heading-lh: 1.5rem;     /* 24px */
+  --type-body: 0.875rem;         /* 14px (was 13) */
+  --type-body-lh: 1.25rem;       /* 20px */
+  --type-control: 0.875rem;      /* 14px (was 13) */
+  --type-control-lh: 1.25rem;    /* 20px */
+  --type-secondary: 0.75rem;     /* 12px */
+  --type-secondary-lh: 1.125rem; /* 18px */
   --type-data: 0.75rem;          /* 12px */
   --type-data-lh: 1rem;          /* 16px */
+  --type-label: 0.6875rem;       /* 11px */
+  --type-label-lh: 1rem;         /* 16px */
 
-  /* Workspace reading scale requested for Quil chrome; artboard tokens below
-     preserve the existing authored-content defaults when chrome is enlarged. */
-  --workspace-type-body: 17px;
-  --workspace-type-body-lh: 26px;
-  --workspace-type-secondary: 17px;
-  --workspace-type-secondary-lh: 24px;
-  --workspace-type-control: 17px;
-  --workspace-type-control-lh: 24px;
-  --workspace-type-label: 17px;
-  --workspace-type-label-lh: 22px;
-  --workspace-type-heading: 20px;
-  --workspace-type-heading-lh: 28px;
-  --workspace-type-page-title: 28px;
-  --workspace-type-page-title-lh: 36px;
-  --workspace-type-data: 17px;
-  --workspace-type-data-lh: 24px;
+  /* Workspace reading scale (rem so it follows user font settings).
+     Base 17px = 1.0625rem. */
+  --workspace-type-page-title: 1.75rem;     /* 28px */
+  --workspace-type-page-title-lh: 2.25rem;  /* 36px */
+  --workspace-type-heading: 1.25rem;        /* 20px */
+  --workspace-type-heading-lh: 1.75rem;     /* 28px */
+  --workspace-type-body: 1.0625rem;         /* 17px */
+  --workspace-type-body-lh: 1.625rem;       /* 26px */
+  --workspace-type-control: 1.0625rem;      /* 17px */
+  --workspace-type-control-lh: 1.5rem;      /* 24px */
+  --workspace-type-secondary: 0.9375rem;    /* 15px (was 17) */
+  --workspace-type-secondary-lh: 1.375rem;  /* 22px */
+  --workspace-type-data: 0.9375rem;         /* 15px (was 17) */
+  --workspace-type-data-lh: 1.375rem;       /* 22px */
+  --workspace-type-label: 0.8125rem;        /* 13px (was 17) */
+  --workspace-type-label-lh: 1.125rem;      /* 18px */
 
+  /* Artboard tokens: authored content, unchanged mapping to base scale */
   --artboard-type-body: var(--type-body);
   --artboard-type-body-lh: var(--type-body-lh);
   --artboard-type-secondary: var(--type-secondary);
@@ -77,14 +84,20 @@
   --artboard-type-data: var(--type-data);
   --artboard-type-data-lh: var(--type-data-lh);
 
-  /* ---------- Weight / tracking ---------- */
+  /* ---------- Weight / tracking ----------
+     Only two working weights: 400 and 600 (200 apart, clearly visible). */
   --weight-display: 600;
   --weight-title: 600;
-  --weight-heading: 500;
+  --weight-heading: 600;   /* was 500 */
   --weight-body: 400;
-  --weight-control: 500;
-  --weight-label: 500;
-  --tracking-label: 0.02em;
+  --weight-control: 600;   /* was 500 */
+  --weight-label: 600;     /* was 500 */
+
+  --tracking-display: -0.02em;
+  --tracking-title: -0.01em;
+  --tracking-label: 0.06em;  /* was 0.02em; pair with uppercase */
+  --transform-label: uppercase;
+
 
   /* ---------- Surfaces (TOK-001–005) ---------- */
   --shell: #090B0F;        /* app background; header + activity strip base */
