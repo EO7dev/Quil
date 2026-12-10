@@ -3,6 +3,9 @@
 // Fonts, theme tokens and base layer load before anything renders so every
 // var(--*) resolves instead of falling back to browser defaults.
 
+// Import Sentry before anything else, so it can capture errors during startup
+import './instrument'
+
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
@@ -12,6 +15,7 @@ import '../ui/tokens.css'
 import '../ui/base.css'
 
 import * as React from 'react'
+import * as Sentry from '@sentry/react'
 import { createRoot } from 'react-dom/client'
 import { Router } from '../router'
 
@@ -23,7 +27,19 @@ const rootEl =
 // intake, /p/:projectId → workspace, /settings. Rendering a workspace
 // component directly here (as this file used to) left every other route
 // unreachable and mounted Shell with no project id.
-createRoot(rootEl).render(
+// React 19+ reports errors through these hooks — Sentry.reactErrorHandler
+// forwards uncaught, boundary-caught and recoverable errors to Sentry.
+const root = createRoot(rootEl, {
+  // Called when an error is thrown and not caught by an ErrorBoundary
+  onUncaughtError: Sentry.reactErrorHandler((error, errorInfo) => {
+    console.warn('Uncaught error', error, errorInfo.componentStack)
+  }),
+  // Called when React catches an error in an ErrorBoundary
+  onCaughtError: Sentry.reactErrorHandler(),
+  // Called when React automatically recovers from errors
+  onRecoverableError: Sentry.reactErrorHandler(),
+})
+root.render(
   <React.StrictMode>
     <Router />
   </React.StrictMode>
