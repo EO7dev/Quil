@@ -20,7 +20,17 @@ import { mockProvider } from '../../modules/intake/mock-provider'
 
 function storedConfig(): LlmConfig | null {
   const config = getStoredProviderConfig()
-  return config ? { provider: config.provider, baseUrl: config.baseUrl, model: config.model, apiKey: config.apiKey } : null
+  return config
+    ? {
+        provider: config.provider,
+        ...(config.providerId ? { providerId: config.providerId } : {}),
+        ...(config.protocol ? { protocol: config.protocol } : {}),
+        ...(config.route ? { route: config.route } : {}),
+        baseUrl: config.baseUrl,
+        model: config.model,
+        apiKey: config.apiKey,
+      }
+    : null
 }
 
 /** The explicitly-labelled demo intake provider (IntakeFlow's demo switch), or

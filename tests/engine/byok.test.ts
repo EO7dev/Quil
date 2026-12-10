@@ -154,4 +154,20 @@ describe('provider config storage (DEC-010: key session-only, memory only)', () 
     expect(validateProviderConfig({ ...VALID, model: ' ' })).toMatch(/model/i)
     expect(validateProviderConfig({ ...VALID, baseUrl: 'nope' })).toMatch(/http/i)
   })
+
+  it('persists an explicit non-secret protocol capability when supplied', () => {
+    setStoredProviderConfig({
+      ...VALID,
+      providerId: 'my-gateway',
+      protocol: 'openai-compatible',
+    })
+    expect(getPersistedProviderPrefs()).toEqual({
+      provider: 'anthropic',
+      baseUrl: VALID.baseUrl,
+      model: VALID.model,
+      providerId: 'my-gateway',
+      protocol: 'openai-compatible',
+    })
+    expect(JSON.stringify(storageDump())).not.toContain(VALID.apiKey)
+  })
 })

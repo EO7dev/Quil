@@ -17,7 +17,15 @@ export { newCommandId, newId } from './command-id'
 export { insertParent, defaultPropsFor, insertableKinds } from './element-ops'
 
 export { complete } from './ai/llm-transport'
-export type { ProviderKind } from './ai/llm-transport'
+export type {
+  LlmConfig,
+  LlmProtocol,
+  ProviderCapabilities,
+  ProviderIdentity,
+  ProviderKind,
+  TokenLimitField,
+  TransportRoute,
+} from './ai/llm-transport'
 export {
   DEFAULT_BASE_URLS,
   getPersistedProviderPrefs,

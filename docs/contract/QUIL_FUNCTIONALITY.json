@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "12ce76894985f71f7910605cea5799754f8af22c",
-  "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
+  "sourceCommit": "6c7c6bccf464d8c6827eab627b6b2c2473774507",
+  "engineApiHash": "a20f7a34ea3794fbf8393b7f316139de9f3b2d8a7f3e95a738b2568f65fe1d7c",
   "generator": "1.0.0",
   "entries": [
     {
@@ -29,7 +29,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:22-22"
+        "src/engine/index.ts:30-30"
       ],
       "symbols": [
         "DEFAULT_BASE_URLS"
@@ -64,7 +64,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:23-23"
+        "src/engine/index.ts:31-31"
       ],
       "symbols": [
         "getPersistedProviderPrefs"
@@ -99,7 +99,7 @@
         "UI-workspace-ActivityStrip"
       ],
       "evidence": [
-        "src/engine/index.ts:27-27"
+        "src/engine/index.ts:35-35"
       ],
       "symbols": [
         "getStoredByokKey"
@@ -135,7 +135,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:24-24"
+        "src/engine/index.ts:32-32"
       ],
       "symbols": [
         "getStoredProviderConfig"
@@ -170,7 +170,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:25-25"
+        "src/engine/index.ts:33-33"
       ],
       "symbols": [
         "setStoredProviderConfig"
@@ -205,7 +205,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:26-26"
+        "src/engine/index.ts:34-34"
       ],
       "symbols": [
         "validateProviderConfig"
@@ -241,7 +241,7 @@
         "UI-settings-ModelCombobox"
       ],
       "evidence": [
-        "src/engine/index.ts:30-30"
+        "src/engine/index.ts:38-38"
       ],
       "symbols": [
         "VERIFIED_MODELS"
@@ -4520,7 +4520,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:41-41"
+        "src/engine/index.ts:49-49"
       ],
       "symbols": [
         "createIntakeStore"
@@ -4551,7 +4551,7 @@
         "UI-workspace-Shell"
       ],
       "evidence": [
-        "src/engine/index.ts:40-40"
+        "src/engine/index.ts:48-48"
       ],
       "symbols": [
         "createWorkspaceStore"
@@ -4675,7 +4675,7 @@
         "UI-pages-Projects"
       ],
       "evidence": [
-        "src/engine/index.ts:37-37"
+        "src/engine/index.ts:45-45"
       ],
       "symbols": [
         "listProjects"
@@ -5756,7 +5756,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "approveCandidate",
@@ -5793,7 +5793,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:49-49"
+        "src/engine/index.ts:57-57"
       ],
       "symbols": [
         "buildPageSpecFromSuggestion"
@@ -5828,7 +5828,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:45-45"
+        "src/engine/index.ts:53-53"
       ],
       "symbols": [
         "buildProjectFromIntake"
@@ -5899,7 +5899,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:64-64"
+        "src/engine/index.ts:72-72"
       ],
       "symbols": [
         "createIntakeSession"
@@ -5934,7 +5934,7 @@
         "UI-pages-Projects"
       ],
       "evidence": [
-        "src/engine/index.ts:38-38"
+        "src/engine/index.ts:46-46"
       ],
       "symbols": [
         "deleteProject"
@@ -5950,7 +5950,7 @@
         "via": "import type { … } from src/engine"
       },
       "result": {
-        "ok": "ApproveScope, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, IntakePageInput, IntakeSession, IntakeTurnOutcome, ProjectSummary, ProposeVariantsResult, ProviderKind, StoreLifecycle, TurnQuestion, VariantCandidate, VariantProvider",
+        "ok": "ApproveScope, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, IntakePageInput, IntakeSession, IntakeTurnOutcome, LlmConfig, LlmProtocol, ProjectSummary, ProposeVariantsResult, ProviderCapabilities, ProviderIdentity, ProviderKind, StoreLifecycle, TokenLimitField, TransportRoute, TurnQuestion, VariantCandidate, VariantProvider",
         "errors": []
       },
       "uiGuidance": {
@@ -5969,7 +5969,7 @@
         "UI-workspace-WorkspaceControllerProvider"
       ],
       "evidence": [
-        "src/engine/index.ts:58-58"
+        "src/engine/index.ts:66-66"
       ],
       "symbols": [
         "ApproveScope",
@@ -5979,10 +5979,16 @@
         "IntakePageInput",
         "IntakeSession",
         "IntakeTurnOutcome",
+        "LlmConfig",
+        "LlmProtocol",
         "ProjectSummary",
         "ProposeVariantsResult",
+        "ProviderCapabilities",
+        "ProviderIdentity",
         "ProviderKind",
         "StoreLifecycle",
+        "TokenLimitField",
+        "TransportRoute",
         "TurnQuestion",
         "VariantCandidate",
         "VariantProvider"
@@ -6015,7 +6021,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "GENERATION_TIMEOUT_MS"
@@ -6085,7 +6091,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:39-39"
+        "src/engine/index.ts:47-47"
       ],
       "symbols": [
         "persistNewProject"
@@ -6120,7 +6126,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "proposeCandidates",
@@ -6156,7 +6162,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:29-29"
+        "src/engine/index.ts:37-37"
       ],
       "symbols": [
         "resolveIntakeProvider"
@@ -6195,7 +6201,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:29-29"
+        "src/engine/index.ts:37-37"
       ],
       "symbols": [
         "resolveIntakeProviderOrDemo"
@@ -6235,7 +6241,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:29-29"
+        "src/engine/index.ts:37-37"
       ],
       "symbols": [
         "resolveVariantProvider"
@@ -6275,7 +6281,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:47-47"
+        "src/engine/index.ts:55-55"
       ],
       "symbols": [
         "runIntakeTurn",
