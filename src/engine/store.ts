@@ -2,6 +2,8 @@ import type { ApplyResult, ProjectState } from '../core'
 import { applyCommand } from '../core/apply'
 import { projectRepository } from '../persistence'
 import { PersistenceError } from '../persistence/repository'
+import { cloudSyncCoordinator } from '../persistence/sync'
+import { loadRemoteProjectState } from './cloud'
 
 /** Max time a persistence operation may block before the tab gives up. */
 const PERSISTENCE_TIMEOUT_MS = 10000
@@ -48,6 +50,8 @@ export class QuilStore {
   private initPromise: Promise<void> | null = null
   private lifecycle: StoreLifecycle = 'uninitialized'
   private initError: unknown = null
+  /** Set by dispose(): the store must never write again after that. */
+  private disposed = false
 
   constructor(initialState: ProjectState) {
     this.state = initialState
@@ -76,11 +80,32 @@ export class QuilStore {
         this.listeners.forEach((cb) => cb())
         this.lifecycle = 'ready'
       } else {
-        // Drop any commands queued before initialization finished: there is no
-        // project to persist them into, and persisting the placeholder state
-        // would silently create one.
-        this.pendingOps = []
-        this.lifecycle = 'not-found'
+        // Second-device recovery: the project may exist in the authenticated
+        // user's cloud copy even though this browser has never cached it.
+        // No session / no cloud configured resolves null fast, so local-only
+        // behaviour (and all existing tests) is unchanged.
+        let remote: ProjectState | null = null
+        try {
+          remote = await loadRemoteProjectState(this.state.projectId)
+        } catch (remoteErr) {
+          // A cloud timeout or incompatible payload must not be reported as
+          // 'not-found' (that would lie); it is a typed load error.
+          this.initError = remoteErr
+          this.pendingOps = []
+          this.lifecycle = 'error'
+          throw remoteErr
+        }
+        if (remote) {
+          this.state = remote
+          this.listeners.forEach((cb) => cb())
+          this.lifecycle = 'ready'
+        } else {
+          // Drop any commands queued before initialization finished: there is no
+          // project to persist them into, and persisting the placeholder state
+          // would silently create one.
+          this.pendingOps = []
+          this.lifecycle = 'not-found'
+        }
       }
     } catch (err) {
       this.initError = err
@@ -162,6 +187,19 @@ export class QuilStore {
    * - ready lifecycle without the write lock: another tab owns the project.
    */
   dispatch(command: unknown): ApplyResult {
+    if (this.disposed) {
+      // Disposed (unmount, navigation or sign-out): no state is reachable
+      // through a disposed store, and no persistence may be scheduled.
+      return {
+        ok: false,
+        error: {
+          code: 'BLOCKED',
+          rule: 'store-disposed',
+          target: 'store',
+          message: 'This store was disposed; open the project again to continue editing.',
+        },
+      }
+    }
     if (this.lifecycle === 'not-found' || this.lifecycle === 'error') {
       return {
         ok: false,
@@ -215,9 +253,11 @@ export class QuilStore {
     return this.state.nodes.get(id as never)
   }
 
-  /** Stop timers and release the write lock. Called on unmount/navigation so
-   * another project (or tab) can take the lock immediately. */
+  /** Stop timers, release the write lock and fail the store closed. Called
+   * on unmount/navigation (another project or tab may take the lock) and on
+   * sign-out (no further writes may reach any storage through this store). */
   dispose(): void {
+    this.disposed = true
     if (this.flushTimer) {
       clearTimeout(this.flushTimer)
       this.flushTimer = null
@@ -237,7 +277,7 @@ export class QuilStore {
   }
 
   private scheduleFlush(): void {
-    if (this.flushTimer) return
+    if (this.disposed || this.flushTimer) return
     this.flushTimer = setTimeout(() => {
       this.flushTimer = null
       this.flush()
@@ -271,6 +311,10 @@ export class QuilStore {
       // ops are always replayed onto the stored snapshot here.
       await withTimeout(projectRepository.appendOps(this.state.projectId, pending))
       this.flushRetries = 0
+      // Cloud sync is queued AFTER the local write acknowledged: a cloud
+      // failure can never endanger a locally committed change, and no network
+      // work is added to the command interaction path. Fire-and-forget.
+      cloudSyncCoordinator.queueOps(this.state.projectId, pending, this.state)
     } catch (err) {
       console.error('Persistence flush failed:', err)
       this.pendingOps.unshift(...pending)

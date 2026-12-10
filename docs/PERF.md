@@ -2,6 +2,14 @@
 
 Starting budgets enforced from CI. Measured on standard dev hardware and 4x CPU throttle.
 
+**How the benchmark enforces budgets** (`npm run bench`, `scripts/bench.ts`): the
+production-sampled command path is measured with invariant validation disabled and
+is gated — the script exits non-zero when its p95 budget is violated, and CI runs
+it on every push/PR. The dev/test configuration (full `validateProject` after every
+command) is intentionally O(n) and has **no budget**; the benchmark reports it for
+information only and never gates on it. A regression there must not be hidden by
+"optimizing" full validation just to make a benchmark line pass.
+
 | Operation | Starting budget | How it is enforced | Phase 1 Status / Baseline |
 | --- | --- | --- | --- |
 | Drag, resize or scrub, 500-element page | Under 10 ms main-thread work per frame (60 fps) | Playwright trace, fails CI on regression | Phase 3 Measured: `set_property` p95 < 10 ms (PASS) |
@@ -19,12 +27,12 @@ Target: one `set_property` on the 2,000-element fixture, p95 under 2 ms in Node.
 
 Measurement method: `scripts/bench.ts` running 500 consecutive `set_property` commands on a 2,000-element fixture (100 sections × 20 text elements).
 
-| Configuration | p50 | p95 | max | Budget p95 < 2 ms |
+| Configuration | p50 | p95 | max | Budget p95 < 2 ms (enforced) |
 | --- | --- | --- | --- | --- |
-| Without invariant validation (production-sampled) | 0.521 ms | 1.161 ms | 15.329 ms | PASS |
-| With invariant validation (dev/test default) | 13.934 ms | 44.177 ms | 187.712 ms | n/a (full validate is O(n)) |
+| Production-sampled (no invariant validation) | 0.409 ms | 0.495 ms | 0.589 ms | PASS |
+| Full invariant validation (dev/test default) | 4.729 ms | 18.160 ms | 29.299 ms | n/a (no budget — O(n) by design) |
 
-Per the master contract, `validateProject` runs after every command in dev/tests and is sampled in production. The 2 ms budget applies to the command path (production configuration); full invariant validation is intentionally O(n) and runs only in dev/tests.
+Per the master contract, `validateProject` runs after every command in dev/tests and is sampled in production. The 2 ms budget applies to the command path (production configuration) and is the only budget the benchmark enforces (exit code 1 on violation); full invariant validation is intentionally O(n), runs only in dev/tests, and is reported without a budget.
 
 ## Phase 3 Measured Core Numbers (Node.js)
 
@@ -32,12 +40,12 @@ Target: one `set_property` on a 500-element fixture, p95 under 10 ms in Node (pe
 
 Measurement method: `scripts/bench.ts` dispatching 1,000 consecutive `set_property` commands on a 2,000-element fixture (100 sections × 20 text elements).
 
-| Configuration | p50 | p95 | max | Budget p95 < 2 ms |
+| Configuration | p50 | p95 | max | Budget p95 < 10 ms (frame budget) |
 | --- | --- | --- | --- | --- |
-| Without invariant validation (production-sampled) | 0.455 ms | 0.837 ms | 10.978 ms | PASS |
-| With invariant validation (dev/test default) | 8.801 ms | 32.785 ms | 87.243 ms | n/a (full validate is O(n)) |
+| Production-sampled (no invariant validation) | 0.455 ms | 0.837 ms | 10.978 ms | PASS |
+| Full invariant validation (dev/test default) | 8.801 ms | 32.785 ms | 87.243 ms | n/a (no budget — O(n) by design) |
 
-Per the master contract, `validateProject` runs after every command in dev/tests and is sampled in production. The 2 ms budget applies to the command path (production configuration); full invariant validation is intentionally O(n) and runs only in dev/tests.
+Per the master contract, `validateProject` runs after every command in dev/tests and is sampled in production. The 2 ms production command-path budget (Phase 1, enforced by `npm run bench`) still holds here; the 10 ms figure is the per-frame drag/inspector budget and is measured by `tests/app/perf.test.tsx`, not by the Node benchmark. Full invariant validation is intentionally O(n), runs only in dev/tests, and is reported without a budget.
 
 Resolver (`scripts/bench2.ts`), 200 dirty elements of the 2,000-element fixture:
 
