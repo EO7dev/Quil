@@ -52,6 +52,7 @@ External bans: `engine` ✗ `react`, `react-dom`, `react-router*`, `app/`, `page
 | builds or validates commands, reads/writes the store, calls a provider, touches storage, orchestrates several of those, or maps provider output to domain input | `engine` |
 | needs React, DOM, pointer/keyboard events, layout, user-facing copy, or UI preferences | `app` / `pages` / `ui` |
 | is user-visible text for an error code | `app` (UI owner decides wording; engine returns typed errors with codes) |
+| is a deterministic provider stand-in for a test | the test file itself (SCR-003 revised: scripted fixtures live in `tests/`, never in `src/`) |
 
 ## Engine public API
 
@@ -64,7 +65,7 @@ Exported from `src/engine/index.ts` (generated from the barrel; nothing else is 
 | `insertParent`, `defaultPropsFor`, `insertableKinds` | `element-ops.ts` | typed command factories for tree edits |
 | `complete`, `type ProviderKind` | `ai/llm-transport.ts` | LLM transport (Anthropic + OpenAI-compatible) |
 | `DEFAULT_BASE_URLS`, `getPersistedProviderPrefs`, `getStoredProviderConfig`, `setStoredProviderConfig`, `validateProviderConfig`, `getStoredByokKey` | `ai/byok.ts` | BYOK session-key storage and config validation (DEC-010: memory only) |
-| `resolveIntakeProvider`, `resolveIntakeProviderOrDemo`, `resolveVariantProvider` | `ai/provider-config.ts` | provider resolution; null when BYOK unconfigured, explicit labelled demo only (SCR-003) |
+| `isByokConfigured`, `resolveIntakeProvider`, `resolveVariantProvider` | `ai/provider-config.ts` | BYOK-only provider resolution (SCR-003 revised): a real adapter is constructed only when a full config (provider kind, key, model, http(s) endpoint) is stored for the session; otherwise null — no mock, no demo, no offline fallback. The workspace only starts when BYOK is set |
 | `VERIFIED_MODELS` | `ai/verified-models.ts` | verified per-provider model lists |
 | `PersistenceError`, `type ProjectSummary` | re-export from `persistence` | UI error handling keeps `instanceof` without importing persistence |
 | `listProjects`, `deleteProject`, `persistNewProject`, `createWorkspaceStore`, `createIntakeStore` | `projects.ts` | the persistence door |
@@ -77,6 +78,15 @@ Exported from `src/engine/index.ts` (generated from the barrel; nothing else is 
 | `createIntakeSession`, `type IntakeSession`, `type TurnQuestion`, `type VariantProvider` | re-export from `modules` | session construction and provider types the UI keeps typed |
 
 Rules: the barrel exports exactly what the UI needs — nothing speculative. Engine internals import siblings directly (never `./index`); `tests/lint/layers.test.ts` includes an import-cycle check.
+
+## Provider policy (SCR-003 revised)
+
+There is no mock provider in `src/`. Every AI surface — `IntakeFlow`, `SpecFlow`, `GeneratePanel`, and the `/p/:projectId` route — gates on the BYOK resolvers:
+
+- **Unconfigured:** the resolvers return null; entry points render an explicit Connect-a-model state linking to Settings, and the workspace route never mounts the Shell. The saved project is untouched — it opens once a provider is configured and the route is revisited.
+- **Configured:** the real BYOK adapter is constructed per call; nothing auto-runs until the user drives it.
+- **Failure:** provider throws are returned raw (`provider-throw`) and provider-reported failures (`result.error`) are surfaced with Retry — never silently swallowed, even when the orchestrator produced a fallback question. There is no demo mode and no offline fallback.
+- **Tests:** deterministic provider stand-ins are scripted fixture providers defined inside the test files (`tests/intake/*`, `tests/ui/*`), never imported by `src/`.
 
 ## Request lifecycle walkthrough (user approves a candidate)
 
@@ -102,6 +112,8 @@ Historical reports, plans and ledgers (`.zcode/plans/*`, `.zcode/archive/*`, `ch
 | `src/app/byok.ts` | `src/engine/ai/byok.ts` |
 | `src/app/provider-config.ts` | `src/engine/ai/provider-config.ts` |
 | `src/app/verified-models.ts` | `src/engine/ai/verified-models.ts` |
+| `src/modules/intake/mock-provider.ts` | removed (SCR-003 revised) — scripted fixture providers in test files |
+| `src/modules/variants/mock-provider.ts` | removed (SCR-003 revised) — scripted fixture providers in test files |
 | `tests/app/byok.test.ts` | `tests/engine/byok.test.ts` |
 | `tests/app/command-id.test.ts` | `tests/engine/command-id.test.ts` |
 | `tests/app/element-ops.test.ts` | `tests/engine/element-ops.test.ts` |
@@ -116,4 +128,5 @@ Everything else in `src/app/` stayed UI-owned on purpose (`workspace/*`, `intake
 - AGENTS.md §"Architecture you must preserve" — one command bus, no second store.
 - AGENTS.md §"Performance contract" — hot path budgets in [`docs/PERF.md`](./PERF.md); `npm run bench` gates every phase.
 - AGENTS.md §"Defensive coding standard" — parse don't validate, fail closed, typed errors.
+- SCR-003 revised — no mock provider in `src/`; BYOK-only startup; provider failures surface with Retry (see §Provider policy above).
 - `.zcode/pre-ui/ARCHITECTURE_CONTRACT.md` — the UI/engine contract (updated for the engine layer).
