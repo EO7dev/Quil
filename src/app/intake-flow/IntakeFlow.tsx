@@ -14,7 +14,6 @@ import {
   createIntakeSession,
   createIntakeStore,
   getStoredProviderConfig,
-  isByokConfigured,
   newCommandId,
   persistNewProject,
   resolveIntakeProvider,
@@ -47,7 +46,6 @@ export function IntakeFlow(): React.ReactElement {
   const lastTurnText = React.useRef<string>('')
   const [createdId, setCreatedId] = React.useState<string | null>(null)
   const wide = useMediaQuery('(min-width: 1040px)')
-  const byokConfigured = isByokConfigured()
 
   // Pick provider: the real BYOK adapter when a full config is stored, null
   // when not (the gate shows Connect-a-model). There is no mock and no demo —
@@ -89,13 +87,13 @@ export function IntakeFlow(): React.ReactElement {
     }
     setProviderError(null)
     lastTurnText.current = userTurn
-    const outcome = await runIntakeTurn({ session, userTurn, provider, store, byokConfigured })
+    const outcome = await runIntakeTurn({ session, userTurn, provider, store })
     switch (outcome.kind) {
       case 'provider-throw': {
         // Network/abort hard failure: show it, mutate nothing, offer Retry.
         // Never silently fall back (SCR-003 revised).
         setProviderError(outcome.error instanceof Error ? outcome.error.message : 'Intake turn failed')
-        if (byokConfigured) setStage('provider-fail')
+        setStage('provider-fail')
         return
       }
       case 'provider-failure': {
