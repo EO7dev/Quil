@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "dffdd87743efb647e83eea0e420e92a30029426b",
-  "engineApiHash": "0baf92b5830eec1dc9adc3de0c3073a0ebfa607da2a8b9ad80d1880a79c18e84",
+  "sourceCommit": "fbc81fcf14b975c5e8e356a0da9102199674cd93",
+  "engineApiHash": "641985c4f0d0fc53b667c4ccc411de2c0c88418c9c1f859623d46d386024831d",
   "generator": "1.0.0",
   "entries": [
     {
@@ -6168,6 +6168,45 @@
       ]
     },
     {
+      "id": "FN-UC-isByokConfigured",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.isByokConfigured",
+      "userOutcome": "True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003).",
+      "entryPoint": {
+        "via": "import { isByokConfigured } from 'src/engine' (the only public door)",
+        "type": "isByokConfigured"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => boolean",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Never throws — a false return is a normal state, not an error: render Connect-a-model instead of the workspace content.",
+        "loading": "Synchronous localStorage read — no loading state needed."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Workspace"
+      ],
+      "evidence": [
+        "src/engine/index.ts:29-29"
+      ],
+      "symbols": [
+        "isByokConfigured"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
       "id": "FN-UC-PersistenceError",
       "area": "store-lifecycle",
       "kind": "use-case",
@@ -6299,6 +6338,7 @@
       },
       "status": "implemented",
       "consumers": [
+        "UI-intake-flow-IntakeFlow",
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
@@ -6306,45 +6346,6 @@
       ],
       "symbols": [
         "resolveIntakeProvider"
-      ],
-      "refs": [
-        "SCR-003 (no silent mock fallback)",
-        "DEC-010 (BYOK memory-only)"
-      ]
-    },
-    {
-      "id": "FN-UC-resolveIntakeProviderOrDemo",
-      "area": "store-lifecycle",
-      "kind": "use-case",
-      "name": "engine.resolveIntakeProviderOrDemo",
-      "userOutcome": "Resolve the provider or the explicitly labelled demo provider (demo only where the product says so — SCR-003).",
-      "entryPoint": {
-        "via": "import { resolveIntakeProviderOrDemo } from 'src/engine' (the only public door)",
-        "type": "resolveIntakeProviderOrDemo"
-      },
-      "input": {
-        "shape": []
-      },
-      "result": {
-        "ok": "(demo: boolean) => AIProvider | null",
-        "errors": []
-      },
-      "preconditions": [],
-      "reads": [],
-      "writes": [],
-      "uiGuidance": {
-        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
-      },
-      "status": "implemented",
-      "consumers": [
-        "UI-intake-flow-IntakeFlow"
-      ],
-      "evidence": [
-        "src/engine/index.ts:29-29"
-      ],
-      "symbols": [
-        "resolveIntakeProviderOrDemo"
       ],
       "refs": [
         "SCR-003 (no silent mock fallback)",

@@ -8,7 +8,7 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import SettingsPage from '../../src/pages/Settings'
 
-const h = vi.hoisted(() => ({ impl: async () => 'ok' }))
+const h = vi.hoisted(() => ({ impl: async () => 'ok', lastReq: null as unknown }))
 
 vi.mock('../../src/engine/ai/llm-transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/engine/ai/llm-transport')>()
@@ -16,7 +16,7 @@ vi.mock('../../src/engine/ai/llm-transport', async (importOriginal) => {
     ...actual,
     complete: (config: unknown, req: unknown) => {
       void config
-      void req
+      h.lastReq = req
       return h.impl()
     },
   }
@@ -33,6 +33,7 @@ function fill(v: { key?: string; model?: string; url?: string }): void {
 beforeEach(() => {
   setStoredProviderConfig(null)
   h.impl = async () => 'ok'
+  h.lastReq = null
 })
 
 afterEach(() => {
@@ -97,6 +98,16 @@ describe('Settings — Test connection', () => {
     fill({ key: 'sk-test-key-0123456789', model: 'claude-sonnet-5-5' })
     fireEvent.click(screen.getByTestId('settings-test'))
     await waitFor(() => expect(screen.getByTestId('settings-test-result').textContent).toMatch(/Connection OK/i))
+  })
+
+  it('probes with a 512-token budget and thinking disabled so reasoning models can answer', async () => {
+    render(<SettingsPage />)
+    fill({ key: 'sk-test-key-0123456789', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b' })
+    fireEvent.click(screen.getByTestId('settings-test'))
+    await waitFor(() => expect(screen.getByTestId('settings-test-result').textContent).toMatch(/Connection OK/i))
+    const req = h.lastReq as { maxTokens: number; disableThinking?: boolean }
+    expect(req.maxTokens).toBe(512)
+    expect(req.disableThinking).toBe(true)
   })
 
   it('surfaces the specific mapped provider error verbatim on failure', async () => {

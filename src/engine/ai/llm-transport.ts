@@ -29,6 +29,10 @@ export interface CompleteRequest {
   user: string
   maxTokens: number
   signal?: AbortSignal
+  /** Connection probe only: asks NVIDIA reasoning models to skip thinking.
+   *  Intake and generation requests never set it — the model keeps its
+   *  normal reasoning behaviour where it actually helps the output. */
+  disableThinking?: boolean
 }
 
 /** Injected into the module adapters: resolves to the model's plain text. */
@@ -176,6 +180,14 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         // Unreachable — isHttpUrl already validated the URL.
       }
       const tokenCap = host === 'api.openai.com' ? { max_completion_tokens: req.maxTokens } : { max_tokens: req.maxTokens }
+      // Nemotron-family reasoning models spend completion tokens on internal
+      // reasoning before writing `content`; with a small budget `content`
+      // comes back empty (finish_reason=length). NVIDIA hosts accept this
+      // flag to turn thinking off — other servers never see it. Gated on
+      // disableThinking so only the connection probe uses it; real intake
+      // and generation calls keep the model's normal reasoning behaviour.
+      const nvidiaThinking =
+        host === NVIDIA_BROWSER_PROXY_HOST && req.disableThinking ? { chat_template_kwargs: { thinking: false } } : {}
       body = {
         model: config.model,
         messages: [
@@ -183,6 +195,7 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
           { role: 'user', content: req.user },
         ],
         ...tokenCap,
+        ...nvidiaThinking,
       }
     }
 
@@ -266,9 +279,27 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
       return out
     }
 
-    const completion = json as { choices?: Array<{ message?: { content?: string | null } }> }
-    const out = completion.choices?.[0]?.message?.content ?? ''
-    if (!out.trim()) throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
+    const completion = json as {
+      choices?: Array<{ message?: { content?: unknown; reasoning_content?: unknown } }>
+    }
+    const message = completion.choices?.[0]?.message
+    // Type-guard both fields: a malformed envelope must stay a typed
+    // INVALID_RESPONSE, never an uncaught TypeError on .trim().
+    const out = typeof message?.content === 'string' ? message.content : ''
+    if (!out.trim()) {
+      // A reasoning model that ran out of tokens mid-think answers with an
+      // empty `content` but a full `reasoning_content` — name that cause
+      // instead of the generic "no text" so BYOK users can fix the config.
+      const reasoning = typeof message?.reasoning_content === 'string' ? message.reasoning_content : ''
+      if (reasoning.trim()) {
+        throw new TransportError(
+          'INVALID_RESPONSE',
+          'Model spent the whole token budget on reasoning — raise max tokens or disable thinking',
+          true
+        )
+      }
+      throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
+    }
     return out
   }
 }
