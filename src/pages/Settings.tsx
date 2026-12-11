@@ -115,7 +115,9 @@ export default function Settings(): React.ReactElement {
         {
           system: 'You are a connection test for Quil. Reply with the single word: ok',
           user: 'ping',
-          maxTokens: 16,
+          // Generous enough for reasoning models to finish thinking and still
+          // write the one-word answer; a tiny budget leaves `content` empty.
+          maxTokens: 512,
         }
       )
       setTestState('ok')

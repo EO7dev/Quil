@@ -176,6 +176,11 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         // Unreachable — isHttpUrl already validated the URL.
       }
       const tokenCap = host === 'api.openai.com' ? { max_completion_tokens: req.maxTokens } : { max_tokens: req.maxTokens }
+      // Nemotron-family reasoning models spend completion tokens on internal
+      // reasoning before writing `content`; with a small budget `content`
+      // comes back empty (finish_reason=length). NVIDIA hosts accept this
+      // flag to turn thinking off — other servers never see it.
+      const nvidiaThinking = host === NVIDIA_BROWSER_PROXY_HOST ? { chat_template_kwargs: { thinking: false } } : {}
       body = {
         model: config.model,
         messages: [
@@ -183,6 +188,7 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
           { role: 'user', content: req.user },
         ],
         ...tokenCap,
+        ...nvidiaThinking,
       }
     }
 
@@ -266,9 +272,24 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
       return out
     }
 
-    const completion = json as { choices?: Array<{ message?: { content?: string | null } }> }
-    const out = completion.choices?.[0]?.message?.content ?? ''
-    if (!out.trim()) throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
+    const completion = json as {
+      choices?: Array<{ message?: { content?: string | null; reasoning_content?: string | null } }>
+    }
+    const message = completion.choices?.[0]?.message
+    const out = message?.content ?? ''
+    if (!out.trim()) {
+      // A reasoning model that ran out of tokens mid-think answers with an
+      // empty `content` but a full `reasoning_content` — name that cause
+      // instead of the generic "no text" so BYOK users can fix the config.
+      if (message?.reasoning_content?.trim()) {
+        throw new TransportError(
+          'INVALID_RESPONSE',
+          'Model spent the whole token budget on reasoning — raise max tokens or disable thinking',
+          true
+        )
+      }
+      throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
+    }
     return out
   }
 }
