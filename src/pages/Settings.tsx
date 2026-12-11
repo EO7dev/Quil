@@ -118,6 +118,9 @@ export default function Settings(): React.ReactElement {
           // Generous enough for reasoning models to finish thinking and still
           // write the one-word answer; a tiny budget leaves `content` empty.
           maxTokens: 512,
+          // The probe only checks reachability — skip Nemotron-style thinking
+          // so it cannot eat the budget. Generation keeps normal reasoning.
+          disableThinking: true,
         }
       )
       setTestState('ok')

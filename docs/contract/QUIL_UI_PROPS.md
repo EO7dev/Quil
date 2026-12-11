@@ -1,6 +1,6 @@
 # QUIL_UI_PROPS
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 4f98707a63421b9b19905756ae0254e9e17913fb · `engineApiHash` 641985c4f0d0…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` fbc81fcf14b975c5e8e356a0da9102199674cd93 · `engineApiHash` 641985c4f0d0…
 
 ## If you are the logic engineer, start here
 
@@ -25,7 +25,7 @@ _None._
 | UI-pages-Landing | src/pages/Landing.tsx | Landing | presentational | 0 (0 flagged) | — | Marketing landing page (no engine interaction). | src/pages/Landing.tsx:32-271 |
 | UI-pages-Projects | src/pages/Projects.tsx | Projects | surface | 0 (0 flagged) | UI-pages-Projects.N1, UI-pages-Projects.N2, UI-pages-Projects.N3 | Lists persisted projects; open, create and delete. | src/pages/Projects.tsx:30-378 |
 | UI-pages-RequireAuth | src/pages/RequireAuth.tsx | RequireAuth | surface | 0 (0 flagged) | UI-pages-RequireAuth.N1, UI-pages-RequireAuth.N2, UI-pages-RequireAuth.N3, UI-pages-RequireAuth.N4 | Route guard: authentication is mandatory before workspace surfaces; unauthenticated users are redirected to /auth. | src/pages/RequireAuth.tsx:13-47 |
-| UI-pages-Settings | src/pages/Settings.tsx | Settings | surface | 0 (0 flagged) | UI-pages-Settings.N1, UI-pages-Settings.N2, UI-pages-Settings.N3, UI-pages-Settings.N4, UI-pages-Settings.N5, UI-pages-Settings.N6, UI-pages-Settings.N7, UI-pages-Settings.N8 | Provider/model/BYOK settings; validates and stores the provider configuration (key never persisted). | src/pages/Settings.tsx:48-373 |
+| UI-pages-Settings | src/pages/Settings.tsx | Settings | surface | 0 (0 flagged) | UI-pages-Settings.N1, UI-pages-Settings.N2, UI-pages-Settings.N3, UI-pages-Settings.N4, UI-pages-Settings.N5, UI-pages-Settings.N6, UI-pages-Settings.N7, UI-pages-Settings.N8 | Provider/model/BYOK settings; validates and stores the provider configuration (key never persisted). | src/pages/Settings.tsx:48-376 |
 | UI-pages-Workspace | src/pages/Workspace.tsx | Workspace | surface | 0 (0 flagged) | UI-pages-Workspace.N1 | Route wrapper that creates the workspace store for the :projectId route and mounts the workspace Shell. | src/pages/Workspace.tsx:19-96 |
 | UI-root-gestures-helpers | src/app/gestures.ts | gestures (module handlers) | surface | 1 (0 flagged) | UI-root-gestures-helpers.N1, UI-root-gestures-helpers.N2 | Pointer gesture handlers that commit drag/resize as ONE coalesced set_property command on release (module-level handlers, no React component). | src/app/gestures.ts:1-194 |
 | UI-settings-ModelCombobox | src/app/settings/ModelCombobox.tsx | ModelCombobox | surface | 0 (0 flagged) | UI-settings-ModelCombobox.N1, UI-settings-ModelCombobox.N2 | Model picker for the settings screen, fed by the verified per-provider model lists. | src/app/settings/ModelCombobox.tsx:26-134 |

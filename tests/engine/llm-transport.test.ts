@@ -188,12 +188,19 @@ describe('transport — openai-compatible branch', () => {
     expect(error.message).toMatch(/token budget on reasoning/)
   })
 
-  it('disables thinking on NVIDIA hosts via chat_template_kwargs', async () => {
+  it('disables thinking on NVIDIA hosts only when the request asks for it (connection probe)', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('ok'), captured) })
+    await c(NVIDIA, { ...REQ, disableThinking: true })
+    expect(captured.url).toBe('/api/llm')
+    expect(captured.body.chat_template_kwargs).toEqual({ thinking: false })
+  })
+
+  it('keeps normal reasoning behaviour for NVIDIA intake/generation requests (no probe flag)', async () => {
     const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
     const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('ok'), captured) })
     await c(NVIDIA, REQ)
-    expect(captured.url).toBe('/api/llm')
-    expect(captured.body.chat_template_kwargs).toEqual({ thinking: false })
+    expect(captured.body.chat_template_kwargs).toBeUndefined()
   })
 
   it('never sends chat_template_kwargs to non-NVIDIA compatible hosts', async () => {
@@ -201,6 +208,28 @@ describe('transport — openai-compatible branch', () => {
     const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('ok'), captured) })
     await c(OPENAI, REQ)
     expect(captured.body.chat_template_kwargs).toBeUndefined()
+  })
+
+  it('stays a typed INVALID_RESPONSE when reasoning_content is not a string', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({
+      fetchImpl: makeFetch(JSON.stringify({ choices: [{ message: { content: '', reasoning_content: { parts: ['x'] } } }] }), captured),
+    })
+    const error = await errOf(c(OPENAI, REQ))
+    expect(error).toBeInstanceOf(TransportError)
+    expect(error.code).toBe('INVALID_RESPONSE')
+    expect(error.message).toMatch(/no text/)
+  })
+
+  it('stays a typed INVALID_RESPONSE when content is not a string', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({
+      fetchImpl: makeFetch(JSON.stringify({ choices: [{ message: { content: [{ type: 'text', text: 'a' }] } }] }), captured),
+    })
+    const error = await errOf(c(OPENAI, REQ))
+    expect(error).toBeInstanceOf(TransportError)
+    expect(error.code).toBe('INVALID_RESPONSE')
+    expect(error.message).toMatch(/no text/)
   })
 })
 

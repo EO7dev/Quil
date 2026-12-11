@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "4f98707a63421b9b19905756ae0254e9e17913fb",
+  "sourceCommit": "fbc81fcf14b975c5e8e356a0da9102199674cd93",
   "engineApiHash": "641985c4f0d0fc53b667c4ccc411de2c0c88418c9c1f859623d46d386024831d",
   "generator": "1.0.0",
   "entries": [
@@ -920,7 +920,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/pages/Settings.tsx:48-373"
+        "src/pages/Settings.tsx:48-376"
       ],
       "symbols": [
         "Settings"

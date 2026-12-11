@@ -1000,16 +1000,16 @@
     },
     "userOutcome": "Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback \u2014 SCR-003)."
   },
-  "FN-UC-resolveIntakeProviderOrDemo": {
+  "FN-UC-isByokConfigured": {
     "refs": [
       "SCR-003 (no silent mock fallback)",
       "DEC-010 (BYOK memory-only)"
     ],
     "uiGuidance": {
-      "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",
-      "loading": "Use cases that call providers may take seconds \u2014 the calling surface owns any in-flight indicator (see its annotation)."
+      "error": "Never throws \u2014 a false return is a normal state, not an error: render Connect-a-model instead of the workspace content.",
+      "loading": "Synchronous localStorage read \u2014 no loading state needed."
     },
-    "userOutcome": "Resolve the provider or the explicitly labelled demo provider (demo only where the product says so \u2014 SCR-003)."
+    "userOutcome": "True only when a full BYOK config (provider kind, key, model, endpoint) is stored \u2014 the workspace starts only then (SCR-003)."
   },
   "FN-UC-resolveVariantProvider": {
     "refs": [

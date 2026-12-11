@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 4f98707a63421b9b19905756ae0254e9e17913fb · `engineApiHash` 641985c4f0d0…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` fbc81fcf14b975c5e8e356a0da9102199674cd93 · `engineApiHash` 641985c4f0d0…
 
 ## If you are the UI engineer, start here
 
@@ -192,7 +192,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-UC-getAuthState | use-case | engine.getAuthState | implemented | UI-pages-Auth, UI-pages-RequireAuth | Read the current authentication state (status, user, provider) synchronously. | src/engine/index.ts:64-64 |
 | FN-UC-getSyncStatus | use-case | engine.getSyncStatus | implemented | — | Read a project's cloud sync snapshot (status, pending ops, acked revision, conflict, error). | src/engine/index.ts:71-71 |
 | FN-UC-initSession | use-case | engine.initSession | implemented | UI-pages-RequireAuth | Restore a persisted session at startup (idempotent, single-flight). | src/engine/index.ts:64-64 |
-| FN-UC-isByokConfigured | use-case | engine.isByokConfigured | implemented | UI-pages-Workspace |  | src/engine/index.ts:29-29 |
+| FN-UC-isByokConfigured | use-case | engine.isByokConfigured | implemented | UI-pages-Workspace | True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003). | src/engine/index.ts:29-29 |
 | FN-UC-PersistenceError | use-case | engine.PersistenceError | implemented | UI-workspace-Shell | Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence. | src/engine/index.ts:11-11 |
 | FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:51-51 |
 | FN-UC-resolveIntakeProvider | use-case | engine.resolveIntakeProvider | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003). | src/engine/index.ts:29-29 |
