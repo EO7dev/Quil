@@ -1,6 +1,12 @@
-// ENG-EXTRACT-001 Phase 4b — tests for runIntakeTurn.
+// ENG-EXTRACT-001 Phase 4b — tests for runIntakeTurn (SCR-003 revised).
+//
 // step() itself never throws (it converts provider failures into result.error),
-// so the module is mocked to control every outcome branch deterministically.
+// so the module is mocked here — in the test file only — to control every
+// outcome branch deterministically. There is no mock provider anywhere in
+// src/: provider throws map to provider-throw, result.error maps to
+// provider-failure (never silently swallowed, even when a fallback question
+// exists), and a non-null provider IS the BYOK configuration — there is no
+// byokConfigured flag anymore.
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { createProjectState } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'
@@ -34,11 +40,12 @@ function session(): IntakeSession {
   return { turnIdCounter: 0, slots: new Map(), summary: '', lastQuestion: '', turnRecords: [], complete: false }
 }
 
+// SCR-003 revised: no byokConfigured flag. A non-null provider IS the
+// configuration; callers gate on the resolver before invoking a turn.
 const BASE_ARGS = () => ({
   session: session(),
   userTurn: 'sell widgets online',
   provider: fakeProvider(),
-  byokConfigured: true,
 })
 
 describe('runIntakeTurn — failure paths first', () => {
@@ -55,26 +62,17 @@ describe('runIntakeTurn — failure paths first', () => {
     expect(store.getState().rev).toBe(0)
   })
 
-  it('surfaces result.error as provider-failure when BYOK is configured', async () => {
-    stepMock.mockResolvedValue({ session: session(), done: false, error: 'boom' } as unknown as IntakeTurnResult)
-    const outcome = await runIntakeTurn({ ...BASE_ARGS(), store: fakeStore() })
-    expect(outcome).toEqual({ kind: 'provider-failure', message: 'boom' })
-  })
-
-  it('continues with the fallback question when BYOK is NOT configured', async () => {
-    const next = session()
+  it('surfaces result.error as provider-failure, even when a fallback question exists (SCR-003: never silent)', async () => {
     stepMock.mockResolvedValue({
-      session: next,
+      session: session(),
       done: false,
       error: 'boom',
       question: { kind: 'ask', slots: ['siteType'], question: 'q', options: ['a'], why: 'w' },
     } as unknown as IntakeTurnResult)
-    const outcome = await runIntakeTurn({ ...BASE_ARGS(), store: fakeStore(), byokConfigured: false })
-    expect(outcome.kind).toBe('advanced')
-    if (outcome.kind !== 'advanced') return
-    expect(outcome.session).toBe(next)
-    expect(outcome.done).toBe(false)
-    expect(outcome.commandError).toBeNull()
+    const outcome = await runIntakeTurn({ ...BASE_ARGS(), store: fakeStore() })
+    // Continuing on the fallback question would fake the turn — the error is
+    // returned to the UI, which shows it with Retry.
+    expect(outcome).toEqual({ kind: 'provider-failure', message: 'boom' })
   })
 })
 
