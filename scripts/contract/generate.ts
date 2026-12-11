@@ -18,7 +18,12 @@ import { writeDeterministic, renderFunctionalityMd, renderUiPropsMd, renderUnres
 
 /** Build all artifact contents in memory (name → bytes). */
 export async function buildAll(skeleton = false): Promise<Record<string, string>> {
-  const sourceCommit = execSync('git rev-parse HEAD', { cwd: ROOT, encoding: 'utf8' }).trim();
+  // Generated artifacts are committed after the source change. Record the
+  // latest commit that can change extracted facts, excluding generated output.
+  const sourceCommit = execSync(
+    'git log -1 --format=%H -- src scripts/contract docs/contract/annotations',
+    { cwd: ROOT, encoding: 'utf8' },
+  ).trim();
   const facts0 = await extractFunctionalityFacts();
   const header = {
     contractVersion: CONTRACT_VERSION,
