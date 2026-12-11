@@ -69,7 +69,7 @@ export type {
 // Authenticated session contract (Supabase persistent memory). The UI never
 // imports Supabase or persistence internals: auth state, typed results and
 // typed errors only. Auth is mandatory — there is no guest workspace.
-export { initSession, signIn, signUp, signOut, getAuthState, subscribeAuth } from './session'
+export { initSession, signIn, signUp, signOut, getAuthState, subscribeAuth, syncClerkSession } from './session'
 export type { AuthState, AuthStatus, AuthResult, AuthProviderKind } from './session'
 export { AuthError } from '../persistence/auth-gateway'
 export type { AuthErrorCode, AuthUser } from '../persistence/auth-gateway'

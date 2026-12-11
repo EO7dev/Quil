@@ -1100,5 +1100,11 @@
     "uiGuidance": {
       "error": "Check instanceof / code; STALE_BASE maps to conflict recovery, TIMEOUT to retry."
     }
+  },
+  "FN-UC-syncClerkSession": {
+    "userOutcome": "Keep the engine auth state and Supabase JWT access token synchronized with Clerk's live React session.",
+    "uiGuidance": {
+      "loading": "Call only from the Clerk provider bridge after Clerk reports isLoaded; do not store or log the token."
+    }
   }
 }

@@ -64,6 +64,8 @@ export class SupabaseRemoteError extends Error {
 export interface SupabaseRemoteConfig {
   url: string
   anonKey: string
+  /** Clerk session JWT for Supabase Third-Party Auth; omitted for Supabase Auth. */
+  getToken?: () => Promise<string | null>
   timeoutMs?: number
 }
 
@@ -135,10 +137,12 @@ function toRemoteProject(row: z.infer<typeof remoteProjectRowSchema>): RemotePro
 export class SupabaseRemote implements SupabaseRemoteGateway {
   private readonly client: SupabaseClient
   private readonly timeoutMs: number
+  private readonly getToken: (() => Promise<string | null>) | undefined
 
-  constructor(client: SupabaseClient, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  constructor(client: SupabaseClient, timeoutMs = DEFAULT_TIMEOUT_MS, getToken?: () => Promise<string | null>) {
     this.client = client
     this.timeoutMs = timeoutMs
+    this.getToken = getToken
   }
 
   isConfigured(): boolean {
@@ -146,6 +150,14 @@ export class SupabaseRemote implements SupabaseRemoteGateway {
   }
 
   async hasSession(): Promise<boolean> {
+    if (this.getToken) {
+      try {
+        return Boolean(await this.withTimeout(() => this.getToken!(), 'auth'))
+      } catch (error) {
+        if (error instanceof SupabaseRemoteError) throw error
+        throw new SupabaseRemoteError('UNAUTHENTICATED', 'A signed-in Clerk session is required for cloud persistence', 'auth')
+      }
+    }
     const { data, error } = await this.withTimeout(() => this.client.auth.getSession(), 'auth')
     if (error) throw this.mapError(error.message, 'auth')
     return Boolean(data.session?.user.id)
@@ -251,8 +263,10 @@ export class SupabaseRemote implements SupabaseRemoteGateway {
     let timer: ReturnType<typeof setTimeout> | undefined
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
-        controller.abort()
         reject(new SupabaseRemoteError('TIMEOUT', 'Supabase request timed out', target))
+        // Settle the public timeout first; abort handlers may synchronously
+        // reject the underlying transport with a generic AbortError.
+        controller.abort()
       }, this.timeoutMs)
     })
     try {
@@ -282,7 +296,12 @@ export class SupabaseRemote implements SupabaseRemoteGateway {
 
 export function createSupabaseRemote(config: SupabaseRemoteConfig | null = requiredConfig()): SupabaseRemoteGateway | null {
   if (!config?.url || !config.anonKey) return null
-  return new SupabaseRemote(createClient(config.url, config.anonKey), config.timeoutMs)
+  const client = createClient(
+    config.url,
+    config.anonKey,
+    config.getToken ? { accessToken: config.getToken } : undefined,
+  )
+  return new SupabaseRemote(client, config.timeoutMs, config.getToken)
 }
 
 export { requiredConfig }

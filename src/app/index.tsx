@@ -16,8 +16,10 @@ import '../ui/base.css'
 
 import * as React from 'react'
 import * as Sentry from '@sentry/react'
+import { ClerkProvider } from '@clerk/react'
 import { createRoot } from 'react-dom/client'
 import { Router } from '../router'
+import { ClerkSessionBridge } from './ClerkSessionBridge'
 
 const rootEl =
   document.getElementById('root') ??
@@ -30,17 +32,21 @@ const rootEl =
 // React 19+ reports errors through these hooks — Sentry.reactErrorHandler
 // forwards uncaught, boundary-caught and recoverable errors to Sentry.
 const root = createRoot(rootEl, {
-  // Called when an error is thrown and not caught by an ErrorBoundary
   onUncaughtError: Sentry.reactErrorHandler((error, errorInfo) => {
     console.warn('Uncaught error', error, errorInfo.componentStack)
   }),
-  // Called when React catches an error in an ErrorBoundary
   onCaughtError: Sentry.reactErrorHandler(),
-  // Called when React automatically recovers from errors
   onRecoverableError: Sentry.reactErrorHandler(),
 })
-root.render(
-  <React.StrictMode>
-    <Router />
-  </React.StrictMode>
-)
+
+const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
+const app = clerkPublishableKey
+  ? (
+      <ClerkProvider publishableKey={clerkPublishableKey}>
+        <ClerkSessionBridge />
+        <Router />
+      </ClerkProvider>
+    )
+  : <Router />
+
+root.render(<React.StrictMode>{app}</React.StrictMode>)

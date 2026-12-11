@@ -481,5 +481,17 @@
       "submitting",
       "typed error with human copy"
     ]
+  },
+  "UI-root-ClerkSessionBridge": {
+    "hotPath": false,
+    "mountedIn": [
+      "inside ClerkProvider at application root"
+    ],
+    "purpose": "Mirrors Clerk's loaded user and token callbacks into the engine session boundary; never renders or persists tokens.",
+    "states": [
+      "loading (Clerk session restore)",
+      "signed-out",
+      "signed-in"
+    ]
   }
 }

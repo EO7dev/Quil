@@ -24,7 +24,7 @@ export function AppRoutes(): React.ReactElement {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/auth" element={<Auth />} />
+      <Route path="/auth/*" element={<Auth />} />
       <Route path="/projects" element={<RequireAuth><Projects /></RequireAuth>} />
       <Route path="/p/:projectId" element={<RequireAuth><Workspace /></RequireAuth>} />
       <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />

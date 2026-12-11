@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "ad99aba3ab2c5dda2f09dffeb22c03eba3e13270",
-  "engineApiHash": "3b598113362f769487298ee541159c111601db0a9de8645a40ae83ae93fbae98",
+  "sourceCommit": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c",
+  "engineApiHash": "2b9e41186a3957335de6507ad7af82dd8ea7a796961f1c478222f8d56bb158bc",
   "generator": "1.0.0",
   "entries": [
     {
@@ -6637,6 +6637,40 @@
       ],
       "symbols": [
         "subscribeSyncStatus"
+      ]
+    },
+    {
+      "id": "FN-UC-syncClerkSession",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.syncClerkSession",
+      "userOutcome": "Keep the engine auth state and Supabase JWT access token synchronized with Clerk's live React session.",
+      "entryPoint": {
+        "via": "import { syncClerkSession } from 'src/engine' (the only public door)",
+        "type": "syncClerkSession"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(user: AuthUser | null, getToken: () => Promise<string | null>, signOut: () => Promise<void>) => void",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "Call only from the Clerk provider bridge after Clerk reports isLoaded; do not store or log the token."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-root-ClerkSessionBridge"
+      ],
+      "evidence": [
+        "src/engine/index.ts:72-72"
+      ],
+      "symbols": [
+        "syncClerkSession"
       ]
     },
     {

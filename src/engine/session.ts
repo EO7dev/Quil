@@ -15,6 +15,7 @@
 import { createClient } from '@supabase/supabase-js'
 import {
   AuthError,
+  ClerkAuthGateway,
   FakeAuthGateway,
   SupabaseAuthGateway,
   type AuthGateway,
@@ -26,7 +27,7 @@ import { setStoredProviderConfig } from './ai/byok'
 import type { QuilStore } from './store'
 
 export type AuthStatus = 'loading' | 'signed-out' | 'signed-in'
-export type AuthProviderKind = 'supabase' | 'fake' | 'none'
+export type AuthProviderKind = 'clerk' | 'supabase' | 'fake' | 'none'
 
 export interface AuthState {
   readonly status: AuthStatus
@@ -48,8 +49,16 @@ export function authFail(error: AuthError): AuthResult<never> {
 
 function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProviderKind; remote: SupabaseRemoteGateway | null } {
   const fake = import.meta.env.VITE_TEST_FAKE_AUTH
+  const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
   const url = import.meta.env.VITE_SUPABASE_URL
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+  if (clerkPublishableKey) {
+    const clerkGateway = new ClerkAuthGateway()
+    const remote = url && anonKey
+      ? createSupabaseRemote({ url, anonKey, getToken: () => clerkGateway.getToken() })
+      : null
+    return { gateway: clerkGateway, provider: 'clerk', remote }
+  }
   if (url && anonKey) {
     // The anon key is public by design; RLS is the security boundary. There
     // is no service-role key anywhere in the browser bundle.
@@ -120,6 +129,9 @@ async function doInit(): Promise<AuthState> {
   }
   try {
     const user = await gateway.restore()
+    // A provider event (notably Clerk's React bridge) may establish a session
+    // while restore is still resolving. Never let an older null restore win.
+    if (state.status === 'signed-in') return state
     if (user) {
       activateSession(user)
     } else {
@@ -139,11 +151,26 @@ async function doInit(): Promise<AuthState> {
 function attachAuthChangeListener(): void {
   if (detachAuthChanges || !gateway) return
   detachAuthChanges = gateway.onAuthChange(({ user }) => {
-    // Session expiry or a server-side sign-out lands here.
-    if (!user && state.status === 'signed-in') {
-      void handleSessionLost()
-    }
+    if (user) activateSession(user)
+    else if (state.status === 'signed-in') void handleSessionLost()
   })
+}
+
+/** Called only by the Clerk React bridge; all other UI auth uses engine methods. */
+export function syncClerkSession(
+  user: AuthUser | null,
+  getToken: () => Promise<string | null>,
+  signOut: () => Promise<void>,
+): void {
+  if (!gateway && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()) {
+    const resolved = resolveGateway()
+    gateway = resolved.gateway
+    provider = resolved.provider
+    remoteGateway = resolved.remote
+  }
+  if (!(gateway instanceof ClerkAuthGateway)) return
+  attachAuthChangeListener()
+  gateway.updateSession(user, getToken, signOut)
 }
 
 function activateSession(user: AuthUser): void {

@@ -8,6 +8,7 @@
 
 import * as React from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { SignIn as ClerkSignIn, SignUp as ClerkSignUp } from '@clerk/react'
 import { signIn, signUp, type AuthState } from '../engine'
 import { subscribeAuth, getAuthState } from '../engine'
 import { Button } from '../ui/primitives/Button'
@@ -37,7 +38,41 @@ function describeAuthError(code: string): string {
   }
 }
 
+function ClerkAuthScreen(): React.ReactElement {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [auth, setAuth] = React.useState<AuthState>(getAuthState())
+  const signUpMode = new URLSearchParams(location.search).get('mode') === 'sign-up'
+
+  React.useEffect(() => subscribeAuth(setAuth), [])
+  React.useEffect(() => {
+    if (auth.status === 'signed-in') void navigate('/projects', { replace: true })
+  }, [auth.status, navigate])
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--shell)', color: 'var(--text)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 'var(--space-6)' }}>
+      <Card padded style={{ width: 420, maxWidth: '100%' }}>
+        <h1 style={{ fontSize: 'var(--type-title)', margin: '0 0 var(--space-4)' }}>
+          {signUpMode ? 'Create your Quil account' : 'Sign in to Quil'}
+        </h1>
+        {signUpMode
+          ? <ClerkSignUp signInUrl="/auth" />
+          : <ClerkSignIn signUpUrl="/auth?mode=sign-up" />}
+        <p style={{ margin: 'var(--space-4) 0 0' }}>
+          <Link to="/" style={{ color: 'var(--text-secondary)' }}>Back to home</Link>
+        </p>
+      </Card>
+    </div>
+  )
+}
+
 export default function Auth(): React.ReactElement {
+  return import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
+    ? <ClerkAuthScreen />
+    : <PasswordAuthScreen />
+}
+
+function PasswordAuthScreen(): React.ReactElement {
   const navigate = useNavigate()
   const location = useLocation()
   const [mode, setMode] = React.useState<'sign-in' | 'sign-up'>('sign-in')

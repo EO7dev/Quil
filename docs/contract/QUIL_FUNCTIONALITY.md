@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` ad99aba3ab2c5dda2f09dffeb22c03eba3e13270 · `engineApiHash` 3b598113362f…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c · `engineApiHash` 2b9e41186a39…
 
 ## If you are the UI engineer, start here
 
@@ -204,6 +204,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-UC-signUp | use-case | engine.signUp | implemented | UI-pages-Auth | Create an account and open a session; typed result, no throws across the UI boundary. | src/engine/index.ts:72-72 |
 | FN-UC-subscribeAuth | use-case | engine.subscribeAuth | implemented | UI-pages-Auth, UI-pages-RequireAuth | Subscribe to authentication state changes (sign-in, sign-out, session expiry). | src/engine/index.ts:72-72 |
 | FN-UC-subscribeSyncStatus | use-case | engine.subscribeSyncStatus | implemented | — | Subscribe to a project's cloud sync status changes. | src/engine/index.ts:79-79 |
+| FN-UC-syncClerkSession | use-case | engine.syncClerkSession | implemented | UI-root-ClerkSessionBridge | Keep the engine auth state and Supabase JWT access token synchronized with Clerk's live React session. | src/engine/index.ts:72-72 |
 | FN-UC-SyncError | use-case | engine.SyncError | implemented | — | Typed cloud sync error (code, target) so the UI can offer retry, export or conflict recovery. | src/engine/index.ts:81-81 |
 
 ## PLANNED — specified but not built (never treat as existing)

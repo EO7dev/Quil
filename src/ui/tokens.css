@@ -61,12 +61,12 @@
   --workspace-type-body-lh: 1.625rem;       /* 26px */
   --workspace-type-control: 1.0625rem;      /* 17px */
   --workspace-type-control-lh: 1.5rem;      /* 24px */
-  --workspace-type-secondary: 0.9375rem;    /* 15px (was 17) */
+  --workspace-type-secondary: 1.0625rem;    /* 17px workspace minimum */
   --workspace-type-secondary-lh: 1.375rem;  /* 22px */
-  --workspace-type-data: 0.9375rem;         /* 15px (was 17) */
+  --workspace-type-data: 1.0625rem;         /* 17px workspace minimum */
   --workspace-type-data-lh: 1.375rem;       /* 22px */
-  --workspace-type-label: 0.8125rem;        /* 13px (was 17) */
-  --workspace-type-label-lh: 1.125rem;      /* 18px */
+  --workspace-type-label: 1.0625rem;        /* 17px workspace minimum */
+  --workspace-type-label-lh: 1.375rem;      /* 22px */
 
   /* Artboard tokens: authored content, unchanged mapping to base scale */
   --artboard-type-body: var(--type-body);

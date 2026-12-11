@@ -1,18 +1,18 @@
 # Plan: Supabase persistent memory for Quil
 
-**Status:** foundation implemented. Authentication is **mandatory** — there is no guest workspace, no anonymous project creation, and no local-only editing mode. Supabase Auth is the identity provider, Supabase is the durable cross-device persistence layer, and the local IndexedDB repository is the offline cache in front of it.
+**Status:** foundation implemented. Authentication is **mandatory** — there is no guest workspace, no anonymous project creation, and no signed-out editing mode. Clerk is the preferred identity provider when configured; Supabase Auth remains the fallback. Supabase is the durable cross-device persistence layer, and the local IndexedDB repository is the offline cache in front of it.
 
 ## Product decision: authentication is mandatory
 
-Unauthenticated users may reach public marketing pages and the sign-in/sign-up experience only. They cannot create a workspace or project, open or edit an existing project, generate pages or design candidates, access project-management functionality, or persist/sync project data. There is no guest workspace, no anonymous project creation, and no local-only editing mode — in particular, an unauthenticated user can never create a local project that could later be claimed, because project creation is impossible before sign-in (the route guard blocks workspace surfaces and the engine fails closed with a typed `AuthError`).
+Unauthenticated users may reach public marketing pages and the sign-in/sign-up experience only. They cannot create a workspace or project, open or edit an existing project, generate pages or design candidates, access project-management functionality, or persist/sync project data. There is no guest workspace, no anonymous project creation, and no signed-out editing mode — project creation is impossible before sign-in (the route guard blocks workspace surfaces and the engine fails closed with a typed `AuthError`). Local IndexedDB data is retained on sign-out for recovery after the same user signs back in; it is not an unauthenticated workspace.
 
-After successful authentication the user can create projects and access their own projects across devices. All project data is isolated by authenticated ownership: the database owner is `auth.uid()`, ownership is re-checked server-side by RLS and by the security-definer RPCs, and no client-supplied owner id is ever trusted.
+After successful authentication the user can create projects and access their own projects across devices. All project data is isolated by authenticated ownership: the database owner is the verified JWT subject (`sub`) supplied by Clerk or Supabase Auth. RLS and security-definer RPCs re-check ownership server-side, and no client-supplied owner id is ever trusted.
 
 ## Runtime shape (implemented)
 
 A small Supabase client module lives in the logic-owned persistence boundary. It uses the public Vite URL and anon key only — a service-role key never reaches the browser. The gateway layer is created only when the environment is complete and exposes typed, bounded operations.
 
-Supabase Auth is the durable identity. The first release supports email + password via the `AuthGateway` boundary (`SupabaseAuthGateway`); a deterministic, explicitly-labelled `FakeAuthGateway` exists for tests and the `VITE_TEST_FAKE_AUTH=true` demo configuration (SCR-003: never a silent fallback). IndexedDB remains the fast local cache and offline queue; Supabase is the authenticated cross-device copy and recovery source. This preserves the performance contract and keeps a temporary network outage from blocking editing.
+The `AuthGateway` boundary selects Clerk when Clerk is configured, otherwise Supabase Auth; the explicitly-labelled `FakeAuthGateway` is only for tests and `VITE_TEST_FAKE_AUTH=true` demo configuration (SCR-003: never a silent fallback). Both real providers authenticate to Supabase using a JWT whose subject is the owner identity. IndexedDB remains the fast local cache and offline queue; Supabase is the authenticated cross-device copy and recovery source. This preserves the performance contract and keeps a temporary network outage from blocking editing for an already-authenticated session.
 
 Team membership and shared projects remain out of scope until the product has an explicit collaboration contract.
 
@@ -43,7 +43,7 @@ The Manus task list contains no separate accessible task for Quil, Supabase, per
 
 Add a small Supabase client module in the logic-owned infrastructure boundary. It may use the public Vite URL and anon key, but it must never contain a service-role key. The client must be created only when the environment is complete and must expose typed, bounded operations to the repository layer.
 
-Use Supabase Auth for the durable identity. The database owner is `auth.uid()`. There is no unauthenticated mode: project capabilities require an active session. Signing out must stop remote writes and leave the local cache intact (it is the user's own device) without touching cloud projects.
+Use the configured Clerk or Supabase Auth session for durable identity. The database owner is the verified JWT `sub` claim (Clerk IDs are text; Supabase Auth UUID subjects remain supported). There is no unauthenticated mode: project capabilities require an active session. Signing out stops remote writes and retains the local cache for that device without touching cloud projects.
 
 Keep BYOK behavior unchanged. Provider keys remain session-only, are never included in project snapshots or operation payloads, and are never sent to Supabase, auth metadata, logs, analytics, URLs, or error reports.
 
@@ -55,9 +55,9 @@ Create versioned Supabase migrations for these tables:
 - `project_ops`: `project_id`, `owner_id`, monotonically increasing `seq`, `command_id`, `base_rev`, validated command JSON, and client timestamp. Enforce uniqueness on `(project_id, command_id)` and `(project_id, seq)`.
 - `project_snapshots`: `project_id`, `owner_id`, `rev`, serialized state, schema version, checksum, and creation time. Retain the latest bounded recovery snapshots.
 
-Every table must have RLS enabled. Policies must require `owner_id = auth.uid()` for select, insert, update, and delete. Foreign keys should tie child rows to the project and owner. Add indexes on `(owner_id, updated_at desc)`, `(project_id, seq)`, and `(project_id, rev)`. Test policies with two users, including attempts to read, mutate, delete, and inject operations into another user’s project.
+Every table must have RLS enabled. Policies must require `owner_id = (auth.jwt() ->> 'sub')` for select, insert, update, and delete. Foreign keys should tie child rows to the project and owner. Add indexes on `(owner_id, updated_at desc)`, `(project_id, seq)`, and `(project_id, rev)`. Test policies with two users, including attempts to read, mutate, delete, and inject operations into another user’s project.
 
-Use a Postgres function/RPC for an append batch. The function must authenticate the caller through `auth.uid()`, verify ownership, compare the supplied expected revision with the stored revision, reject malformed or oversized payloads, deduplicate `command_id`, apply or record the batch atomically, and return the new revision. Do not expose a service-role endpoint to the browser.
+Use a Postgres function/RPC for an append batch. The function must authenticate the caller through the verified JWT `sub`, verify ownership, compare the supplied expected revision with the stored revision, reject malformed or oversized payloads, deduplicate `command_id`, apply or record the batch atomically, and return the new revision. Do not expose a service-role endpoint to the browser.
 
 ## Adapter and synchronization boundary
 
@@ -85,9 +85,9 @@ Remote snapshots must be validated with the same strict schema and passed throug
 
 ## Auth, migration, and deployment
 
-Add the Supabase URL and anon key to local and Vercel environments. The anon key is client-visible and safe only because RLS is correct. Never add a service-role key to `VITE_*` variables or the browser bundle. Configure the Supabase redirect URLs for local development and the deployed Vercel origin.
+Add the Supabase URL and anon key to local and Vercel environments, plus the Clerk publishable key when Clerk is selected. The anon key and Clerk publishable key are client-visible; authorization depends on JWT validation and RLS. Never add a service-role key to `VITE_*` variables or the browser bundle. Configure provider redirect URLs for local development and the deployed Vercel origin.
 
-There is no implicit migration of pre-existing browser data and no claim flow: project creation requires an authenticated session, so no anonymous local project can exist to claim. The existing backup/restore path remains a manual fallback. The existing `SCHEMA_VERSION` remains the project-state version; Supabase migrations have their own migration history and must not be conflated with it.
+There is no implicit migration of pre-existing browser data and no claim flow: project creation requires an authenticated session, so no anonymous local project can exist to claim. The migration converts existing UUID owner IDs to text while retaining rows; existing Supabase Auth UUID subjects continue to work alongside Clerk text subjects. The existing backup/restore path remains a manual fallback. The existing `SCHEMA_VERSION` remains the project-state version; Supabase migrations have their own migration history and must not be conflated with it.
 
 ## Failure and lifecycle semantics (defined behaviour)
 
@@ -99,7 +99,7 @@ There is no implicit migration of pre-existing browser data and no claim flow: p
 | User opens Quil on a second device | Sign in → the projects list comes from the authenticated cloud copy. Opening a project that is not in the local cache hydrates from the cloud (validated, future schemas rejected, older ones migrated) and caches it locally for offline use. |
 | Two devices modify the same project | Uploads are compare-and-swap on the remote rev. A stale base is rejected server-side and surfaces as `conflict` with the remote revision and pending-op count. The local outbox is never dropped and newer remote state is never overwritten. Reconciliation (reviewed rebase or manual export) is an explicit UI follow-up, not an automatic merge. |
 | A project is deleted | With an active session the cloud copy is deleted first (authoritative); failure throws and nothing is removed — a local-only delete would silently resurrect the project on the next remote list. Offline, the local copy is removed and the cloud copy remains until an online delete. |
-| A user loses access to their account | RLS keys every row to `auth.uid()`; rows of a deactivated user are no longer accessible to any session. Nothing is transferred or exposed; this is account recovery territory for the identity provider, out of Quil's scope. |
+| A user loses access to their account | RLS keys every row to the verified JWT `sub`; rows are no longer accessible without a valid session for that same provider identity. Nothing is transferred or exposed; this is account recovery territory for the identity provider, out of Quil's scope. |
 
 No persistent worker or separate VM is required for this design. Supabase supplies the database/auth service and Vercel serves the Vite client. A server-side Vercel function is optional for operations that cannot safely run through the browser, but the preferred first design uses the Supabase client plus RLS and RPCs without a service-role proxy.
 

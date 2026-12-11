@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   AuthError,
+  ClerkAuthGateway,
   FakeAuthGateway,
   SupabaseAuthGateway,
   credentialsSchema,
@@ -56,6 +57,32 @@ describe('FakeAuthGateway (labelled demo provider)', () => {
     await gateway.signOut()
     expect(listener).toHaveBeenNthCalledWith(1, { user: { id: 'fake-user-00000000', email: 'a@b.co' } })
     expect(listener).toHaveBeenNthCalledWith(2, { user: null })
+  })
+})
+
+describe('ClerkAuthGateway', () => {
+  it('mirrors Clerk session changes and exposes only the current session token', async () => {
+    const gateway = new ClerkAuthGateway()
+    const listener = vi.fn()
+    const getToken = vi.fn(async () => 'clerk-session-jwt')
+    gateway.onAuthChange(listener)
+
+    gateway.updateSession({ id: 'user_123', email: 'clerk@example.com' }, getToken)
+    await expect(gateway.restore()).resolves.toEqual({ id: 'user_123', email: 'clerk@example.com' })
+    await expect(gateway.getToken()).resolves.toBe('clerk-session-jwt')
+    expect(listener).toHaveBeenCalledWith({ user: { id: 'user_123', email: 'clerk@example.com' } })
+
+    gateway.updateSession(null, getToken)
+    await expect(gateway.restore()).resolves.toBeNull()
+    expect(listener).toHaveBeenLastCalledWith({ user: null })
+  })
+
+  it('delegates sign-out to Clerk', async () => {
+    const signOut = vi.fn(async () => {})
+    const gateway = new ClerkAuthGateway()
+    gateway.updateSession({ id: 'user_123', email: 'clerk@example.com' }, async () => null, signOut)
+    await gateway.signOut()
+    expect(signOut).toHaveBeenCalledOnce()
   })
 })
 

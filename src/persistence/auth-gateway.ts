@@ -5,7 +5,8 @@
 // the engine only ever sees this gateway interface plus typed errors.
 //
 // Two implementations:
-// - SupabaseAuthGateway: production identity (Supabase Auth, email + password).
+// - ClerkAuthGateway: production identity (Clerk session/JWT).
+// - SupabaseAuthGateway: alternate production identity (email + password).
 // - FakeAuthGateway: deterministic, in-memory, explicitly-labelled demo
 //   provider (SCR-003: mocks are never a silent fallback) enabled only when
 //   VITE_TEST_FAKE_AUTH=true. It exists so the UI contract can be built and
@@ -59,7 +60,7 @@ export const credentialsSchema = z
 
 export interface AuthGateway {
   /** Which implementation is behind the engine session (diagnostics only). */
-  readonly kind: 'supabase' | 'fake'
+  readonly kind: 'clerk' | 'supabase' | 'fake'
   /** Restore a persisted session at startup. Resolves null when signed out. */
   restore(): Promise<AuthUser | null>
   signIn(email: string, password: string): Promise<AuthUser>
@@ -117,6 +118,55 @@ export class FakeAuthGateway implements AuthGateway {
 
   private emit(user: AuthUser | null): void {
     for (const listener of this.listeners) listener({ user })
+  }
+}
+
+/**
+ * Adapter for Clerk's React-owned session. The React bridge supplies session
+ * changes and token access; the persistence layer never imports Clerk hooks.
+ */
+export class ClerkAuthGateway implements AuthGateway {
+  readonly kind = 'clerk' as const
+  private user: AuthUser | null = null
+  private tokenProvider: (() => Promise<string | null>) | null = null
+  private signOutProvider: (() => Promise<void>) | null = null
+  private readonly listeners = new Set<AuthChangeListener>()
+
+  async restore(): Promise<AuthUser | null> {
+    return this.user
+  }
+
+  async signIn(): Promise<AuthUser> {
+    throw new AuthError('AUTH_FAILURE', 'Sign in through the Clerk form')
+  }
+
+  async signUp(): Promise<AuthUser> {
+    throw new AuthError('AUTH_FAILURE', 'Sign up through the Clerk form')
+  }
+
+  async signOut(): Promise<void> {
+    if (this.signOutProvider) await this.signOutProvider()
+    else this.updateSession(null)
+  }
+
+  onAuthChange(listener: AuthChangeListener): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+
+  updateSession(
+    user: AuthUser | null,
+    getToken?: () => Promise<string | null>,
+    signOut?: () => Promise<void>,
+  ): void {
+    this.user = user
+    this.tokenProvider = getToken ?? null
+    this.signOutProvider = signOut ?? null
+    for (const listener of this.listeners) listener({ user })
+  }
+
+  async getToken(): Promise<string | null> {
+    return this.tokenProvider ? this.tokenProvider() : null
   }
 }
 

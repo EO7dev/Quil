@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "ad99aba3ab2c5dda2f09dffeb22c03eba3e13270",
-  "engineApiHash": "3b598113362f769487298ee541159c111601db0a9de8645a40ae83ae93fbae98",
+  "sourceCommit": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c",
+  "engineApiHash": "2b9e41186a3957335de6507ad7af82dd8ea7a796961f1c478222f8d56bb158bc",
   "generator": "1.0.0",
   "entries": [
     {
@@ -530,9 +530,7 @@
         "signUp",
         "subscribeAuth"
       ],
-      "navigates": [
-        "useNavigate / navigate()"
-      ],
+      "navigates": [],
       "needs": [
         {
           "id": "UI-pages-Auth.N1",
@@ -597,7 +595,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/pages/Auth.tsx:40-163"
+        "src/pages/Auth.tsx:69-73"
       ],
       "symbols": [
         "Auth"
@@ -973,6 +971,55 @@
       ],
       "symbols": [
         "Workspace"
+      ]
+    },
+    {
+      "id": "UI-root-ClerkSessionBridge",
+      "file": "src/app/ClerkSessionBridge.tsx",
+      "symbol": "ClerkSessionBridge",
+      "kind": "surface",
+      "mountedIn": [
+        "inside ClerkProvider at application root"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "syncClerkSession"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-root-ClerkSessionBridge.N1",
+          "kind": "engine-call",
+          "key": "syncClerkSession",
+          "purpose": "Calls engine.syncClerkSession through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-syncClerkSession"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading (Clerk session restore)",
+        "signed-out",
+        "signed-in"
+      ],
+      "hotPath": false,
+      "purpose": "Mirrors Clerk's loaded user and token callbacks into the engine session boundary; never renders or persists tokens.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/ClerkSessionBridge.tsx:6-22"
+      ],
+      "symbols": [
+        "ClerkSessionBridge"
       ]
     },
     {

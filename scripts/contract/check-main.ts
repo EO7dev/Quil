@@ -12,7 +12,12 @@ import { extractUiFacts } from './extract-ui';
 import { loadAnnotations } from './annotations';
 
 async function main(): Promise<number> {
-  const sourceCommit = execSync('git rev-parse HEAD', { cwd: ROOT, encoding: 'utf8' }).trim();
+  // Generated artifacts are committed after the source change. Track the
+  // latest commit that can change extracted facts, excluding generated output.
+  const sourceCommit = execSync(
+    'git log -1 --format=%H -- src scripts/contract docs/contract/annotations',
+    { cwd: ROOT, encoding: 'utf8' },
+  ).trim();
   const facts = await extractFunctionalityFacts();
   const uiFacts = extractUiFacts();
   const mechanical: MechanicalFacts = {
