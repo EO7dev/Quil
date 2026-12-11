@@ -1,6 +1,20 @@
 # Plan: Supabase persistent memory for Quil
 
-**Status:** foundation implemented in the accompanying PR. Auth UX, local-project claiming, and UI sync recovery remain follow-up work.
+**Status:** foundation implemented. Authentication is **mandatory** — there is no guest workspace, no anonymous project creation, and no local-only editing mode. Supabase Auth is the identity provider, Supabase is the durable cross-device persistence layer, and the local IndexedDB repository is the offline cache in front of it.
+
+## Product decision: authentication is mandatory
+
+Unauthenticated users may reach public marketing pages and the sign-in/sign-up experience only. They cannot create a workspace or project, open or edit an existing project, generate pages or design candidates, access project-management functionality, or persist/sync project data. There is no guest workspace, no anonymous project creation, and no local-only editing mode — in particular, an unauthenticated user can never create a local project that could later be claimed, because project creation is impossible before sign-in (the route guard blocks workspace surfaces and the engine fails closed with a typed `AuthError`).
+
+After successful authentication the user can create projects and access their own projects across devices. All project data is isolated by authenticated ownership: the database owner is `auth.uid()`, ownership is re-checked server-side by RLS and by the security-definer RPCs, and no client-supplied owner id is ever trusted.
+
+## Runtime shape (implemented)
+
+A small Supabase client module lives in the logic-owned persistence boundary. It uses the public Vite URL and anon key only — a service-role key never reaches the browser. The gateway layer is created only when the environment is complete and exposes typed, bounded operations.
+
+Supabase Auth is the durable identity. The first release supports email + password via the `AuthGateway` boundary (`SupabaseAuthGateway`); a deterministic, explicitly-labelled `FakeAuthGateway` exists for tests and the `VITE_TEST_FAKE_AUTH=true` demo configuration (SCR-003: never a silent fallback). IndexedDB remains the fast local cache and offline queue; Supabase is the authenticated cross-device copy and recovery source. This preserves the performance contract and keeps a temporary network outage from blocking editing.
+
+Team membership and shared projects remain out of scope until the product has an explicit collaboration contract.
 
 ## Finding and recommendation
 
@@ -29,7 +43,7 @@ The Manus task list contains no separate accessible task for Quil, Supabase, per
 
 Add a small Supabase client module in the logic-owned infrastructure boundary. It may use the public Vite URL and anon key, but it must never contain a service-role key. The client must be created only when the environment is complete and must expose typed, bounded operations to the repository layer.
 
-Use Supabase Auth for the durable identity. The database owner is `auth.uid()`. Local unauthenticated mode can continue to use IndexedDB only. When a user signs in, the app should offer an explicit “sync this local project” or “keep local copy” decision rather than silently uploading browser data. Signing out must stop remote writes and leave the local cache intact.
+Use Supabase Auth for the durable identity. The database owner is `auth.uid()`. There is no unauthenticated mode: project capabilities require an active session. Signing out must stop remote writes and leave the local cache intact (it is the user's own device) without touching cloud projects.
 
 Keep BYOK behavior unchanged. Provider keys remain session-only, are never included in project snapshots or operation payloads, and are never sent to Supabase, auth metadata, logs, analytics, URLs, or error reports.
 
@@ -73,7 +87,19 @@ Remote snapshots must be validated with the same strict schema and passed throug
 
 Add the Supabase URL and anon key to local and Vercel environments. The anon key is client-visible and safe only because RLS is correct. Never add a service-role key to `VITE_*` variables or the browser bundle. Configure the Supabase redirect URLs for local development and the deployed Vercel origin.
 
-Do not migrate existing IndexedDB projects implicitly. Provide an explicit one-time claim/import flow that authenticates the user, checks project ownership state, uploads a validated snapshot and its operation history, and records the remote revision. Keep the current backup/restore path as a fallback. The existing `SCHEMA_VERSION` remains the project-state version; Supabase migrations have their own migration history and must not be conflated with it.
+There is no implicit migration of pre-existing browser data and no claim flow: project creation requires an authenticated session, so no anonymous local project can exist to claim. The existing backup/restore path remains a manual fallback. The existing `SCHEMA_VERSION` remains the project-state version; Supabase migrations have their own migration history and must not be conflated with it.
+
+## Failure and lifecycle semantics (defined behaviour)
+
+| Scenario | Defined behaviour |
+| --- | --- |
+| User signs out | Remote writes stop immediately (coordinator paused, outbox retained). Registered stores are disposed and fail closed; the BYOK provider key is dropped from memory. Cloud projects are untouched — signing back in recovers everything. The local IndexedDB cache is retained (the user's own device). |
+| Session expires (server-side) | The auth-change listener flips the session to signed-out and runs the same cleanup as an explicit sign-out: no further remote writes, in-memory state cleared. Queued ops stay in the outbox and drain after the next sign-in. |
+| Remote request times out | The gateway maps it to a typed `TIMEOUT` error. Local state and outbox are intact; the project's sync status becomes `error` and the UI can retry via `retryProjectSync`. |
+| User opens Quil on a second device | Sign in → the projects list comes from the authenticated cloud copy. Opening a project that is not in the local cache hydrates from the cloud (validated, future schemas rejected, older ones migrated) and caches it locally for offline use. |
+| Two devices modify the same project | Uploads are compare-and-swap on the remote rev. A stale base is rejected server-side and surfaces as `conflict` with the remote revision and pending-op count. The local outbox is never dropped and newer remote state is never overwritten. Reconciliation (reviewed rebase or manual export) is an explicit UI follow-up, not an automatic merge. |
+| A project is deleted | With an active session the cloud copy is deleted first (authoritative); failure throws and nothing is removed — a local-only delete would silently resurrect the project on the next remote list. Offline, the local copy is removed and the cloud copy remains until an online delete. |
+| A user loses access to their account | RLS keys every row to `auth.uid()`; rows of a deactivated user are no longer accessible to any session. Nothing is transferred or exposed; this is account recovery territory for the identity provider, out of Quil's scope. |
 
 No persistent worker or separate VM is required for this design. Supabase supplies the database/auth service and Vercel serves the Vite client. A server-side Vercel function is optional for operations that cannot safely run through the browser, but the preferred first design uses the Supabase client plus RLS and RPCs without a service-role proxy.
 

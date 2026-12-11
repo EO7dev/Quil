@@ -6,13 +6,31 @@ import { newCommandId } from '../../src/engine/command-id'
 import type React from 'react'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
+import type { VariantProvider } from '../../src/modules/variants/provider'
 
 // The panel resolves its provider itself; these tests are about the panel
-// mechanics (tray, approval), so pin the labelled mock explicitly. An
-// unconfigured app never silently uses the mock (SCR-003).
-vi.mock('../../src/engine/ai/provider-config', async () => {
-  const { mockProvider } = await import('../../src/modules/variants/mock-provider')
-  return { resolveVariantProvider: () => mockProvider }
+// mechanics (tray, approval), so the resolver is pinned to a SCRIPTED FIXTURE
+// provider defined inside this test file's mock factory — never the erased
+// mock (SCR-003 revised). An unconfigured app shows Connect-a-model instead.
+vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/engine/ai/provider-config')>()
+  const fixtureVariantProvider: VariantProvider = {
+    async proposeVariants({ context, signal }) {
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+      const candidates =
+        context.target.componentDefId === 'hero'
+          ? [
+              { componentDefId: 'hero', props: { bgColor: '#101014', padding: { value: 32 } }, explanation: 'A calm, deep-charcoal hero block.', uses: ['tone'], deviatesFrom: [] },
+              { componentDefId: 'hero', props: { bgColor: '#1C1C1A' }, explanation: 'The default ink-on-charcoal hero.', uses: ['tone'], deviatesFrom: [] },
+            ]
+          : [
+              { componentDefId: 'button', props: { bgColor: '#1C1C1A', textColor: '#F5F3EC' }, explanation: 'Keeps the ink-on-charcoal pairing.', uses: ['tone'], deviatesFrom: [] },
+              { componentDefId: 'button', props: { bgColor: '#101014', textColor: '#EDEBE4' }, explanation: 'A deeper charcoal for a calmer feel.', uses: ['tone'], deviatesFrom: [] },
+            ]
+      return { candidates }
+    },
+  }
+  return { ...actual, resolveVariantProvider: () => fixtureVariantProvider }
 })
 
 afterEach(() => cleanup())
@@ -86,7 +104,7 @@ describe('GeneratePanel - variant generation dock', () => {
     expect(runButton.getAttribute('disabled')).toBe('')
   })
 
-  it('generates candidates via the mock provider and shows them in the tray', async () => {
+  it('generates candidates via the scripted fixture provider and shows them in the tray', async () => {
     const { store, pageId, buttonId } = buildStoreWithButton()
     renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId as ElementId} onTargetChange={() => {}} />)
 

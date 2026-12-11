@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "6c7c6bccf464d8c6827eab627b6b2c2473774507",
-  "engineApiHash": "a20f7a34ea3794fbf8393b7f316139de9f3b2d8a7f3e95a738b2568f65fe1d7c",
+  "sourceCommit": "ad99aba3ab2c5dda2f09dffeb22c03eba3e13270",
+  "engineApiHash": "3b598113362f769487298ee541159c111601db0a9de8645a40ae83ae93fbae98",
   "generator": "1.0.0",
   "entries": [
     {
@@ -30,7 +30,7 @@
         "getStoredProviderConfig",
         "newCommandId",
         "persistNewProject",
-        "resolveIntakeProviderOrDemo",
+        "resolveIntakeProvider",
         "runIntakeTurn"
       ],
       "navigates": [
@@ -110,12 +110,12 @@
         {
           "id": "UI-intake-flow-IntakeFlow.N8",
           "kind": "engine-call",
-          "key": "resolveIntakeProviderOrDemo",
-          "purpose": "Calls engine.resolveIntakeProviderOrDemo through the barrel",
+          "key": "resolveIntakeProvider",
+          "purpose": "Calls engine.resolveIntakeProvider through the barrel",
           "expects": {
             "errorShape": "discriminated union { ok } | { ok: false, error }"
           },
-          "satisfiedBy": "FN-UC-resolveIntakeProviderOrDemo"
+          "satisfiedBy": "FN-UC-resolveIntakeProvider"
         },
         {
           "id": "UI-intake-flow-IntakeFlow.N9",
@@ -156,7 +156,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/intake-flow/IntakeFlow.tsx:31-723"
+        "src/app/intake-flow/IntakeFlow.tsx:29-687"
       ],
       "symbols": [
         "IntakeFlow"
@@ -188,25 +188,25 @@
       "dispatches": [
         {
           "type": "unknown",
-          "site": "src/app/intake-flow/SpecFlow.tsx:243",
+          "site": "src/app/intake-flow/SpecFlow.tsx:256",
           "staticCheck": "dynamic",
           "keys": null
         },
         {
           "type": "unknown",
-          "site": "src/app/intake-flow/SpecFlow.tsx:258",
+          "site": "src/app/intake-flow/SpecFlow.tsx:271",
           "staticCheck": "dynamic",
           "keys": null
         },
         {
           "type": "unknown",
-          "site": "src/app/intake-flow/SpecFlow.tsx:268",
+          "site": "src/app/intake-flow/SpecFlow.tsx:281",
           "staticCheck": "dynamic",
           "keys": null
         },
         {
           "type": "unknown",
-          "site": "src/app/intake-flow/SpecFlow.tsx:366",
+          "site": "src/app/intake-flow/SpecFlow.tsx:379",
           "staticCheck": "dynamic",
           "keys": null
         }
@@ -332,7 +332,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/intake-flow/SpecFlow.tsx:57-555"
+        "src/app/intake-flow/SpecFlow.tsx:61-579"
       ],
       "symbols": [
         "SpecFlow"
@@ -508,6 +508,102 @@
       ]
     },
     {
+      "id": "UI-pages-Auth",
+      "file": "src/pages/Auth.tsx",
+      "symbol": "Auth",
+      "kind": "surface",
+      "mountedIn": [
+        "route /auth"
+      ],
+      "props": [],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "AuthState",
+        "getAuthState",
+        "signIn",
+        "signUp",
+        "subscribeAuth"
+      ],
+      "navigates": [
+        "useNavigate / navigate()"
+      ],
+      "needs": [
+        {
+          "id": "UI-pages-Auth.N1",
+          "kind": "engine-call",
+          "key": "AuthState",
+          "purpose": "Calls engine.AuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-pages-Auth.N2",
+          "kind": "engine-call",
+          "key": "getAuthState",
+          "purpose": "Calls engine.getAuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-getAuthState"
+        },
+        {
+          "id": "UI-pages-Auth.N3",
+          "kind": "engine-call",
+          "key": "signIn",
+          "purpose": "Calls engine.signIn through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-signIn"
+        },
+        {
+          "id": "UI-pages-Auth.N4",
+          "kind": "engine-call",
+          "key": "signUp",
+          "purpose": "Calls engine.signUp through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-signUp"
+        },
+        {
+          "id": "UI-pages-Auth.N5",
+          "kind": "engine-call",
+          "key": "subscribeAuth",
+          "purpose": "Calls engine.subscribeAuth through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-subscribeAuth"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "sign-in form",
+        "sign-up form",
+        "submitting",
+        "typed error with human copy"
+      ],
+      "hotPath": false,
+      "purpose": "Public sign-in and sign-up; the only non-marketing surface reachable without a session.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/pages/Auth.tsx:40-163"
+      ],
+      "symbols": [
+        "Auth"
+      ]
+    },
+    {
       "id": "UI-pages-Landing",
       "file": "src/pages/Landing.tsx",
       "symbol": "Landing",
@@ -612,6 +708,96 @@
       ],
       "symbols": [
         "Projects"
+      ]
+    },
+    {
+      "id": "UI-pages-RequireAuth",
+      "file": "src/pages/RequireAuth.tsx",
+      "symbol": "RequireAuth",
+      "kind": "surface",
+      "mountedIn": [
+        "wraps route /projects, /p/:projectId, /settings, /new"
+      ],
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "AuthState",
+        "getAuthState",
+        "initSession",
+        "subscribeAuth"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-pages-RequireAuth.N1",
+          "kind": "engine-call",
+          "key": "AuthState",
+          "purpose": "Calls engine.AuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-pages-RequireAuth.N2",
+          "kind": "engine-call",
+          "key": "getAuthState",
+          "purpose": "Calls engine.getAuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-getAuthState"
+        },
+        {
+          "id": "UI-pages-RequireAuth.N3",
+          "kind": "engine-call",
+          "key": "initSession",
+          "purpose": "Calls engine.initSession through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-initSession"
+        },
+        {
+          "id": "UI-pages-RequireAuth.N4",
+          "kind": "engine-call",
+          "key": "subscribeAuth",
+          "purpose": "Calls engine.subscribeAuth through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-subscribeAuth"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading (session restore)",
+        "signed-out redirect",
+        "signed-in"
+      ],
+      "hotPath": false,
+      "purpose": "Route guard: authentication is mandatory before workspace surfaces; unauthenticated users are redirected to /auth.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/pages/RequireAuth.tsx:13-47"
+      ],
+      "symbols": [
+        "RequireAuth"
       ]
     },
     {
@@ -734,7 +920,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/pages/Settings.tsx:48-371"
+        "src/pages/Settings.tsx:48-376"
       ],
       "symbols": [
         "Settings"
@@ -744,7 +930,7 @@
       "id": "UI-pages-Workspace",
       "file": "src/pages/Workspace.tsx",
       "symbol": "Workspace",
-      "kind": "presentational",
+      "kind": "surface",
       "mountedIn": [
         "route /workspace/:projectId"
       ],
@@ -756,9 +942,22 @@
         "hooks": []
       },
       "dispatches": [],
-      "engineCalls": [],
+      "engineCalls": [
+        "isByokConfigured"
+      ],
       "navigates": [],
-      "needs": [],
+      "needs": [
+        {
+          "id": "UI-pages-Workspace.N1",
+          "kind": "engine-call",
+          "key": "isByokConfigured",
+          "purpose": "Calls engine.isByokConfigured through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-isByokConfigured"
+        }
+      ],
       "errorsHandled": [],
       "states": [
         "loading",
@@ -770,7 +969,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/pages/Workspace.tsx:14-50"
+        "src/pages/Workspace.tsx:19-96"
       ],
       "symbols": [
         "Workspace"
@@ -1733,7 +1932,7 @@
       "dispatches": [
         {
           "type": "edit_page_spec",
-          "site": "src/app/workspace/GeneratePanel.tsx:158",
+          "site": "src/app/workspace/GeneratePanel.tsx:159",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -1748,7 +1947,7 @@
         },
         {
           "type": "record_candidate",
-          "site": "src/app/workspace/GeneratePanel.tsx:169",
+          "site": "src/app/workspace/GeneratePanel.tsx:170",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -1780,7 +1979,7 @@
           "id": "UI-workspace-GeneratePanel.N1",
           "kind": "command",
           "key": "edit_page_spec",
-          "purpose": "Dispatches edit_page_spec at src/app/workspace/GeneratePanel.tsx:158",
+          "purpose": "Dispatches edit_page_spec at src/app/workspace/GeneratePanel.tsx:159",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -1792,7 +1991,7 @@
           "id": "UI-workspace-GeneratePanel.N2",
           "kind": "command",
           "key": "record_candidate",
-          "purpose": "Dispatches record_candidate at src/app/workspace/GeneratePanel.tsx:169",
+          "purpose": "Dispatches record_candidate at src/app/workspace/GeneratePanel.tsx:170",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -1879,7 +2078,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/GeneratePanel.tsx:74-481"
+        "src/app/workspace/GeneratePanel.tsx:75-482"
       ],
       "symbols": [
         "GeneratePanel"

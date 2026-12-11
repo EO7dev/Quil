@@ -1,33 +1,145 @@
 // Phase 7 — SCR-001 Landing / SCR-002 Projects / SCR-003 Discovery gates.
 // Red first per AGENTS.md. jsdom: the repository runs on fake-indexeddb.
+//
+// SCR-003 revised: the mock provider is erased. Intake only runs when a BYOK
+// config is stored (setStoredProviderConfig), and the provider behind the flow
+// is the scripted fixture defined inside the hoisted mock factory below —
+// test-only, never in src/. Provider failures surface honestly: error + Retry,
+// and no demo button exists to fall back to.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
+import type { AIProvider } from '../../src/modules/intake/provider'
+import { setStoredProviderConfig, type ProviderConfig } from '../../src/engine/ai/byok'
 
-// Provider mock is hoisted so IntakeFlow's static import resolves through it.
-// h.fail chooses a hard-failing provider; otherwise the deterministic mock
-// (identical to the unconfigured default) is returned.
+const VALID_CONFIG: ProviderConfig = {
+  provider: 'anthropic',
+  baseUrl: 'https://api.anthropic.com',
+  model: 'claude-sonnet-4-5',
+  apiKey: 'sk-test-fixture',
+}
+
 const h = vi.hoisted(() => ({ fail: false }))
+
+// The scripted fixture intake provider (and a hard-failing twin) are built
+// inside the mock factory: resolveIntakeProvider returns the failing provider
+// when h.fail is set, otherwise the deterministic keyword fixture.
 vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
-  const { mockProvider } = await import('../../src/modules/intake/mock-provider')
-  const failingProvider = {
-    planIntakeTurn: async () => { throw new Error('Provider endpoint unreachable') },
+  const actual = await importOriginal<typeof import('../../src/engine/ai/provider-config')>()
+
+  const REQUIRED = ['siteType', 'purpose', 'audience', 'primaryAction', 'pages', 'tone']
+  const TONE_WORDS = ['calm', 'bold', 'playful', 'professional', 'luxurious', 'warm', 'technical', 'minimal']
+  const SITE_TYPES = [
+    { re: /booking/i, value: 'booking' },
+    { re: /portfolio/i, value: 'portfolio' },
+    { re: /shop|store|e-?commerce/i, value: 'ecommerce' },
+    { re: /saas|dashboard|web app/i, value: 'saas' },
+    { re: /blog/i, value: 'blog' },
+    { re: /docs|documentation/i, value: 'docs' },
+  ]
+  const ACTIONS = [
+    { re: /buy|purchase|order/i, value: 'purchase' },
+    { re: /book|appointment/i, value: 'book' },
+    { re: /sign[- ]?up|register/i, value: 'sign-up' },
+    { re: /contact|email/i, value: 'contact' },
+    { re: /donate/i, value: 'donate' },
+  ]
+  const ASK_COPY: Record<string, { question: string; options?: string[] }> = {
+    siteType: { question: 'What kind of site are you building — a shop, a portfolio, or a booking site?', options: ['Marketing', 'E-commerce', 'Portfolio', 'Booking', 'SaaS'] },
+    purpose: { question: 'What does your business or project do?' },
+    audience: { question: 'Who is the site for? Name one group of people.' },
+    primaryAction: { question: 'What is the one thing a visitor should do on the site?', options: ['Buy something', 'Book an appointment', 'Sign up', 'Contact you', 'Donate'] },
+    pages: { question: 'Which pages does the site need? Name one.' },
+    tone: { question: 'How should the site feel — calm, bold, professional, or something else?', options: ['Calm', 'Bold', 'Playful', 'Professional', 'Minimal'] },
   }
+
+  type StateView = Record<string, unknown>
+
+  const slotEntry = (state: StateView, slot: string): { value?: unknown } | undefined =>
+    state[slot] as { value?: unknown } | undefined
+
+  function extractTurn(state: StateView, turn: string) {
+    const updates: Array<{ slot: string; value: unknown; basis: 'stated'; confidence: number; evidence: string }> = []
+    const push = (slot: string, value: unknown, evidence: string): void => {
+      updates.push({ slot, value, basis: 'stated', confidence: 0.95, evidence: evidence.slice(0, 280) })
+    }
+    const has = (slot: string): boolean => slotEntry(state, slot)?.value !== undefined
+
+    if (!has('siteType')) {
+      for (const t of SITE_TYPES) {
+        const m = turn.match(t.re)
+        if (m) { push('siteType', t.value, m[0]); break }
+      }
+    }
+    if (!has('purpose')) push('purpose', turn.slice(0, 280), turn.slice(0, 80))
+    if (!has('audience')) {
+      const m = turn.match(/audience (?:is|are) ([^.,]+?)(?:\.|,|$)/i) ?? turn.match(/for ([^.,—]+?)(?: called|\.|,|—|$)/i)
+      if (m) push('audience', [m[1]!.trim()], m[0])
+    }
+    if (!has('primaryAction')) {
+      for (const a of ACTIONS) {
+        const m = turn.match(a.re)
+        if (m) { push('primaryAction', a.value, m[0]); break }
+      }
+    }
+    if (!has('pages')) {
+      const names = [...turn.matchAll(/"([^"]{1,60})"/g)].map((m) => ({ name: m[1]!, purpose: `The ${m[1]} page` }))
+      if (names.length > 0) push('pages', names, `"${names[0]!.name}"`)
+    }
+    if (!has('tone')) {
+      const tones = TONE_WORDS.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(turn))
+      if (tones.length > 0) push('tone', tones.slice(0, 3), tones[0]!)
+    }
+    return updates
+  }
+
+  const fixtureIntakeProvider: AIProvider = {
+    async planIntakeTurn(input) {
+      const updates = extractTurn(input.state, input.userTurn)
+      const merged: StateView = { ...input.state }
+      for (const u of updates) merged[u.slot] = { value: u.value }
+      const gap = REQUIRED.find((slot) => slotEntry(merged, slot)?.value === undefined) ?? null
+      const next = gap
+        ? { kind: 'ask' as const, slots: [gap], question: ASK_COPY[gap]!.question, options: ASK_COPY[gap]!.options, why: 'This helps shape the next design decisions.' }
+        : { kind: 'done' as const }
+      return { updates, next }
+    },
+    async generateFollowUpQuestions() {
+      return [{ id: 'purpose', question: 'What does your business or project do?', skippable: false }]
+    },
+    async suggestPages() {
+      return []
+    },
+    async generatePageSpec(input) {
+      return {
+        name: input.pageName,
+        purpose: `The ${input.pageName} page`,
+        sections: [{ key: 'hero', purpose: 'State the value', elements: [{ key: 'headline', kind: 'heading', purpose: 'Say what this is', required: true }] }],
+      }
+    },
+  }
+
+  const failingProvider: AIProvider = {
+    async planIntakeTurn() { throw new Error('Provider endpoint unreachable') },
+    async generateFollowUpQuestions() { throw new Error('Provider endpoint unreachable') },
+    async suggestPages() { throw new Error('Provider endpoint unreachable') },
+    async generatePageSpec() { throw new Error('Provider endpoint unreachable') },
+  }
+
   return {
-    ...(await importOriginal<object>()),
-    resolveIntakeProvider: () => (h.fail ? failingProvider : mockProvider),
-    resolveIntakeProviderOrDemo: () => (h.fail ? failingProvider : mockProvider),
+    ...actual,
+    resolveIntakeProvider: () => (h.fail ? failingProvider : fixtureIntakeProvider),
   }
 })
+
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { createProjectState, type ProjectId } from '../../src/core'
+import type { ProjectId } from '../../src/core'
 import { projectRepository } from '../../src/persistence'
 import Landing from '../../src/pages/Landing'
 import Projects from '../../src/pages/Projects'
 import { IntakeFlow } from '../../src/app/intake-flow/IntakeFlow'
-import { QuilStore } from '../../src/engine/store'
-import { newCommandId } from '../../src/engine/command-id'
 
 beforeEach(() => {
+  setStoredProviderConfig(null)
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
     media: query,
@@ -43,6 +155,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  setStoredProviderConfig(null)
 })
 
 const renderAt = (ui: React.ReactElement, path = '/') =>
@@ -133,21 +246,18 @@ describe('SCR-002 Projects five states', () => {
 
 // ── SCR-003 Discovery ────────────────────────────────────────────────────────
 
-function makeStore(projectId = 'proj-intake'): QuilStore {
-  return new QuilStore(createProjectState(projectId as ProjectId, 'Intake'))
-}
-
-async function seedAndRender(): Promise<QuilStore> {
-  const store = makeStore(`proj-p7-${Math.random().toString(36).slice(2, 8)}`)
+// Every intake test runs with a stored BYOK config — the flow cannot start
+// without one (SCR-003 revised), so the fixture provider is the only way in.
+async function seedConfiguredFlow(): Promise<void> {
+  setStoredProviderConfig(VALID_CONFIG)
   await projectRepository.init()
   renderAt(<IntakeFlow />, '/new')
-  return store
+  fireEvent.click(screen.getByText('Start designing'))
 }
 
 describe('SCR-003 start turn', () => {
   it('asks "What are you building?" with three examples that fill without submitting', async () => {
-    await seedAndRender()
-    fireEvent.click(screen.getByText('Use the offline demo (no AI)'))
+    await seedConfiguredFlow()
     // Start prompt is present.
     expect(screen.getByText(/What are you building/i)).toBeTruthy()
     // No question turn has begun yet — the engine has not been fed anything.
@@ -165,16 +275,20 @@ describe('SCR-003 start turn', () => {
 
 describe('SCR-003 confirmed vs inferred + progress', () => {
   it('renders confirmed facts and inferred assumptions as distinct labelled lists', async () => {
-    const { step } = await import('../../src/modules/intake')
-    const { mockProvider } = await import('../../src/modules/intake/mock-provider')
-    const session = (await import('../../src/modules/intake')).createIntakeSession()
-    // Drive two real turns so the session holds stated + inferred slots.
-    const first = await step(session, 'A small booking site for a barber shop called Sharp', mockProvider, 0)
+    // The engine drives the same scripted fixture the UI uses — two real
+    // step() calls put stated slots into the session.
+    const { resolveIntakeProvider } = await import('../../src/engine/ai/provider-config')
+    const provider = resolveIntakeProvider()
+    expect(provider).toBeTruthy()
+    const intake = await import('../../src/modules/intake')
+    const session = intake.createIntakeSession()
+    const first = await intake.step(session, 'A small booking site for a barber shop called Sharp', provider!, 0)
     expect(first.session.slots.size).toBeGreaterThan(0)
+    expect(first.error).toBeUndefined()
+
     // The component renders both lists from the session via the same helpers
     // the flow uses — assert the DOM contract through a live flow instead.
-    await seedAndRender()
-    fireEvent.click(screen.getByText('Use the offline demo (no AI)'))
+    await seedConfiguredFlow()
     const input = screen.getByTestId('intake-start-input')
     fireEvent.change(input, { target: { value: 'A small booking site for a barber shop called Sharp' } })
     fireEvent.submit(input.closest('form')!)
@@ -193,8 +307,7 @@ describe('SCR-003 confirmed vs inferred + progress', () => {
 
 describe('SCR-003 skip and edit semantics', () => {
   it('Skip does not render for required-only questions; drafts survive across turns', async () => {
-    await seedAndRender()
-    fireEvent.click(screen.getByText('Use the offline demo (no AI)'))
+    await seedConfiguredFlow()
     const input = screen.getByTestId('intake-start-input') as HTMLTextAreaElement
     fireEvent.change(input, { target: { value: 'A booking site for a barber shop. The audience is walk-in clients.' } })
     fireEvent.submit(input.closest('form')!)
@@ -219,50 +332,36 @@ describe('SCR-003 provider failure honesty', () => {
   afterEach(() => {
     h.fail = false
     vi.restoreAllMocks()
-    localStorage.clear()
   })
 
-  it('shows error + Retry + explicit demo option and mutates nothing before the user chooses', async () => {
+  it('shows error + Retry, mutates nothing, and offers no demo fallback', async () => {
     // A configured BYOK provider is what makes silent fallback dishonest.
-    const byok = await import('../../src/engine/ai/byok')
-    vi.spyOn(byok, 'getStoredProviderConfig').mockReturnValue({ provider: 'anthropic', apiKey: 'test', baseUrl: 'https://example.invalid', model: 'test-model' })
     h.fail = true
-    await seedAndRender()
-    fireEvent.click(screen.getByText('Start designing'))
+    await seedConfiguredFlow()
     const input = screen.getByTestId('intake-start-input')
     fireEvent.change(input, { target: { value: 'A booking site' } })
     fireEvent.submit(input.closest('form')!)
     await waitFor(() => expect(screen.getByTestId('intake-provider-error')).toBeTruthy(), { timeout: 5000 })
     expect(screen.getByTestId('intake-provider-error').textContent).toMatch(/Provider endpoint unreachable/)
     expect(screen.getByTestId('intake-retry')).toBeTruthy()
-    expect(screen.getByTestId('intake-demo')).toBeTruthy()
+    // SCR-003 revised: no demo/offline fallback exists — the control is gone.
+    expect(screen.queryByTestId('intake-demo')).toBeNull()
     // Nothing was answered: no confirmed facts appeared from the failure.
     expect(screen.queryByTestId('intake-confirmed-facts')).toBeNull()
     // Retry with the provider still failing: the error is shown again, session inert.
     fireEvent.click(screen.getByTestId('intake-retry'))
     await waitFor(() => expect(screen.getByTestId('intake-provider-error')).toBeTruthy(), { timeout: 5000 })
     expect(screen.queryByTestId('intake-confirmed-facts')).toBeNull()
-    // Choosing the demo explicitly proceeds with the labelled mock.
-    fireEvent.click(screen.getByTestId('intake-demo'))
-    await waitFor(() => expect(screen.getByTestId('intake-turn-input')).toBeTruthy(), { timeout: 5000 })
   })
 })
 
 describe('SCR-003 two runs, two persisted IDs', () => {
   it('completing intake twice persists two different project ids', { timeout: 40000 }, async () => {
-    vi.restoreAllMocks()
     const ids: string[] = []
     for (let run = 0; run < 2; run++) {
       cleanup()
-      vi.stubGlobal('matchMedia', (query: string) => ({
-        matches: false, media: query, onchange: null,
-        addListener: () => {}, removeListener: () => {},
-        addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false,
-      }))
-      const store = makeStore(`proj-run-${run}`)
-      await projectRepository.init()
-      renderAt(<IntakeFlow />, '/new')
-      fireEvent.click(screen.getByText('Use the offline demo (no AI)'))
+      h.fail = false
+      await seedConfiguredFlow()
       const input = screen.getByTestId('intake-start-input')
       fireEvent.change(input, {
         target: {

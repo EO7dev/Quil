@@ -28,8 +28,6 @@ export {
   MAX_PARAGRAPH
 } from './schemas'
 
-export { mockProvider, MockProvider } from './mock-provider'
-
 export { RequestLayer, requestLayer, CircuitOpenError, RequestTimeoutError, RequestTooLargeError, RequestUnavailableError } from './request-layer'
 
 

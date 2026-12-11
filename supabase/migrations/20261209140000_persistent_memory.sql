@@ -154,6 +154,25 @@ begin
     if v_command_id is null or char_length(v_command_id) not between 1 and 128 then
       raise exception 'invalid command id' using errcode = 'P0001';
     end if;
+    -- Server-side validation of the operation envelope (client zod is not a
+    -- security boundary): each op must carry a command object whose type and
+    -- commandId agree with the envelope fields.
+    if jsonb_typeof(v_op->'command') <> 'object' then
+      raise exception 'invalid command payload' using errcode = 'P0001';
+    end if;
+    if v_op->'command'->>'type' is null
+       or char_length(v_op->'command'->>'type') not between 1 and 64
+       or v_op->'command'->>'commandId' is null
+       or v_op->'command'->>'commandId' <> v_command_id then
+      raise exception 'command envelope mismatch' using errcode = 'P0001';
+    end if;
+    if v_op->>'base_rev' is null or (v_op->>'base_rev')::text !~ '^\d+$' then
+      raise exception 'invalid base revision' using errcode = 'P0001';
+    end if;
+    if v_op->>'client_timestamp' is not null
+       and (v_op->>'client_timestamp')::timestamptz is null then
+      raise exception 'invalid client timestamp' using errcode = 'P0001';
+    end if;
     v_seq := v_seq + 1;
     v_rev := v_rev + 1;
     insert into public.project_ops(project_id, owner_id, seq, command_id, base_rev, command, client_timestamp)
