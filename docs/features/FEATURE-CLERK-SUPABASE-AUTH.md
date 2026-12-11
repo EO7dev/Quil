@@ -19,7 +19,9 @@ create_project(p_project_id: string, p_name: string, p_schema_version: number, p
 append_project_ops(p_project_id: string, p_expected_rev: number, p_ops: object[], p_snapshot: object)
 ```
 
-The database derives `owner_id` from the verified JWT `sub` claim for either provider (Clerk subject strings and Supabase Auth UUID subjects are both supported). The browser cannot choose or change ownership. Client operations are validated with the existing strict `designCommandSchema` before transmission and bounded to 100 operations / 200 KB.
+The database derives `owner_id` from the verified JWT `sub` claim for either provider (Clerk subject strings and Supabase Auth UUID subjects are both supported). The browser cannot choose or change ownership. Client operations are validated with the strict `designCommandSchema`, but client validation is defense-in-depth only: every RPC must independently validate its caller, payload shape, supported command type, command/operation ID and revision consistency, and 100-operation / 200 KB bounds. Any malformed, unauthorized, oversized, or stale request must reject atomically without partial table or revision changes.
+
+Every cloud table must have RLS enabled, anonymous table/function access revoked, and authenticated reads scoped to the verified JWT subject. Authorization tests must exercise anonymous, owning-user, and cross-user access for `projects`, `project_ops`, and `project_snapshots`, plus both write RPCs. The owner must succeed only for their own project; cross-user reads must be hidden and cross-user writes rejected.
 
 ## State slices the UI reads
 
@@ -47,8 +49,8 @@ export interface ClerkTokenProvider {
 
 export interface SupabaseRemoteConfig {
   url: string
-  publishableKey: string
-  getToken: ClerkTokenProvider['getToken']
+  anonKey: string
+  getToken?: ClerkTokenProvider['getToken']
   timeoutMs?: number
 }
 
@@ -59,11 +61,11 @@ The Supabase client injects the current session token through the official Supab
 
 ## Fixtures / mock behaviour
 
-Tests inject fake Supabase clients and token providers. No network is used in unit tests. Missing cloud configuration returns `null` from the factory; the workspace remains gated by the active-auth requirement rather than entering a guest/local-only mode.
+Unit tests inject fake Supabase clients and token providers; the committed database integration suite at `supabase/tests/database/persistent_memory_rls.sql` exercises the RLS/RPC boundary against a migrated local Supabase database (`supabase test db`). Missing cloud configuration returns `null` from the factory; the workspace remains gated by the active-auth requirement rather than entering a guest/local-only mode.
 
 ## Budgets touched
 
-- **Security:** RLS on every cloud table; verified JWT `sub` is the ownership source for either identity provider; no service-role key in client code; BYOK keys remain session-only and never enter cloud snapshots.
+- **Security:** RLS on every cloud table; verified JWT `sub` is the ownership source for either identity provider; RPCs derive ownership server-side, validate requests and roll back atomically; no service-role key in client code; BYOK keys remain session-only and never enter cloud snapshots or remote payloads.
 - **Payload:** 100 operations per append and 200 KB combined payload limit.
 - **Reliability:** every remote operation has an `AbortController` timeout; stale revisions fail closed; local persistence remains immediate/offline.
 - **Performance:** no Supabase request is added to the command interaction path.
@@ -74,7 +76,8 @@ Auth UI and route integration are part of this slice. Controls must remain keybo
 
 ## Test plan
 
-- Logic owner: strict remote-row/RPC parsing, missing provider token, malformed operations, payload bounds, timeout/abort, RLS ownership SQL review, stale-base mapping, and no BYOK leakage.
+- Logic owner: strict remote-row/RPC parsing, missing provider token, malformed/oversized operations, 100-op boundary, timeout/abort, stale-base mapping, and BYOK exclusion from transmitted payloads.
+- Database: run `supabase test db` after migrations; cover anon/owner/cross-user reads on every table, unauthenticated/owner/cross-user RPC calls, JWT-derived ownership, operation limits, stale revisions, and rollback when a later operation in a batch is invalid.
 - UI owner: Clerk loading/sign-in/sign-out plus the Supabase Auth fallback, signed-out route gating, sync status, conflict recovery, and one end-to-end authenticated flow.
 - Verification: `npm run typecheck`, `npm run lint`, focused Supabase tests, `npm test`, `npm run contract:generate`, and `npm run contract:check`.
 

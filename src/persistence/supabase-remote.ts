@@ -263,8 +263,10 @@ export class SupabaseRemote implements SupabaseRemoteGateway {
     let timer: ReturnType<typeof setTimeout> | undefined
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
-        controller.abort()
         reject(new SupabaseRemoteError('TIMEOUT', 'Supabase request timed out', target))
+        // Settle the public timeout first; abort handlers may synchronously
+        // reject the underlying transport with a generic AbortError.
+        controller.abort()
       }, this.timeoutMs)
     })
     try {

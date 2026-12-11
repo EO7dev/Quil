@@ -181,6 +181,7 @@ declare
   v_owner_id text := (select auth.jwt() ->> 'sub');
   v_project public.projects%rowtype;
   v_op jsonb;
+  v_command_type text;
   v_seq bigint;
   v_command_id text;
   v_accepted text[] := array[]::text[];
@@ -222,8 +223,30 @@ begin
        or char_length(v_op->'command'->>'type') not between 1 and 64
        or jsonb_typeof(v_op->'command'->'commandId') is distinct from 'string'
        or v_op->'command'->>'commandId' <> v_op->>'command_id'
-       or (v_op->>'base_rev')::bigint < 0 then
+       or (v_op->>'base_rev')::numeric < 0
+       or trunc((v_op->>'base_rev')::numeric) <> (v_op->>'base_rev')::numeric
+       or exists (
+         select 1 from jsonb_object_keys(v_op) as envelope(key)
+         where envelope.key <> all(array['command_id', 'base_rev', 'command', 'client_timestamp']::text[])
+       ) then
       raise exception 'invalid operation payload' using errcode = 'P0001';
+    end if;
+    v_command_type := v_op->'command'->>'type';
+    if v_command_type not in (
+      'set_property', 'add_element', 'add_section', 'remove_element', 'move_element',
+      'apply_candidate', 'record_candidate', 'supersede_decision', 'undo', 'redo', 'batch',
+      'set_brief', 'set_intake_answer', 'apply_intake_update', 'set_intake_slot',
+      'edit_intake_fact', 'confirm_intake', 'edit_page_spec', 'approve_page_spec',
+      'add_page', 'remove_page', 'rename_page', 'set_starting_page', 'set_page_spec',
+      'instantiate_spec_skeleton'
+    ) then
+      raise exception 'unsupported operation command type' using errcode = 'P0001';
+    end if;
+    if v_op->'command' ? 'baseRev' and (
+      jsonb_typeof(v_op->'command'->'baseRev') is distinct from 'number'
+      or (v_op->'command'->>'baseRev')::numeric <> (v_op->>'base_rev')::numeric
+    ) then
+      raise exception 'operation and command revisions do not match' using errcode = 'P0001';
     end if;
     if v_op->>'client_timestamp' is not null
        and jsonb_typeof(v_op->'client_timestamp') <> 'string' then
