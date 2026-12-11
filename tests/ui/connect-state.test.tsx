@@ -1,12 +1,12 @@
-// Unconfigured app — the Connect-a-model contract (SCR-003, no silent mock).
+// Unconfigured app — the Connect-a-model contract (SCR-003 revised).
 //
-// With no valid provider config stored, every AI entry point must show an
-// explicit Connect-a-model state linking to Settings, and the mock provider
-// must never be called automatically. The labelled demo is reachable only by
-// an explicit click.
+// With no valid provider config stored, every AI entry point shows an explicit
+// Connect-a-model state linking to Settings, and nothing runs — there is no
+// mock provider and no demo mode to fall back to. With a full config stored,
+// the gate opens: the real BYOK adapter is constructed on use.
 
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, cleanup } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'
@@ -15,12 +15,17 @@ import { IntakeFlow } from '../../src/app/intake-flow/IntakeFlow'
 import { SpecFlow } from '../../src/app/intake-flow/SpecFlow'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
-import { mockProvider } from '../../src/modules/intake/mock-provider'
-import { setStoredProviderConfig } from '../../src/engine/ai/byok'
+import { setStoredProviderConfig, type ProviderConfig } from '../../src/engine/ai/byok'
+
+const VALID_CONFIG: ProviderConfig = {
+  provider: 'anthropic',
+  baseUrl: 'https://api.anthropic.com',
+  model: 'claude-sonnet-4-5',
+  apiKey: 'sk-test-fixture',
+}
 
 beforeEach(() => {
   setStoredProviderConfig(null)
-  vi.spyOn(mockProvider, 'planIntakeTurn')
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
     media: query,
@@ -35,13 +40,12 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
-  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   setStoredProviderConfig(null)
 })
 
 describe('unconfigured app → Connect-a-model', () => {
-  it('IntakeFlow gate shows the Connect-a-model state linking to Settings, and never calls the mock', () => {
+  it('IntakeFlow gate shows the Connect-a-model state linking to Settings, with no way to start', () => {
     render(
       <MemoryRouter initialEntries={['/new']}>
         <IntakeFlow />
@@ -49,26 +53,9 @@ describe('unconfigured app → Connect-a-model', () => {
     )
     expect(screen.getByTestId('connect-model')).toBeTruthy()
     expect(screen.getByTestId('connect-model-settings').textContent).toMatch(/Settings/i)
-    // No silent mock: no start button that would run the engine unconfigured.
+    // No silent start: the engine never runs unconfigured, and there is no
+    // demo button either — the mock provider no longer exists.
     expect(screen.queryByText('Start designing')).toBeNull()
-    expect(mockProvider.planIntakeTurn).not.toHaveBeenCalled()
-  })
-
-  it('the offline demo runs only after an explicit, labelled click', async () => {
-    render(
-      <MemoryRouter initialEntries={['/new']}>
-        <IntakeFlow />
-      </MemoryRouter>
-    )
-    // Explicit choice of the labelled demo.
-    fireEvent.click(screen.getByTestId('intake-demo-start'))
-    // Even after the choice, the mock only runs when the user submits a turn.
-    expect(mockProvider.planIntakeTurn).not.toHaveBeenCalled()
-    fireEvent.change(screen.getByTestId('intake-start-input'), {
-      target: { value: 'A small booking site for a barber shop' },
-    })
-    fireEvent.submit(screen.getByTestId('intake-start-input').closest('form')!)
-    await waitFor(() => expect(mockProvider.planIntakeTurn).toHaveBeenCalled())
   })
 
   it('SpecFlow shows the Connect-a-model state instead of the flow', () => {
@@ -101,5 +88,20 @@ describe('unconfigured app → Connect-a-model', () => {
     expect(screen.getByTestId('connect-model')).toBeTruthy()
     const run = screen.getByTestId('generate-run') as HTMLButtonElement
     expect(run.disabled).toBe(true)
+  })
+})
+
+describe('configured app → the gate opens', () => {
+  it('IntakeFlow advances past the key gate when a full provider config is stored', () => {
+    setStoredProviderConfig(VALID_CONFIG)
+    render(
+      <MemoryRouter initialEntries={['/new']}>
+        <IntakeFlow />
+      </MemoryRouter>
+    )
+    // The honest configured state: the flow can start, nothing auto-runs.
+    expect(screen.queryByTestId('connect-model')).toBeNull()
+    expect(screen.getByText('Start designing')).toBeTruthy()
+    expect(screen.getByTestId('gate-settings')).toBeTruthy()
   })
 })
