@@ -7,6 +7,10 @@
 // (set_page_spec / approve_page_spec / instantiate_spec_skeleton), and variants
 // are proposed by the variant module, validated against ComponentDefs, and
 // resolved as scoped decisions — never patching base props directly.
+//
+// SCR-003 revised: the component renders at all only when both BYOK resolvers
+// return a real provider; a provider failure mid-flow surfaces with Retry —
+// nothing continues on a fallback question and nothing runs without a model.
 
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
@@ -80,6 +84,8 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   // Answer input lives at the top level: use inside a conditional render
   // branch would break hook order and unmount the whole app.
   const [pageAnswerInput, setPageAnswerInput] = React.useState('')
+  // Honest provider failure (SCR-003): keep the turn text so Retry re-sends it.
+  const lastPageTurn = React.useRef<string>('')
   // The element + ComponentDef the current candidates were generated for, so
   // approval re-validates against the same definition that produced them.
   const [generationTarget, setGenerationTarget] = React.useState<{
@@ -125,6 +131,8 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
     // a late turn must never dereference a null provider.
     if (!pageId || !pageIntakeSession || !intakeProvider) return
     setProviderError(null)
+    // Keep the turn text so Retry re-sends the exact message that failed.
+    lastPageTurn.current = userTurn
 
     const outcome = await runIntakeTurn({
       session: pageIntakeSession,
@@ -132,13 +140,18 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
       provider: intakeProvider,
       store,
       scope: { kind: 'page', pageId },
-      byokConfigured: false,
     })
     if (outcome.kind === 'provider-throw') {
       setProviderError(outcome.error instanceof Error ? outcome.error.message : 'Page question failed')
       return
     }
-    // provider-failure cannot occur without BYOK configured; narrowed below.
+    if (outcome.kind === 'provider-failure') {
+      // A real provider failed mid-question: surface it, change nothing, let
+      // the user Retry — never continue on the fallback question (SCR-003
+      // revised).
+      setProviderError(outcome.message)
+      return
+    }
     if (outcome.kind !== 'advanced') return
 
     setPageIntakeSession(outcome.session)
@@ -390,7 +403,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
           Connect a model
         </h1>
         <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: 0 }}>
-          Page specs and variant generation need a real AI provider. Add your Anthropic or OpenAI-compatible key in Settings — nothing runs against the built-in mock.
+          Page specs and variant generation need a real AI provider. Add your Anthropic or OpenAI-compatible key in Settings — nothing runs without one.
         </p>
         <Link to="/settings" style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
           <Button variant="accent">
@@ -458,9 +471,20 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
         </div>
         <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>{question || 'What is this page for?'}</h1>
         {providerError && (
-          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)', marginBottom: 'var(--space-4)' }}>
+          <div data-testid="spec-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
             {providerError}
           </div>
+        )}
+        {providerError && (
+          <Button
+            variant="accent"
+            data-testid="spec-retry"
+            onClick={() => void handlePageTurn(lastPageTurn.current)}
+            disabled={saving}
+            style={{ alignSelf: 'flex-start' }}
+          >
+            Retry
+          </Button>
         )}
         <div style={{ flex: 1, minHeight: 0 }}>
           {pageComplete ? (

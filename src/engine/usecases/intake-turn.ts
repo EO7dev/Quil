@@ -2,14 +2,18 @@
 //
 // Extracted from IntakeFlow.handleUserTurn (project scope) and
 // SpecFlow.handlePageTurn (page scope): one intake turn — call the provider's
-// step(), classify provider failure against BYOK configuration, and dispatch
-// the resulting command (re-scoped to the page when a scope is given).
+// step(), classify provider failure, and dispatch the resulting command
+// (re-scoped to the page when a scope is given).
 //
-// The provider is injected (DI): components keep calling resolveIntakeProvider/
-// resolveVariantProvider at their call sites. All user-facing strings stay in
-// the components — provider throws are returned raw ({ kind:
-// 'provider-throw' }) so each component keeps its own fallback copy
-// ('Intake turn failed' / 'Page question failed').
+// The provider is injected (DI): components keep calling resolveIntakeProvider
+// at their call sites. A null resolver result means BYOK is not configured —
+// callers must gate on that before invoking a turn (the UI renders
+// Connect-a-model and the workspace does not start). There is no mock and no
+// offline fallback: any provider failure is returned to the UI, which surfaces
+// it and offers Retry. All user-facing strings stay in the components —
+// provider throws are returned raw ({ kind: 'provider-throw' }) so each
+// component keeps its own fallback copy ('Intake turn failed' / 'Page question
+// failed').
 
 import { step, type IntakeSession, type IntakeTurnResult, type TurnQuestion } from '../../modules/intake'
 import type { AIProvider } from '../../modules/intake/provider'
@@ -35,11 +39,10 @@ export interface RunIntakeTurnArgs {
   store: QuilStore
   /** Page scope: the orchestrator's project-scoped command is re-scoped. */
   scope?: { kind: 'page'; pageId: PageId }
-  byokConfigured: boolean
 }
 
 export async function runIntakeTurn(args: RunIntakeTurnArgs): Promise<IntakeTurnOutcome> {
-  const { session, userTurn, provider, store, scope, byokConfigured } = args
+  const { session, userTurn, provider, store, scope } = args
 
   let result: IntakeTurnResult
   try {
@@ -48,11 +51,10 @@ export async function runIntakeTurn(args: RunIntakeTurnArgs): Promise<IntakeTurn
     return { kind: 'provider-throw', error: err }
   }
 
-  // The engine reports a provider failure with a fallback question. With a
-  // real provider configured, silently continuing would fake the turn — the
-  // UI surfaces it and offers Retry / the labelled offline demo. Without BYOK
-  // the pre-existing behaviour continues with the fallback question.
-  if (result.error && byokConfigured) {
+  // The provider reported a failure with a fallback question. Continuing
+  // would fake the turn — surface it and let the user Retry (SCR-003
+  // revised: no mock, no offline fallback, never silent).
+  if (result.error) {
     return { kind: 'provider-failure', message: result.error }
   }
 

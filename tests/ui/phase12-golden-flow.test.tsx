@@ -6,11 +6,28 @@
 // picks up at the workspace with the document the intake would have produced.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 
-// The golden flow exercises the panel mechanics; pin the labelled mock — an
-// unconfigured app never silently falls back to it (SCR-003).
-vi.mock('../../src/engine/ai/provider-config', async () => {
-  const { mockProvider } = await import('../../src/modules/variants/mock-provider')
-  return { resolveVariantProvider: () => mockProvider }
+// The golden flow exercises the panel mechanics; the resolver is pinned to a
+// SCRIPTED FIXTURE provider defined inside this mock factory — never the
+// erased mock (SCR-003 revised). An unconfigured app shows Connect-a-model.
+vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/engine/ai/provider-config')>()
+  const fixtureVariantProvider = {
+    async proposeVariants(input: { context: { target: { componentDefId: string | null } }; signal?: AbortSignal }) {
+      if (input.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+      const candidates =
+        input.context.target.componentDefId === 'hero'
+          ? [
+              { componentDefId: 'hero', props: { bgColor: '#101014', padding: { value: 32 } }, explanation: 'A calm, deep-charcoal hero block.', uses: ['tone'], deviatesFrom: [] },
+              { componentDefId: 'hero', props: { bgColor: '#1C1C1A' }, explanation: 'The default ink-on-charcoal hero.', uses: ['tone'], deviatesFrom: [] },
+            ]
+          : [
+              { componentDefId: 'button', props: { bgColor: '#1C1C1A', textColor: '#F5F3EC' }, explanation: 'Keeps the ink-on-charcoal pairing.', uses: ['tone'], deviatesFrom: [] },
+              { componentDefId: 'button', props: { bgColor: '#101014', textColor: '#EDEBE4' }, explanation: 'A deeper charcoal for a calmer feel.', uses: ['tone'], deviatesFrom: [] },
+            ]
+      return { candidates }
+    },
+  }
+  return { ...actual, resolveVariantProvider: () => fixtureVariantProvider }
 })
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
