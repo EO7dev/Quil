@@ -63,7 +63,7 @@ Exported from `src/engine/index.ts` (generated from the barrel; nothing else is 
 | `QuilStore`, `type StoreLifecycle` | `store.ts` | the one command bus + write-behind store per workspace/intake |
 | `newCommandId`, `newId` | `command-id.ts` | branded ids; module-level counter singleton |
 | `insertParent`, `defaultPropsFor`, `insertableKinds` | `element-ops.ts` | typed command factories for tree edits |
-| `complete`, `type ProviderKind` | `ai/llm-transport.ts` | LLM transport (Anthropic + OpenAI-compatible) |
+| `complete`, types `LlmConfig`, `LlmProtocol`, `ProviderCapabilities`, `ProviderKind`, `TokenLimitField`, `TransportRoute` | `ai/llm-transport.ts` | LLM transport with provider identity separated from wire protocol and route capabilities |
 | `DEFAULT_BASE_URLS`, `getPersistedProviderPrefs`, `getStoredProviderConfig`, `setStoredProviderConfig`, `validateProviderConfig`, `getStoredByokKey` | `ai/byok.ts` | BYOK session-key storage and config validation (DEC-010: memory only) |
 | `isByokConfigured`, `resolveIntakeProvider`, `resolveVariantProvider` | `ai/provider-config.ts` | BYOK-only provider resolution (SCR-003 revised): a real adapter is constructed only when a full config (provider kind, key, model, http(s) endpoint) is stored for the session; otherwise null — no mock, no demo, no offline fallback. The workspace only starts when BYOK is set |
 | `VERIFIED_MODELS` | `ai/verified-models.ts` | verified per-provider model lists |

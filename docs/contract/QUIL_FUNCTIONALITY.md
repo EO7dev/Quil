@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` fbc81fcf14b975c5e8e356a0da9102199674cd93 · `engineApiHash` 641985c4f0d0…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` ad99aba3ab2c5dda2f09dffeb22c03eba3e13270 · `engineApiHash` 3b598113362f…
 
 ## If you are the UI engineer, start here
 
@@ -135,23 +135,23 @@ This is what the engine can do, how to call it, and what states and errors you m
 
 | ID | Kind | Name | Status | Consumers | Outcome | Evidence |
 |---|---|---|---|---|---|---|
-| FN-QRY-createIntakeStore | query | engine.createIntakeStore | implemented | UI-intake-flow-IntakeFlow | Create a store backing an intake session. | src/engine/index.ts:41-41 |
-| FN-QRY-createWorkspaceStore | query | engine.createWorkspaceStore | implemented | UI-workspace-Shell | Load a project and create its workspace store (single writer per project via Web Locks; other tabs open read-only). | src/engine/index.ts:40-40 |
-| FN-QRY-listProjects | query | engine.listProjects | implemented | UI-pages-Projects | List persisted projects for the Projects screen. | src/engine/index.ts:37-37 |
-| FN-UC-deleteProject | use-case | engine.deleteProject | implemented | UI-pages-Projects | Delete a persisted project from the Projects screen. | src/engine/index.ts:38-38 |
-| FN-UC-persistNewProject | use-case | engine.persistNewProject | implemented | UI-intake-flow-IntakeFlow | Persist a freshly built project (write-behind, atomic). | src/engine/index.ts:39-39 |
+| FN-QRY-createIntakeStore | query | engine.createIntakeStore | implemented | UI-intake-flow-IntakeFlow | Create a store backing an intake session. | src/engine/index.ts:49-49 |
+| FN-QRY-createWorkspaceStore | query | engine.createWorkspaceStore | implemented | UI-workspace-Shell | Load a project and create its workspace store (single writer per project via Web Locks; other tabs open read-only). | src/engine/index.ts:48-48 |
+| FN-QRY-listProjects | query | engine.listProjects | implemented | UI-pages-Projects | List persisted projects for the Projects screen. | src/engine/index.ts:45-45 |
+| FN-UC-deleteProject | use-case | engine.deleteProject | implemented | UI-pages-Projects | Delete a persisted project from the Projects screen. | src/engine/index.ts:46-46 |
+| FN-UC-persistNewProject | use-case | engine.persistNewProject | implemented | UI-intake-flow-IntakeFlow | Persist a freshly built project (write-behind, atomic). | src/engine/index.ts:47-47 |
 
 ## store-lifecycle
 
 | ID | Kind | Name | Status | Consumers | Outcome | Evidence |
 |---|---|---|---|---|---|---|
-| FN-CFG-DEFAULT_BASE_URLS | config | engine.DEFAULT_BASE_URLS | implemented | UI-pages-Settings | Default provider API base URLs the settings screen pre-fills. | src/engine/index.ts:22-22 |
-| FN-CFG-getPersistedProviderPrefs | config | engine.getPersistedProviderPrefs | implemented | UI-pages-Settings | Read the persisted provider/model preferences (non-secret). | src/engine/index.ts:23-23 |
-| FN-CFG-getStoredByokKey | config | engine.getStoredByokKey | implemented | UI-workspace-ActivityStrip | Read the BYOK key from session storage (memory-only per DEC-010); never logged, never persisted, never sent anywhere but the provider call. | src/engine/index.ts:27-27 |
-| FN-CFG-getStoredProviderConfig | config | engine.getStoredProviderConfig | implemented | UI-intake-flow-IntakeFlow, UI-pages-Settings | Read the stored provider configuration (kind, model, base URL — no key). | src/engine/index.ts:24-24 |
-| FN-CFG-setStoredProviderConfig | config | engine.setStoredProviderConfig | implemented | UI-pages-Settings | Store the provider configuration chosen in Settings. | src/engine/index.ts:25-25 |
-| FN-CFG-validateProviderConfig | config | engine.validateProviderConfig | implemented | UI-pages-Settings | Validate a provider configuration before it is stored or used. | src/engine/index.ts:26-26 |
-| FN-CFG-VERIFIED_MODELS | config | engine.VERIFIED_MODELS | implemented | UI-pages-Settings, UI-settings-ModelCombobox | Verified per-provider model lists the settings screen offers. | src/engine/index.ts:30-30 |
+| FN-CFG-DEFAULT_BASE_URLS | config | engine.DEFAULT_BASE_URLS | implemented | UI-pages-Settings | Default provider API base URLs the settings screen pre-fills. | src/engine/index.ts:30-30 |
+| FN-CFG-getPersistedProviderPrefs | config | engine.getPersistedProviderPrefs | implemented | UI-pages-Settings | Read the persisted provider/model preferences (non-secret). | src/engine/index.ts:31-31 |
+| FN-CFG-getStoredByokKey | config | engine.getStoredByokKey | implemented | UI-workspace-ActivityStrip | Read the BYOK key from session storage (memory-only per DEC-010); never logged, never persisted, never sent anywhere but the provider call. | src/engine/index.ts:35-35 |
+| FN-CFG-getStoredProviderConfig | config | engine.getStoredProviderConfig | implemented | UI-intake-flow-IntakeFlow, UI-pages-Settings | Read the stored provider configuration (kind, model, base URL — no key). | src/engine/index.ts:32-32 |
+| FN-CFG-setStoredProviderConfig | config | engine.setStoredProviderConfig | implemented | UI-pages-Settings | Store the provider configuration chosen in Settings. | src/engine/index.ts:33-33 |
+| FN-CFG-validateProviderConfig | config | engine.validateProviderConfig | implemented | UI-pages-Settings | Validate a provider configuration before it is stored or used. | src/engine/index.ts:34-34 |
+| FN-CFG-VERIFIED_MODELS | config | engine.VERIFIED_MODELS | implemented | UI-pages-Settings, UI-settings-ModelCombobox | Verified per-provider model lists the settings screen offers. | src/engine/index.ts:38-38 |
 | FN-LC-QuilStore | lifecycle | engine.QuilStore | implemented | UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel, UI-root-gestures-helpers, UI-workspace-ActivityStrip, UI-workspace-CanvasCard, UI-workspace-CanvasCol, UI-workspace-CommandPalette, UI-workspace-DecisionList, UI-workspace-EMPTY_PREVIEW, UI-workspace-GeneratePanel, UI-workspace-IDLE_REQUEST, UI-workspace-Inspector, UI-workspace-LayersPanel, UI-workspace-LeftNav, UI-workspace-ModeSwitch, UI-workspace-ProjectMenu, UI-workspace-ReviewBoard, UI-workspace-RightDock, UI-workspace-RulesSurface, UI-workspace-SaveStateChip, UI-workspace-ScopeSheet, UI-workspace-Shell, UI-workspace-ToolStrip, UI-workspace-TopBar, UI-workspace-UndoRedoControls, UI-workspace-WorkspaceControllerProvider | The one command bus plus write-behind store per workspace/intake: dispatch, slice subscriptions, lifecycle and save status. | src/engine/index.ts:14-14 |
 | FN-QRY-newCommandId | query | engine.newCommandId | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel, UI-root-gestures-helpers, UI-workspace-CanvasCol, UI-workspace-CommandPalette, UI-workspace-DecisionList, UI-workspace-GeneratePanel, UI-workspace-Inspector, UI-workspace-LayersPanel, UI-workspace-LeftNav, UI-workspace-ModeSwitch, UI-workspace-ProjectMenu, UI-workspace-ReviewBoard, UI-workspace-RulesSurface, UI-workspace-SaveStateChip, UI-workspace-ScopeSheet, UI-workspace-Shell, UI-workspace-ToolStrip, UI-workspace-TopBar, UI-workspace-UndoRedoControls | Fresh branded command id (idempotency keys). | src/engine/index.ts:16-16 |
 | FN-QRY-newId | query | engine.newId | implemented | UI-workspace-LeftNav, UI-workspace-Shell, UI-workspace-ToolStrip | Fresh branded id for elements, decisions and assets. | src/engine/index.ts:16-16 |
@@ -181,30 +181,30 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-STATE-startingPageId | state | ProjectState.startingPageId | implemented | — | Which page the workspace opens on. | src/core/state.ts:124-155 |
 | FN-STATE-turnRecords | state | ProjectState.turnRecords | implemented | — | Records of intake turns for context/history. | src/core/state.ts:124-155 |
 | FN-STATE-undoStack | state | ProjectState.undoStack | implemented | — | Bounded history of committed commands (undo). | src/core/state.ts:124-155 |
-| FN-UC-approveCandidate | use-case | engine.approveCandidate | implemented | UI-workspace-GeneratePanel | Approve an AI candidate at an explicit scope and record the decision on the trail. | src/engine/index.ts:51-51 |
-| FN-UC-AuthError | use-case | engine.AuthError | implemented | — | Typed authentication error (code) so the UI can offer the right recovery, e.g. sign-in for UNAUTHENTICATED. | src/engine/index.ts:66-66 |
-| FN-UC-buildPageSpecFromSuggestion | use-case | engine.buildPageSpecFromSuggestion | implemented | UI-intake-flow-SpecFlow | Turn a provider suggestion into a validated page-spec input. | src/engine/index.ts:49-49 |
-| FN-UC-buildProjectFromIntake | use-case | engine.buildProjectFromIntake | implemented | UI-intake-flow-IntakeFlow | Build the initial project state from a confirmed intake session (the only sanctioned second write path). | src/engine/index.ts:45-45 |
+| FN-UC-approveCandidate | use-case | engine.approveCandidate | implemented | UI-workspace-GeneratePanel | Approve an AI candidate at an explicit scope and record the decision on the trail. | src/engine/index.ts:59-59 |
+| FN-UC-AuthError | use-case | engine.AuthError | implemented | — | Typed authentication error (code) so the UI can offer the right recovery, e.g. sign-in for UNAUTHENTICATED. | src/engine/index.ts:74-74 |
+| FN-UC-buildPageSpecFromSuggestion | use-case | engine.buildPageSpecFromSuggestion | implemented | UI-intake-flow-SpecFlow | Turn a provider suggestion into a validated page-spec input. | src/engine/index.ts:57-57 |
+| FN-UC-buildProjectFromIntake | use-case | engine.buildProjectFromIntake | implemented | UI-intake-flow-IntakeFlow | Build the initial project state from a confirmed intake session (the only sanctioned second write path). | src/engine/index.ts:53-53 |
 | FN-UC-complete | use-case | engine.complete | implemented | UI-pages-Settings | Call the configured LLM provider with a timeout and abort (transport for intake and variants). | src/engine/index.ts:19-19 |
-| FN-UC-createIntakeSession | use-case | engine.createIntakeSession | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Create a typed intake session (questions, turns, variants). | src/engine/index.ts:78-78 |
-| FN-UC-engine-types | use-case | engine type exports (no function owner) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-pages-Auth, UI-pages-Projects, UI-pages-RequireAuth, UI-pages-Settings, UI-settings-ModelCombobox, UI-workspace-EMPTY_PREVIEW, UI-workspace-IDLE_REQUEST, UI-workspace-WorkspaceControllerProvider | Typed shapes the UI keeps typed across the barrel boundary. | src/engine/index.ts:58-58 |
-| FN-UC-GENERATION_TIMEOUT_MS | use-case | engine.GENERATION_TIMEOUT_MS | implemented | — | Hard timeout for provider calls; the UI must not exceed or wrap it. | src/engine/index.ts:51-51 |
-| FN-UC-getAuthState | use-case | engine.getAuthState | implemented | UI-pages-Auth, UI-pages-RequireAuth | Read the current authentication state (status, user, provider) synchronously. | src/engine/index.ts:64-64 |
-| FN-UC-getSyncStatus | use-case | engine.getSyncStatus | implemented | — | Read a project's cloud sync snapshot (status, pending ops, acked revision, conflict, error). | src/engine/index.ts:71-71 |
-| FN-UC-initSession | use-case | engine.initSession | implemented | UI-pages-RequireAuth | Restore a persisted session at startup (idempotent, single-flight). | src/engine/index.ts:64-64 |
-| FN-UC-isByokConfigured | use-case | engine.isByokConfigured | implemented | UI-pages-Workspace | True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003). | src/engine/index.ts:29-29 |
+| FN-UC-createIntakeSession | use-case | engine.createIntakeSession | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Create a typed intake session (questions, turns, variants). | src/engine/index.ts:86-86 |
+| FN-UC-engine-types | use-case | engine type exports (no function owner) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-pages-Auth, UI-pages-Projects, UI-pages-RequireAuth, UI-pages-Settings, UI-settings-ModelCombobox, UI-workspace-EMPTY_PREVIEW, UI-workspace-IDLE_REQUEST, UI-workspace-WorkspaceControllerProvider | Typed shapes the UI keeps typed across the barrel boundary. | src/engine/index.ts:66-66 |
+| FN-UC-GENERATION_TIMEOUT_MS | use-case | engine.GENERATION_TIMEOUT_MS | implemented | — | Hard timeout for provider calls; the UI must not exceed or wrap it. | src/engine/index.ts:59-59 |
+| FN-UC-getAuthState | use-case | engine.getAuthState | implemented | UI-pages-Auth, UI-pages-RequireAuth | Read the current authentication state (status, user, provider) synchronously. | src/engine/index.ts:72-72 |
+| FN-UC-getSyncStatus | use-case | engine.getSyncStatus | implemented | — | Read a project's cloud sync snapshot (status, pending ops, acked revision, conflict, error). | src/engine/index.ts:79-79 |
+| FN-UC-initSession | use-case | engine.initSession | implemented | UI-pages-RequireAuth | Restore a persisted session at startup (idempotent, single-flight). | src/engine/index.ts:72-72 |
+| FN-UC-isByokConfigured | use-case | engine.isByokConfigured | implemented | UI-pages-Workspace | True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003). | src/engine/index.ts:37-37 |
 | FN-UC-PersistenceError | use-case | engine.PersistenceError | implemented | UI-workspace-Shell | Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence. | src/engine/index.ts:11-11 |
-| FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:51-51 |
-| FN-UC-resolveIntakeProvider | use-case | engine.resolveIntakeProvider | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003). | src/engine/index.ts:29-29 |
-| FN-UC-resolveVariantProvider | use-case | engine.resolveVariantProvider | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Resolve the provider for variant generation; null when unconfigured. | src/engine/index.ts:29-29 |
-| FN-UC-retryProjectSync | use-case | engine.retryProjectSync | implemented | — | Retry a failed or conflicting cloud upload for one project; the outbox is never dropped on failure. | src/engine/index.ts:71-71 |
-| FN-UC-runIntakeTurn | use-case | engine.runIntakeTurn | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Run one intake turn (question/answer/extraction cycle) with the provider injected. | src/engine/index.ts:47-47 |
-| FN-UC-signIn | use-case | engine.signIn | implemented | UI-pages-Auth | Sign in with email and password; typed result, no throws across the UI boundary. | src/engine/index.ts:64-64 |
-| FN-UC-signOut | use-case | engine.signOut | implemented | — | Sign out: remote writes stop, in-memory project state and the BYOK key are cleared, cloud projects remain recoverable. | src/engine/index.ts:64-64 |
-| FN-UC-signUp | use-case | engine.signUp | implemented | UI-pages-Auth | Create an account and open a session; typed result, no throws across the UI boundary. | src/engine/index.ts:64-64 |
-| FN-UC-subscribeAuth | use-case | engine.subscribeAuth | implemented | UI-pages-Auth, UI-pages-RequireAuth | Subscribe to authentication state changes (sign-in, sign-out, session expiry). | src/engine/index.ts:64-64 |
-| FN-UC-subscribeSyncStatus | use-case | engine.subscribeSyncStatus | implemented | — | Subscribe to a project's cloud sync status changes. | src/engine/index.ts:71-71 |
-| FN-UC-SyncError | use-case | engine.SyncError | implemented | — | Typed cloud sync error (code, target) so the UI can offer retry, export or conflict recovery. | src/engine/index.ts:73-73 |
+| FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:59-59 |
+| FN-UC-resolveIntakeProvider | use-case | engine.resolveIntakeProvider | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003). | src/engine/index.ts:37-37 |
+| FN-UC-resolveVariantProvider | use-case | engine.resolveVariantProvider | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Resolve the provider for variant generation; null when unconfigured. | src/engine/index.ts:37-37 |
+| FN-UC-retryProjectSync | use-case | engine.retryProjectSync | implemented | — | Retry a failed or conflicting cloud upload for one project; the outbox is never dropped on failure. | src/engine/index.ts:79-79 |
+| FN-UC-runIntakeTurn | use-case | engine.runIntakeTurn | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Run one intake turn (question/answer/extraction cycle) with the provider injected. | src/engine/index.ts:55-55 |
+| FN-UC-signIn | use-case | engine.signIn | implemented | UI-pages-Auth | Sign in with email and password; typed result, no throws across the UI boundary. | src/engine/index.ts:72-72 |
+| FN-UC-signOut | use-case | engine.signOut | implemented | — | Sign out: remote writes stop, in-memory project state and the BYOK key are cleared, cloud projects remain recoverable. | src/engine/index.ts:72-72 |
+| FN-UC-signUp | use-case | engine.signUp | implemented | UI-pages-Auth | Create an account and open a session; typed result, no throws across the UI boundary. | src/engine/index.ts:72-72 |
+| FN-UC-subscribeAuth | use-case | engine.subscribeAuth | implemented | UI-pages-Auth, UI-pages-RequireAuth | Subscribe to authentication state changes (sign-in, sign-out, session expiry). | src/engine/index.ts:72-72 |
+| FN-UC-subscribeSyncStatus | use-case | engine.subscribeSyncStatus | implemented | — | Subscribe to a project's cloud sync status changes. | src/engine/index.ts:79-79 |
+| FN-UC-SyncError | use-case | engine.SyncError | implemented | — | Typed cloud sync error (code, target) so the UI can offer retry, export or conflict recovery. | src/engine/index.ts:81-81 |
 
 ## PLANNED — specified but not built (never treat as existing)
 

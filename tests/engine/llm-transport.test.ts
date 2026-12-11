@@ -32,8 +32,19 @@ const OPENAI: LlmConfig = {
 
 const NVIDIA: LlmConfig = {
   provider: 'openai',
+  providerId: 'nvidia',
+  protocol: 'openai-compatible',
   baseUrl: 'https://integrate.api.nvidia.com/v1',
   model: 'nvidia/nemotron-3-nano-30b-a3b',
+  apiKey: KEY,
+}
+
+const CUSTOM_COMPATIBLE: LlmConfig = {
+  provider: 'openai',
+  providerId: 'my-gateway',
+  protocol: 'openai-compatible',
+  baseUrl: 'https://gateway.example.com/v1',
+  model: 'vendor/model-id',
   apiKey: KEY,
 }
 
@@ -163,6 +174,16 @@ describe('transport — openai-compatible branch', () => {
     expect(captured.body.max_completion_tokens).toBe(64)
     expect(captured.body.max_tokens).toBeUndefined()
     expect(captured.url).toBe('https://api.openai.com/v1/chat/completions')
+  })
+
+  it('routes an explicitly compatible custom provider through the shared protocol', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('gateway ok'), captured) })
+    await expect(c(CUSTOM_COMPATIBLE, REQ)).resolves.toBe('gateway ok')
+    expect(captured.url).toBe('https://gateway.example.com/v1/chat/completions')
+    expect(captured.headers.authorization).toBe(`Bearer ${KEY}`)
+    expect(captured.body.max_tokens).toBe(64)
+    expect(captured.body.max_completion_tokens).toBeUndefined()
   })
 
   it('defaults the base URL to OpenAI v1 when empty', async () => {
@@ -331,7 +352,8 @@ describe('transport — config gate', () => {
     await expect(c({ ...ANTHROPIC, apiKey: ' ' }, REQ)).rejects.toThrow(/API key is missing/)
     await expect(c({ ...ANTHROPIC, model: '' }, REQ)).rejects.toThrow(/Model name is missing/)
     await expect(c({ ...ANTHROPIC, baseUrl: 'not-a-url' }, REQ)).rejects.toThrow(/http\(s\)/)
-    await expect(c({ ...ANTHROPIC, provider: 'cohere' as never }, REQ)).rejects.toThrow(/provider kind/i)
+    await expect(c({ ...ANTHROPIC, providerId: 'cohere' }, REQ)).rejects.toThrow(/protocol/i)
+    await expect(c({ ...ANTHROPIC, protocol: 'unsupported' as never }, REQ)).rejects.toThrow(/protocol/i)
     // No fetch ever happened for these config failures.
     expect(captured.url).toBe('')
   })

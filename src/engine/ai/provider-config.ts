@@ -18,7 +18,17 @@ import { getStoredProviderConfig } from './byok'
 
 function storedConfig(): LlmConfig | null {
   const config = getStoredProviderConfig()
-  return config ? { provider: config.provider, baseUrl: config.baseUrl, model: config.model, apiKey: config.apiKey } : null
+  return config
+    ? {
+        provider: config.provider,
+        ...(config.providerId ? { providerId: config.providerId } : {}),
+        ...(config.protocol ? { protocol: config.protocol } : {}),
+        ...(config.route ? { route: config.route } : {}),
+        baseUrl: config.baseUrl,
+        model: config.model,
+        apiKey: config.apiKey,
+      }
+    : null
 }
 
 /** True when a full BYOK config (provider + key + model + endpoint) is stored

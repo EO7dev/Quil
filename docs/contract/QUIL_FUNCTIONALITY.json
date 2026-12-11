@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "fbc81fcf14b975c5e8e356a0da9102199674cd93",
-  "engineApiHash": "641985c4f0d0fc53b667c4ccc411de2c0c88418c9c1f859623d46d386024831d",
+  "sourceCommit": "ad99aba3ab2c5dda2f09dffeb22c03eba3e13270",
+  "engineApiHash": "3b598113362f769487298ee541159c111601db0a9de8645a40ae83ae93fbae98",
   "generator": "1.0.0",
   "entries": [
     {
@@ -29,7 +29,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:22-22"
+        "src/engine/index.ts:30-30"
       ],
       "symbols": [
         "DEFAULT_BASE_URLS"
@@ -64,7 +64,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:23-23"
+        "src/engine/index.ts:31-31"
       ],
       "symbols": [
         "getPersistedProviderPrefs"
@@ -99,7 +99,7 @@
         "UI-workspace-ActivityStrip"
       ],
       "evidence": [
-        "src/engine/index.ts:27-27"
+        "src/engine/index.ts:35-35"
       ],
       "symbols": [
         "getStoredByokKey"
@@ -135,7 +135,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:24-24"
+        "src/engine/index.ts:32-32"
       ],
       "symbols": [
         "getStoredProviderConfig"
@@ -170,7 +170,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:25-25"
+        "src/engine/index.ts:33-33"
       ],
       "symbols": [
         "setStoredProviderConfig"
@@ -205,7 +205,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:26-26"
+        "src/engine/index.ts:34-34"
       ],
       "symbols": [
         "validateProviderConfig"
@@ -241,7 +241,7 @@
         "UI-settings-ModelCombobox"
       ],
       "evidence": [
-        "src/engine/index.ts:30-30"
+        "src/engine/index.ts:38-38"
       ],
       "symbols": [
         "VERIFIED_MODELS"
@@ -4520,7 +4520,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:41-41"
+        "src/engine/index.ts:49-49"
       ],
       "symbols": [
         "createIntakeStore"
@@ -4551,7 +4551,7 @@
         "UI-workspace-Shell"
       ],
       "evidence": [
-        "src/engine/index.ts:40-40"
+        "src/engine/index.ts:48-48"
       ],
       "symbols": [
         "createWorkspaceStore"
@@ -4675,7 +4675,7 @@
         "UI-pages-Projects"
       ],
       "evidence": [
-        "src/engine/index.ts:37-37"
+        "src/engine/index.ts:45-45"
       ],
       "symbols": [
         "listProjects"
@@ -5756,7 +5756,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "approveCandidate",
@@ -5790,7 +5790,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:66-66"
+        "src/engine/index.ts:74-74"
       ],
       "symbols": [
         "AuthError"
@@ -5825,7 +5825,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:49-49"
+        "src/engine/index.ts:57-57"
       ],
       "symbols": [
         "buildPageSpecFromSuggestion"
@@ -5860,7 +5860,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:45-45"
+        "src/engine/index.ts:53-53"
       ],
       "symbols": [
         "buildProjectFromIntake"
@@ -5931,7 +5931,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:78-78"
+        "src/engine/index.ts:86-86"
       ],
       "symbols": [
         "createIntakeSession"
@@ -5966,7 +5966,7 @@
         "UI-pages-Projects"
       ],
       "evidence": [
-        "src/engine/index.ts:38-38"
+        "src/engine/index.ts:46-46"
       ],
       "symbols": [
         "deleteProject"
@@ -5982,7 +5982,7 @@
         "via": "import type { … } from src/engine"
       },
       "result": {
-        "ok": "ApproveScope, AuthErrorCode, AuthProviderKind, AuthResult, AuthState, AuthStatus, AuthUser, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, IntakePageInput, IntakeSession, IntakeTurnOutcome, ProjectSummary, ProposeVariantsResult, ProviderKind, RetrySyncResult, StoreLifecycle, SyncConflict, SyncSnapshot, SyncStatus, TurnQuestion, VariantCandidate, VariantProvider",
+        "ok": "ApproveScope, AuthErrorCode, AuthProviderKind, AuthResult, AuthState, AuthStatus, AuthUser, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, IntakePageInput, IntakeSession, IntakeTurnOutcome, LlmConfig, LlmProtocol, ProjectSummary, ProposeVariantsResult, ProviderCapabilities, ProviderIdentity, ProviderKind, RetrySyncResult, StoreLifecycle, SyncConflict, SyncSnapshot, SyncStatus, TokenLimitField, TransportRoute, TurnQuestion, VariantCandidate, VariantProvider",
         "errors": []
       },
       "uiGuidance": {
@@ -6003,7 +6003,7 @@
         "UI-workspace-WorkspaceControllerProvider"
       ],
       "evidence": [
-        "src/engine/index.ts:58-58"
+        "src/engine/index.ts:66-66"
       ],
       "symbols": [
         "ApproveScope",
@@ -6019,14 +6019,20 @@
         "IntakePageInput",
         "IntakeSession",
         "IntakeTurnOutcome",
+        "LlmConfig",
+        "LlmProtocol",
         "ProjectSummary",
         "ProposeVariantsResult",
+        "ProviderCapabilities",
+        "ProviderIdentity",
         "ProviderKind",
         "RetrySyncResult",
         "StoreLifecycle",
         "SyncConflict",
         "SyncSnapshot",
         "SyncStatus",
+        "TokenLimitField",
+        "TransportRoute",
         "TurnQuestion",
         "VariantCandidate",
         "VariantProvider"
@@ -6059,7 +6065,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "GENERATION_TIMEOUT_MS"
@@ -6094,7 +6100,7 @@
         "UI-pages-RequireAuth"
       ],
       "evidence": [
-        "src/engine/index.ts:64-64"
+        "src/engine/index.ts:72-72"
       ],
       "symbols": [
         "getAuthState"
@@ -6126,7 +6132,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:71-71"
+        "src/engine/index.ts:79-79"
       ],
       "symbols": [
         "getSyncStatus"
@@ -6161,7 +6167,7 @@
         "UI-pages-RequireAuth"
       ],
       "evidence": [
-        "src/engine/index.ts:64-64"
+        "src/engine/index.ts:72-72"
       ],
       "symbols": [
         "initSession"
@@ -6196,7 +6202,7 @@
         "UI-pages-Workspace"
       ],
       "evidence": [
-        "src/engine/index.ts:29-29"
+        "src/engine/index.ts:37-37"
       ],
       "symbols": [
         "isByokConfigured"
@@ -6270,7 +6276,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:39-39"
+        "src/engine/index.ts:47-47"
       ],
       "symbols": [
         "persistNewProject"
@@ -6305,7 +6311,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "proposeCandidates",
@@ -6342,7 +6348,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:29-29"
+        "src/engine/index.ts:37-37"
       ],
       "symbols": [
         "resolveIntakeProvider"
@@ -6382,7 +6388,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:29-29"
+        "src/engine/index.ts:37-37"
       ],
       "symbols": [
         "resolveVariantProvider"
@@ -6419,7 +6425,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:71-71"
+        "src/engine/index.ts:79-79"
       ],
       "symbols": [
         "retryProjectSync"
@@ -6455,7 +6461,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:47-47"
+        "src/engine/index.ts:55-55"
       ],
       "symbols": [
         "runIntakeTurn",
@@ -6491,7 +6497,7 @@
         "UI-pages-Auth"
       ],
       "evidence": [
-        "src/engine/index.ts:64-64"
+        "src/engine/index.ts:72-72"
       ],
       "symbols": [
         "signIn"
@@ -6524,7 +6530,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:64-64"
+        "src/engine/index.ts:72-72"
       ],
       "symbols": [
         "signOut"
@@ -6559,7 +6565,7 @@
         "UI-pages-Auth"
       ],
       "evidence": [
-        "src/engine/index.ts:64-64"
+        "src/engine/index.ts:72-72"
       ],
       "symbols": [
         "signUp"
@@ -6595,7 +6601,7 @@
         "UI-pages-RequireAuth"
       ],
       "evidence": [
-        "src/engine/index.ts:64-64"
+        "src/engine/index.ts:72-72"
       ],
       "symbols": [
         "subscribeAuth"
@@ -6627,7 +6633,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:71-71"
+        "src/engine/index.ts:79-79"
       ],
       "symbols": [
         "subscribeSyncStatus"
@@ -6659,7 +6665,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:73-73"
+        "src/engine/index.ts:81-81"
       ],
       "symbols": [
         "SyncError"
