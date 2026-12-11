@@ -1,4 +1,5 @@
 export * from './repository'
 export * from './indexeddb-repository'
+export * from './supabase-remote'
 export * from './migration'
 export * from './save-status'

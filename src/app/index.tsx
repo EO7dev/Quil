@@ -13,6 +13,7 @@ import '../ui/base.css'
 
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
+import { ClerkProvider } from '@clerk/react'
 import { Router } from '../router'
 
 const rootEl =
@@ -23,8 +24,15 @@ const rootEl =
 // intake, /p/:projectId → workspace, /settings. Rendering a workspace
 // component directly here (as this file used to) left every other route
 // unreachable and mounted Shell with no project id.
-createRoot(rootEl).render(
+const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
+const app = (
   <React.StrictMode>
     <Router />
   </React.StrictMode>
+)
+
+createRoot(rootEl).render(
+  clerkPublishableKey
+    ? <ClerkProvider publishableKey={clerkPublishableKey}>{app}</ClerkProvider>
+    : app,
 )
