@@ -66,6 +66,15 @@ alter table public.project_snapshots drop constraint if exists project_snapshots
 alter table public.project_ops drop constraint if exists project_ops_project_owner_fk;
 alter table public.project_snapshots drop constraint if exists project_snapshots_project_owner_fk;
 
+-- The original auth.uid()-based policies reference UUID owner_id columns, so
+-- remove them before changing those column types.
+drop policy if exists "owners can read projects" on public.projects;
+drop policy if exists "owners can create projects" on public.projects;
+drop policy if exists "owners can update projects" on public.projects;
+drop policy if exists "owners can delete projects" on public.projects;
+drop policy if exists "owners can read project ops" on public.project_ops;
+drop policy if exists "owners can read project snapshots" on public.project_snapshots;
+
 alter table public.projects alter column owner_id type text using owner_id::text;
 alter table public.project_ops alter column owner_id type text using owner_id::text;
 alter table public.project_snapshots alter column owner_id type text using owner_id::text;
@@ -98,13 +107,6 @@ create index if not exists project_snapshots_project_rev_idx
 alter table public.projects enable row level security;
 alter table public.project_ops enable row level security;
 alter table public.project_snapshots enable row level security;
-
-drop policy if exists "owners can read projects" on public.projects;
-drop policy if exists "owners can create projects" on public.projects;
-drop policy if exists "owners can update projects" on public.projects;
-drop policy if exists "owners can delete projects" on public.projects;
-drop policy if exists "owners can read project ops" on public.project_ops;
-drop policy if exists "owners can read project snapshots" on public.project_snapshots;
 
 create policy "projects_owner_select"
   on public.projects for select to authenticated
