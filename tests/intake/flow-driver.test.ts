@@ -42,7 +42,7 @@ const BUTTON_CANDIDATES = [
     uses: ['tone'],
     deviatesFrom: [],
   },
-] as const
+]
 
 const fixtureVariantProvider: VariantProvider = {
   async proposeVariants({ signal }) {
