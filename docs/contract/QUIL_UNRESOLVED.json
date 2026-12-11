@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "dffdd87743efb647e83eea0e420e92a30029426b",
-  "engineApiHash": "0baf92b5830eec1dc9adc3de0c3073a0ebfa607da2a8b9ad80d1880a79c18e84",
+  "sourceCommit": "4f98707a63421b9b19905756ae0254e9e17913fb",
+  "engineApiHash": "641985c4f0d0fc53b667c4ccc411de2c0c88418c9c1f859623d46d386024831d",
   "generator": "1.0.0",
   "issues": [
     {
@@ -27,7 +27,7 @@
         "FN-QRY-insertableKinds",
         "FN-QRY-newId",
         "FN-UC-persistNewProject",
-        "FN-UC-resolveIntakeProviderOrDemo",
+        "FN-UC-resolveIntakeProvider",
         "FN-UC-resolveVariantProvider",
         "FN-UC-retryProjectSync",
         "FN-CFG-setStoredProviderConfig",
@@ -62,7 +62,7 @@
       "acceptance": "contract:check rule D10: table lists every non-type barrel export.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "dffdd87743efb647e83eea0e420e92a30029426b"
+      "raisedAt": "4f98707a63421b9b19905756ae0254e9e17913fb"
     },
     {
       "id": "U-003",
@@ -70,10 +70,9 @@
       "severity": "info",
       "owner": "ui",
       "title": "D11: capabilities and surfaces with no engine-side link",
-      "detail": "State slices / bounds constants no selector reads: FN-LIM-maxBatchSize, FN-LIM-maxBriefLength, FN-LIM-maxCandidatePatches, FN-LIM-maxCandidateTrail, FN-LIM-maxDecisions, FN-LIM-maxDepth, FN-LIM-maxFactAnswer, FN-LIM-maxFacts, FN-LIM-maxFactsPerTurn, FN-LIM-maxHistory, FN-LIM-maxIntakeAnswers, FN-LIM-maxNameLength, FN-LIM-maxNodesPerPage, FN-LIM-maxPages, FN-LIM-maxPageTurns, FN-LIM-maxProjectTurns, FN-LIM-maxSeenIds, FN-LIM-maxSeenTurnIds, FN-LIM-maxSpecElementsPerSection, FN-LIM-maxSpecOpsPerCommand, FN-LIM-maxSpecSections, FN-LIM-maxTextLength, FN-LIM-maxTurnRecords, FN-LIM-maxTurnText, FN-STATE-assets, FN-STATE-brief, FN-STATE-candidateTrail, FN-STATE-decisions, FN-STATE-facts, FN-STATE-intake, FN-STATE-intakeAnswers, FN-STATE-intakeRev, FN-STATE-intakeStatus, FN-STATE-name, FN-STATE-nextDecisionSeq, FN-STATE-nextFactSeq, FN-STATE-nodes, FN-STATE-pageIntake, FN-STATE-pages, FN-STATE-pageSpecs, FN-STATE-projectId, FN-STATE-redoStack, FN-STATE-rev, FN-STATE-schemaVersion, FN-STATE-seenCandidateIds, FN-STATE-seenCommandIds, FN-STATE-seenTurnIds, FN-STATE-startingPageId, FN-STATE-turnRecords, FN-STATE-undoStack. Presentational or wrapper surfaces with no needs: UI-pages-Landing, UI-pages-Workspace, UI-workspace-BlueprintEditor, UI-workspace-DecisionDock, UI-workspace-Lock, UI-workspace-QuestionCard, UI-workspace-RecoveryScreen, UI-workspace-ScopePicker, UI-workspace-ScreenTabs, UI-workspace-SitemapBoard, UI-workspace-StaleBanner, UI-workspace-ZoomRow.",
+      "detail": "State slices / bounds constants no selector reads: FN-LIM-maxBatchSize, FN-LIM-maxBriefLength, FN-LIM-maxCandidatePatches, FN-LIM-maxCandidateTrail, FN-LIM-maxDecisions, FN-LIM-maxDepth, FN-LIM-maxFactAnswer, FN-LIM-maxFacts, FN-LIM-maxFactsPerTurn, FN-LIM-maxHistory, FN-LIM-maxIntakeAnswers, FN-LIM-maxNameLength, FN-LIM-maxNodesPerPage, FN-LIM-maxPages, FN-LIM-maxPageTurns, FN-LIM-maxProjectTurns, FN-LIM-maxSeenIds, FN-LIM-maxSeenTurnIds, FN-LIM-maxSpecElementsPerSection, FN-LIM-maxSpecOpsPerCommand, FN-LIM-maxSpecSections, FN-LIM-maxTextLength, FN-LIM-maxTurnRecords, FN-LIM-maxTurnText, FN-STATE-assets, FN-STATE-brief, FN-STATE-candidateTrail, FN-STATE-decisions, FN-STATE-facts, FN-STATE-intake, FN-STATE-intakeAnswers, FN-STATE-intakeRev, FN-STATE-intakeStatus, FN-STATE-name, FN-STATE-nextDecisionSeq, FN-STATE-nextFactSeq, FN-STATE-nodes, FN-STATE-pageIntake, FN-STATE-pages, FN-STATE-pageSpecs, FN-STATE-projectId, FN-STATE-redoStack, FN-STATE-rev, FN-STATE-schemaVersion, FN-STATE-seenCandidateIds, FN-STATE-seenCommandIds, FN-STATE-seenTurnIds, FN-STATE-startingPageId, FN-STATE-turnRecords, FN-STATE-undoStack. Presentational or wrapper surfaces with no needs: UI-pages-Landing, UI-workspace-BlueprintEditor, UI-workspace-DecisionDock, UI-workspace-Lock, UI-workspace-QuestionCard, UI-workspace-RecoveryScreen, UI-workspace-ScopePicker, UI-workspace-ScreenTabs, UI-workspace-SitemapBoard, UI-workspace-StaleBanner, UI-workspace-ZoomRow.",
       "ui": [
         "UI-pages-Landing",
-        "UI-pages-Workspace",
         "UI-workspace-BlueprintEditor",
         "UI-workspace-DecisionDock",
         "UI-workspace-Lock",
@@ -143,7 +142,6 @@
         ],
         "ui": [
           "src/pages/Landing.tsx:32-271",
-          "src/pages/Workspace.tsx:14-50",
           "src/app/workspace/BlueprintEditor.tsx:41-91",
           "src/app/workspace/DecisionDock.tsx:28-63",
           "src/app/workspace/Lock.tsx:15-27",
@@ -171,7 +169,7 @@
       "acceptance": "contract:check rule D11: every FN-STATE/FN-LIM id and every UI id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "dffdd87743efb647e83eea0e420e92a30029426b"
+      "raisedAt": "4f98707a63421b9b19905756ae0254e9e17913fb"
     },
     {
       "id": "U-004",
@@ -221,7 +219,7 @@
       "acceptance": "contract:check rule D2: every FN-CMD id has ≥1 consumer or is listed here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "dffdd87743efb647e83eea0e420e92a30029426b"
+      "raisedAt": "4f98707a63421b9b19905756ae0254e9e17913fb"
     },
     {
       "id": "U-005",
@@ -260,7 +258,7 @@
       "acceptance": "contract:check rule D6: every FN id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "dffdd87743efb647e83eea0e420e92a30029426b"
+      "raisedAt": "4f98707a63421b9b19905756ae0254e9e17913fb"
     },
     {
       "id": "U-006",
@@ -301,7 +299,7 @@
       "acceptance": "tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "dffdd87743efb647e83eea0e420e92a30029426b"
+      "raisedAt": "4f98707a63421b9b19905756ae0254e9e17913fb"
     },
     {
       "id": "U-008",
@@ -361,7 +359,7 @@
       "acceptance": "contract:check rule D5: zero cast-bypass dispatch sites, or the issue is agreed with a dated plan.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "dffdd87743efb647e83eea0e420e92a30029426b"
+      "raisedAt": "4f98707a63421b9b19905756ae0254e9e17913fb"
     },
     {
       "id": "U-009",
@@ -394,7 +392,7 @@
       "acceptance": "10 consecutive full `npx vitest run` executions pass with zero failures.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "dffdd87743efb647e83eea0e420e92a30029426b"
+      "raisedAt": "4f98707a63421b9b19905756ae0254e9e17913fb"
     },
     {
       "id": "U-010",
@@ -431,7 +429,7 @@
       "acceptance": "contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "dffdd87743efb647e83eea0e420e92a30029426b"
+      "raisedAt": "4f98707a63421b9b19905756ae0254e9e17913fb"
     }
   ]
 }
