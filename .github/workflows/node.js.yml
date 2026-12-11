@@ -17,9 +17,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Dependencies (whatwg-url@16, webidl-conversions@8, tsx) require
-        # Node >= 20; Node 18 is EOL and not tested.
-        node-version: [20.x, 22.x]
+        # Node 20 reached end of life on 2026-04-30 and is deprecated on
+        # Vercel since 2026-10-01; `engines.node` in package.json pins 22.x.
+        node-version: [22.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
@@ -38,3 +38,6 @@ jobs:
     - run: npm run contract:generate
     - run: npm run contract:check
     - run: npm test
+    # Performance budget gate (docs/PERF.md): the benchmark exits non-zero
+    # only when the enforced production-sampled p95 budget is violated.
+    - run: npm run bench

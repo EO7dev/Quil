@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
   "sourceCommit": "0894e7628af485febced53d799e9001cab0bc3df",
-  "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
+  "engineApiHash": "2b9e41186a3957335de6507ad7af82dd8ea7a796961f1c478222f8d56bb158bc",
   "generator": "1.0.0",
   "entries": [
     {
@@ -745,7 +745,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "fn": [
-        "FN-UC-resolveIntakeProviderOrDemo"
+        "FN-UC-resolveIntakeProvider"
       ],
       "closes": null,
       "verifiedBy": [
@@ -998,6 +998,86 @@
       "id": "R-046",
       "type": "MATCHED",
       "ui": [
+        "UI-pages-Auth"
+      ],
+      "fn": [
+        "FN-UC-engine-types"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-047",
+      "type": "MATCHED",
+      "ui": [
+        "UI-pages-Auth"
+      ],
+      "fn": [
+        "FN-UC-getAuthState"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-048",
+      "type": "MATCHED",
+      "ui": [
+        "UI-pages-Auth"
+      ],
+      "fn": [
+        "FN-UC-signIn"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-049",
+      "type": "MATCHED",
+      "ui": [
+        "UI-pages-Auth"
+      ],
+      "fn": [
+        "FN-UC-signUp"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-050",
+      "type": "MATCHED",
+      "ui": [
+        "UI-pages-Auth"
+      ],
+      "fn": [
+        "FN-UC-subscribeAuth"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-051",
+      "type": "MATCHED",
+      "ui": [
         "UI-pages-Projects"
       ],
       "fn": [
@@ -1011,7 +1091,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-047",
+      "id": "R-052",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Projects"
@@ -1027,7 +1107,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-048",
+      "id": "R-053",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Projects"
@@ -1043,7 +1123,71 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-049",
+      "id": "R-054",
+      "type": "MATCHED",
+      "ui": [
+        "UI-pages-RequireAuth"
+      ],
+      "fn": [
+        "FN-UC-engine-types"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-055",
+      "type": "MATCHED",
+      "ui": [
+        "UI-pages-RequireAuth"
+      ],
+      "fn": [
+        "FN-UC-getAuthState"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-056",
+      "type": "MATCHED",
+      "ui": [
+        "UI-pages-RequireAuth"
+      ],
+      "fn": [
+        "FN-UC-initSession"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-057",
+      "type": "MATCHED",
+      "ui": [
+        "UI-pages-RequireAuth"
+      ],
+      "fn": [
+        "FN-UC-subscribeAuth"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-058",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Settings"
@@ -1059,7 +1203,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-050",
+      "id": "R-059",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Settings"
@@ -1075,7 +1219,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-051",
+      "id": "R-060",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Settings"
@@ -1091,7 +1235,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-052",
+      "id": "R-061",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Settings"
@@ -1107,7 +1251,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-053",
+      "id": "R-062",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Settings"
@@ -1123,7 +1267,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-054",
+      "id": "R-063",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Settings"
@@ -1139,7 +1283,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-055",
+      "id": "R-064",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Settings"
@@ -1155,7 +1299,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-056",
+      "id": "R-065",
       "type": "MATCHED",
       "ui": [
         "UI-pages-Settings"
@@ -1171,157 +1315,13 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-057",
-      "type": "MATCHED",
-      "ui": [
-        "UI-root-gestures-helpers"
-      ],
-      "fn": [
-        "FN-LC-QuilStore"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-058",
-      "type": "MATCHED",
-      "ui": [
-        "UI-root-gestures-helpers"
-      ],
-      "fn": [
-        "FN-QRY-newCommandId"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-059",
-      "type": "MATCHED",
-      "ui": [
-        "UI-settings-ModelCombobox"
-      ],
-      "fn": [
-        "FN-CFG-VERIFIED_MODELS"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-060",
-      "type": "MATCHED",
-      "ui": [
-        "UI-settings-ModelCombobox"
-      ],
-      "fn": [
-        "FN-UC-engine-types"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-061",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ActivityStrip"
-      ],
-      "fn": [
-        "FN-CFG-getStoredByokKey"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-062",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ActivityStrip"
-      ],
-      "fn": [
-        "FN-ERR-BATCH_FAILED"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
-        "wiring: surface of the intended kind reads controller.commandError"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-063",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ActivityStrip"
-      ],
-      "fn": [
-        "FN-ERR-DUPLICATE_ID"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
-        "wiring: surface of the intended kind reads controller.commandError"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-064",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ActivityStrip"
-      ],
-      "fn": [
-        "FN-ERR-INVALID_COMMAND"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
-        "wiring: surface of the intended kind reads controller.commandError"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-065",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ActivityStrip"
-      ],
-      "fn": [
-        "FN-ERR-INVARIANT_VIOLATION"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
-        "wiring: surface of the intended kind reads controller.commandError"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
       "id": "R-066",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-ActivityStrip"
+        "UI-pages-Workspace"
       ],
       "fn": [
-        "FN-EVT-apply-error-surface"
+        "FN-UC-isByokConfigured"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1334,10 +1334,10 @@
       "id": "R-067",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-ActivityStrip"
+        "UI-root-ClerkSessionBridge"
       ],
       "fn": [
-        "FN-LC-QuilStore"
+        "FN-UC-syncClerkSession"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1350,7 +1350,7 @@
       "id": "R-068",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-CanvasCard"
+        "UI-root-gestures-helpers"
       ],
       "fn": [
         "FN-LC-QuilStore"
@@ -1366,14 +1366,14 @@
       "id": "R-069",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-CanvasCol"
+        "UI-root-gestures-helpers"
       ],
       "fn": [
-        "FN-CMD-instantiate_spec_skeleton"
+        "FN-QRY-newCommandId"
       ],
       "closes": null,
       "verifiedBy": [
-        "static: dispatch payload keys ⊆ zod schema keys",
+        "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
@@ -1382,10 +1382,10 @@
       "id": "R-070",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-CanvasCol"
+        "UI-settings-ModelCombobox"
       ],
       "fn": [
-        "FN-LC-QuilStore"
+        "FN-CFG-VERIFIED_MODELS"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1398,10 +1398,10 @@
       "id": "R-071",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-CanvasCol"
+        "UI-settings-ModelCombobox"
       ],
       "fn": [
-        "FN-QRY-newCommandId"
+        "FN-UC-engine-types"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1414,10 +1414,10 @@
       "id": "R-072",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-CommandPalette"
+        "UI-workspace-ActivityStrip"
       ],
       "fn": [
-        "FN-LC-QuilStore"
+        "FN-CFG-getStoredByokKey"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1430,15 +1430,15 @@
       "id": "R-073",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-CommandPalette"
+        "UI-workspace-ActivityStrip"
       ],
       "fn": [
-        "FN-QRY-newCommandId"
+        "FN-ERR-BATCH_FAILED"
       ],
       "closes": null,
       "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
+        "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
+        "wiring: surface of the intended kind reads controller.commandError"
       ],
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
@@ -1446,15 +1446,15 @@
       "id": "R-074",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-DecisionList"
+        "UI-workspace-ActivityStrip"
       ],
       "fn": [
-        "FN-CMD-set_property"
+        "FN-ERR-DUPLICATE_ID"
       ],
       "closes": null,
       "verifiedBy": [
-        "static: dispatch payload keys ⊆ zod schema keys",
-        "wiring: surface renders commandError via apply-messages"
+        "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
+        "wiring: surface of the intended kind reads controller.commandError"
       ],
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
@@ -1462,15 +1462,15 @@
       "id": "R-075",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-DecisionList"
+        "UI-workspace-ActivityStrip"
       ],
       "fn": [
-        "FN-CMD-supersede_decision"
+        "FN-ERR-INVALID_COMMAND"
       ],
       "closes": null,
       "verifiedBy": [
-        "static: dispatch payload keys ⊆ zod schema keys",
-        "wiring: surface renders commandError via apply-messages"
+        "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
+        "wiring: surface of the intended kind reads controller.commandError"
       ],
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
@@ -1478,15 +1478,15 @@
       "id": "R-076",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-DecisionList"
+        "UI-workspace-ActivityStrip"
       ],
       "fn": [
-        "FN-LC-QuilStore"
+        "FN-ERR-INVARIANT_VIOLATION"
       ],
       "closes": null,
       "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
+        "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
+        "wiring: surface of the intended kind reads controller.commandError"
       ],
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
@@ -1494,23 +1494,7 @@
       "id": "R-077",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-DecisionList"
-      ],
-      "fn": [
-        "FN-QRY-newCommandId"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-078",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-EMPTY_PREVIEW"
+        "UI-workspace-ActivityStrip"
       ],
       "fn": [
         "FN-EVT-apply-error-surface"
@@ -1523,10 +1507,26 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
+      "id": "R-078",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-ActivityStrip"
+      ],
+      "fn": [
+        "FN-LC-QuilStore"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
       "id": "R-079",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-EMPTY_PREVIEW"
+        "UI-workspace-CanvasCard"
       ],
       "fn": [
         "FN-LC-QuilStore"
@@ -1542,14 +1542,14 @@
       "id": "R-080",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-EMPTY_PREVIEW"
+        "UI-workspace-CanvasCol"
       ],
       "fn": [
-        "FN-UC-engine-types"
+        "FN-CMD-instantiate_spec_skeleton"
       ],
       "closes": null,
       "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
+        "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
@@ -1558,55 +1558,7 @@
       "id": "R-081",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-GeneratePanel"
-      ],
-      "fn": [
-        "FN-CMD-edit_page_spec"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: dispatch payload keys ⊆ zod schema keys",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-082",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-GeneratePanel"
-      ],
-      "fn": [
-        "FN-CMD-record_candidate"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: dispatch payload keys ⊆ zod schema keys",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-083",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-GeneratePanel"
-      ],
-      "fn": [
-        "FN-EVT-apply-error-surface"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-084",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-GeneratePanel"
+        "UI-workspace-CanvasCol"
       ],
       "fn": [
         "FN-LC-QuilStore"
@@ -1619,10 +1571,10 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-085",
+      "id": "R-082",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-GeneratePanel"
+        "UI-workspace-CanvasCol"
       ],
       "fn": [
         "FN-QRY-newCommandId"
@@ -1635,13 +1587,13 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-086",
+      "id": "R-083",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-GeneratePanel"
+        "UI-workspace-CommandPalette"
       ],
       "fn": [
-        "FN-UC-approveCandidate"
+        "FN-LC-QuilStore"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1651,13 +1603,61 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
+      "id": "R-084",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-CommandPalette"
+      ],
+      "fn": [
+        "FN-QRY-newCommandId"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-085",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-DecisionList"
+      ],
+      "fn": [
+        "FN-CMD-set_property"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: dispatch payload keys ⊆ zod schema keys",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-086",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-DecisionList"
+      ],
+      "fn": [
+        "FN-CMD-supersede_decision"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: dispatch payload keys ⊆ zod schema keys",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
       "id": "R-087",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-GeneratePanel"
+        "UI-workspace-DecisionList"
       ],
       "fn": [
-        "FN-UC-proposeCandidates"
+        "FN-LC-QuilStore"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1670,10 +1670,10 @@
       "id": "R-088",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-GeneratePanel"
+        "UI-workspace-DecisionList"
       ],
       "fn": [
-        "FN-UC-resolveVariantProvider"
+        "FN-QRY-newCommandId"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1686,7 +1686,7 @@
       "id": "R-089",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-IDLE_REQUEST"
+        "UI-workspace-EMPTY_PREVIEW"
       ],
       "fn": [
         "FN-EVT-apply-error-surface"
@@ -1702,7 +1702,7 @@
       "id": "R-090",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-IDLE_REQUEST"
+        "UI-workspace-EMPTY_PREVIEW"
       ],
       "fn": [
         "FN-LC-QuilStore"
@@ -1718,7 +1718,7 @@
       "id": "R-091",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-IDLE_REQUEST"
+        "UI-workspace-EMPTY_PREVIEW"
       ],
       "fn": [
         "FN-UC-engine-types"
@@ -1734,10 +1734,10 @@
       "id": "R-092",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-Inspector"
+        "UI-workspace-GeneratePanel"
       ],
       "fn": [
-        "FN-CMD-remove_element"
+        "FN-CMD-edit_page_spec"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1750,10 +1750,10 @@
       "id": "R-093",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-Inspector"
+        "UI-workspace-GeneratePanel"
       ],
       "fn": [
-        "FN-CMD-set_property"
+        "FN-CMD-record_candidate"
       ],
       "closes": null,
       "verifiedBy": [
@@ -1766,7 +1766,7 @@
       "id": "R-094",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-Inspector"
+        "UI-workspace-GeneratePanel"
       ],
       "fn": [
         "FN-EVT-apply-error-surface"
@@ -1782,7 +1782,7 @@
       "id": "R-095",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-Inspector"
+        "UI-workspace-GeneratePanel"
       ],
       "fn": [
         "FN-LC-QuilStore"
@@ -1798,7 +1798,7 @@
       "id": "R-096",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-Inspector"
+        "UI-workspace-GeneratePanel"
       ],
       "fn": [
         "FN-QRY-newCommandId"
@@ -1814,6 +1814,182 @@
       "id": "R-097",
       "type": "MATCHED",
       "ui": [
+        "UI-workspace-GeneratePanel"
+      ],
+      "fn": [
+        "FN-UC-approveCandidate"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-098",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-GeneratePanel"
+      ],
+      "fn": [
+        "FN-UC-proposeCandidates"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-099",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-GeneratePanel"
+      ],
+      "fn": [
+        "FN-UC-resolveVariantProvider"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-100",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-IDLE_REQUEST"
+      ],
+      "fn": [
+        "FN-EVT-apply-error-surface"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-101",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-IDLE_REQUEST"
+      ],
+      "fn": [
+        "FN-LC-QuilStore"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-102",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-IDLE_REQUEST"
+      ],
+      "fn": [
+        "FN-UC-engine-types"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-103",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-Inspector"
+      ],
+      "fn": [
+        "FN-CMD-remove_element"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: dispatch payload keys ⊆ zod schema keys",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-104",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-Inspector"
+      ],
+      "fn": [
+        "FN-CMD-set_property"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: dispatch payload keys ⊆ zod schema keys",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-105",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-Inspector"
+      ],
+      "fn": [
+        "FN-EVT-apply-error-surface"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-106",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-Inspector"
+      ],
+      "fn": [
+        "FN-LC-QuilStore"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-107",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-Inspector"
+      ],
+      "fn": [
+        "FN-QRY-newCommandId"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-108",
+      "type": "MATCHED",
+      "ui": [
         "UI-workspace-LayersPanel"
       ],
       "fn": [
@@ -1827,7 +2003,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-098",
+      "id": "R-109",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LayersPanel"
@@ -1843,7 +2019,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-099",
+      "id": "R-110",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LayersPanel"
@@ -1859,7 +2035,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-100",
+      "id": "R-111",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LeftNav"
@@ -1875,7 +2051,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-101",
+      "id": "R-112",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LeftNav"
@@ -1891,7 +2067,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-102",
+      "id": "R-113",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LeftNav"
@@ -1907,7 +2083,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-103",
+      "id": "R-114",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LeftNav"
@@ -1923,7 +2099,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-104",
+      "id": "R-115",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LeftNav"
@@ -1939,7 +2115,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-105",
+      "id": "R-116",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LeftNav"
@@ -1955,7 +2131,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-106",
+      "id": "R-117",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-LeftNav"
@@ -1971,189 +2147,13 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-107",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ModeSwitch"
-      ],
-      "fn": [
-        "FN-EVT-apply-error-surface"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-108",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ModeSwitch"
-      ],
-      "fn": [
-        "FN-LC-QuilStore"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-109",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ModeSwitch"
-      ],
-      "fn": [
-        "FN-QRY-newCommandId"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-110",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ProjectMenu"
-      ],
-      "fn": [
-        "FN-EVT-apply-error-surface"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-111",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ProjectMenu"
-      ],
-      "fn": [
-        "FN-LC-QuilStore"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-112",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ProjectMenu"
-      ],
-      "fn": [
-        "FN-QRY-newCommandId"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-113",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ReviewBoard"
-      ],
-      "fn": [
-        "FN-CMD-record_candidate"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: dispatch payload keys ⊆ zod schema keys",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-114",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ReviewBoard"
-      ],
-      "fn": [
-        "FN-LC-QuilStore"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-115",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ReviewBoard"
-      ],
-      "fn": [
-        "FN-QRY-newCommandId"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-116",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-RightDock"
-      ],
-      "fn": [
-        "FN-LC-QuilStore"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-117",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-RulesSurface"
-      ],
-      "fn": [
-        "FN-EVT-apply-error-surface"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
       "id": "R-118",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-RulesSurface"
+        "UI-workspace-ModeSwitch"
       ],
       "fn": [
-        "FN-LC-QuilStore"
+        "FN-EVT-apply-error-surface"
       ],
       "closes": null,
       "verifiedBy": [
@@ -2166,39 +2166,7 @@
       "id": "R-119",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-RulesSurface"
-      ],
-      "fn": [
-        "FN-QRY-newCommandId"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-120",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-SaveStateChip"
-      ],
-      "fn": [
-        "FN-EVT-apply-error-surface"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-121",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-SaveStateChip"
+        "UI-workspace-ModeSwitch"
       ],
       "fn": [
         "FN-LC-QuilStore"
@@ -2211,10 +2179,10 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-122",
+      "id": "R-120",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-SaveStateChip"
+        "UI-workspace-ModeSwitch"
       ],
       "fn": [
         "FN-QRY-newCommandId"
@@ -2227,17 +2195,49 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-123",
+      "id": "R-121",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-ScopeSheet"
+        "UI-workspace-ProjectMenu"
       ],
       "fn": [
-        "FN-CMD-apply_candidate"
+        "FN-EVT-apply-error-surface"
       ],
       "closes": null,
       "verifiedBy": [
-        "static: dispatch payload keys ⊆ zod schema keys",
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-122",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-ProjectMenu"
+      ],
+      "fn": [
+        "FN-LC-QuilStore"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-123",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-ProjectMenu"
+      ],
+      "fn": [
+        "FN-QRY-newCommandId"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
@@ -2246,7 +2246,7 @@
       "id": "R-124",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-ScopeSheet"
+        "UI-workspace-ReviewBoard"
       ],
       "fn": [
         "FN-CMD-record_candidate"
@@ -2262,10 +2262,10 @@
       "id": "R-125",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-ScopeSheet"
+        "UI-workspace-ReviewBoard"
       ],
       "fn": [
-        "FN-EVT-apply-error-surface"
+        "FN-LC-QuilStore"
       ],
       "closes": null,
       "verifiedBy": [
@@ -2278,23 +2278,7 @@
       "id": "R-126",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-ScopeSheet"
-      ],
-      "fn": [
-        "FN-LC-QuilStore"
-      ],
-      "closes": null,
-      "verifiedBy": [
-        "static: symbol consumed via the engine barrel",
-        "wiring: surface renders commandError via apply-messages"
-      ],
-      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
-    },
-    {
-      "id": "R-127",
-      "type": "MATCHED",
-      "ui": [
-        "UI-workspace-ScopeSheet"
+        "UI-workspace-ReviewBoard"
       ],
       "fn": [
         "FN-QRY-newCommandId"
@@ -2307,10 +2291,10 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-128",
+      "id": "R-127",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-Shell"
+        "UI-workspace-RightDock"
       ],
       "fn": [
         "FN-LC-QuilStore"
@@ -2323,13 +2307,29 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
+      "id": "R-128",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-RulesSurface"
+      ],
+      "fn": [
+        "FN-EVT-apply-error-surface"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
       "id": "R-129",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-Shell"
+        "UI-workspace-RulesSurface"
       ],
       "fn": [
-        "FN-QRY-createWorkspaceStore"
+        "FN-LC-QuilStore"
       ],
       "closes": null,
       "verifiedBy": [
@@ -2342,7 +2342,7 @@
       "id": "R-130",
       "type": "MATCHED",
       "ui": [
-        "UI-workspace-Shell"
+        "UI-workspace-RulesSurface"
       ],
       "fn": [
         "FN-QRY-newCommandId"
@@ -2358,6 +2358,182 @@
       "id": "R-131",
       "type": "MATCHED",
       "ui": [
+        "UI-workspace-SaveStateChip"
+      ],
+      "fn": [
+        "FN-EVT-apply-error-surface"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-132",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-SaveStateChip"
+      ],
+      "fn": [
+        "FN-LC-QuilStore"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-133",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-SaveStateChip"
+      ],
+      "fn": [
+        "FN-QRY-newCommandId"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-134",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-ScopeSheet"
+      ],
+      "fn": [
+        "FN-CMD-apply_candidate"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: dispatch payload keys ⊆ zod schema keys",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-135",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-ScopeSheet"
+      ],
+      "fn": [
+        "FN-CMD-record_candidate"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: dispatch payload keys ⊆ zod schema keys",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-136",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-ScopeSheet"
+      ],
+      "fn": [
+        "FN-EVT-apply-error-surface"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-137",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-ScopeSheet"
+      ],
+      "fn": [
+        "FN-LC-QuilStore"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-138",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-ScopeSheet"
+      ],
+      "fn": [
+        "FN-QRY-newCommandId"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-139",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-Shell"
+      ],
+      "fn": [
+        "FN-LC-QuilStore"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-140",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-Shell"
+      ],
+      "fn": [
+        "FN-QRY-createWorkspaceStore"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-141",
+      "type": "MATCHED",
+      "ui": [
+        "UI-workspace-Shell"
+      ],
+      "fn": [
+        "FN-QRY-newCommandId"
+      ],
+      "closes": null,
+      "verifiedBy": [
+        "static: symbol consumed via the engine barrel",
+        "wiring: surface renders commandError via apply-messages"
+      ],
+      "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
+    },
+    {
+      "id": "R-142",
+      "type": "MATCHED",
+      "ui": [
         "UI-workspace-Shell"
       ],
       "fn": [
@@ -2371,7 +2547,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-132",
+      "id": "R-143",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-Shell"
@@ -2387,7 +2563,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-133",
+      "id": "R-144",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-ToolStrip"
@@ -2403,7 +2579,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-134",
+      "id": "R-145",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-ToolStrip"
@@ -2419,7 +2595,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-135",
+      "id": "R-146",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-ToolStrip"
@@ -2435,7 +2611,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-136",
+      "id": "R-147",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-ToolStrip"
@@ -2451,7 +2627,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-137",
+      "id": "R-148",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-ToolStrip"
@@ -2467,7 +2643,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-138",
+      "id": "R-149",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-ToolStrip"
@@ -2483,7 +2659,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-139",
+      "id": "R-150",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-ToolStrip"
@@ -2499,7 +2675,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-140",
+      "id": "R-151",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-ToolStrip"
@@ -2515,7 +2691,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-141",
+      "id": "R-152",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-TopBar"
@@ -2531,7 +2707,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-142",
+      "id": "R-153",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-TopBar"
@@ -2547,7 +2723,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-143",
+      "id": "R-154",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-TopBar"
@@ -2563,7 +2739,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-144",
+      "id": "R-155",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-UndoRedoControls"
@@ -2579,7 +2755,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-145",
+      "id": "R-156",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-UndoRedoControls"
@@ -2595,7 +2771,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-146",
+      "id": "R-157",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-UndoRedoControls"
@@ -2611,7 +2787,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-147",
+      "id": "R-158",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-WorkspaceControllerProvider"
@@ -2627,7 +2803,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-148",
+      "id": "R-159",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-WorkspaceControllerProvider"
@@ -2643,7 +2819,7 @@
       "resolvedAt": "0894e7628af485febced53d799e9001cab0bc3df"
     },
     {
-      "id": "R-149",
+      "id": "R-160",
       "type": "MATCHED",
       "ui": [
         "UI-workspace-WorkspaceControllerProvider"

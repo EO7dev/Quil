@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
   "sourceCommit": "0894e7628af485febced53d799e9001cab0bc3df",
-  "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
+  "engineApiHash": "2b9e41186a3957335de6507ad7af82dd8ea7a796961f1c478222f8d56bb158bc",
   "generator": "1.0.0",
   "issues": [
     {
@@ -14,20 +14,30 @@
       "ui": [],
       "fn": [
         "FN-UC-approveCandidate",
+        "FN-UC-AuthError",
         "FN-QRY-createIntakeStore",
         "FN-QRY-createWorkspaceStore",
         "FN-QRY-defaultPropsFor",
         "FN-UC-deleteProject",
         "FN-UC-GENERATION_TIMEOUT_MS",
+        "FN-UC-getAuthState",
         "FN-CFG-getPersistedProviderPrefs",
         "FN-CFG-getStoredByokKey",
         "FN-CFG-getStoredProviderConfig",
         "FN-QRY-insertableKinds",
         "FN-QRY-newId",
         "FN-UC-persistNewProject",
-        "FN-UC-resolveIntakeProviderOrDemo",
+        "FN-UC-resolveIntakeProvider",
         "FN-UC-resolveVariantProvider",
+        "FN-UC-retryProjectSync",
         "FN-CFG-setStoredProviderConfig",
+        "FN-UC-signIn",
+        "FN-UC-signOut",
+        "FN-UC-signUp",
+        "FN-UC-subscribeAuth",
+        "FN-UC-subscribeSyncStatus",
+        "FN-UC-syncClerkSession",
+        "FN-UC-SyncError",
         "FN-CFG-validateProviderConfig"
       ],
       "evidence": {
@@ -61,10 +71,9 @@
       "severity": "info",
       "owner": "ui",
       "title": "D11: capabilities and surfaces with no engine-side link",
-      "detail": "State slices / bounds constants no selector reads: FN-LIM-maxBatchSize, FN-LIM-maxBriefLength, FN-LIM-maxCandidatePatches, FN-LIM-maxCandidateTrail, FN-LIM-maxDecisions, FN-LIM-maxDepth, FN-LIM-maxFactAnswer, FN-LIM-maxFacts, FN-LIM-maxFactsPerTurn, FN-LIM-maxHistory, FN-LIM-maxIntakeAnswers, FN-LIM-maxNameLength, FN-LIM-maxNodesPerPage, FN-LIM-maxPages, FN-LIM-maxPageTurns, FN-LIM-maxProjectTurns, FN-LIM-maxSeenIds, FN-LIM-maxSeenTurnIds, FN-LIM-maxSpecElementsPerSection, FN-LIM-maxSpecOpsPerCommand, FN-LIM-maxSpecSections, FN-LIM-maxTextLength, FN-LIM-maxTurnRecords, FN-LIM-maxTurnText, FN-STATE-assets, FN-STATE-brief, FN-STATE-candidateTrail, FN-STATE-decisions, FN-STATE-facts, FN-STATE-intake, FN-STATE-intakeAnswers, FN-STATE-intakeRev, FN-STATE-intakeStatus, FN-STATE-name, FN-STATE-nextDecisionSeq, FN-STATE-nextFactSeq, FN-STATE-nodes, FN-STATE-pageIntake, FN-STATE-pages, FN-STATE-pageSpecs, FN-STATE-projectId, FN-STATE-redoStack, FN-STATE-rev, FN-STATE-schemaVersion, FN-STATE-seenCandidateIds, FN-STATE-seenCommandIds, FN-STATE-seenTurnIds, FN-STATE-startingPageId, FN-STATE-turnRecords, FN-STATE-undoStack. Presentational or wrapper surfaces with no needs: UI-pages-Landing, UI-pages-Workspace, UI-workspace-BlueprintEditor, UI-workspace-DecisionDock, UI-workspace-Lock, UI-workspace-QuestionCard, UI-workspace-RecoveryScreen, UI-workspace-ScopePicker, UI-workspace-ScreenTabs, UI-workspace-SitemapBoard, UI-workspace-StaleBanner, UI-workspace-ZoomRow.",
+      "detail": "State slices / bounds constants no selector reads: FN-LIM-maxBatchSize, FN-LIM-maxBriefLength, FN-LIM-maxCandidatePatches, FN-LIM-maxCandidateTrail, FN-LIM-maxDecisions, FN-LIM-maxDepth, FN-LIM-maxFactAnswer, FN-LIM-maxFacts, FN-LIM-maxFactsPerTurn, FN-LIM-maxHistory, FN-LIM-maxIntakeAnswers, FN-LIM-maxNameLength, FN-LIM-maxNodesPerPage, FN-LIM-maxPages, FN-LIM-maxPageTurns, FN-LIM-maxProjectTurns, FN-LIM-maxSeenIds, FN-LIM-maxSeenTurnIds, FN-LIM-maxSpecElementsPerSection, FN-LIM-maxSpecOpsPerCommand, FN-LIM-maxSpecSections, FN-LIM-maxTextLength, FN-LIM-maxTurnRecords, FN-LIM-maxTurnText, FN-STATE-assets, FN-STATE-brief, FN-STATE-candidateTrail, FN-STATE-decisions, FN-STATE-facts, FN-STATE-intake, FN-STATE-intakeAnswers, FN-STATE-intakeRev, FN-STATE-intakeStatus, FN-STATE-name, FN-STATE-nextDecisionSeq, FN-STATE-nextFactSeq, FN-STATE-nodes, FN-STATE-pageIntake, FN-STATE-pages, FN-STATE-pageSpecs, FN-STATE-projectId, FN-STATE-redoStack, FN-STATE-rev, FN-STATE-schemaVersion, FN-STATE-seenCandidateIds, FN-STATE-seenCommandIds, FN-STATE-seenTurnIds, FN-STATE-startingPageId, FN-STATE-turnRecords, FN-STATE-undoStack. Presentational or wrapper surfaces with no needs: UI-pages-Landing, UI-workspace-BlueprintEditor, UI-workspace-DecisionDock, UI-workspace-Lock, UI-workspace-QuestionCard, UI-workspace-RecoveryScreen, UI-workspace-ScopePicker, UI-workspace-ScreenTabs, UI-workspace-SitemapBoard, UI-workspace-StaleBanner, UI-workspace-ZoomRow.",
       "ui": [
         "UI-pages-Landing",
-        "UI-pages-Workspace",
         "UI-workspace-BlueprintEditor",
         "UI-workspace-DecisionDock",
         "UI-workspace-Lock",
@@ -134,7 +143,6 @@
         ],
         "ui": [
           "src/pages/Landing.tsx:32-271",
-          "src/pages/Workspace.tsx:14-50",
           "src/app/workspace/BlueprintEditor.tsx:41-91",
           "src/app/workspace/DecisionDock.tsx:28-63",
           "src/app/workspace/Lock.tsx:15-27",
@@ -220,10 +228,16 @@
       "severity": "info",
       "owner": "both",
       "title": "D6: engine barrel exports with no UI consumer",
-      "detail": "Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-GENERATION_TIMEOUT_MS.",
+      "detail": "Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-getSyncStatus, FN-UC-retryProjectSync, FN-UC-signOut, FN-UC-subscribeSyncStatus, FN-UC-SyncError.",
       "ui": [],
       "fn": [
-        "FN-UC-GENERATION_TIMEOUT_MS"
+        "FN-UC-AuthError",
+        "FN-UC-GENERATION_TIMEOUT_MS",
+        "FN-UC-getSyncStatus",
+        "FN-UC-retryProjectSync",
+        "FN-UC-signOut",
+        "FN-UC-subscribeSyncStatus",
+        "FN-UC-SyncError"
       ],
       "evidence": {
         "logic": [

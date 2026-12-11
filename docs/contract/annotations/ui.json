@@ -458,5 +458,40 @@
     "states": [
       "empty"
     ]
+  },
+  "UI-pages-RequireAuth": {
+    "mountedIn": [
+      "wraps route /projects, /p/:projectId, /settings, /new"
+    ],
+    "purpose": "Route guard: authentication is mandatory before workspace surfaces; unauthenticated users are redirected to /auth.",
+    "states": [
+      "loading (session restore)",
+      "signed-out redirect",
+      "signed-in"
+    ]
+  },
+  "UI-pages-Auth": {
+    "mountedIn": [
+      "route /auth"
+    ],
+    "purpose": "Public sign-in and sign-up; the only non-marketing surface reachable without a session.",
+    "states": [
+      "sign-in form",
+      "sign-up form",
+      "submitting",
+      "typed error with human copy"
+    ]
+  },
+  "UI-root-ClerkSessionBridge": {
+    "hotPath": false,
+    "mountedIn": [
+      "inside ClerkProvider at application root"
+    ],
+    "purpose": "Mirrors Clerk's loaded user and token callbacks into the engine session boundary; never renders or persists tokens.",
+    "states": [
+      "loading (Clerk session restore)",
+      "signed-out",
+      "signed-in"
+    ]
   }
 }

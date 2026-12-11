@@ -15,10 +15,31 @@
 // map TransportError onto their own typed ProviderError / VariantProviderError
 // preserving `recoverable`.
 
+/** UI-facing provider selection retained for backward compatibility. The
+ * optional providerId carries the actual vendor identity independently from
+ * the wire protocol. */
 export type ProviderKind = 'anthropic' | 'openai'
+export type ProviderIdentity = ProviderKind | 'nvidia' | 'openrouter' | 'custom' | (string & { readonly __providerIdentityBrand?: never })
+
+export type LlmProtocol = 'anthropic' | 'openai-compatible'
+export type TransportRoute = 'direct' | 'same-origin-proxy'
+
+export type TokenLimitField = 'max_tokens' | 'max_completion_tokens' | 'host-sensitive'
+
+export interface ProviderCapabilities {
+  protocol: LlmProtocol
+  route: TransportRoute
+  tokenLimitField: TokenLimitField
+}
 
 export interface LlmConfig {
   provider: ProviderKind
+  /** Optional vendor identity, independent from the wire protocol. */
+  providerId?: ProviderIdentity
+  /** Optional for backward compatibility; required for unknown identities. */
+  protocol?: LlmProtocol
+  /** Optional route override for a trusted same-origin proxy. */
+  route?: TransportRoute
   baseUrl: string
   model: string
   apiKey: string
@@ -29,6 +50,10 @@ export interface CompleteRequest {
   user: string
   maxTokens: number
   signal?: AbortSignal
+  /** Connection probe only: asks NVIDIA reasoning models to skip thinking.
+   *  Intake and generation requests never set it — the model keeps its
+   *  normal reasoning behaviour where it actually helps the output. */
+  disableThinking?: boolean
 }
 
 /** Injected into the module adapters: resolves to the model's plain text. */
@@ -37,6 +62,13 @@ export type CompleteFn = (config: LlmConfig, req: CompleteRequest) => Promise<st
 export const ANTHROPIC_DEFAULT_BASE_URL = 'https://api.anthropic.com'
 export const OPENAI_DEFAULT_BASE_URL = 'https://api.openai.com/v1'
 const NVIDIA_BROWSER_PROXY_HOST = 'integrate.api.nvidia.com'
+
+const PROVIDER_CAPABILITIES: Record<string, Omit<ProviderCapabilities, 'route'>> = {
+  anthropic: { protocol: 'anthropic', tokenLimitField: 'max_tokens' },
+  openai: { protocol: 'openai-compatible', tokenLimitField: 'host-sensitive' },
+  nvidia: { protocol: 'openai-compatible', tokenLimitField: 'max_tokens' },
+  openrouter: { protocol: 'openai-compatible', tokenLimitField: 'max_tokens' },
+}
 
 export type TransportErrorCode =
   | 'CONFIG'
@@ -103,12 +135,27 @@ function isHttpUrl(url: string): boolean {
   }
 }
 
-function usesNvidiaBrowserProxy(baseUrl: string): boolean {
+function endpointCapabilities(baseUrl: string): Pick<ProviderCapabilities, 'route'> | null {
   try {
-    return new URL(baseUrl).hostname === NVIDIA_BROWSER_PROXY_HOST
+    return new URL(baseUrl).hostname === NVIDIA_BROWSER_PROXY_HOST ? { route: 'same-origin-proxy' } : null
   } catch {
-    return false
+    return null
   }
+}
+
+/** Resolve wire behavior without making the transport depend on provider-name
+ * branches. The endpoint matcher handles legacy NVIDIA configurations and
+ * keeps its CORS workaround tied to the endpoint capability itself. */
+export function resolveProviderCapabilities(config: Pick<LlmConfig, 'provider' | 'providerId' | 'protocol' | 'route' | 'baseUrl'>): ProviderCapabilities | null {
+  const identity = config.providerId ?? config.provider
+  const registered = PROVIDER_CAPABILITIES[identity]
+  const protocol = config.protocol ?? registered?.protocol
+  if (!protocol) return null
+
+  const endpoint = endpointCapabilities(config.baseUrl)
+  const route = config.route ?? endpoint?.route ?? 'direct'
+  const tokenLimitField = registered?.tokenLimitField ?? (protocol === 'anthropic' ? 'max_tokens' : 'max_tokens')
+  return { protocol, route, tokenLimitField }
 }
 
 function joinBlocks(blocks: Array<{ type?: string; text?: string } | undefined>): string {
@@ -125,10 +172,6 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
   const maxResponseBytes = options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES
 
   return async (config: LlmConfig, req: CompleteRequest): Promise<string> => {
-    // Config gate — a half-configured transport must fail loudly, not guess.
-    if ((config.provider !== 'anthropic' && config.provider !== 'openai')) {
-      throw new TransportError('CONFIG', 'Unknown provider kind', false)
-    }
     if (!config.apiKey.trim()) throw new TransportError('CONFIG', 'API key is missing', false)
     if (!config.model.trim()) throw new TransportError('CONFIG', 'Model name is missing', false)
 
@@ -137,12 +180,15 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
       throw new TransportError('CONFIG', 'Provider endpoint must be an absolute http(s) URL', false)
     }
 
+    const capabilities = resolveProviderCapabilities({ ...config, baseUrl })
+    if (!capabilities) throw new TransportError('CONFIG', 'Provider protocol is not configured', false)
+
     const key = config.apiKey
     let url: string
     let headers: Record<string, string>
     let body: Record<string, unknown>
 
-    if (config.provider === 'anthropic') {
+    if (capabilities.protocol === 'anthropic') {
       url = `${baseUrl}/v1/messages`
       headers = {
         'content-type': 'application/json',
@@ -158,24 +204,31 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         system: req.system,
         messages: [{ role: 'user', content: req.user }],
       }
-    } else {
-      // NVIDIA's OpenAI-compatible endpoint does not grant browser CORS for
-      // Authorization preflights. Keep the BYOK key in memory, but send the
-      // request through Quil's same-origin, NVIDIA-only serverless proxy.
-      url = usesNvidiaBrowserProxy(baseUrl) ? '/api/llm' : `${baseUrl}/chat/completions`
+    } else if (capabilities.protocol === 'openai-compatible') {
+      // A same-origin route is an explicit transport capability. The BYOK key
+      // remains in memory and is sent only in the intended authorization header.
+      url = capabilities.route === 'same-origin-proxy' ? '/api/llm' : `${baseUrl}/chat/completions`
       headers = {
         'content-type': 'application/json',
         Authorization: `Bearer ${key}`,
       }
-      // OpenAI's own API now expects max_completion_tokens; compatible
-      // servers (OpenRouter, vLLM, Ollama…) still speak max_tokens.
       let host = ''
       try {
         host = new URL(baseUrl).hostname
       } catch {
         // Unreachable — isHttpUrl already validated the URL.
       }
-      const tokenCap = host === 'api.openai.com' ? { max_completion_tokens: req.maxTokens } : { max_tokens: req.maxTokens }
+      const useCompletionTokens = capabilities.tokenLimitField === 'max_completion_tokens'
+        || (capabilities.tokenLimitField === 'host-sensitive' && host === 'api.openai.com')
+      const tokenCap = useCompletionTokens ? { max_completion_tokens: req.maxTokens } : { max_tokens: req.maxTokens }
+      // Nemotron-family reasoning models spend completion tokens on internal
+      // reasoning before writing `content`; with a small budget `content`
+      // comes back empty (finish_reason=length). NVIDIA hosts accept this
+      // flag to turn thinking off — other servers never see it. Gated on
+      // disableThinking so only the connection probe uses it; real intake
+      // and generation calls keep the model's normal reasoning behaviour.
+      const nvidiaThinking =
+        host === NVIDIA_BROWSER_PROXY_HOST && req.disableThinking ? { chat_template_kwargs: { thinking: false } } : {}
       body = {
         model: config.model,
         messages: [
@@ -183,7 +236,10 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
           { role: 'user', content: req.user },
         ],
         ...tokenCap,
+        ...nvidiaThinking,
       }
+    } else {
+      throw new TransportError('CONFIG', 'Provider protocol is not configured', false)
     }
 
     // Deadline + caller signal combined into one controller. An already-
@@ -206,7 +262,7 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         body: JSON.stringify(body),
         signal: combined.signal,
       })
-    } catch (err) {
+    } catch {
       clearTimeout(deadline)
       if (combined.signal.aborted) {
         throw req.signal?.aborted
@@ -259,16 +315,34 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
       throw new TransportError('INVALID_RESPONSE', 'Provider returned non-JSON', true)
     }
 
-    if (config.provider === 'anthropic') {
+    if (capabilities.protocol === 'anthropic') {
       const envelope = json as { content?: Array<{ type?: string; text?: string }> }
       const out = joinBlocks(envelope.content ?? [])
       if (!out.trim()) throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
       return out
     }
 
-    const completion = json as { choices?: Array<{ message?: { content?: string | null } }> }
-    const out = completion.choices?.[0]?.message?.content ?? ''
-    if (!out.trim()) throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
+    const completion = json as {
+      choices?: Array<{ message?: { content?: unknown; reasoning_content?: unknown } }>
+    }
+    const message = completion.choices?.[0]?.message
+    // Type-guard both fields: a malformed envelope must stay a typed
+    // INVALID_RESPONSE, never an uncaught TypeError on .trim().
+    const out = typeof message?.content === 'string' ? message.content : ''
+    if (!out.trim()) {
+      // A reasoning model that ran out of tokens mid-think answers with an
+      // empty `content` but a full `reasoning_content` — name that cause
+      // instead of the generic "no text" so BYOK users can fix the config.
+      const reasoning = typeof message?.reasoning_content === 'string' ? message.reasoning_content : ''
+      if (reasoning.trim()) {
+        throw new TransportError(
+          'INVALID_RESPONSE',
+          'Model spent the whole token budget on reasoning — raise max tokens or disable thinking',
+          true
+        )
+      }
+      throw new TransportError('INVALID_RESPONSE', 'Model returned no text content', true)
+    }
     return out
   }
 }

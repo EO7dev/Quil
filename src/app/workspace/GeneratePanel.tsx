@@ -1,11 +1,12 @@
-// src/app/workspace/GeneratePanel.tsx
 // Generate tab (Region B) — target chip, prompt box, variant tray.
 //
 // The user picks a target element (the frame or button the blueprint names),
-// optionally types an instruction, and generates. Candidates come from the
-// variant module through src/app/provider-config.ts — mock offline, the real
-// LLM adapter when a key + endpoint are configured — and are capped at three
-// by the response schema itself.
+// optionally types an instruction, and generates. Candidates come from
+// resolveVariantProvider (src/engine/ai/provider-config.ts) — the real BYOK
+// adapter when a key + endpoint are stored, null when not — and are capped at
+// three by the response schema itself. When the resolver returns null the
+// panel shows the Connect-a-model state; there is no mock and no offline
+// fallback (SCR-003 revised).
 //
 // Every proposal is recorded in the candidate trail via `record_candidate`
 // (what was proposed, for which target, the revision it was computed from, and
@@ -124,7 +125,7 @@ export function GeneratePanel({
 
   // Model connection state for this session. Null when no full BYOK config is
   // stored — the panel then shows the Connect-a-model state and the run button
-  // stays disabled. Never falls back to the mock (SCR-003).
+  // stays disabled. Never falls back to anything else (SCR-003 revised).
   const providerConfigured = React.useMemo(() => resolveVariantProvider() !== null, [revKey])
 
   // Generation targets on this screen: sections and buttons (the two component
@@ -189,12 +190,12 @@ export function GeneratePanel({
       const sectionKey = sectionKeyForTarget(store.getState(), target.id)
       if (sectionKey) setFrameStatus(sectionKey, 'generating')
 
-      // No model connected: surface the Connect-a-model state — never a
-      // silent mock fallback (SCR-003).
+      // No model connected: surface the Connect-a-model state — nothing runs
+      // without a real provider (SCR-003 revised).
       const provider = resolveVariantProvider()
       if (!provider) {
         abortRef.current = null
-        setError('Connect a model in Settings — generation needs a real provider. The offline mock never runs silently.')
+        setError('Connect a model in Settings — generation needs a real provider. Nothing runs without one.')
         return
       }
 
@@ -321,7 +322,7 @@ export function GeneratePanel({
         <div data-testid="connect-model" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: 'var(--space-3)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)' }}>
           <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontWeight: 'var(--weight-body)' }}>Connect a model</span>
           <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-            Variant generation needs a real AI provider. Add your Anthropic or OpenAI-compatible key in Settings — the offline mock never runs silently.
+            Variant generation needs a real AI provider. Add your Anthropic or OpenAI-compatible key in Settings — nothing runs without one.
           </span>
           <Link to="/settings" style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)', cursor: 'pointer' }}>
             <span data-testid="connect-model-settings">Open Settings</span>

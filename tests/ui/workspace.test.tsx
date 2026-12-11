@@ -1,4 +1,4 @@
-import { describe, expect, it, afterEach } from 'vitest'
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
@@ -9,11 +9,36 @@ import { LeftNav } from '../../src/app/workspace/LeftNav'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 import { Workspace } from '../../src/pages/Workspace'
 import { Router } from '../../src/router'
+import { setStoredProviderConfig, type ProviderConfig } from '../../src/engine/ai/byok'
+
+const VALID_CONFIG: ProviderConfig = {
+  provider: 'anthropic',
+  baseUrl: 'https://api.anthropic.com',
+  model: 'claude-sonnet-4-5',
+  apiKey: 'sk-test-fixture',
+}
 
 // testing-library's auto-cleanup only runs when vitest globals are enabled;
 // without it, renders leak between tests and duplicate text matches.
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
+  setStoredProviderConfig(null)
+})
+
+beforeEach(() => {
+  setStoredProviderConfig(null)
+  Element.prototype.scrollIntoView = Element.prototype.scrollIntoView ?? (() => {})
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }))
 })
 
 function makeStore(): QuilStore {
@@ -156,7 +181,8 @@ describe('workspace route', () => {
     expect(screen.getByText('Invalid project link')).toBeTruthy()
   })
 
-  it('accepts a well-formed project id and renders the workspace', () => {
+  it('does not start without BYOK: the route shows the Connect-a-model gate (SCR-003 revised)', () => {
+    // Config is session-only memory; beforeEach cleared it.
     render(
       <MemoryRouter initialEntries={['/p/proj-abc-123']}>
         <Routes>
@@ -164,6 +190,26 @@ describe('workspace route', () => {
         </Routes>
       </MemoryRouter>
     )
+    expect(screen.getByTestId('workspace-byok-gate')).toBeTruthy()
+    expect(screen.getByTestId('connect-model')).toBeTruthy()
+    expect(screen.getByTestId('connect-model-settings').textContent).toMatch(/Settings/)
+    // The Shell never mounts — no canvas, no AI surface.
+    expect(screen.queryByTestId('workspace-root')).toBeNull()
+    expect(screen.queryByTestId('workspace-invalid-id')).toBeNull()
+  })
+
+  it('starts once BYOK is set: the gate is gone and the Shell mounts', () => {
+    setStoredProviderConfig(VALID_CONFIG)
+    render(
+      <MemoryRouter initialEntries={['/p/proj-abc-123']}>
+        <Routes>
+          <Route path="/p/:projectId" element={<Workspace />} />
+        </Routes>
+      </MemoryRouter>
+    )
+    // No gate, no invalid-id screen — the workspace path is live. (The Shell
+    // itself renders its own loading/empty state for an unknown project.)
+    expect(screen.queryByTestId('workspace-byok-gate')).toBeNull()
     expect(screen.queryByTestId('workspace-invalid-id')).toBeNull()
   })
 })

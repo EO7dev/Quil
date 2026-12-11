@@ -5,6 +5,9 @@ import type { CommittedOp } from '../../src/persistence/repository'
 
 function fakeClient(overrides: Record<string, unknown> = {}) {
   return {
+    auth: {
+      getSession: async () => ({ data: { session: { user: { id: 'user-1' } } }, error: null }),
+    },
     from: () => ({
       select: () => ({
         eq: () => ({ abortSignal: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }),
@@ -22,8 +25,6 @@ function fakeClient(overrides: Record<string, unknown> = {}) {
   }
 }
 
-const token = async () => 'clerk-session-token'
-
 const validOp: CommittedOp = {
   commandId: 'cmd-1',
   baseRev: 0,
@@ -36,19 +37,25 @@ const validOp: CommittedOp = {
   timestamp: Date.now(),
 }
 
-describe('Clerk-backed Supabase remote persistence gateway', () => {
-  it('reports an authenticated Clerk session without using Supabase Auth', async () => {
-    const remote = new SupabaseRemote(fakeClient() as never, token)
+describe('Supabase remote persistence gateway', () => {
+  it('reports an authenticated session without exposing the client', async () => {
+    const remote = new SupabaseRemote(fakeClient() as never)
     await expect(remote.hasSession()).resolves.toBe(true)
   })
 
-  it('reports no session when Clerk has no active token', async () => {
-    const remote = new SupabaseRemote(fakeClient() as never, async () => null)
+  it('uses the Clerk JWT provider instead of Supabase Auth session storage', async () => {
+    const getToken = async () => 'clerk-session-jwt'
+    const remote = new SupabaseRemote(fakeClient() as never, 10_000, getToken)
+    await expect(remote.hasSession()).resolves.toBe(true)
+  })
+
+  it('refuses cloud access when Clerk has no active token', async () => {
+    const remote = new SupabaseRemote(fakeClient() as never, 10_000, async () => null)
     await expect(remote.hasSession()).resolves.toBe(false)
   })
 
   it('maps a valid atomic append response', async () => {
-    const remote = new SupabaseRemote(fakeClient() as never, token)
+    const remote = new SupabaseRemote(fakeClient() as never)
     const result = await remote.appendOps('proj-1', 0, [validOp], referenceProject())
     expect(result).toEqual({ projectId: 'proj-1', newRev: 1, acceptedCommandIds: ['cmd-1'] })
   })
@@ -63,7 +70,7 @@ describe('Clerk-backed Supabase remote persistence gateway', () => {
         },
       }),
     })
-    const remote = new SupabaseRemote(client as never, token)
+    const remote = new SupabaseRemote(client as never)
     const malformed = { ...validOp, command: { type: 'unknown' } as never }
 
     await expect(remote.appendOps('proj-1', 0, [malformed], referenceProject())).rejects.toThrow()
@@ -71,7 +78,7 @@ describe('Clerk-backed Supabase remote persistence gateway', () => {
   })
 
   it('rejects batches above the bounded operation limit', async () => {
-    const remote = new SupabaseRemote(fakeClient() as never, token)
+    const remote = new SupabaseRemote(fakeClient() as never)
     const tooMany = Array.from({ length: 101 }, (_, index) => ({ ...validOp, commandId: `cmd-${index}` }))
 
     await expect(remote.appendOps('proj-1', 0, tooMany, referenceProject())).rejects.toMatchObject({
@@ -82,7 +89,7 @@ describe('Clerk-backed Supabase remote persistence gateway', () => {
   it('maps server stale-base errors to a typed conflict', async () => {
     const remote = new SupabaseRemote(fakeClient({
       rpc: () => ({ abortSignal: async () => ({ data: null, error: { message: 'stale base revision' } }) }),
-    }) as never, token)
+    }) as never)
 
     await expect(remote.appendOps('proj-1', 0, [validOp], referenceProject())).rejects.toMatchObject({
       code: 'STALE_BASE',

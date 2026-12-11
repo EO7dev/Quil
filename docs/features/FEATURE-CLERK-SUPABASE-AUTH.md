@@ -1,14 +1,14 @@
 # Feature contract: Clerk authentication and Supabase persistence
 
 - **Feature:** Clerk authentication with Supabase project persistence
-- **User outcome:** A signed-in Quil user can securely store and retrieve their own projects across devices while signed-out local work remains available in IndexedDB.
+- **User outcome:** An authenticated Quil user can securely store and retrieve their own projects across devices. Signed-out users cannot access or edit projects; local IndexedDB data is retained for recovery after the same user signs in again.
 - **Status:** approved
 
 ## Scope and ownership
 
-This is a logic/data-affecting slice owned by the logic owner under `docs/COLLABORATION.md`. Clerk owns identity and sessions. Supabase Postgres owns cloud project data. The browser never receives a service-role key. IndexedDB remains the local/offline store; cloud sync is not added to the document interaction path.
+This is a logic/data-affecting slice owned by the logic owner under `docs/COLLABORATION.md`. Clerk is the preferred identity provider when configured; Supabase Auth remains the fallback. Both providers authenticate requests to Supabase Postgres, which owns cloud project data. The browser never receives a service-role key. IndexedDB remains the local/offline cache, but an active session is required for workspace access; cloud sync is not added to the document interaction path.
 
-The UI owner will later add sign-in/sign-out controls, auth loading states, local-project claim/import UX, sync status, and conflict recovery against the stable engine/persistence APIs. This implementation adds no visual redesign.
+The auth UI uses Clerk widgets when Clerk is configured and retains the credential form for the Supabase Auth fallback. Signed-out workspace routes fail closed; there is no guest/local-only editing or project-claim flow. Sync status and conflict recovery remain follow-up work against the stable engine/persistence APIs. This implementation adds no visual redesign.
 
 ## Commands added / changed
 
@@ -19,7 +19,7 @@ create_project(p_project_id: string, p_name: string, p_schema_version: number, p
 append_project_ops(p_project_id: string, p_expected_rev: number, p_ops: object[], p_snapshot: object)
 ```
 
-The database derives `owner_id` from the Clerk JWT `sub` claim. The browser cannot choose or change ownership. Client operations are validated with the existing strict `designCommandSchema` before transmission and bounded to 100 operations / 200 KB.
+The database derives `owner_id` from the verified JWT `sub` claim for either provider (Clerk subject strings and Supabase Auth UUID subjects are both supported). The browser cannot choose or change ownership. Client operations are validated with the existing strict `designCommandSchema` before transmission and bounded to 100 operations / 200 KB.
 
 ## State slices the UI reads
 
@@ -29,8 +29,8 @@ This foundation does not add a public engine state slice. `SupabaseRemoteGateway
 
 | Code | When | UI treatment |
 |---|---|---|
-| `NOT_CONFIGURED` | Supabase URL/key or Clerk token bridge is absent | Keep local-only mode; explain cloud persistence is unavailable |
-| `UNAUTHENTICATED` | No valid Clerk session reaches Supabase | Ask the user to sign in; do not discard local data |
+| `NOT_CONFIGURED` | Supabase URL/key or selected provider configuration is absent | Fail closed for cloud-backed workspace actions; explain setup is incomplete without exposing secrets |
+| `UNAUTHENTICATED` | No valid session from the configured provider reaches Supabase | Ask the user to sign in; do not discard retained local data |
 | `FORBIDDEN` | RLS rejects access to another user's project | Show access denied; never retry as another owner |
 | `TIMEOUT` | Supabase request exceeds the bounded deadline | Retain local state/outbox and offer retry |
 | `PAYLOAD_TOO_LARGE` | Remote payload exceeds the 200 KB boundary | Keep local state; offer export or recovery |
@@ -55,31 +55,31 @@ export interface SupabaseRemoteConfig {
 export function createSupabaseRemote(config?: SupabaseRemoteConfig | null): SupabaseRemoteGateway | null
 ```
 
-The Supabase client injects the current Clerk session token through the official Supabase `accessToken` option. No React or Clerk UI hook is imported by the engine or persistence layer.
+The Supabase client injects the current session token through the official Supabase `accessToken` option. The Clerk bridge mirrors Clerk session/token/sign-out state into the engine; the Supabase Auth gateway remains available as the fallback. No React or Clerk UI hook is imported by the engine or persistence layer.
 
 ## Fixtures / mock behaviour
 
-Tests inject a fake Supabase client and token provider. No network is used in unit tests. Missing configuration returns `null` from the factory and leaves the existing IndexedDB/local-only path available.
+Tests inject fake Supabase clients and token providers. No network is used in unit tests. Missing cloud configuration returns `null` from the factory; the workspace remains gated by the active-auth requirement rather than entering a guest/local-only mode.
 
 ## Budgets touched
 
-- **Security:** RLS on every cloud table; Clerk `sub` is the only ownership source; no service-role key in client code; BYOK keys remain session-only and never enter cloud snapshots.
+- **Security:** RLS on every cloud table; verified JWT `sub` is the ownership source for either identity provider; no service-role key in client code; BYOK keys remain session-only and never enter cloud snapshots.
 - **Payload:** 100 operations per append and 200 KB combined payload limit.
 - **Reliability:** every remote operation has an `AbortController` timeout; stale revisions fail closed; local persistence remains immediate/offline.
 - **Performance:** no Supabase request is added to the command interaction path.
 
 ## A11y notes
 
-No UI changes in this logic slice. The follow-up UI contract must provide keyboard-operable auth controls, loading/error announcements, and clear offline/local-only status.
+Auth UI and route integration are part of this slice. Controls must remain keyboard-operable with loading/error announcements; signed-out status must clearly explain that workspace access requires authentication.
 
 ## Test plan
 
-- Logic owner: strict remote-row/RPC parsing, missing Clerk token, malformed operations, payload bounds, timeout/abort, RLS ownership SQL review, stale-base mapping, and no BYOK leakage.
-- UI owner: Clerk loading/sign-in/sign-out, explicit local-project claim/import, sync status, conflict recovery, and one end-to-end authenticated flow.
+- Logic owner: strict remote-row/RPC parsing, missing provider token, malformed operations, payload bounds, timeout/abort, RLS ownership SQL review, stale-base mapping, and no BYOK leakage.
+- UI owner: Clerk loading/sign-in/sign-out plus the Supabase Auth fallback, signed-out route gating, sync status, conflict recovery, and one end-to-end authenticated flow.
 - Verification: `npm run typecheck`, `npm run lint`, focused Supabase tests, `npm test`, `npm run contract:generate`, and `npm run contract:check`.
 
 ## Open questions
 
-1. Should sign-in offer “claim this local project” or require an explicit export/import step? Default: explicit choice; never silently upload local data.
+1. Signed-out project claim/import is out of scope because workspace/project creation requires authentication; any future import must be an explicit user action and never silently upload local data.
 2. Should the first release expose remote operation history to users, or use it only for recovery? Default: recovery only.
-3. Should signed-out users remain fully local? Default: yes.
+3. Should signed-out workspace access remain blocked? Decision: yes; signed-out users may access public/auth routes only, while their existing local cache is retained for later recovery.

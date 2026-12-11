@@ -57,6 +57,35 @@ create table if not exists public.project_snapshots (
     on delete cascade
 );
 
+-- Upgrade main's earlier Supabase-Auth schema as well as supporting a fresh
+-- Clerk-first install. Existing UUID subjects are preserved as text; Supabase
+-- Auth JWT `sub` values remain compatible, while Clerk `user_...` IDs now fit.
+alter table public.projects drop constraint if exists projects_owner_id_fkey;
+alter table public.project_ops drop constraint if exists project_ops_owner_id_fkey;
+alter table public.project_snapshots drop constraint if exists project_snapshots_owner_id_fkey;
+alter table public.project_ops drop constraint if exists project_ops_project_owner_fk;
+alter table public.project_snapshots drop constraint if exists project_snapshots_project_owner_fk;
+
+alter table public.projects alter column owner_id type text using owner_id::text;
+alter table public.project_ops alter column owner_id type text using owner_id::text;
+alter table public.project_snapshots alter column owner_id type text using owner_id::text;
+
+create unique index if not exists projects_id_owner_uidx
+  on public.projects (id, owner_id);
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'project_ops_project_owner_fk') then
+    alter table public.project_ops add constraint project_ops_project_owner_fk
+      foreign key (project_id, owner_id) references public.projects (id, owner_id) on delete cascade;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'project_snapshots_project_owner_fk') then
+    alter table public.project_snapshots add constraint project_snapshots_project_owner_fk
+      foreign key (project_id, owner_id) references public.projects (id, owner_id) on delete cascade;
+  end if;
+end;
+$$;
+
 create index if not exists projects_owner_updated_idx
   on public.projects (owner_id, updated_at desc);
 create index if not exists project_ops_project_seq_idx
@@ -69,6 +98,13 @@ create index if not exists project_snapshots_project_rev_idx
 alter table public.projects enable row level security;
 alter table public.project_ops enable row level security;
 alter table public.project_snapshots enable row level security;
+
+drop policy if exists "owners can read projects" on public.projects;
+drop policy if exists "owners can create projects" on public.projects;
+drop policy if exists "owners can update projects" on public.projects;
+drop policy if exists "owners can delete projects" on public.projects;
+drop policy if exists "owners can read project ops" on public.project_ops;
+drop policy if exists "owners can read project snapshots" on public.project_snapshots;
 
 create policy "projects_owner_select"
   on public.projects for select to authenticated
@@ -153,6 +189,7 @@ begin
     raise exception 'not authenticated' using errcode = 'P0001';
   end if;
   if p_expected_rev is null or p_expected_rev < 0
+     or p_project_id is null or char_length(p_project_id) not between 1 and 128
      or p_ops is null or jsonb_typeof(p_ops) <> 'array'
      or jsonb_array_length(p_ops) < 1
      or jsonb_array_length(p_ops) > 100
@@ -176,13 +213,21 @@ begin
 
   v_seq := v_project.rev;
   for v_op in select value from jsonb_array_elements(p_ops) loop
-    if jsonb_typeof(v_op) <> 'object'
-       or jsonb_typeof(v_op->'command_id') <> 'string'
-       or jsonb_typeof(v_op->'base_rev') <> 'number'
-       or jsonb_typeof(v_op->'command') <> 'object'
+    if jsonb_typeof(v_op) is distinct from 'object'
+       or jsonb_typeof(v_op->'command_id') is distinct from 'string'
+       or jsonb_typeof(v_op->'base_rev') is distinct from 'number'
+       or jsonb_typeof(v_op->'command') is distinct from 'object'
        or char_length(v_op->>'command_id') not between 1 and 128
+       or jsonb_typeof(v_op->'command'->'type') is distinct from 'string'
+       or char_length(v_op->'command'->>'type') not between 1 and 64
+       or jsonb_typeof(v_op->'command'->'commandId') is distinct from 'string'
+       or v_op->'command'->>'commandId' <> v_op->>'command_id'
        or (v_op->>'base_rev')::bigint < 0 then
       raise exception 'invalid operation payload' using errcode = 'P0001';
+    end if;
+    if v_op->>'client_timestamp' is not null
+       and jsonb_typeof(v_op->'client_timestamp') <> 'string' then
+      raise exception 'invalid client timestamp' using errcode = 'P0001';
     end if;
 
     v_command_id := v_op->>'command_id';

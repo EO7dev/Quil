@@ -32,8 +32,19 @@ const OPENAI: LlmConfig = {
 
 const NVIDIA: LlmConfig = {
   provider: 'openai',
+  providerId: 'nvidia',
+  protocol: 'openai-compatible',
   baseUrl: 'https://integrate.api.nvidia.com/v1',
   model: 'nvidia/nemotron-3-nano-30b-a3b',
+  apiKey: KEY,
+}
+
+const CUSTOM_COMPATIBLE: LlmConfig = {
+  provider: 'openai',
+  providerId: 'my-gateway',
+  protocol: 'openai-compatible',
+  baseUrl: 'https://gateway.example.com/v1',
+  model: 'vendor/model-id',
   apiKey: KEY,
 }
 
@@ -165,6 +176,16 @@ describe('transport — openai-compatible branch', () => {
     expect(captured.url).toBe('https://api.openai.com/v1/chat/completions')
   })
 
+  it('routes an explicitly compatible custom provider through the shared protocol', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('gateway ok'), captured) })
+    await expect(c(CUSTOM_COMPATIBLE, REQ)).resolves.toBe('gateway ok')
+    expect(captured.url).toBe('https://gateway.example.com/v1/chat/completions')
+    expect(captured.headers.authorization).toBe(`Bearer ${KEY}`)
+    expect(captured.body.max_tokens).toBe(64)
+    expect(captured.body.max_completion_tokens).toBeUndefined()
+  })
+
   it('defaults the base URL to OpenAI v1 when empty', async () => {
     const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
     const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('ok'), captured) })
@@ -176,6 +197,60 @@ describe('transport — openai-compatible branch', () => {
     const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
     const c = createComplete({ fetchImpl: makeFetch(JSON.stringify({ choices: [{ message: { content: '' } }] }), captured) })
     await expect(c(OPENAI, REQ)).rejects.toThrow(/no text/)
+  })
+
+  it('names reasoning exhaustion when reasoning_content is present but content is empty', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({
+      fetchImpl: makeFetch(JSON.stringify({ choices: [{ message: { content: '', reasoning_content: 'Let me think…' } }] }), captured),
+    })
+    const error = await errOf(c(OPENAI, REQ))
+    expect(error.code).toBe('INVALID_RESPONSE')
+    expect(error.message).toMatch(/token budget on reasoning/)
+  })
+
+  it('disables thinking on NVIDIA hosts only when the request asks for it (connection probe)', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('ok'), captured) })
+    await c(NVIDIA, { ...REQ, disableThinking: true })
+    expect(captured.url).toBe('/api/llm')
+    expect(captured.body.chat_template_kwargs).toEqual({ thinking: false })
+  })
+
+  it('keeps normal reasoning behaviour for NVIDIA intake/generation requests (no probe flag)', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('ok'), captured) })
+    await c(NVIDIA, REQ)
+    expect(captured.body.chat_template_kwargs).toBeUndefined()
+  })
+
+  it('never sends chat_template_kwargs to non-NVIDIA compatible hosts', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({ fetchImpl: makeFetch(openaiEnvelope('ok'), captured) })
+    await c(OPENAI, REQ)
+    expect(captured.body.chat_template_kwargs).toBeUndefined()
+  })
+
+  it('stays a typed INVALID_RESPONSE when reasoning_content is not a string', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({
+      fetchImpl: makeFetch(JSON.stringify({ choices: [{ message: { content: '', reasoning_content: { parts: ['x'] } } }] }), captured),
+    })
+    const error = await errOf(c(OPENAI, REQ))
+    expect(error).toBeInstanceOf(TransportError)
+    expect(error.code).toBe('INVALID_RESPONSE')
+    expect(error.message).toMatch(/no text/)
+  })
+
+  it('stays a typed INVALID_RESPONSE when content is not a string', async () => {
+    const captured: Captured = { url: '', headers: {}, body: {}, signal: null }
+    const c = createComplete({
+      fetchImpl: makeFetch(JSON.stringify({ choices: [{ message: { content: [{ type: 'text', text: 'a' }] } }] }), captured),
+    })
+    const error = await errOf(c(OPENAI, REQ))
+    expect(error).toBeInstanceOf(TransportError)
+    expect(error.code).toBe('INVALID_RESPONSE')
+    expect(error.message).toMatch(/no text/)
   })
 })
 
@@ -277,7 +352,8 @@ describe('transport — config gate', () => {
     await expect(c({ ...ANTHROPIC, apiKey: ' ' }, REQ)).rejects.toThrow(/API key is missing/)
     await expect(c({ ...ANTHROPIC, model: '' }, REQ)).rejects.toThrow(/Model name is missing/)
     await expect(c({ ...ANTHROPIC, baseUrl: 'not-a-url' }, REQ)).rejects.toThrow(/http\(s\)/)
-    await expect(c({ ...ANTHROPIC, provider: 'cohere' as never }, REQ)).rejects.toThrow(/provider kind/i)
+    await expect(c({ ...ANTHROPIC, providerId: 'cohere' }, REQ)).rejects.toThrow(/protocol/i)
+    await expect(c({ ...ANTHROPIC, protocol: 'unsupported' as never }, REQ)).rejects.toThrow(/protocol/i)
     // No fetch ever happened for these config failures.
     expect(captured.url).toBe('')
   })

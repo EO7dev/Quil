@@ -63,8 +63,9 @@ export class SupabaseRemoteError extends Error {
 
 export interface SupabaseRemoteConfig {
   url: string
-  publishableKey: string
-  getToken: () => Promise<string | null>
+  anonKey: string
+  /** Clerk session JWT for Supabase Third-Party Auth; omitted for Supabase Auth. */
+  getToken?: () => Promise<string | null>
   timeoutMs?: number
 }
 
@@ -100,9 +101,9 @@ export interface SupabaseRemoteGateway {
 
 function requiredConfig(): SupabaseRemoteConfig | null {
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-  const publishableKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined
-  if (!url || !publishableKey) return null
-  return { url, publishableKey, getToken: async () => null }
+  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+  if (!url || !anonKey) return null
+  return { url, anonKey }
 }
 
 function byteLength(value: unknown): number {
@@ -136,12 +137,12 @@ function toRemoteProject(row: z.infer<typeof remoteProjectRowSchema>): RemotePro
 export class SupabaseRemote implements SupabaseRemoteGateway {
   private readonly client: SupabaseClient
   private readonly timeoutMs: number
-  private readonly getToken: () => Promise<string | null>
+  private readonly getToken: (() => Promise<string | null>) | undefined
 
-  constructor(client: SupabaseClient, getToken: () => Promise<string | null>, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  constructor(client: SupabaseClient, timeoutMs = DEFAULT_TIMEOUT_MS, getToken?: () => Promise<string | null>) {
     this.client = client
-    this.getToken = getToken
     this.timeoutMs = timeoutMs
+    this.getToken = getToken
   }
 
   isConfigured(): boolean {
@@ -149,12 +150,17 @@ export class SupabaseRemote implements SupabaseRemoteGateway {
   }
 
   async hasSession(): Promise<boolean> {
-    try {
-      return Boolean(await this.withTimeout(() => this.getToken(), 'auth'))
-    } catch (error) {
-      if (error instanceof SupabaseRemoteError) throw error
-      throw new SupabaseRemoteError('UNAUTHENTICATED', 'A signed-in Clerk session is required for cloud persistence', 'auth')
+    if (this.getToken) {
+      try {
+        return Boolean(await this.withTimeout(() => this.getToken!(), 'auth'))
+      } catch (error) {
+        if (error instanceof SupabaseRemoteError) throw error
+        throw new SupabaseRemoteError('UNAUTHENTICATED', 'A signed-in Clerk session is required for cloud persistence', 'auth')
+      }
     }
+    const { data, error } = await this.withTimeout(() => this.client.auth.getSession(), 'auth')
+    if (error) throw this.mapError(error.message, 'auth')
+    return Boolean(data.session?.user.id)
   }
 
   async create(projectId: string, state: ProjectState): Promise<void> {
@@ -286,20 +292,14 @@ export class SupabaseRemote implements SupabaseRemoteGateway {
   }
 }
 
-export function createSupabaseRemote(config: SupabaseRemoteConfig | null): SupabaseRemoteGateway | null {
-  if (!config?.url || !config.publishableKey || !config.getToken) return null
-  return new SupabaseRemote(
-    createClient(config.url, config.publishableKey, {
-      accessToken: config.getToken,
-    }),
-    config.getToken,
-    config.timeoutMs,
+export function createSupabaseRemote(config: SupabaseRemoteConfig | null = requiredConfig()): SupabaseRemoteGateway | null {
+  if (!config?.url || !config.anonKey) return null
+  const client = createClient(
+    config.url,
+    config.anonKey,
+    config.getToken ? { accessToken: config.getToken } : undefined,
   )
-}
-
-export function createSupabaseRemoteFromEnv(getToken: () => Promise<string | null>, timeoutMs?: number): SupabaseRemoteGateway | null {
-  const config = requiredConfig()
-  return config ? createSupabaseRemote({ ...config, getToken, timeoutMs }) : null
+  return new SupabaseRemote(client, config.timeoutMs, config.getToken)
 }
 
 export { requiredConfig }

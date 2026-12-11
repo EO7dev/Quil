@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
   "sourceCommit": "0894e7628af485febced53d799e9001cab0bc3df",
-  "engineApiHash": "bf45e1a0d5f981984014b3258bc876bada1894c4f2647256d154d643bf6ed1d2",
+  "engineApiHash": "2b9e41186a3957335de6507ad7af82dd8ea7a796961f1c478222f8d56bb158bc",
   "generator": "1.0.0",
   "entries": [
     {
@@ -29,7 +29,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:22-22"
+        "src/engine/index.ts:30-30"
       ],
       "symbols": [
         "DEFAULT_BASE_URLS"
@@ -64,7 +64,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:23-23"
+        "src/engine/index.ts:31-31"
       ],
       "symbols": [
         "getPersistedProviderPrefs"
@@ -99,7 +99,7 @@
         "UI-workspace-ActivityStrip"
       ],
       "evidence": [
-        "src/engine/index.ts:27-27"
+        "src/engine/index.ts:35-35"
       ],
       "symbols": [
         "getStoredByokKey"
@@ -135,7 +135,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:24-24"
+        "src/engine/index.ts:32-32"
       ],
       "symbols": [
         "getStoredProviderConfig"
@@ -170,7 +170,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:25-25"
+        "src/engine/index.ts:33-33"
       ],
       "symbols": [
         "setStoredProviderConfig"
@@ -205,7 +205,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:26-26"
+        "src/engine/index.ts:34-34"
       ],
       "symbols": [
         "validateProviderConfig"
@@ -241,7 +241,7 @@
         "UI-settings-ModelCombobox"
       ],
       "evidence": [
-        "src/engine/index.ts:30-30"
+        "src/engine/index.ts:38-38"
       ],
       "symbols": [
         "VERIFIED_MODELS"
@@ -2639,7 +2639,7 @@
         "type": "BLOCKED"
       },
       "result": {
-        "ok": "Raised by: src/engine/store.ts:169",
+        "ok": "Raised by: src/engine/store.ts:196, src/engine/store.ts:207",
         "errors": []
       },
       "preconditions": [],
@@ -3294,7 +3294,7 @@
         "type": "READ_ONLY"
       },
       "result": {
-        "ok": "Raised by: src/engine/store.ts:183",
+        "ok": "Raised by: src/engine/store.ts:221",
         "errors": []
       },
       "preconditions": [],
@@ -4520,7 +4520,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:41-41"
+        "src/engine/index.ts:49-49"
       ],
       "symbols": [
         "createIntakeStore"
@@ -4551,7 +4551,7 @@
         "UI-workspace-Shell"
       ],
       "evidence": [
-        "src/engine/index.ts:40-40"
+        "src/engine/index.ts:48-48"
       ],
       "symbols": [
         "createWorkspaceStore"
@@ -4675,7 +4675,7 @@
         "UI-pages-Projects"
       ],
       "evidence": [
-        "src/engine/index.ts:37-37"
+        "src/engine/index.ts:45-45"
       ],
       "symbols": [
         "listProjects"
@@ -5756,12 +5756,44 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "approveCandidate",
         "ApproveCandidateArgs",
         "ApproveCandidateResult"
+      ]
+    },
+    {
+      "id": "FN-UC-AuthError",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.AuthError",
+      "userOutcome": "Typed authentication error (code) so the UI can offer the right recovery, e.g. sign-in for UNAUTHENTICATED.",
+      "entryPoint": {
+        "via": "import { AuthError } from 'src/engine' (the only public door)",
+        "type": "AuthError"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "typeof AuthError",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Check instanceof / code; never render raw provider messages."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:74-74"
+      ],
+      "symbols": [
+        "AuthError"
       ]
     },
     {
@@ -5793,7 +5825,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:49-49"
+        "src/engine/index.ts:57-57"
       ],
       "symbols": [
         "buildPageSpecFromSuggestion"
@@ -5828,7 +5860,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:45-45"
+        "src/engine/index.ts:53-53"
       ],
       "symbols": [
         "buildProjectFromIntake"
@@ -5899,7 +5931,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:64-64"
+        "src/engine/index.ts:86-86"
       ],
       "symbols": [
         "createIntakeSession"
@@ -5934,7 +5966,7 @@
         "UI-pages-Projects"
       ],
       "evidence": [
-        "src/engine/index.ts:38-38"
+        "src/engine/index.ts:46-46"
       ],
       "symbols": [
         "deleteProject"
@@ -5950,7 +5982,7 @@
         "via": "import type { … } from src/engine"
       },
       "result": {
-        "ok": "ApproveScope, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, IntakePageInput, IntakeSession, IntakeTurnOutcome, ProjectSummary, ProposeVariantsResult, ProviderKind, StoreLifecycle, TurnQuestion, VariantCandidate, VariantProvider",
+        "ok": "ApproveScope, AuthErrorCode, AuthProviderKind, AuthResult, AuthState, AuthStatus, AuthUser, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, IntakePageInput, IntakeSession, IntakeTurnOutcome, LlmConfig, LlmProtocol, ProjectSummary, ProposeVariantsResult, ProviderCapabilities, ProviderIdentity, ProviderKind, RetrySyncResult, StoreLifecycle, SyncConflict, SyncSnapshot, SyncStatus, TokenLimitField, TransportRoute, TurnQuestion, VariantCandidate, VariantProvider",
         "errors": []
       },
       "uiGuidance": {
@@ -5961,7 +5993,9 @@
       "consumers": [
         "UI-intake-flow-IntakeFlow",
         "UI-intake-flow-SpecFlow",
+        "UI-pages-Auth",
         "UI-pages-Projects",
+        "UI-pages-RequireAuth",
         "UI-pages-Settings",
         "UI-settings-ModelCombobox",
         "UI-workspace-EMPTY_PREVIEW",
@@ -5969,20 +6003,36 @@
         "UI-workspace-WorkspaceControllerProvider"
       ],
       "evidence": [
-        "src/engine/index.ts:58-58"
+        "src/engine/index.ts:66-66"
       ],
       "symbols": [
         "ApproveScope",
+        "AuthErrorCode",
+        "AuthProviderKind",
+        "AuthResult",
+        "AuthState",
+        "AuthStatus",
+        "AuthUser",
         "BuildPageSpecArgs",
         "BuildPageSpecResult",
         "CreateProjectResult",
         "IntakePageInput",
         "IntakeSession",
         "IntakeTurnOutcome",
+        "LlmConfig",
+        "LlmProtocol",
         "ProjectSummary",
         "ProposeVariantsResult",
+        "ProviderCapabilities",
+        "ProviderIdentity",
         "ProviderKind",
+        "RetrySyncResult",
         "StoreLifecycle",
+        "SyncConflict",
+        "SyncSnapshot",
+        "SyncStatus",
+        "TokenLimitField",
+        "TransportRoute",
         "TurnQuestion",
         "VariantCandidate",
         "VariantProvider"
@@ -6015,10 +6065,151 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "GENERATION_TIMEOUT_MS"
+      ]
+    },
+    {
+      "id": "FN-UC-getAuthState",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.getAuthState",
+      "userOutcome": "Read the current authentication state (status, user, provider) synchronously.",
+      "entryPoint": {
+        "via": "import { getAuthState } from 'src/engine' (the only public door)",
+        "type": "getAuthState"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => AuthState",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "Status starts 'loading' until initSession() resolves a restored session; gate protected surfaces on it."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Auth",
+        "UI-pages-RequireAuth"
+      ],
+      "evidence": [
+        "src/engine/index.ts:72-72"
+      ],
+      "symbols": [
+        "getAuthState"
+      ]
+    },
+    {
+      "id": "FN-UC-getSyncStatus",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.getSyncStatus",
+      "userOutcome": "Read a project's cloud sync snapshot (status, pending ops, acked revision, conflict, error).",
+      "entryPoint": {
+        "via": "import { getSyncStatus } from 'src/engine' (the only public door)",
+        "type": "getSyncStatus"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(projectId: string) => SyncSnapshot",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "Statuses: synced, syncing, pending, error, conflict, paused. 'paused' means the session is gone and remote writes are stopped."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:79-79"
+      ],
+      "symbols": [
+        "getSyncStatus"
+      ]
+    },
+    {
+      "id": "FN-UC-initSession",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.initSession",
+      "userOutcome": "Restore a persisted session at startup (idempotent, single-flight).",
+      "entryPoint": {
+        "via": "import { initSession } from 'src/engine' (the only public door)",
+        "type": "initSession"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => Promise<AuthState>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
+        "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-RequireAuth"
+      ],
+      "evidence": [
+        "src/engine/index.ts:72-72"
+      ],
+      "symbols": [
+        "initSession"
+      ]
+    },
+    {
+      "id": "FN-UC-isByokConfigured",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.isByokConfigured",
+      "userOutcome": "True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003).",
+      "entryPoint": {
+        "via": "import { isByokConfigured } from 'src/engine' (the only public door)",
+        "type": "isByokConfigured"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => boolean",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Never throws — a false return is a normal state, not an error: render Connect-a-model instead of the workspace content.",
+        "loading": "Synchronous localStorage read — no loading state needed."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Workspace"
+      ],
+      "evidence": [
+        "src/engine/index.ts:37-37"
+      ],
+      "symbols": [
+        "isByokConfigured"
+      ],
+      "refs": [
+        "SCR-003 (no silent mock fallback)",
+        "DEC-010 (BYOK memory-only)"
       ]
     },
     {
@@ -6085,7 +6276,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:39-39"
+        "src/engine/index.ts:47-47"
       ],
       "symbols": [
         "persistNewProject"
@@ -6120,7 +6311,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:51-51"
+        "src/engine/index.ts:59-59"
       ],
       "symbols": [
         "proposeCandidates",
@@ -6153,52 +6344,14 @@
       },
       "status": "implemented",
       "consumers": [
+        "UI-intake-flow-IntakeFlow",
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:29-29"
+        "src/engine/index.ts:37-37"
       ],
       "symbols": [
         "resolveIntakeProvider"
-      ],
-      "refs": [
-        "SCR-003 (no silent mock fallback)",
-        "DEC-010 (BYOK memory-only)"
-      ]
-    },
-    {
-      "id": "FN-UC-resolveIntakeProviderOrDemo",
-      "area": "store-lifecycle",
-      "kind": "use-case",
-      "name": "engine.resolveIntakeProviderOrDemo",
-      "userOutcome": "Resolve the provider or the explicitly labelled demo provider (demo only where the product says so — SCR-003).",
-      "entryPoint": {
-        "via": "import { resolveIntakeProviderOrDemo } from 'src/engine' (the only public door)",
-        "type": "resolveIntakeProviderOrDemo"
-      },
-      "input": {
-        "shape": []
-      },
-      "result": {
-        "ok": "(demo: boolean) => AIProvider | null",
-        "errors": []
-      },
-      "preconditions": [],
-      "reads": [],
-      "writes": [],
-      "uiGuidance": {
-        "error": "Returns { ok: false, error: { code, message } } — map the code to copy (apply-messages or inline); never render the raw message string.",
-        "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
-      },
-      "status": "implemented",
-      "consumers": [
-        "UI-intake-flow-IntakeFlow"
-      ],
-      "evidence": [
-        "src/engine/index.ts:29-29"
-      ],
-      "symbols": [
-        "resolveIntakeProviderOrDemo"
       ],
       "refs": [
         "SCR-003 (no silent mock fallback)",
@@ -6235,7 +6388,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:29-29"
+        "src/engine/index.ts:37-37"
       ],
       "symbols": [
         "resolveVariantProvider"
@@ -6243,6 +6396,39 @@
       "refs": [
         "SCR-003 (no silent mock fallback)",
         "DEC-010 (BYOK memory-only)"
+      ]
+    },
+    {
+      "id": "FN-UC-retryProjectSync",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.retryProjectSync",
+      "userOutcome": "Retry a failed or conflicting cloud upload for one project; the outbox is never dropped on failure.",
+      "entryPoint": {
+        "via": "import { retryProjectSync } from 'src/engine' (the only public door)",
+        "type": "retryProjectSync"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(projectId: string) => Promise<RetrySyncResult>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
+        "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:79-79"
+      ],
+      "symbols": [
+        "retryProjectSync"
       ]
     },
     {
@@ -6275,11 +6461,248 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:47-47"
+        "src/engine/index.ts:55-55"
       ],
       "symbols": [
         "runIntakeTurn",
         "RunIntakeTurnArgs"
+      ]
+    },
+    {
+      "id": "FN-UC-signIn",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.signIn",
+      "userOutcome": "Sign in with email and password; typed result, no throws across the UI boundary.",
+      "entryPoint": {
+        "via": "import { signIn } from 'src/engine' (the only public door)",
+        "type": "signIn"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(email: string, password: string) => Promise<AuthResult<AuthUser>>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
+        "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Auth"
+      ],
+      "evidence": [
+        "src/engine/index.ts:72-72"
+      ],
+      "symbols": [
+        "signIn"
+      ]
+    },
+    {
+      "id": "FN-UC-signOut",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.signOut",
+      "userOutcome": "Sign out: remote writes stop, in-memory project state and the BYOK key are cleared, cloud projects remain recoverable.",
+      "entryPoint": {
+        "via": "import { signOut } from 'src/engine' (the only public door)",
+        "type": "signOut"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "() => Promise<AuthResult<null>>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
+        "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:72-72"
+      ],
+      "symbols": [
+        "signOut"
+      ]
+    },
+    {
+      "id": "FN-UC-signUp",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.signUp",
+      "userOutcome": "Create an account and open a session; typed result, no throws across the UI boundary.",
+      "entryPoint": {
+        "via": "import { signUp } from 'src/engine' (the only public door)",
+        "type": "signUp"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(email: string, password: string) => Promise<AuthResult<AuthUser>>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
+        "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Auth"
+      ],
+      "evidence": [
+        "src/engine/index.ts:72-72"
+      ],
+      "symbols": [
+        "signUp"
+      ]
+    },
+    {
+      "id": "FN-UC-subscribeAuth",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.subscribeAuth",
+      "userOutcome": "Subscribe to authentication state changes (sign-in, sign-out, session expiry).",
+      "entryPoint": {
+        "via": "import { subscribeAuth } from 'src/engine' (the only public door)",
+        "type": "subscribeAuth"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(listener: (state: AuthState) => void) => () => void",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "initSession resolves a restored session; surfaces show a neutral loading state until then. Sign-in/up may take seconds — the calling surface owns the in-flight indicator.",
+        "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-pages-Auth",
+        "UI-pages-RequireAuth"
+      ],
+      "evidence": [
+        "src/engine/index.ts:72-72"
+      ],
+      "symbols": [
+        "subscribeAuth"
+      ]
+    },
+    {
+      "id": "FN-UC-subscribeSyncStatus",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.subscribeSyncStatus",
+      "userOutcome": "Subscribe to a project's cloud sync status changes.",
+      "entryPoint": {
+        "via": "import { subscribeSyncStatus } from 'src/engine' (the only public door)",
+        "type": "subscribeSyncStatus"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(projectId: string, listener: (snapshot: SyncSnapshot) => void) => () => void",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "Render only the statuses the surface owns; 'conflict' surfaces the stale-revision recovery affordance."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:79-79"
+      ],
+      "symbols": [
+        "subscribeSyncStatus"
+      ]
+    },
+    {
+      "id": "FN-UC-syncClerkSession",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.syncClerkSession",
+      "userOutcome": "Keep the engine auth state and Supabase JWT access token synchronized with Clerk's live React session.",
+      "entryPoint": {
+        "via": "import { syncClerkSession } from 'src/engine' (the only public door)",
+        "type": "syncClerkSession"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(user: AuthUser | null, getToken: () => Promise<string | null>, signOut: () => Promise<void>) => void",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "loading": "Call only from the Clerk provider bridge after Clerk reports isLoaded; do not store or log the token."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-root-ClerkSessionBridge"
+      ],
+      "evidence": [
+        "src/engine/index.ts:72-72"
+      ],
+      "symbols": [
+        "syncClerkSession"
+      ]
+    },
+    {
+      "id": "FN-UC-SyncError",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.SyncError",
+      "userOutcome": "Typed cloud sync error (code, target) so the UI can offer retry, export or conflict recovery.",
+      "entryPoint": {
+        "via": "import { SyncError } from 'src/engine' (the only public door)",
+        "type": "SyncError"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "typeof SyncError",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Check instanceof / code; STALE_BASE maps to conflict recovery, TIMEOUT to retry."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:81-81"
+      ],
+      "symbols": [
+        "SyncError"
       ]
     }
   ]

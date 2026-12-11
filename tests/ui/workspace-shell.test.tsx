@@ -235,7 +235,7 @@ describe('workspace typography and contrast', () => {
     const base = fs.readFileSync('src/ui/base.css', 'utf8')
     const tokens = fs.readFileSync('src/ui/tokens.css', 'utf8')
     for (const token of ['--workspace-type-body', '--workspace-type-secondary', '--workspace-type-control', '--workspace-type-label', '--workspace-type-heading', '--workspace-type-data']) {
-      expect(tokens).toMatch(new RegExp(`${token}:\\s*(?:17|20)px`))
+      expect(tokens).toMatch(new RegExp(`${token}:\\s*(?:(?:17|20)px|(?:1\\.0625|1\\.25)rem)`))
     }
     expect(tokens).toMatch(/--workspace-text:\s*#FFFFFF/i)
     expect(base).toContain('--type-body: var(--workspace-type-body)')
