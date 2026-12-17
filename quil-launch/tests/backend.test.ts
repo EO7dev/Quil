@@ -88,3 +88,12 @@ it('does not consume a lease if the mail acknowledgement is malformed', async ()
   expect((await cron()).status).toBe(503)
   expect(mock).toHaveBeenCalledTimes(2)
 })
+
+it('fails closed before sending credentials to a non-Supabase destination', async () => {
+  for (const url of ['https://example.supabase.co.other.test', 'https://other.test', 'http://example.supabase.co']) {
+    vi.stubEnv('SUPABASE_URL', url)
+    expect((await config().json()).enabled).toBe(false)
+    expect((await join(request({ email, consent: true }))).status).toBe(503)
+  }
+  expect(mock).not.toHaveBeenCalled()
+})

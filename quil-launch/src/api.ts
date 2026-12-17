@@ -12,14 +12,14 @@ export type WaitlistConfig = z.infer<typeof configSchema>
 export type SubmitResult = 'accepted' | 'invalid' | 'rate-limited' | 'unavailable'
 export const isValidEmail = (value: string) => emailSchema.safeParse(value).success
 
-async function request(path: string, signal: AbortSignal, init: RequestInit = {}) {
-  return fetch(path, { ...init, signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
-    credentials: 'same-origin', redirect: 'error', cache: 'no-store' })
+function options(signal: AbortSignal): RequestInit {
+  return { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    credentials: 'same-origin', redirect: 'error', cache: 'no-store' }
 }
 
 export async function getWaitlistConfig(signal: AbortSignal): Promise<WaitlistConfig | null> {
   try {
-    const response = await request('/api/waitlist/config', signal)
+    const response = await fetch('/api/waitlist/config', options(signal))
     if (response.status !== 200) return null
     const parsed = configSchema.safeParse(await response.json())
     return parsed.success ? parsed.data : null
@@ -30,7 +30,8 @@ export async function joinWaitlist(email: string, consent: boolean, signal: Abor
   const parsed = emailSchema.safeParse(email)
   if (!parsed.success || !consent) return 'invalid'
   try {
-    const response = await request('/api/waitlist', signal, {
+    const response = await fetch('/api/waitlist', {
+      ...options(signal),
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ email: parsed.data, consent: true }),

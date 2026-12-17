@@ -1,7 +1,7 @@
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['node_modules/**', '.codegraph/**', 'dist/**', 'coverage/**'] },
+  { ignores: ['node_modules/**', '.codegraph/**', 'dist/**', 'quil-launch/dist/**', 'coverage/**'] },
   ...tseslint.configs.recommended,
   {
     rules: {

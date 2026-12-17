@@ -1,15 +1,17 @@
+import { createClient } from '@supabase/supabase-js'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 
 export const email = z.string().trim().max(254).email().toLowerCase()
 const origin = z.string().url().refine(value => {
+  if (!URL.canParse(value)) return false
   const url = new URL(value)
   return url.protocol === 'https:' && url.origin === value
 })
 const storage = z.object({
   WAITLIST_ORIGIN: origin,
   WAITLIST_SIGNING_KEY: z.string().min(32),
-  SUPABASE_URL: origin,
+  SUPABASE_URL: z.string().regex(/^https:\/\/[a-z0-9-]+\.supabase\.co$/),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
 })
 export const delivery = storage.extend({
@@ -63,11 +65,10 @@ export async function readPost(request: Request) {
 
 export async function rpc(name: 'join' | 'claim' | 'sent' | 'action', args: object): Promise<unknown> {
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: key } = storage.parse(process.env)
-  const reply = await fetch(SUPABASE_URL + '/rest/v1/rpc/waitlist_' + name, {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(3000),
-    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args),
+  const db = createClient(SUPABASE_URL, key, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   })
-  if (!reply.ok) throw Error('Waitlist database unavailable')
-  return reply.json()
+  const { data, error } = await db.rpc('waitlist_' + name, args).abortSignal(AbortSignal.timeout(3000))
+  if (error) throw Error('Waitlist database unavailable')
+  return data
 }
