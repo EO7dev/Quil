@@ -12,15 +12,16 @@ import { coverage, getSlotDef, slotDefs } from '../../core/intake-schema'
 import {
   buildProjectFromIntake,
   createIntakeSession,
-  createIntakeStore,
+  type IntakeSession,
   getStoredProviderConfig,
-  newCommandId,
+  newId,
   persistNewProject,
   resolveIntakeProvider,
   runIntakeTurn,
   type TurnQuestion,
 } from '../../engine'
 import { Button } from '../../ui/primitives/Button'
+import { draftOwner, resumeDraft, saveDraft, type DraftPage, type Draft } from './draft'
 import { Card } from '../../ui/primitives/Card'
 import { Chip } from '../../ui/primitives/Chip'
 
@@ -28,20 +29,27 @@ type FlowStage = 'key' | 'start' | 'questions' | 'provider-fail' | 'stack' | 'do
 
 export function IntakeFlow(): React.ReactElement {
   const navigate = useNavigate()
-  const [stage, setStage] = React.useState<FlowStage>('key')
-  const [session, setSession] = React.useState(() => createIntakeSession())
+  const owner = draftOwner()
+  const { store, data, session: restored } = React.useMemo(() => resumeDraft(owner), [owner])
+  const commands = React.useRef<Draft['commands']>(data?.commands ?? [])
+  const [skipped, setSkipped] = React.useState(data?.skipped ?? [])
+  const request = React.useRef<AbortController | null>(null)
+  const creating = React.useRef(false)
+  const [draftError, setDraftError] = React.useState(false)
+  const [stage, setStage] = React.useState<FlowStage>(getStoredProviderConfig() && data ? data.stage : 'key')
+  const [session, setSession] = React.useState(() => restored ?? createIntakeSession())
   const [providerError, setProviderError] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
-  const [pages, setPages] = React.useState<Array<{ name: string; purpose: string }>>([])
-  const [editingName, setEditingName] = React.useState<string>('')
-  const [editingPurpose, setEditingPurpose] = React.useState<string>('')
-  const [editIndex, setEditIndex] = React.useState<number | null>(null)
+  const [pages, setPages] = React.useState<DraftPage[]>(data?.pages ?? [])
+  const [editingName, setEditingName] = React.useState<string>(data?.name ?? '')
+  const [editingPurpose, setEditingPurpose] = React.useState<string>(data?.purpose ?? '')
+  const [editId, setEditId] = React.useState<string | null>(data?.editId ?? null)
   // The orchestrator's current question (with its option list) — the answer UI
   // is built from this, not invented here.
-  const [currentQuestion, setCurrentQuestion] = React.useState<TurnQuestion | null>(null)
-  const [answerInput, setAnswerInput] = React.useState<string>('')
+  const [currentQuestion, setCurrentQuestion] = React.useState<TurnQuestion | null>(data?.question ?? null)
+  const [answerInput, setAnswerInput] = React.useState<string>(data?.answer ?? '')
   // Start turn: "What are you building?" — the user's opening description.
-  const [startInput, setStartInput] = React.useState<string>('')
+  const [startInput, setStartInput] = React.useState<string>(data?.start ?? '')
   // Honest provider failure (SCR-003): keep the turn text so Retry re-sends it.
   const lastTurnText = React.useRef<string>('')
   const [createdId, setCreatedId] = React.useState<string | null>(null)
@@ -53,21 +61,54 @@ export function IntakeFlow(): React.ReactElement {
   // src/engine/ai/provider-config.ts.
   const provider = React.useMemo(() => resolveIntakeProvider(), [])
 
-  // Temporary store for intake commands (not persisted until project is created).
-  const store = React.useMemo(() => createIntakeStore(), [])
+  React.useEffect(() => () => {
+    request.current?.abort()
+  }, [])
+  React.useEffect(() => {
+    if (stage === 'key' || stage === 'done') return
+    setDraftError(!saveDraft(owner, {
+      version: 1, at: Date.now(), owner, commands: commands.current, skipped, pages, editId,
+      stage: stage === 'provider-fail' || (stage === 'questions' && !commands.current.length) ? (commands.current.length ? 'questions' : 'start') : stage,
+      question: currentQuestion, start: startInput, answer: answerInput, name: editingName, purpose: editingPurpose,
+    }))
+  }, [owner, stage, session, currentQuestion, skipped, pages, editId, startInput, answerInput, editingName, editingPurpose])
 
-  const buildAnswers = React.useCallback(() => {
-    const out: Record<string, string> = {}
-    for (const [k, v] of session.slots) {
-      if (v.value !== undefined) out[k] = String(v.value)
+  const prepare = async (accepted: IntakeSession, signal: AbortSignal): Promise<void> => {
+    if (!provider || !coverage(accepted.slots).complete || signal.aborted) return
+    if (pages.length) { setStage('stack'); return }
+    const answers = Object.fromEntries([...accepted.slots].filter(([, v]) => v.value !== undefined)
+      .map(([k, v]) => [k, typeof v.value === 'string' ? v.value : JSON.stringify(v.value)]))
+    try {
+      const suggested = await provider.suggestPages({ brief: startInput, answers }, signal)
+      if (signal.aborted) return
+      const fallback = accepted.slots.get('pages')?.value
+      const rows = suggested.length ? suggested : Array.isArray(fallback) ? fallback : []
+      setPages(rows.slice(0, 12).map(({ name, purpose }) => ({ name, purpose: purpose ?? '', id: newId('row') })))
+      setStage('stack')
+    } catch {
+      if (!signal.aborted) setProviderError('Could not suggest pages. Review the stack to try again.')
     }
-    return out
-  }, [session.slots])
+  }
+
+  const run = async (work: (signal: AbortSignal) => Promise<void>): Promise<void> => {
+    if (request.current || creating.current) return
+    const controller = new AbortController()
+    request.current = controller
+    setSaving(true)
+    setProviderError(null)
+    try { await work(controller.signal) }
+    finally {
+      if (request.current === controller) {
+        request.current = null
+        setSaving(false)
+      }
+    }
+  }
 
   // Configuration lives in Settings; the gate only advances the flow — to the
   // start turn, not straight into engine questions (SCR-003).
   const handleStart = (): void => {
-    setStage('start')
+    setStage(data?.stage ?? 'start')
   }
 
   const submitStartTurn = (): void => {
@@ -77,7 +118,7 @@ export function IntakeFlow(): React.ReactElement {
     void handleUserTurn(text)
   }
 
-  const handleUserTurn = async (userTurn: string): Promise<void> => {
+  const handleUserTurn = (userTurn: string): Promise<void> => run(async signal => {
     // Defensive: no provider is configured — surface the Connect-a-model
     // state instead of calling anything. There is no mock to fall back to.
     if (!provider) {
@@ -87,7 +128,8 @@ export function IntakeFlow(): React.ReactElement {
     }
     setProviderError(null)
     lastTurnText.current = userTurn
-    const outcome = await runIntakeTurn({ session, userTurn, provider, store })
+    const outcome = await runIntakeTurn({ session, userTurn, provider, store, signal })
+    if (signal.aborted) return
     switch (outcome.kind) {
       case 'provider-throw': {
         // Network/abort hard failure: show it, mutate nothing, offer Retry.
@@ -105,24 +147,18 @@ export function IntakeFlow(): React.ReactElement {
         return
       }
       case 'advanced': {
-        setSession(outcome.session)
-        setCurrentQuestion(outcome.question)
         if (outcome.commandError) {
           setProviderError(outcome.commandError)
           return
         }
-        if (outcome.done) {
-          setStage('stack')
-          try {
-            const suggested = await provider.suggestPages(
-              { brief: store.getState().brief, answers: buildAnswers() },
-              undefined
-            )
-            setSuggestedPagesLocally(suggested.slice(0, 12))
-          } catch (err) {
-            setProviderError(err instanceof Error ? err.message : 'Could not suggest pages')
-          }
-        }
+        if (outcome.command) commands.current.push(outcome.command)
+        setAnswerInput('')
+        setSession(outcome.session)
+        setCurrentQuestion(outcome.question)
+        const remaining = skipped.filter(k => outcome.session.slots.get(k)?.basis !== 'stated')
+        setSkipped(remaining)
+        if (outcome.done) await prepare(outcome.session, signal)
+        else if (outcome.question?.slots.some(k => remaining.includes(k))) await advance(outcome.session, signal)
         return
       }
       default: {
@@ -130,47 +166,58 @@ export function IntakeFlow(): React.ReactElement {
         void never
       }
     }
-  }
+  })
 
-  const setSuggestedPagesLocally = (suggested: Array<{ name: string; purpose: string }>): void => {
-    const fromSlot = store.getState().intake.get('pages')
-    const slotPages = Array.isArray(fromSlot?.value) ? (fromSlot.value as Array<{ name: string; purpose: string }>) : []
-    setPages(suggested.length > 0 ? suggested : slotPages)
+  const advance = async (accepted: IntakeSession, signal: AbortSignal): Promise<void> => {
+    const cov = coverage(accepted.slots)
+    const gap = cov.missing[0] ?? cov.inferred[0]
+    if (!gap) {
+      setCurrentQuestion(null)
+      setSession({ ...accepted, lastQuestion: '', complete: true })
+      await prepare(accepted, signal)
+      return
+    }
+    const def = getSlotDef(gap)!
+    setCurrentQuestion({ kind: 'ask', slots: [gap], question: def.fallbackQuestion,
+      options: def.options?.slice(0, 5).map(o => o.label) ?? [], why: def.description })
+    setSession({ ...accepted, lastQuestion: def.fallbackQuestion })
   }
 
   const handleSkipQuestion = (): void => {
-    setSession({ ...session, lastQuestion: '' })
-    if (session.complete) setStage('stack')
+    const keys = currentQuestion?.slots ?? []
+    if (!keys.length || !keys.every(k => getSlotDef(k)?.required === false && session.slots.get(k)?.value === undefined)) return
+    void run(async signal => {
+      setSkipped([...new Set([...skipped, ...keys])])
+      setAnswerInput('')
+      await advance(session, signal)
+    })
   }
 
-  const handleAddPage = (): void => {
-    const name = editingName.trim()
-    if (!name) return
-    if (pages.some((p) => p.name === name)) return
-    setPages([...pages, { name, purpose: editingPurpose.trim() }])
+  const cancel = (): void => {
     setEditingName('')
     setEditingPurpose('')
-    setEditIndex(null)
+    setEditId(null)
+    setProviderError(null)
   }
-
-  const handleEditPage = (index: number): void => {
-    const p = pages[index]!
-    setEditingName(p.name)
-    setEditingPurpose(p.purpose)
-    setEditIndex(index)
-  }
-
   const handleSaveEdit = (): void => {
-    if (editIndex === null || !editingName.trim()) return
-    const next = [...pages]
-    next[editIndex!] = { name: editingName.trim(), purpose: editingPurpose.trim() }
-    setPages(next)
-    setEditIndex(null)
-    setEditingName('')
-    setEditingPurpose('')
+    const name = editingName.trim()
+    if (!name) return setProviderError('Enter a page name.')
+    if (pages.some(p => p.id !== editId && p.name.trim().toLowerCase() === name.toLowerCase())) {
+      return setProviderError('Choose a different page name.')
+    }
+    if (!editId && pages.length >= 12) return setProviderError('The stack can contain up to 12 pages.')
+    const page = { id: editId ?? newId('row'), name, purpose: editingPurpose.trim() }
+    setPages(editId ? pages.map(p => p.id === editId ? page : p) : [...pages, page])
+    cancel()
   }
-
+  const handleEditPage = (index: number): void => {
+    const page = pages[index]!
+    setEditingName(page.name)
+    setEditingPurpose(page.purpose)
+    setEditId(page.id)
+  }
   const handleRemovePage = (index: number): void => {
+    if (pages[index]?.id === editId) cancel()
     setPages(pages.filter((_, i) => i !== index))
   }
 
@@ -189,7 +236,8 @@ export function IntakeFlow(): React.ReactElement {
   }
 
   const handleApproveStack = async (): Promise<void> => {
-    if (pages.length === 0) return
+    if (!session.complete || !pages.length || creating.current || editId || request.current) return
+    creating.current = true
     setSaving(true)
     setProviderError(null)
     try {
@@ -198,6 +246,7 @@ export function IntakeFlow(): React.ReactElement {
       // rejects a project whose purpose/pages slots were never filled.
       const result = buildProjectFromIntake(store.getState(), pages)
       if (!result.ok) {
+        creating.current = false
         setProviderError(result.error.message)
         return
       }
@@ -207,15 +256,23 @@ export function IntakeFlow(): React.ReactElement {
       await persistNewProject(state)
       // Persist first (SCR-003 gate), show the honest completion state with
       // the created id, then navigate so Shell loads the saved project.
+      saveDraft(owner, null)
       setCreatedId(state.projectId)
       setStage('done')
-      window.setTimeout(() => navigate(`/p/${state.projectId}`), 900)
+
     } catch (err) {
+      creating.current = false
       setProviderError(err instanceof Error ? err.message : 'Failed to create project')
     } finally {
       setSaving(false)
     }
   }
+
+  React.useEffect(() => {
+    if (!createdId) return
+    const timer = window.setTimeout(() => navigate('/p/' + createdId, { replace: true }), 900)
+    return () => window.clearTimeout(timer)
+  }, [createdId, navigate])
 
   // Confirmed facts vs inferred assumptions (SCR-003): rendered from the real
   // session slots, distinctly labelled. basis 'stated' = the user said it;
@@ -300,7 +357,7 @@ export function IntakeFlow(): React.ReactElement {
     // Skip is only honest for optional questions (SCR-003): a required slot
     // cannot be skipped, so the control does not exist there.
     const askedSlots = currentQuestion?.slots ?? []
-    const optionalTurn = askedSlots.length > 0 && askedSlots.every((k) => !getSlotDef(k)?.required)
+    const optionalTurn = askedSlots.length > 0 && askedSlots.every((k) => getSlotDef(k)?.required === false && session.slots.get(k)?.value === undefined)
     return (
       <div style={{ display: 'flex', gap: 'var(--space-6)', alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'center', width: '100%' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', width: 640, maxWidth: '100%' }}>
@@ -339,7 +396,6 @@ export function IntakeFlow(): React.ReactElement {
             e.preventDefault()
             if (!answerInput.trim()) return
             void handleUserTurn(answerInput)
-            setAnswerInput('')
           }}
           style={{ display: 'flex', gap: 'var(--space-2)' }}
         >
@@ -405,7 +461,7 @@ export function IntakeFlow(): React.ReactElement {
               Your AI provider is configured. Real generation is on.
             </p>
             <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'center' }}>
-              <Link to="/settings" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
+              <Link to="/settings" state={{ from: '/new' }} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
                 <span data-testid="gate-settings">Open settings</span>
               </Link>
               <Button variant="accent" onClick={handleStart}>
@@ -422,7 +478,7 @@ export function IntakeFlow(): React.ReactElement {
               Quil needs a real AI model to run intake and generation. No provider is configured, so nothing runs yet — add your key in Settings to start.
             </p>
             <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link to="/settings" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
+              <Link to="/settings" state={{ from: '/new' }} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
                 <Button variant="accent">
                   <span data-testid="connect-model-settings">Open Settings</span>
                 </Button>
@@ -468,7 +524,7 @@ export function IntakeFlow(): React.ReactElement {
 
       {session.complete && (
         <footer style={{ padding: 'var(--space-7)', borderTop: 'var(--border-width) solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
-          <Button variant="accent" data-testid="intake-approve" onClick={handleApproveStack} disabled={saving || pages.length === 0}>
+          <Button variant="accent" data-testid="intake-approve" onClick={() => void run(signal => prepare(session, signal))} disabled={saving}>
             {saving ? 'Creating project…' : 'Review page stack →'}
           </Button>
         </footer>
@@ -480,9 +536,7 @@ export function IntakeFlow(): React.ReactElement {
     <div data-testid="intake-stack" style={{ minHeight: '100vh', background: 'var(--shell)', color: 'var(--text)', fontFamily: 'var(--font-sans)', display: 'flex', flexDirection: 'column' }}>
       <header style={{ padding: 'var(--space-4) var(--space-7)', borderBottom: 'var(--border-width) solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)' }}>Quil · Pages</span>
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', textDecoration: 'none', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
-          <span>Back</span>
-        </Link>
+        <Button variant="solid" disabled={saving} onClick={() => setStage('questions')}>Back</Button>
       </header>
 
       {/* Failures here must never be silent: project creation errors surface inline. */}
@@ -506,7 +560,7 @@ export function IntakeFlow(): React.ReactElement {
           </div>
 
           {pages.map((page, index) => (
-            <Card padded key={page.name} style={{ marginBottom: 'var(--space-3)', border: 'var(--border-width) solid var(--border)' }}>
+            <Card padded key={page.id} style={{ marginBottom: 'var(--space-3)', border: 'var(--border-width) solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
                 <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', width: 20 }}>{index + 1}</span>
                 <div style={{ flex: 1 }}>
@@ -516,10 +570,10 @@ export function IntakeFlow(): React.ReactElement {
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 'var(--space-1)', marginLeft: 'auto' }}>
-                  <button onClick={() => handleReorderUp(index)} disabled={index === 0} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === 0 ? 'var(--text-muted)' : 'var(--text)', cursor: index === 0 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↑</button>
-                  <button onClick={() => handleReorderDown(index)} disabled={index === pages.length - 1} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === pages.length - 1 ? 'var(--text-muted)' : 'var(--text)', cursor: index === pages.length - 1 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↓</button>
-                  <button onClick={() => handleEditPage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✎</button>
-                  <button onClick={() => handleRemovePage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--danger)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✕</button>
+                  <button aria-label={"Move up " + page.name} onClick={() => handleReorderUp(index)} disabled={index === 0} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === 0 ? 'var(--text-muted)' : 'var(--text)', cursor: index === 0 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↑</button>
+                  <button aria-label={"Move down " + page.name} onClick={() => handleReorderDown(index)} disabled={index === pages.length - 1} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === pages.length - 1 ? 'var(--text-muted)' : 'var(--text)', cursor: index === pages.length - 1 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↓</button>
+                  <button aria-label={"Edit " + page.name} onClick={() => handleEditPage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✎</button>
+                  <button aria-label={"Remove " + page.name} onClick={() => handleRemovePage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--danger)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✕</button>
                 </div>
               </div>
             </Card>
@@ -527,25 +581,26 @@ export function IntakeFlow(): React.ReactElement {
 
           <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-7)' }}>
             <input
-              value={editingName}
+              maxLength={80} value={editingName}
               onChange={(e) => setEditingName(e.target.value)}
               placeholder="Page name"
               style={{ flex: 1, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
             />
             <input
-              value={editingPurpose}
+              maxLength={280} value={editingPurpose}
               onChange={(e) => setEditingPurpose(e.target.value)}
               placeholder="Purpose (optional)"
               style={{ flex: 1, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
             />
-            <Button variant="accent" onClick={handleAddPage} disabled={!editingName.trim()}>
-              Add
+            <Button variant="accent" onClick={handleSaveEdit} disabled={saving}>
+              {editId ? 'Save edit' : 'Add'}
             </Button>
+            {editId && <Button variant="solid" onClick={cancel}>Cancel</Button>}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-            <Chip variant={editIndex !== null ? 'accent' : 'default'}>
-              {editIndex !== null ? 'Editing…' : 'Draft'}
+            <Chip variant={editId !== null ? 'accent' : 'default'}>
+              {editId !== null ? 'Editing…' : 'Draft'}
             </Chip>
             <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>New pages can be added later at any time.</span>
           </div>
@@ -553,7 +608,7 @@ export function IntakeFlow(): React.ReactElement {
       </div>
 
       <footer style={{ padding: 'var(--space-7)', borderTop: 'var(--border-width) solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant="accent" data-testid="intake-approve" onClick={handleApproveStack} disabled={saving || pages.length === 0}>
+        <Button variant="accent" data-testid="intake-approve" onClick={handleApproveStack} disabled={saving || !!editId || pages.length === 0 || new Set(pages.map(p => p.name.trim().toLowerCase())).size !== pages.length}>
           {saving ? 'Creating project…' : 'Approve stack →'}
           </Button>
         </footer>
@@ -683,5 +738,5 @@ export function IntakeFlow(): React.ReactElement {
     : stage === 'stack' ? renderStack()
     : renderDone()
 
-  return <div data-testid="intake-flow">{content}</div>
+  return <div data-testid="intake-flow">{draftError && <p role="alert">Draft unavailable after refresh. Keep this tab open.</p>}{content}</div>
 }

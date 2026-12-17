@@ -11,6 +11,7 @@
 // failures are returned raw ({ code: 'PROVIDER_ERROR', cause }) so the UI
 // formats them exactly as before.
 
+import { resolveElement, type ProjectState } from '../../core'
 import { buildVariantContext, type TargetType } from '../../core/generation'
 import type { CandidateId, ElementId, PageId } from '../../core/ids'
 import type { CommandError } from '../../core/commands'
@@ -97,7 +98,7 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
     props: candidate.props,
     explanation: candidate.explanation,
     uses: candidate.uses,
-    deviatesFrom: candidate.deviatesFrom,
+    deviatesFrom: deviations(store.getState(), targetId, candidate.props),
     // The element's rev, not the document's: record_candidate bumps the
     // document rev itself, which would make every fresh candidate stale.
     baseRev: target.rev,
@@ -118,6 +119,7 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
       explanation: candidate.explanation,
       uses: candidate.uses,
       deviatesFrom: candidate.deviatesFrom as never,
+      targetRev: candidate.baseRev,
       outcome: 'proposed',
     })
   }
@@ -137,11 +139,34 @@ export interface ApproveCandidateArgs {
   store: QuilStore
   candidate: VariantCandidate
   scope: ApproveScope
-  target: { id: ElementId; kind: string; pageId: PageId | null }
+  confirmedRules?: string[]
+  target?: { id: ElementId; kind: string; pageId: PageId | null }
+}
+
+function deviations(state: ProjectState, id: ElementId, props: Record<string, unknown>): string[] {
+  const baseline = resolveElement(state, id)
+  if (!baseline.ok) return []
+  return [...baseline.result.provenance].filter(([key]) => Object.prototype.hasOwnProperty.call(props, key) &&
+    JSON.stringify(props[key]) !== JSON.stringify(baseline.result.props[key])).map(([, rule]) => rule).sort()
 }
 
 export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateResult {
-  const { store, candidate, scope, target } = args
+  const { store, candidate, scope } = args
+  const state = store.getState()
+  const target = state.nodes.get(candidate.targetId)
+  const record = state.candidateTrail.find((item) => item.id === candidate.id)
+  if (!target || candidate.baseRev !== target.rev || (record && (record.targetRev !== target.rev ||
+    record.targetId !== target.id || record.outcome !== 'proposed' || record.componentDefId !== candidate.componentDefId ||
+    Object.keys(record.props).length !== Object.keys(candidate.props).length ||
+    Object.keys(record.props).some(k => JSON.stringify(record.props[k]) !== JSON.stringify(candidate.props[k]))))) {
+    return { ok: false, error: { code: 'CANDIDATE_INVALID', rule: 'candidate-target', target: candidate.targetId,
+      message: 'Target missing or changed. Regenerate the proposal.' } }
+  }
+  const rules = deviations(state, target.id, candidate.props)
+  if (rules.length && JSON.stringify(args.confirmedRules) !== JSON.stringify(rules)) {
+    return { ok: false, error: { code: 'CONFLICT_NEEDS_CONFIRMATION', rule: 'effective-rules', target: target.id,
+      message: 'Review and confirm changed rules.' } }
+  }
 
   const scopeFor = (): Record<string, unknown> => {
     if (scope === 'global') return { kind: 'global', targetType: target.kind }
@@ -174,7 +199,8 @@ export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateRe
     props: candidate.props,
     explanation: candidate.explanation,
     uses: candidate.uses,
-    deviatesFrom: candidate.deviatesFrom,
+    targetRev: candidate.baseRev,
+    deviatesFrom: rules,
     outcome: 'approved',
   })
 

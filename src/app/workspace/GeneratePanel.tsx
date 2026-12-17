@@ -23,7 +23,6 @@ import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { affectedCount, formatValue } from '../../core'
 import { applicableDecisions } from '../../core/decisions/resolver'
-import { X } from 'lucide-react'
 import type { CandidateId, CandidateOutcome, ElementId, NodeKind, PageId, ProjectState } from '../../core'
 import {
   approveCandidate,
@@ -252,7 +251,7 @@ export function GeneratePanel({
 
   const approve = async (candidateId: string): Promise<void> => {
     const candidate = candidates.find((c) => c.id === candidateId)
-    if (!candidate || !target) return
+    if (!candidate) return
     setError(null)
     ws.setRequestState({ status: 'running', error: null })
     {
@@ -260,9 +259,14 @@ export function GeneratePanel({
         store,
         candidate,
         scope,
-        target: { id: target.id, kind: target.kind, pageId: target.pageId },
+
       })
       if (!result.ok) {
+        ws.setRequestState({ status: 'idle', error: null })
+        if (result.error.code === 'CONFLICT_NEEDS_CONFIRMATION') {
+          ws.setMode('review')
+          return
+        }
         setError(describeApplyError(result.error))
         return
       }
@@ -324,7 +328,7 @@ export function GeneratePanel({
           <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
             Variant generation needs a real AI provider. Add your Anthropic or OpenAI-compatible key in Settings — nothing runs without one.
           </span>
-          <Link to="/settings" style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)', cursor: 'pointer' }}>
+          <Link to="/settings" state={{ from: '/p/' + store.getState().projectId }} style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-data)', cursor: 'pointer' }}>
             <span data-testid="connect-model-settings">Open Settings</span>
           </Link>
         </div>
@@ -446,7 +450,7 @@ export function GeneratePanel({
       <DecisionDock
         variants={candidates.map((candidate) => ({
           id: candidate.id,
-          name: `${candidate.componentDefId} variant`,
+          name: `${candidate.componentDefId} variant · ${candidate.targetId}`,
           preview: candidate.explanation,
           active: activeId === candidate.id,
           stale: (() => { const node = store.getState().nodes.get(candidate.targetId); return node === undefined || candidate.baseRev !== node.rev })(),

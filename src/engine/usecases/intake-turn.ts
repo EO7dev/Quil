@@ -30,6 +30,7 @@ export type IntakeTurnOutcome =
       done: boolean
       /** Set when the command the orchestrator produced was rejected. */
       commandError: string | null
+      command?: IntakeTurnResult['command']
     }
 
 export interface RunIntakeTurnArgs {
@@ -38,6 +39,7 @@ export interface RunIntakeTurnArgs {
   provider: AIProvider
   store: QuilStore
   /** Page scope: the orchestrator's project-scoped command is re-scoped. */
+  signal?: AbortSignal
   scope?: { kind: 'page'; pageId: PageId }
 }
 
@@ -46,7 +48,8 @@ export async function runIntakeTurn(args: RunIntakeTurnArgs): Promise<IntakeTurn
 
   let result: IntakeTurnResult
   try {
-    result = await step(session, userTurn, provider, store.getState().rev)
+    result = await step({ ...session }, userTurn, provider, store.getState().rev, args.signal)
+    args.signal?.throwIfAborted()
   } catch (err) {
     return { kind: 'provider-throw', error: err }
   }
@@ -69,7 +72,8 @@ export async function runIntakeTurn(args: RunIntakeTurnArgs): Promise<IntakeTurn
 
   return {
     kind: 'advanced',
-    session: result.session,
+    command: result.command,
+    session: commandError ? session : result.session,
     question: result.question ?? null,
     done: result.done,
     commandError,

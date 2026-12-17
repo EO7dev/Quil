@@ -156,11 +156,19 @@ describe('approveCandidate', () => {
     }
   })
 
-  it('rebases a stale baseRev cleanly onto disjoint properties (AGENTS concurrency rule)', async () => {
+  it('rejects an unverifiable target revision without changes', async () => {
     const { store } = storeWithElement()
     const c = { ...makeCandidate(store), baseRev: 9999 }
     const r = approveCandidate({ store, candidate: c, scope: 'instance', target: { id: TARGET.id, kind: 'heading', pageId: 'page-home-1' as never } })
-    expect(r.ok).toBe(true)
-    expect(store.getState().decisions.size).toBe(2)
+    expect(r).toMatchObject({ ok: false, error: { code: 'CANDIDATE_INVALID' } })
+    expect(store.getState().decisions.size).toBe(0)
+  })
+
+  it('ignores a different selected element and uses the recorded target', () => {
+    const { store } = storeWithElement()
+    const c = makeCandidate(store)
+    expect(approveCandidate({ store, candidate: c, scope: 'instance',
+      target: { id: 'el-other' as never, kind: 'text', pageId: null } }).ok).toBe(true)
+    for (const d of store.getState().decisions.values()) expect(d.scope).toEqual({ kind: 'instance', elementId: c.targetId })
   })
 })

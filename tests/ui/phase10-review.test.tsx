@@ -1,11 +1,11 @@
 // Phase 10 — Build dock panel + Review mode gates. Red first per AGENTS.md.
 import fs from 'node:fs'
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QuilStore } from '../../src/engine/store'
 import { newCommandId } from '../../src/engine/command-id'
-import { createProjectState, applyCommand, affectedCount, type ElementId, type PageId, type ProjectId, type DecisionScope } from '../../src/core'
+import { createProjectState, affectedCount, type ElementId, type PageId, type ProjectId, type DecisionScope } from '../../src/core'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
 import { ReviewBoard } from '../../src/app/workspace/ReviewBoard'
 import { DecisionList } from '../../src/app/workspace/DecisionList'
@@ -62,11 +62,11 @@ function build(): Build {
 function recordProposed(b: Build, candidateId: string, props: Record<string, unknown>, baseRev?: number): void {
   b.store.dispatch({
     type: 'record_candidate', commandId: newCommandId('rec') as never, baseRev: b.store.getState().rev,
+    targetRev: baseRev ?? b.store.getState().nodes.get(b.buttonId)!.rev,
     candidateId, targetId: b.buttonId, componentDefId: 'button',
     props, explanation: 'Quieter label, lighter surface', uses: ['label', 'bgColor'],
     deviatesFrom: [], outcome: 'proposed',
   })
-  void baseRev
 }
 
 const renderReview = (b: Build, ui: React.ReactNode) =>
@@ -107,11 +107,10 @@ describe('P10 Build dock panel', () => {
 
   it('keeps a per-target draft: switching targets restores that target’s own draft', () => {
     const b = build()
-    let target = b.buttonId as ElementId | null
     const view = (id: ElementId | null): React.ReactElement => (
       <WorkspaceControllerProvider store={b.store}>
         <MemoryRouter initialEntries={['/p/proj-p10']}>
-          <GeneratePanel store={b.store} pageId={b.pageId} targetId={id} onTargetChange={(next) => { target = next; rerender(view(next)) }} />
+          <GeneratePanel store={b.store} pageId={b.pageId} targetId={id} onTargetChange={(next) => { rerender(view(next)) }} />
         </MemoryRouter>
       </WorkspaceControllerProvider>
     )
@@ -186,6 +185,17 @@ describe('P10 Review mode', () => {
     expect(screen.getByTestId('review-stale-reason-cand-1').textContent).toMatch(/predates|stale/i)
     expect(screen.getByTestId('review-rebase-cand-1')).toBeTruthy()
     // Approving a stale candidate via the store must be rejected by the bus too.
+  })
+
+  it('checks the restored target again at confirm', () => {
+    const b = build()
+    recordProposed(b, 'cand-1', { bgColor: '#22222A', textColor: '#F5F3EC', radius: 8 })
+    renderReview(b, <ReviewBoard store={b.store} />)
+    fireEvent.click(screen.getByTestId('review-approve-cand-1'))
+    b.store.dispatch({ type: 'set_property', commandId: newCommandId('later'), baseRev: b.store.getState().rev, targetId: b.buttonId, property: 'radius', value: 6 })
+    fireEvent.click(screen.getByTestId('scope-confirm'))
+    expect(b.store.getState().decisions.size).toBe(0)
+    expect(screen.getByTestId('scope-sheet').textContent).toMatch(/regenerate/i)
   })
 
   it('scope sheet: resolver affected count equals the apply_candidate applied count', () => {

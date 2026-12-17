@@ -7,6 +7,7 @@
 // every status change is announced via aria-live. Tokens only, WCAG AA.
 
 import * as React from 'react'
+import { consume, destination } from './destination'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { SignIn as ClerkSignIn, SignUp as ClerkSignUp } from '@clerk/react'
 import { signIn, signUp, type AuthState } from '../engine'
@@ -38,26 +39,34 @@ function describeAuthError(code: string): string {
   }
 }
 
-function ClerkAuthScreen(): React.ReactElement {
+function useReturnAfterAuth(): void {
   const location = useLocation()
   const navigate = useNavigate()
   const [auth, setAuth] = React.useState<AuthState>(getAuthState())
-  const signUpMode = new URLSearchParams(location.search).get('mode') === 'sign-up'
-
+  const returned = React.useRef(false)
   React.useEffect(() => subscribeAuth(setAuth), [])
   React.useEffect(() => {
-    if (auth.status === 'signed-in') void navigate('/projects', { replace: true })
-  }, [auth.status, navigate])
+    if (auth.status !== 'signed-in' || returned.current) return
+    returned.current = true
+    const saved = consume()
+    void navigate(destination(location.state?.from ?? saved), { replace: true })
+  }, [auth.status, location.state, navigate])
+}
 
+function ClerkAuthScreen(): React.ReactElement {
+  const location = useLocation()
+  useReturnAfterAuth()
+  const signUpMode = new URLSearchParams(location.search).get('mode') === 'sign-up'
   return (
     <div style={{ minHeight: '100vh', background: 'var(--shell)', color: 'var(--text)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 'var(--space-6)' }}>
       <Card padded style={{ width: 420, maxWidth: '100%' }}>
         <h1 style={{ fontSize: 'var(--type-title)', margin: '0 0 var(--space-4)' }}>
           {signUpMode ? 'Create your Quil account' : 'Sign in to Quil'}
         </h1>
+        <p>AI features require your own Anthropic or OpenAI-compatible API key. Only synced changes follow you across devices.</p>
         {signUpMode
-          ? <ClerkSignUp signInUrl="/auth" />
-          : <ClerkSignIn signUpUrl="/auth?mode=sign-up" />}
+          ? <ClerkSignUp forceRedirectUrl="/auth" signInUrl="/auth" />
+          : <ClerkSignIn forceRedirectUrl="/auth" signUpUrl="/auth?mode=sign-up" />}
         <p style={{ margin: 'var(--space-4) 0 0' }}>
           <Link to="/" style={{ color: 'var(--text-secondary)' }}>Back to home</Link>
         </p>
@@ -73,24 +82,12 @@ export default function Auth(): React.ReactElement {
 }
 
 function PasswordAuthScreen(): React.ReactElement {
-  const navigate = useNavigate()
-  const location = useLocation()
+  useReturnAfterAuth()
   const [mode, setMode] = React.useState<'sign-in' | 'sign-up'>('sign-in')
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
   const [error, setError] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
-  const [auth, setAuth] = React.useState<AuthState>(getAuthState())
-
-  React.useEffect(() => subscribeAuth(setAuth), [])
-
-  // Already signed in? Go straight to the projects list.
-  React.useEffect(() => {
-    if (auth.status === 'signed-in') {
-      const from = (location.state as { from?: string } | null)?.from
-      void navigate(from ?? '/projects', { replace: true })
-    }
-  }, [auth.status, location.state, navigate])
 
   const submit = async (event: React.FormEvent): Promise<void> => {
     event.preventDefault()
@@ -129,9 +126,8 @@ function PasswordAuthScreen(): React.ReactElement {
           {mode === 'sign-in' ? 'Sign in to Quil' : 'Create your Quil account'}
         </h1>
         <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          {mode === 'sign-in'
-            ? 'Your projects live behind your account so they follow you across devices.'
-            : 'One account keeps your projects in sync across devices.'}
+          Projects save in this browser. Only a confirmed cloud sync makes a copy available on other devices.
+          AI features require your own Anthropic or OpenAI-compatible API key for each session.
         </p>
 
         <div aria-live="polite">

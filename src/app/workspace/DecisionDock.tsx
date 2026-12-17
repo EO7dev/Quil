@@ -5,7 +5,6 @@
 
 import * as React from 'react'
 import { Button } from '../../ui/primitives/Button'
-import { Chip } from '../../ui/primitives/Chip'
 
 interface VariantElement {
   id: string

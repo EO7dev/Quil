@@ -18,7 +18,6 @@ import {
   type QuilStore,
 } from '../../engine'
 import { useWorkspace } from './controller'
-import { describeApplyError } from './apply-messages'
 
 interface Tool {
   id: 'select' | 'insert'

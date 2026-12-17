@@ -9,10 +9,10 @@
 // surfaced with its remedy. Nothing here previews or mutates until Confirm.
 
 import * as React from 'react'
-import { affectedCount, formatValue } from '../../core'
-import type { CandidateId, DecisionScope, ElementId, NodeKind, PageId, ProjectState } from '../../core'
+import { affectedCount, formatValue, resolveElement } from '../../core'
+import type { CandidateId, DecisionScope, ElementId, NodeKind, PageId } from '../../core'
 import {
-  newCommandId,
+  approveCandidate,
   type QuilStore,
 } from '../../engine'
 import { describeApplyError } from './apply-messages'
@@ -27,6 +27,7 @@ const SCOPE_ROWS: Array<{ value: ScopeChoice; label: string }> = [
 ]
 
 export interface ScopeSheetCandidate {
+  baseRev: number
   id: CandidateId
   targetId: ElementId
   targetKind: NodeKind
@@ -34,7 +35,7 @@ export interface ScopeSheetCandidate {
   props: Record<string, unknown>
   explanation: string
   uses: string[]
-  deviatesFrom: CandidateId[]
+  deviatesFrom: string[]
 }
 
 function scopeFor(choice: ScopeChoice, candidate: ScopeSheetCandidate, pageId: PageId | null): DecisionScope {
@@ -47,14 +48,11 @@ export function ScopeSheet({
   store,
   candidate,
   pageId,
-  resolvedProps,
   onClose,
 }: {
   store: QuilStore
   candidate: ScopeSheetCandidate
   pageId: PageId | null
-  /** Current resolved values for the target — the diff baseline (resolver output). */
-  resolvedProps: Record<string, unknown>
   onClose: () => void
 }): React.ReactElement {
   const [choice, setChoice] = React.useState<ScopeChoice>('instance')
@@ -67,34 +65,20 @@ export function ScopeSheet({
     (d) => d.status === 'approved' && d.scope.kind === 'instance' && d.scope.elementId === candidate.targetId
   )
 
+  const resolved = resolveElement(state, candidate.targetId)
+  const resolvedProps = resolved.ok ? resolved.result.props : {}
+  const rules = resolved.ok ? [...resolved.result.provenance].filter(([key]) =>
+    Object.keys(candidate.props).includes(key) &&
+    JSON.stringify(candidate.props[key]) !== JSON.stringify(resolvedProps[key])).map(([, id]) => id).sort() : []
+  const [consent, setConsent] = React.useState('')
+  const signature = JSON.stringify([choice, rules])
   const confirm = (): void => {
-    const applied = store.dispatch({
-      type: 'apply_candidate',
-      commandId: newCommandId('approve') as never,
-      candidateId: candidate.id,
-      componentDefId: candidate.componentDefId,
-      baseRev: state.rev,
-      targetId: candidate.targetId,
-      patches: Object.entries(candidate.props).map(([property, value]) => ({ property, value })),
-      scope: scope as never,
-    })
+    const applied = approveCandidate({ store, candidate, scope: choice === 'page' ? 'screen' : choice,
+      confirmedRules: consent === signature ? rules : [] })
     if (!applied.ok) {
-      setError(describeApplyError(applied.error))
+      setError(applied.error.code === 'CANDIDATE_INVALID' ? applied.error.message : describeApplyError(applied.error))
       return
     }
-    store.dispatch({
-      type: 'record_candidate',
-      commandId: newCommandId('record-approved') as never,
-      baseRev: store.getState().rev,
-      candidateId: candidate.id,
-      targetId: candidate.targetId,
-      componentDefId: candidate.componentDefId,
-      props: candidate.props,
-      explanation: candidate.explanation,
-      uses: candidate.uses,
-      deviatesFrom: candidate.deviatesFrom,
-      outcome: 'approved',
-    })
     onClose()
   }
 
@@ -131,7 +115,7 @@ export function ScopeSheet({
       >
         <header style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
-            Approve candidate — choose scope
+            Approve {candidate.targetKind} · {candidate.targetId} — choose scope
           </span>
           <Button variant="solid" onClick={onClose} title="Close the scope sheet" data-testid="scope-close">
             Close
@@ -140,7 +124,7 @@ export function ScopeSheet({
 
         {/* Scope choices — the kinds the decision schema supports. */}
         <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-          {SCOPE_ROWS.map((row) => (
+          {SCOPE_ROWS.filter(row => candidate.targetKind !== "section" || row.value === "instance").map((row) => (
             <button
               key={row.value}
               data-testid={`scope-choice-${row.value}`}
@@ -206,7 +190,11 @@ export function ScopeSheet({
           </div>
         )}
 
-        <Button variant="accent" data-testid="scope-confirm" onClick={confirm}>
+        {rules.length > 0 && <label>
+          <input type="checkbox" checked={consent === signature} onChange={e => setConsent(e.target.checked ? signature : '')} />
+          Confirm changes to {rules.join(', ')}
+        </label>}
+        <Button variant="accent" disabled={rules.length > 0 && consent !== signature} data-testid="scope-confirm" onClick={confirm}>
           Approve at this scope
         </Button>
       </div>

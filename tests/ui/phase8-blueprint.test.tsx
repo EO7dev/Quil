@@ -1,6 +1,6 @@
 // Phase 8 — SCR-004 Blueprint mode gates. Red first per AGENTS.md.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { applyCommand, createProjectState, validatePageSpec, type PageId, type ProjectId } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'

@@ -16,11 +16,7 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Search, TriangleAlert, Check } from 'lucide-react'
-import {
-  affectedCount, detectContradictions, formatValue, precedenceChain, resolveElement,
-  scopeLabel, scopeTarget,
-  type DecisionScope, type DesignDecision, type ElementId, type PageId,
-} from '../../core'
+import { affectedCount, detectContradictions, formatValue, precedenceChain, scopeLabel, scopeTarget, type DecisionScope, type DesignDecision, type ElementId, type PageId } from '../../core'
 import {
   newCommandId,
   type QuilStore,
@@ -252,7 +248,6 @@ export function RulesSurface({ store }: { store: QuilStore }): React.ReactElemen
           const affected = affectedCount(state, decision.scope)
           const elementId = representativeElement(state, decision)
           const chain = elementId ? precedenceChain(state, elementId, decision.property) : []
-          const detailId = `rules-detail-${decision.property}-${index}`
           return (
             <React.Fragment key={decision.id}>
               <button

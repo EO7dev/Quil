@@ -1,6 +1,5 @@
 // src/app/workspace/ScreenTabs.tsx
 import * as React from 'react'
-import { Chip } from '../../ui/primitives/Chip'
 
 interface Screen { id: string; name: string; coverage: 'full' | 'half' | 'empty' }
 interface ScreenTabsProps { screens: Screen[]; activeScreenId: string | null; onScreenChange: (id: string | null) => void }

@@ -14,8 +14,10 @@
 // else (grep-tested in tests/ui/phase11-rules.test.tsx).
 
 import React from 'react'
+import { useLocation, useNavigate, useInRouterContext } from 'react-router-dom'
+import { destination } from './destination'
 import {
-  complete,
+  complete, signOut, getAuthState,
   DEFAULT_BASE_URLS,
   getPersistedProviderPrefs,
   getStoredProviderConfig,
@@ -45,7 +47,29 @@ const SHORTCUTS: Array<{ keys: string; action: string }> = [
   { keys: 'Shift+Z', action: 'Redo' },
 ]
 
+function Account({ saved }: { saved: boolean }): React.ReactElement {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const resume = destination(location.state?.from)
+  const [busy, setBusy] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
+  return <section aria-label="Account">
+    <p>{getAuthState().user?.email}</p>
+    {saved && (resume.startsWith('/p/') || resume.startsWith('/new')) &&
+      <button onClick={() => navigate(resume, { replace: true })}>Continue to {resume.startsWith('/p/') ? 'project' : 'intake'}</button>}
+    <button disabled={busy} onClick={async () => {
+      setBusy(true)
+      const result = await signOut()
+      setBusy(false)
+      if (!result.ok) setFailed(true)
+      else void navigate('/auth', { replace: true })
+    }}>Sign out</button>
+    {failed && <p role="alert">Could not sign out. Check your connection and retry.</p>}
+  </section>
+}
+
 export default function Settings(): React.ReactElement {
+  const routed = useInRouterContext()
   const stored = getStoredProviderConfig()
   const prefs = getPersistedProviderPrefs()
 
@@ -84,6 +108,12 @@ export default function Settings(): React.ReactElement {
 
   const handleSave = (): void => {
     if (!canSave) return
+    const invalid = validateProviderConfig({ provider, baseUrl: trimmedUrl, model: trimmedModel, apiKey: trimmedKey })
+    if (invalid) {
+      setTestState('fail')
+      setTestMessage(invalid)
+      return
+    }
     setStoredProviderConfig({ provider, baseUrl: trimmedUrl, model: trimmedModel, apiKey: trimmedKey })
     setSaved(true)
     setTestState('idle')
@@ -210,6 +240,7 @@ export default function Settings(): React.ReactElement {
           Bring your own provider. The key is held in memory for this session only and is sent only to the endpoint below.
         </p>
 
+        {routed && <Account saved={saved} />}
         {/* Provider configuration */}
         <section style={sectionStyle}>
           <span style={{ fontSize: 'var(--type-label)', color: 'var(--text)', fontWeight: 'var(--weight-label)' }}>
@@ -351,7 +382,7 @@ export default function Settings(): React.ReactElement {
             Provider, endpoint and model name: saved in this browser (localStorage) so you do not retype them. They are not secret.
           </span>
           <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
-            Projects: saved in this browser (IndexedDB) so they reopen here. They are not synced anywhere.
+            Projects save locally in this browser. Cloud sync requires a connected account and network. Wait for “Cloud synced” before switching devices.
           </span>
           <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>
             Panel layout: saved in this browser (localStorage). The key never goes there.

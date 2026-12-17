@@ -8,7 +8,6 @@ import { resolveElement, createResolverMemo, createProjectState, type ElementId,
 import { QuilStore } from '../../src/engine/store'
 import { newCommandId } from '../../src/engine/command-id'
 import { CanvasCard } from '../../src/app/workspace/CanvasCard'
-import { CanvasCol } from '../../src/app/workspace/CanvasCol'
 import { Inspector } from '../../src/app/workspace/Inspector'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 import { ZoomRow } from '../../src/app/workspace/ZoomRow'
@@ -199,7 +198,6 @@ describe('P9 colour swatch dispatch', () => {
     )
     const swatch = getByTestId('swatch-#ECECE8-color')
     fireEvent.click(swatch)
-    const el = b.store.getState().nodes.get(b.headingId)!
     // Swatch commit wins only if no decision governs; here none does.
     const memo = createResolverMemo()
     const resolved = resolveElement(b.store.getState(), b.headingId, memo)

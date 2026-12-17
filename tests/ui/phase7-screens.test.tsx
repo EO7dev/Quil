@@ -139,6 +139,7 @@ import Projects from '../../src/pages/Projects'
 import { IntakeFlow } from '../../src/app/intake-flow/IntakeFlow'
 
 beforeEach(() => {
+  sessionStorage.clear()
   setStoredProviderConfig(null)
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,

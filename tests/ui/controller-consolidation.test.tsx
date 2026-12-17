@@ -4,16 +4,11 @@
 import { describe, expect, it, afterEach } from 'vitest'
 import * as React from 'react'
 import { readFileSync } from 'node:fs'
-import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'
 import { newCommandId } from '../../src/engine/command-id'
-import {
-  WorkspaceControllerProvider,
-  useWorkspace,
-  useWorkspaceSelector,
-  useControllerSlice,
-} from '../../src/app/workspace/controller'
+import { WorkspaceControllerProvider, useWorkspace, useWorkspaceSelector } from '../../src/app/workspace/controller'
 import { ActivityStrip } from '../../src/app/workspace/ActivityStrip'
 import { CanvasCol } from '../../src/app/workspace/CanvasCol'
 import { ToolStrip } from '../../src/app/workspace/ToolStrip'

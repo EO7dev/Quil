@@ -15,17 +15,9 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import type {
-  ElementId,
-  PageId,
-  ProjectState,
-  DesignDecision,
-  DecisionScope,
-  DesignElement,
-} from '../../core'
-import { createResolverMemo, resolveElement } from '../../core'
-import { pageSpecSchema, type PageSpec, type SpecSection, type SpecElement } from '../../core/specs'
-import { slotDefsFor, type SlotValue } from '../../core/intake-schema'
+import type { ElementId, PageId, ProjectState, DecisionScope } from '../../core'
+import { type PageSpec } from '../../core/specs'
+import { type SlotValue } from '../../core/intake-schema'
 import {
   buildPageSpecFromSuggestion,
   createIntakeSession,
@@ -41,7 +33,6 @@ import { BlueprintEditor } from '../workspace/BlueprintEditor'
 import { DecisionDock } from '../workspace/DecisionDock'
 import { Button } from '../../ui/primitives/Button'
 import { Card } from '../../ui/primitives/Card'
-import { Chip } from '../../ui/primitives/Chip'
 
 type SpecStage = 'pick-page' | 'questions' | 'spec' | 'variants' | 'done'
 
@@ -72,7 +63,6 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   const [stage, setStage] = React.useState<SpecStage>('pick-page')
   const [selectedPageId, setSelectedPageId] = React.useState<PageId | null>(null)
   const [pageAnswers, setPageAnswers] = React.useState<Map<string, SlotValue>>(new Map())
-  const [pageQuestions, setPageQuestions] = React.useState<string>('')
   const [pageComplete, setPageComplete] = React.useState(false)
   const [providerError, setProviderError] = React.useState<string | null>(null)
   const [suggestedSpec, setSuggestedSpec] = React.useState<PageSpec | null>(null)
@@ -104,7 +94,6 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   const handlePickPage = (pageId: PageId): void => {
     setSelectedPageId(pageId)
     setPageAnswers(new Map())
-    setPageQuestions('')
     setPageComplete(false)
 
     // Inheritance rule: a page whose spec is already approved inherits the
@@ -405,7 +394,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
         <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: 0 }}>
           Page specs and variant generation need a real AI provider. Add your Anthropic or OpenAI-compatible key in Settings — nothing runs without one.
         </p>
-        <Link to="/settings" style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
+        <Link to="/settings" state={{ from: '/p/' + store.getState().projectId }} style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'var(--text)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)', cursor: 'pointer' }}>
           <Button variant="accent">
             <span data-testid="connect-model-settings">Open Settings</span>
           </Button>

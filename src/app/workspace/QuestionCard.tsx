@@ -4,7 +4,6 @@
 // Never asks a question twice — slot-based dedupe handled by parent.
 
 import * as React from 'react'
-import { Button } from '../../ui/primitives/Button'
 
 interface QuestionCardProps {
   question: string

@@ -25,7 +25,6 @@ import {
   type QuilStore,
 } from '../../engine'
 import { useWorkspace, type WorkspaceMode, useWorkspaceSelector } from './controller'
-import { describeApplyError } from './apply-messages'
 
 const MODES: { id: WorkspaceMode; label: string }[] = [
   { id: 'blueprint', label: 'Blueprint' },
@@ -130,7 +129,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
             <Link to="/projects" role="menuitem" onClick={() => setMenuOpen(false)} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
               All projects
             </Link>
-            <Link to="/settings" role="menuitem" onClick={() => setMenuOpen(false)} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
+            <Link to="/settings" state={{ from: '/p/' + store.getState().projectId }} role="menuitem" onClick={() => setMenuOpen(false)} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
               Settings
             </Link>
           </div>
@@ -355,7 +354,7 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
           </Button>
         )}
         <Link
-          to="/settings"
+          to="/settings" state={{ from: '/p/' + store.getState().projectId }}
           aria-label="Settings"
           title="Settings"
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', color: 'var(--text)' }}
