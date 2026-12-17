@@ -11,6 +11,7 @@
 // - PersistenceError (class) and ProjectSummary (type) re-exported from persistence
 //   so UI error handling keeps `instanceof` without importing persistence.
 
+export { exportReact } from './export-react'
 export { QuilStore } from './store'
 export type { StoreLifecycle } from './store'
 export { newCommandId, newId } from './command-id'
@@ -76,7 +77,7 @@ export type { AuthErrorCode, AuthUser } from '../persistence/auth-gateway'
 
 // Cloud sync contract (Supabase persistent memory). Local save status keeps
 // its existing semantics; sync status is a separate, honest vocabulary.
-export { getSyncStatus, subscribeSyncStatus, retryProjectSync } from './cloud'
+export { getSyncStatus, subscribeSyncStatus, retryProjectSync, recoverConflict } from './cloud'
 export type { SyncSnapshot, SyncStatus, SyncConflict, RetrySyncResult } from './cloud'
 export { SyncError } from '../persistence/sync'
 

@@ -40,6 +40,7 @@ jobs:
     - run: npm run contract:generate
     - run: npm run contract:check
     - run: npm test
+    - run: npx --no-install tsx scripts/check-export.tsx
     # Performance budget gate (docs/PERF.md): the benchmark exits non-zero
     # only when the enforced production-sampled p95 budget is violated.
     - run: npm run bench

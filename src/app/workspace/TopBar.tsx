@@ -15,12 +15,14 @@
 
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
+import { CloudStatus } from './CloudStatus'
 import { Link } from 'react-router-dom'
 import { ChevronDown, Maximize2, PanelLeft } from 'lucide-react'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
 import { Toast } from '../../ui/primitives/Toast'
 import {
+  exportReact,
   newCommandId,
   type QuilStore,
 } from '../../engine'
@@ -53,7 +55,18 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
   } catch {
     phone = false
   }
-  void store
+  const [exportError, setExportError] = React.useState('')
+  const download = () => {
+    const result = exportReact(store.getState())
+    if (!result.ok) return setExportError(result.error)
+    setExportError('')
+    const url = URL.createObjectURL(new Blob([result.source], { type: 'text/plain;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'Quil.tsx'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
   const projectName = useSyncExternalStore(
     (cb) => store.subscribeSlice((s) => s.name, cb),
     () => store.getState().name || 'Untitled Project'
@@ -126,6 +139,8 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
               gap: 'var(--space-1)',
             }}
           >
+            <button role="menuitem" onClick={download}>Export React</button>
+            {exportError && <span role="alert">{exportError}</span>}
             <Link to="/projects" role="menuitem" onClick={() => setMenuOpen(false)} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
               All projects
             </Link>
@@ -200,7 +215,7 @@ const CHIP_STATUS = {
   saved: { icon: 'saved', text: 'Saved' },
   saving: { icon: 'saving', text: 'Saving…' },
   unsaved: { icon: 'unsaved', text: 'Unsaved changes' },
-  error: { icon: 'error', text: 'Save failed — retrying' },
+  error: { icon: 'error', text: 'Save failed' },
 } as const
 
 export function SaveStateChip({ store }: { store: QuilStore }): React.ReactElement {
@@ -236,12 +251,13 @@ export function SaveStateChip({ store }: { store: QuilStore }): React.ReactEleme
       >
         {/* Status icon + text — never colour alone (WSL-05/07 class). */}
         <Icon name={meta.icon} dense={true} data-testid={`chip-icon-${meta.icon}`} />
-        <span>{meta.text}</span>
+        <span aria-live="polite">{meta.text}</span>
+        {saveStatus === 'error' && <button onClick={() => void store.drain().catch(() => setToastOpen(true))}>Retry save</button>}
       </div>
       {toastOpen && (
         <Toast
           open={toastOpen}
-          message={saveStatus === 'error' ? 'Save failed — retrying' : 'Saving…'}
+          message={saveStatus === 'error' ? 'Save failed' : 'Saving…'}
           onClose={() => setToastOpen(false)}
         />
       )}
@@ -329,6 +345,7 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
       {/* Right: save state, undo/redo, focus, preview, settings */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
         <SaveStateChip store={store} />
+        <CloudStatus id={store.getState().projectId} store={store} />
         {/* Collapse order step 2: undo/redo hide below 1100 (keyboard Z/Shift+Z remain). */}
         {!narrow && <UndoRedoControls store={store} />}
         <button

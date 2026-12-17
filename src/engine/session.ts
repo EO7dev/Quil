@@ -21,7 +21,8 @@ import {
   type AuthGateway,
   type AuthUser,
 } from '../persistence/auth-gateway'
-import { cloudSyncCoordinator } from '../persistence/sync'
+import { selectRepository } from '../persistence/indexeddb-repository'
+import { cloudSyncCoordinator, startSync } from '../persistence/sync'
 import { createSupabaseRemote, type SupabaseRemoteGateway } from '../persistence/supabase-remote'
 import { setStoredProviderConfig } from './ai/byok'
 import type { QuilStore } from './store'
@@ -30,6 +31,7 @@ export type AuthStatus = 'loading' | 'signed-out' | 'signed-in'
 export type AuthProviderKind = 'clerk' | 'supabase' | 'fake' | 'none'
 
 export interface AuthState {
+  readonly exitFailed?: boolean
   readonly status: AuthStatus
   /** Null unless status === 'signed-in'. Never carries provider secrets. */
   readonly user: AuthUser | null
@@ -174,9 +176,14 @@ export function syncClerkSession(
 }
 
 function activateSession(user: AuthUser): void {
+  if (signOutInFlight) return
+  if (state.user?.id === user.id && state.provider === provider && state.user.email === user.email &&
+    (cloudSyncCoordinator.isActive() || !remoteGateway)) return
+  if (state.user) void handleSessionLost()
+  const subject = provider === 'fake' ? user.email : user.id
+  const repo = selectRepository(provider + '/' + subject)
+  startSync(repo, remoteGateway)
   setState({ status: 'signed-in', user, provider })
-  // Remote writes are only possible with a session; bind the cloud gateway.
-  cloudSyncCoordinator.bind(remoteGateway)
 }
 
 /** Internal (engine/cloud.ts): the active session's remote gateway, or null.
@@ -231,6 +238,11 @@ export async function signOut(): Promise<AuthResult<null>> {
 }
 
 async function doSignOut(): Promise<AuthResult<null>> {
+  try {
+    await Promise.all([...stores].map(store => store.drain()))
+  } catch {
+    return authFail(new AuthError('TIMEOUT', 'Local save failed. Retry before signing out.'))
+  }
   setState({ status: 'signed-out', user: null, provider })
   cloudSyncCoordinator.stop()
   for (const store of stores) {
@@ -246,7 +258,7 @@ async function doSignOut(): Promise<AuthResult<null>> {
     try {
       await gateway.signOut()
     } catch (error) {
-      // The session is already gone locally; surface a typed error for retry.
+      setState({ ...state, exitFailed: true })
       return authFail(toAuthError(error))
     }
   }
@@ -283,6 +295,7 @@ export function hasCloudPersistence(): boolean {
 
 /** Internal: attach a gateway without env resolution (tests, deterministic stubs). */
 export function installAuthGateway(installed: AuthGateway, remote: SupabaseRemoteGateway | null = null): void {
+  cloudSyncCoordinator.stop()
   detachAuthChanges?.()
   detachAuthChanges = null
   gateway = installed

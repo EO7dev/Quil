@@ -72,6 +72,9 @@ Exported from `src/engine/index.ts` (generated from the barrel; nothing else is 
 | `buildProjectFromIntake` | `usecases/create-project.ts` | intake → project state (the only sanctioned second write path) |
 | `runIntakeTurn` | `usecases/intake-turn.ts` | one intake turn (project or page scope); provider injected |
 | `buildPageSpecFromSuggestion` | `usecases/page-spec.ts` | provider suggestion → validated page-spec input |
+| `exportReact` | `export-react.ts` | DEF-012 v1 standalone static TSX from committed page trees and resolved decisions |
+| `recoverConflict` | `cloud.ts` | keep a separate local project before installing a verified cloud revision |
+| `QuilStore.drain` | `store.ts` | await the active account's local transaction before leaving |
 | `proposeCandidates`, `approveCandidate`, `GENERATION_TIMEOUT_MS` | `usecases/variants.ts` | variant proposal (timeout/abort inside) and approval |
 | `initSession`, `signIn`, `signUp`, `signOut`, `getAuthState`, `subscribeAuth`, `AuthError` | `session.ts` | authenticated session contract; auth is mandatory, typed results, no Supabase types |
 | `getSyncStatus`, `subscribeSyncStatus`, `retryProjectSync`, `SyncError` | `cloud.ts` | cloud sync vocabulary (save ≠ synced); outbox retained on failure |
@@ -91,7 +94,7 @@ There is no mock provider in `src/`. Every AI surface — `IntakeFlow`, `SpecFlo
 ## Request lifecycle walkthrough (user approves a candidate)
 
 1. The user clicks Approve in `GeneratePanel` (`src/app/workspace/GeneratePanel.tsx`).
-2. The panel calls the engine barrel: `approveCandidate({ store, candidate, scope, target })` (`src/engine/usecases/variants.ts`).
+2. The panel calls the engine barrel: `approveCandidate({ store, candidate, scope, confirmedRules })` (`src/engine/usecases/variants.ts`).
 3. `approveCandidate` maps the scope choice (`global` / `screen` / `instance`) and dispatches `apply_candidate` through `store.dispatch`.
 4. `QuilStore.dispatch` (`src/engine/store.ts`) validates the command (zod), applies it via `core/applyCommand` (`src/core/apply.ts`), checks invariants, and enqueues the write-behind persist.
 5. The apply result (typed `ApplyResult`) returns; on failure the engine returns `{ ok: false, error }` and the panel maps the code to user-facing copy via `describeApplyError`.

@@ -10,7 +10,7 @@ import * as React from 'react'
 import { consume, destination } from './destination'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { SignIn as ClerkSignIn, SignUp as ClerkSignUp } from '@clerk/react'
-import { signIn, signUp, type AuthState } from '../engine'
+import { initSession, signIn, signUp, signOut, type AuthState } from '../engine'
 import { subscribeAuth, getAuthState } from '../engine'
 import { Button } from '../ui/primitives/Button'
 import { Card } from '../ui/primitives/Card'
@@ -76,9 +76,13 @@ function ClerkAuthScreen(): React.ReactElement {
 }
 
 export default function Auth(): React.ReactElement {
-  return import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
+  React.useEffect(() => { void initSession() }, [])
+  const [auth, setAuth] = React.useState(getAuthState)
+  React.useEffect(() => subscribeAuth(setAuth), [])
+  return <>{auth.exitFailed && <p role="alert">Local session closed. Provider sign-out failed. <button onClick={() => void signOut()}>Retry sign out</button></p>}
+    {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
     ? <ClerkAuthScreen />
-    : <PasswordAuthScreen />
+    : <PasswordAuthScreen />}</>
 }
 
 function PasswordAuthScreen(): React.ReactElement {

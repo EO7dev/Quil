@@ -68,7 +68,7 @@ describe('CloudSyncCoordinator: queueing and drain', () => {
     expect(batches.length).toBe(1)
   })
 
-  it('drops only ops the server accepted (idempotent dedupe)', async () => {
+  it('retains the whole batch on a partial acknowledgement', async () => {
     const coordinator = new CloudSyncCoordinator()
     const remote = fakeRemote({
       appendOps: async (_pid, expectedRev, ops) => {
@@ -84,9 +84,9 @@ describe('CloudSyncCoordinator: queueing and drain', () => {
     })
     coordinator.bind(remote)
     coordinator.queueOps('proj-1', [op('cmd-1'), op('cmd-2')], stateWith(0))
-    await vi.waitFor(() => expect(coordinator.getStatus('proj-1').status).toBe('pending'))
-    expect(coordinator.getStatus('proj-1').pendingOps).toBe(1)
-    expect(coordinator.getStatus('proj-1').ackedRev).toBe(1)
+    await vi.waitFor(() => expect(coordinator.getStatus('proj-1').status).toBe('error'))
+    expect(coordinator.getStatus('proj-1').pendingOps).toBe(2)
+    expect(coordinator.getStatus('proj-1').ackedRev).toBeNull()
   })
 })
 
@@ -113,7 +113,7 @@ describe('CloudSyncCoordinator: failures never lose committed changes', () => {
     await vi.waitFor(() => expect(coordinator.getStatus('proj-1').status).toBe('conflict'))
     const status = coordinator.getStatus('proj-1')
     expect(status.pendingOps).toBe(2)
-    expect(status.conflict).toEqual({ projectId: 'proj-1', remoteRev: 0, pendingOps: 2 })
+    expect(status.conflict).toEqual({ projectId: 'proj-1', remoteRev: null, pendingOps: 2 })
   })
 
   it('recovers on a later successful retry', async () => {
@@ -199,7 +199,7 @@ describe('CloudSyncCoordinator: notifications and bookkeeping', () => {
     coordinator.queueCreate('proj-1', stateWith(0))
     await vi.waitFor(() => expect(coordinator.getStatus('proj-1').status).toBe('synced'))
     coordinator.forget('proj-1')
-    expect(coordinator.getStatus('proj-1').status).toBe('synced') // default for active, ackedRev null
+    expect(coordinator.getStatus('proj-1').status).toBe('pending') // no acknowledgement
     expect(coordinator.getStatus('proj-1').ackedRev).toBeNull()
   })
 

@@ -18,7 +18,7 @@ const schema = z.object({
 export type Draft = z.infer<typeof schema>
 export function draftOwner(): string {
   const auth = getAuthState()
-  return auth.provider + '/' + auth.user?.id
+  return auth.provider + '/' + (auth.provider === 'fake' ? auth.user?.email : auth.user?.id)
 }
 const key = (owner: string) => 'quil.intake.1/' + owner
 const limit = 200_000

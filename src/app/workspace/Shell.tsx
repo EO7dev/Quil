@@ -549,9 +549,11 @@ export function Shell({ projectId, store: injectedStore }: { projectId: ProjectI
   const [initError, setInitError] = React.useState<unknown>(null)
   const [readOnly, setReadOnly] = React.useState(false)
 
+  const mounted = React.useRef(false)
   // Initialize once. init() shares one in-flight promise internally, so a
   // StrictMode double-mount cannot load twice, write twice, or race itself.
   React.useEffect(() => {
+    mounted.current = true
     let cancelled = false
     setLifecycle(store.getLifecycle())
     if (injectedStore) {
@@ -578,7 +580,8 @@ export function Shell({ projectId, store: injectedStore }: { projectId: ProjectI
       cancelled = true
       // Release the write lock and stop timers when navigating away so the
       // next project (or another tab) can acquire the lock immediately.
-      store.dispose()
+      mounted.current = false
+      queueMicrotask(() => { if (!mounted.current) store.dispose() })
     }
   }, [store])
 

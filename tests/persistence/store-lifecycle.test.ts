@@ -28,7 +28,7 @@ beforeEach(async () => {
   // its open connection on the versionchange, then the delete completes.
   const idb = (globalThis as unknown as { indexedDB: IDBFactory }).indexedDB
   await new Promise<void>((resolve) => {
-    const req = idb.deleteDatabase('Quil')
+    const req = idb.deleteDatabase(projectRepository.databaseName)
     // Do NOT resolve on 'blocked': that fires while the previous test's
     // connection is still open and the delete has not run yet.
     req.onsuccess = () => resolve()

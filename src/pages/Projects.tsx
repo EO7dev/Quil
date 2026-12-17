@@ -11,6 +11,7 @@ import * as React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { MoreHorizontal, Plus, RefreshCcw, Search, Trash2 } from 'lucide-react'
 import { deleteProject, listProjects, type ProjectSummary } from '../engine'
+import { CloudStatus } from '../app/workspace/CloudStatus'
 import { Button } from '../ui/primitives/Button'
 import { Card } from '../ui/primitives/Card'
 import { Dialog } from '../ui/primitives/Dialog'
@@ -250,6 +251,7 @@ export default function Projects(): React.ReactElement {
                         Updated {formatDate(project.updatedAt)}
                       </span>
                     </button>
+                    <CloudStatus id={project.id} />
                     <div style={{ position: 'relative', flexShrink: 0 }}>
                       <button
                         type="button"

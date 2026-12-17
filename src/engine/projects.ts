@@ -23,25 +23,45 @@ function requireUser(): AuthUser {
 
 export async function listProjects(): Promise<ProjectSummary[]> {
   requireUser()
+  const repo = projectRepository
+  const sync = cloudSyncCoordinator
+  const check = () => {
+    requireUser()
+    if (cloudSyncCoordinator !== sync) throw new Error('Session changed')
+  }
   const remote = remoteGatewayIfActive()
   if (remote) {
     try {
       // The cloud copy is authoritative for a signed-in user: it is what a
       // second device would recover. A remote failure degrades to the local
       // cache below (offline tolerance) — sync status stays honest.
-      return await remote.listProjects()
+      const rows = await remote.listProjects()
+      check()
+      const pending = new Set(await repo.pendingIds())
+      const merged = new Map(rows.map(row => [row.id, row]))
+      for (const item of await repo.listProjects()) if (pending.has(item.id)) merged.set(item.id, item)
+      check()
+      return [...merged.values()].sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt))
     } catch {
       // fall through to the local cache
     }
   }
   // A fresh tab reaches this page without any prior init: open the database
   // first (idempotent) or listProjects() would read an unopened handle.
-  await projectRepository.init()
-  return projectRepository.listProjects()
+  await repo.init()
+  const local = await repo.listProjects()
+  check()
+  return local
 }
 
 export async function deleteProject(projectId: string): Promise<void> {
   requireUser()
+  const repo = projectRepository
+  const sync = cloudSyncCoordinator
+  const check = () => {
+    requireUser()
+    if (cloudSyncCoordinator !== sync) throw new Error('Session changed')
+  }
   const remote = remoteGatewayIfActive()
   if (remote) {
     // Fail closed: with an active session the cloud copy is authoritative.
@@ -50,18 +70,27 @@ export async function deleteProject(projectId: string): Promise<void> {
     // the project on the next remote list.
     await remote.delete(projectId)
   }
-  await projectRepository.delete(projectId)
-  cloudSyncCoordinator.forget(projectId)
+  check()
+  sync.forget(projectId)
+  await repo.delete(projectId)
 }
 
 export async function persistNewProject(state: ProjectState): Promise<void> {
   requireUser()
-  await projectRepository.init()
-  await projectRepository.writeSnapshot(state.projectId, state)
+  const repo = projectRepository
+  const sync = cloudSyncCoordinator
+  const check = () => {
+    requireUser()
+    if (cloudSyncCoordinator !== sync) throw new Error('Session changed')
+  }
+  await repo.init()
+  check()
+  await repo.writeSnapshot(state.projectId, state, null)
+  check()
   // The local snapshot is durable; the cloud create is queued (not awaited).
   // A failure lands in sync status ('error'/'paused') and the create is
   // retried with the outbox — the project is never lost to a cloud outage.
-  cloudSyncCoordinator.queueCreate(state.projectId, state)
+  void sync.refresh(state.projectId)
 }
 
 export function createWorkspaceStore(projectId: ProjectId): QuilStore {
