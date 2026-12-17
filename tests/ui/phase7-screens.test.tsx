@@ -130,7 +130,7 @@ vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
   }
 })
 
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { ProjectId } from '../../src/core'
 import { projectRepository } from '../../src/persistence'
@@ -398,5 +398,58 @@ describe('SCR-003 two runs, two persisted IDs', () => {
       expect(saved).toBeTruthy()
     }
     expect(ids[0]).not.toBe(ids[1])
+  })
+})
+
+describe('Intake recovery', () => {
+  const brief = 'A calm portfolio for clients. Contact me. Pages: "Home" "Work".'
+  const submit = () => {
+    const input = screen.getByTestId('intake-start-input')
+    fireEvent.change(input, { target: { value: brief } })
+    fireEvent.submit(input.closest('form')!)
+  }
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
+
+  it('retries the original first turn after timeout without inventing a second answer', async () => {
+    const { resolveIntakeProvider } = await import('../../src/engine/ai/provider-config')
+    const plan = vi.spyOn(resolveIntakeProvider()!, 'planIntakeTurn').mockImplementationOnce(() => new Promise(() => {}))
+    await seedConfiguredFlow()
+    vi.useFakeTimers()
+    submit()
+    await act(() => vi.advanceTimersByTimeAsync(45001))
+    expect(screen.getByTestId('intake-provider-error').textContent).toMatch(/timed out/i)
+    expect(screen.queryByTestId('intake-navigated')).toBeNull()
+    vi.useRealTimers()
+    fireEvent.click(screen.getByTestId('intake-retry'))
+    await screen.findByTestId('intake-stack')
+    expect(plan.mock.calls.map(([input]) => input.userTurn)).toEqual([brief, brief])
+  })
+
+  it('locks the approved stack during persistence and recovers the same id after a failed write', async () => {
+    await seedConfiguredFlow()
+    submit()
+    await screen.findByTestId('intake-stack')
+    const write = vi.spyOn(projectRepository, 'writeSnapshot')
+    let fail!: () => void
+    write.mockImplementationOnce(() => new Promise((_, reject) => {
+      fail = () => reject(new Error('private storage details'))
+    }))
+    const approve = screen.getByTestId('intake-approve')
+    fireEvent.click(approve)
+    fireEvent.click(approve)
+    await waitFor(() => expect(write).toHaveBeenCalledTimes(1))
+    const id = write.mock.calls[0]![0]
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Work' }))
+    expect(screen.queryByRole('button', { name: 'Edit Work' })).toBeTruthy()
+    await act(async () => fail())
+    expect(screen.getByTestId('stack-error').textContent).toMatch(/storage.*retry/i)
+    expect(screen.getByTestId('stack-error').textContent).not.toContain('private')
+    expect(screen.queryByTestId('intake-navigated')).toBeNull()
+    expect(await projectRepository.load(id)).toBeNull()
+    fireEvent.click(approve)
+    const done = await screen.findByTestId('intake-navigated')
+    expect(done.getAttribute('data-project-id')).toBe(id)
+    expect(write.mock.calls.map(([key]) => key)).toEqual([id, id])
+    expect((await projectRepository.load(id))?.pages.size).toBe(2)
   })
 })

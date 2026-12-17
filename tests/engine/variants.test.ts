@@ -172,3 +172,18 @@ describe('approveCandidate', () => {
     for (const d of store.getState().decisions.values()) expect(d.scope).toEqual({ kind: 'instance', elementId: c.targetId })
   })
 })
+
+it('rejects resubmission of an approval without another history entry or decision', async () => {
+  const { store } = storeWithElement()
+  const provider = providerWith([{ componentDefId: 'button', props: { bgColor: '#202024', textColor: '#F5F3EC' },
+    explanation: 'Test', uses: [], deviatesFrom: [] }])
+  const result = await proposeCandidates({ store, target: TARGET, instruction: '', provider })
+  if (!result.ok) throw Error('fixture proposal failed')
+  const approve = () => approveCandidate({ store, candidate: result.candidates[0]!, scope: 'instance' })
+  expect(approve().ok).toBe(true)
+  const approved = store.getState()
+  expect(approve()).toMatchObject({ ok: false, error: { code: 'CANDIDATE_INVALID' } })
+  expect(store.getState()).toBe(approved)
+  expect(approved.candidateTrail.map(entry => entry.outcome)).toEqual(['approved'])
+  expect(approved.decisions.size).toBe(2)
+})

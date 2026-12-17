@@ -290,3 +290,50 @@ describe('P10 Review mode', () => {
     expect(src).not.toMatch(/opacity:/)
   })
 })
+
+it('keeps approval atomic when the trail write fails and lets the user retry and undo once', () => {
+  const b = build()
+  recordProposed(b, 'cand-write', { bgColor: '#22222A', textColor: '#F5F3EC', radius: 8 })
+  const before = b.store.getState()
+  renderReview(b, <ReviewBoard store={b.store} />)
+  fireEvent.click(screen.getByTestId('review-approve-cand-write'))
+  const dispatch = b.store.dispatch.bind(b.store)
+  // Simulate a malformed trail entry at the command boundary, including inside a batch.
+  const corrupt = (command: unknown): unknown => {
+    if (!command || typeof command !== 'object' || !('type' in command)) return command
+    if (command.type === 'record_candidate') return { ...command, explanation: '' }
+    if ('commands' in command && Array.isArray(command.commands)) return { ...command, commands: command.commands.map(corrupt) }
+    return command
+  }
+  const injection = vi.spyOn(b.store, 'dispatch').mockImplementation(command => dispatch(corrupt(command)))
+  fireEvent.click(screen.getByTestId('scope-confirm'))
+  expect(screen.getByTestId('scope-error').textContent).toBeTruthy()
+  expect(b.store.getState()).toBe(before)
+  injection.mockRestore()
+  fireEvent.click(screen.getByTestId('scope-confirm'))
+  expect(screen.queryByTestId('scope-sheet')).toBeNull()
+  const approved = b.store.getState()
+  expect(approved.candidateTrail.map(c => c.outcome)).toEqual(['approved'])
+  expect(approved.decisions.size).toBe(3)
+  expect(approved.rev).toBe(before.rev + 1)
+  expect(approved.seenCandidateIds.filter(id => id === 'cand-write')).toHaveLength(1)
+  expect(dispatch({ type: 'undo', commandId: newCommandId('undo') }).ok).toBe(true)
+  expect(b.store.getState().candidateTrail[0]?.outcome).toBe('proposed')
+  expect(b.store.getState().decisions.size).toBe(0)
+})
+
+it('explains a refused Review rejection without losing the proposal', () => {
+  const b = build()
+  recordProposed(b, 'cand-review', { bgColor: '#22222A', textColor: '#F5F3EC' })
+  renderReview(b, <ReviewBoard store={b.store} />)
+  const before = b.store.getState()
+  vi.spyOn(b.store, 'dispatch').mockReturnValueOnce({ ok: false,
+    error: { code: 'READ_ONLY', message: 'Read only', rule: 'single-writer', target: 'store' } })
+  const reject = screen.getByTestId('review-reject-cand-review')
+  fireEvent.click(reject)
+  expect(screen.getByRole('alert').textContent).toMatch(/read-only/i)
+  expect(b.store.getState()).toBe(before)
+  fireEvent.click(reject)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(b.store.getState().candidateTrail[0]?.outcome).toBe('rejected')
+})

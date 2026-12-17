@@ -160,6 +160,8 @@ describe('P12 golden flow (keyboard only)', () => {
       expect(decisions.some((d) => d.status === 'approved')).toBe(true)
     })
 
+    expect(store.getState().pageSpecs.get(SPEC.pageId)?.sections[0]?.status).toBe('approved')
+    expect(store.getState().candidateTrail.filter(c => c.outcome === 'approved')).toHaveLength(1)
     // 6. Rules: palette → Go to Rules. The approved rule is in the table.
     paletteRun('rules')
     await waitFor(() => expect(root().getAttribute('data-mode')).toBe('rules'))

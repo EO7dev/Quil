@@ -1,6 +1,6 @@
 // Phase 8 — SCR-004 Blueprint mode gates. Red first per AGENTS.md.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { applyCommand, createProjectState, validatePageSpec, type PageId, type ProjectId } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'
@@ -261,4 +261,43 @@ describe('P8 element draft copy and disclosure', () => {
     expect(screen.getByText(/Design that grows/)).toBeTruthy()
     expect(screen.getByText(/Headline/)).toBeTruthy()
   })
+})
+
+it('releases a stuck blueprint request and ignores its result after a successful retry', async () => {
+  const provider = await import('../../src/engine/ai/provider-config')
+  const store = new QuilStore(createProjectState('proj-hang' as ProjectId, 'Test'))
+  const pageId = 'page-home' as PageId
+  expect(store.dispatch({ type: 'add_page', commandId: 'cmd-page', baseRev: 0, pageId, name: 'Home' }).ok).toBe(true)
+  const original = store.getState()
+  const suggestion = { name: 'Home', purpose: 'Welcome', sections: [{ key: 'hero', purpose: 'Welcome visitors',
+    elements: [{ kind: 'button' as const, purpose: 'Contact', required: true }] }] }
+  let resolveLate!: () => void
+  const generatePageSpec = vi.fn().mockImplementationOnce(() => new Promise(resolve => {
+    resolveLate = () => resolve({ ...suggestion, name: 'Old result' })
+  })).mockResolvedValue(suggestion)
+  const mock = vi.spyOn(provider, 'resolveIntakeProvider').mockReturnValue({
+    generatePageSpec, generateFollowUpQuestions: vi.fn(), suggestPages: vi.fn(), planIntakeTurn: vi.fn(),
+  })
+  vi.useFakeTimers()
+  try {
+    renderPanel(store, pageId)
+    const button = screen.getByTestId('spec-generate')
+    fireEvent.click(button)
+    fireEvent.click(button)
+    expect(generatePageSpec).toHaveBeenCalledTimes(1)
+    await act(() => vi.advanceTimersByTimeAsync(45001))
+    expect(button.hasAttribute('disabled')).toBe(false)
+    expect(screen.getByRole('alert').textContent).toMatch(/timed out.*retry/i)
+    expect(screen.getByRole('alert').textContent).not.toContain('Done editing')
+    expect(store.getState()).toBe(original)
+    await act(async () => { fireEvent.click(button) })
+    expect(store.getState().pageSpecs.get(pageId)?.name).toBe('Home')
+    const recovered = store.getState()
+    await act(async () => resolveLate())
+    expect(store.getState()).toBe(recovered)
+    expect(screen.queryByRole('alert')).toBeNull()
+  } finally {
+    mock.mockRestore()
+    vi.useRealTimers()
+  }
 })
