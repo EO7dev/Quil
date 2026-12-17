@@ -93,13 +93,11 @@ There is no mock provider in `src/`. Every AI surface — `IntakeFlow`, `SpecFlo
 
 ## Request lifecycle walkthrough (user approves a candidate)
 
-1. The user clicks Approve in `GeneratePanel` (`src/app/workspace/GeneratePanel.tsx`).
-2. The panel calls the engine barrel: `approveCandidate({ store, candidate, scope, confirmedRules })` (`src/engine/usecases/variants.ts`).
-3. `approveCandidate` maps the scope choice (`global` / `screen` / `instance`) and dispatches `apply_candidate` through `store.dispatch`.
-4. `QuilStore.dispatch` (`src/engine/store.ts`) validates the command (zod), applies it via `core/applyCommand` (`src/core/apply.ts`), checks invariants, and enqueues the write-behind persist.
-5. The apply result (typed `ApplyResult`) returns; on failure the engine returns `{ ok: false, error }` and the panel maps the code to user-facing copy via `describeApplyError`.
-6. On success the engine records `record_candidate` with `outcome: 'approved'` — the candidate trail documents what became of every proposal.
-7. Persistence flushes write-behind (300 ms debounce, `src/persistence`), never on the interaction path. Slice subscribers re-render the narrow state they own.
+1. The user approves in `GeneratePanel` or confirms the scope in `ScopeSheet`. Both call `approveCandidate` through the engine barrel.
+2. `src/engine/usecases/variants.ts` checks the proposal against its recorded target, revision and effective rules. A new deviation requires confirmation.
+3. The engine submits one `batch` containing `apply_candidate`, the approved `record_candidate` entry and the owning frame's `edit_page_spec` when applicable. The frame belongs to the target's page even if selection has changed.
+4. `QuilStore.dispatch` calls `applyCommand` in `src/core/apply.ts`. A rejected batch returns a typed error and leaves the proposal available. A successful batch creates one history entry and one queued operation in an editable workspace.
+5. The repository flushes after a 300 ms debounce or an explicit drain. A local failure keeps the work queued for retry. Cloud acknowledgement is a separate status.
 
 ## Old → new path map (ENG-EXTRACT-001)
 

@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "f992a70d10c73c21112b706d85965c75ad045635",
+  "sourceCommit": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -163,7 +163,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/intake-flow/IntakeFlow.tsx:30-759"
+        "src/app/intake-flow/IntakeFlow.tsx:30-761"
       ],
       "symbols": [
         "IntakeFlow"
@@ -409,7 +409,7 @@
         },
         {
           "type": "set_page_spec",
-          "site": "src/app/intake-flow/SpecPanel.tsx:200",
+          "site": "src/app/intake-flow/SpecPanel.tsx:206",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -423,7 +423,7 @@
         },
         {
           "type": "instantiate_spec_skeleton",
-          "site": "src/app/intake-flow/SpecPanel.tsx:233",
+          "site": "src/app/intake-flow/SpecPanel.tsx:239",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -436,7 +436,7 @@
         },
         {
           "type": "approve_page_spec",
-          "site": "src/app/intake-flow/SpecPanel.tsx:245",
+          "site": "src/app/intake-flow/SpecPanel.tsx:251",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -473,7 +473,7 @@
           "id": "UI-intake-flow-SpecPanel.N2",
           "kind": "command",
           "key": "set_page_spec",
-          "purpose": "Dispatches set_page_spec at src/app/intake-flow/SpecPanel.tsx:200",
+          "purpose": "Dispatches set_page_spec at src/app/intake-flow/SpecPanel.tsx:206",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -485,7 +485,7 @@
           "id": "UI-intake-flow-SpecPanel.N3",
           "kind": "command",
           "key": "instantiate_spec_skeleton",
-          "purpose": "Dispatches instantiate_spec_skeleton at src/app/intake-flow/SpecPanel.tsx:233",
+          "purpose": "Dispatches instantiate_spec_skeleton at src/app/intake-flow/SpecPanel.tsx:239",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -497,7 +497,7 @@
           "id": "UI-intake-flow-SpecPanel.N4",
           "kind": "command",
           "key": "approve_page_spec",
-          "purpose": "Dispatches approve_page_spec at src/app/intake-flow/SpecPanel.tsx:245",
+          "purpose": "Dispatches approve_page_spec at src/app/intake-flow/SpecPanel.tsx:251",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -556,7 +556,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/intake-flow/SpecPanel.tsx:109-502"
+        "src/app/intake-flow/SpecPanel.tsx:109-508"
       ],
       "symbols": [
         "SpecPanel"
@@ -1744,7 +1744,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/CloudStatus.tsx:9-46"
+        "src/app/workspace/CloudStatus.tsx:11-14"
       ],
       "symbols": [
         "CloudStatus"
@@ -2185,23 +2185,8 @@
       },
       "dispatches": [
         {
-          "type": "edit_page_spec",
-          "site": "src/app/workspace/GeneratePanel.tsx:158",
-          "staticCheck": "ok",
-          "keys": [
-            "type",
-            "commandId",
-            "baseRev",
-            "pageId",
-            "baseSpecVersion",
-            "ops"
-          ],
-          "missing": [],
-          "unknown": []
-        },
-        {
           "type": "record_candidate",
-          "site": "src/app/workspace/GeneratePanel.tsx:169",
+          "site": "src/app/workspace/GeneratePanel.tsx:150",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2232,20 +2217,8 @@
         {
           "id": "UI-workspace-GeneratePanel.N1",
           "kind": "command",
-          "key": "edit_page_spec",
-          "purpose": "Dispatches edit_page_spec at src/app/workspace/GeneratePanel.tsx:158",
-          "expects": {
-            "latency": "same frame",
-            "idempotent": true,
-            "errorShape": "CommandError"
-          },
-          "satisfiedBy": "FN-CMD-edit_page_spec"
-        },
-        {
-          "id": "UI-workspace-GeneratePanel.N2",
-          "kind": "command",
           "key": "record_candidate",
-          "purpose": "Dispatches record_candidate at src/app/workspace/GeneratePanel.tsx:169",
+          "purpose": "Dispatches record_candidate at src/app/workspace/GeneratePanel.tsx:150",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2254,7 +2227,7 @@
           "satisfiedBy": "FN-CMD-record_candidate"
         },
         {
-          "id": "UI-workspace-GeneratePanel.N3",
+          "id": "UI-workspace-GeneratePanel.N2",
           "kind": "engine-call",
           "key": "QuilStore",
           "purpose": "Calls engine.QuilStore through the barrel",
@@ -2264,7 +2237,7 @@
           "satisfiedBy": "FN-LC-QuilStore"
         },
         {
-          "id": "UI-workspace-GeneratePanel.N4",
+          "id": "UI-workspace-GeneratePanel.N3",
           "kind": "engine-call",
           "key": "approveCandidate",
           "purpose": "Calls engine.approveCandidate through the barrel",
@@ -2274,7 +2247,7 @@
           "satisfiedBy": "FN-UC-approveCandidate"
         },
         {
-          "id": "UI-workspace-GeneratePanel.N5",
+          "id": "UI-workspace-GeneratePanel.N4",
           "kind": "engine-call",
           "key": "newCommandId",
           "purpose": "Calls engine.newCommandId through the barrel",
@@ -2284,7 +2257,7 @@
           "satisfiedBy": "FN-QRY-newCommandId"
         },
         {
-          "id": "UI-workspace-GeneratePanel.N6",
+          "id": "UI-workspace-GeneratePanel.N5",
           "kind": "engine-call",
           "key": "proposeCandidates",
           "purpose": "Calls engine.proposeCandidates through the barrel",
@@ -2294,7 +2267,7 @@
           "satisfiedBy": "FN-UC-proposeCandidates"
         },
         {
-          "id": "UI-workspace-GeneratePanel.N7",
+          "id": "UI-workspace-GeneratePanel.N6",
           "kind": "engine-call",
           "key": "resolveVariantProvider",
           "purpose": "Calls engine.resolveVariantProvider through the barrel",
@@ -2304,7 +2277,7 @@
           "satisfiedBy": "FN-UC-resolveVariantProvider"
         },
         {
-          "id": "UI-workspace-GeneratePanel.N8",
+          "id": "UI-workspace-GeneratePanel.N7",
           "kind": "error",
           "key": "commandError",
           "purpose": "Renders controller.commandError via the apply-messages table",
@@ -2332,7 +2305,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/GeneratePanel.tsx:74-486"
+        "src/app/workspace/GeneratePanel.tsx:62-429"
       ],
       "symbols": [
         "GeneratePanel"
@@ -2998,7 +2971,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:171-224"
+        "src/app/workspace/TopBar.tsx:179-232"
       ],
       "symbols": [
         "ModeSwitch"
@@ -3078,7 +3051,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:63-168"
+        "src/app/workspace/TopBar.tsx:63-176"
       ],
       "symbols": [
         "ProjectMenu"
@@ -3253,7 +3226,7 @@
       "dispatches": [
         {
           "type": "record_candidate",
-          "site": "src/app/workspace/ReviewBoard.tsx:63",
+          "site": "src/app/workspace/ReviewBoard.tsx:65",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -3273,7 +3246,7 @@
         },
         {
           "type": "supersede_decision",
-          "site": "src/app/workspace/ReviewBoard.tsx:241",
+          "site": "src/app/workspace/ReviewBoard.tsx:246",
           "staticCheck": "cast-bypass",
           "keys": [
             "type",
@@ -3284,7 +3257,7 @@
         },
         {
           "type": "set_property",
-          "site": "src/app/workspace/ReviewBoard.tsx:243",
+          "site": "src/app/workspace/ReviewBoard.tsx:248",
           "staticCheck": "cast-bypass",
           "keys": [
             "type",
@@ -3298,7 +3271,7 @@
         },
         {
           "type": "set_property",
-          "site": "src/app/workspace/ReviewBoard.tsx:245",
+          "site": "src/app/workspace/ReviewBoard.tsx:250",
           "staticCheck": "cast-bypass",
           "keys": [
             "type",
@@ -3320,7 +3293,7 @@
           "id": "UI-workspace-ReviewBoard.N1",
           "kind": "command",
           "key": "record_candidate",
-          "purpose": "Dispatches record_candidate at src/app/workspace/ReviewBoard.tsx:63",
+          "purpose": "Dispatches record_candidate at src/app/workspace/ReviewBoard.tsx:65",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -3332,7 +3305,7 @@
           "id": "UI-workspace-ReviewBoard.N2",
           "kind": "command",
           "key": "supersede_decision",
-          "purpose": "Dispatches supersede_decision at src/app/workspace/ReviewBoard.tsx:241",
+          "purpose": "Dispatches supersede_decision at src/app/workspace/ReviewBoard.tsx:246",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -3344,7 +3317,7 @@
           "id": "UI-workspace-ReviewBoard.N3",
           "kind": "command",
           "key": "set_property",
-          "purpose": "Dispatches set_property at src/app/workspace/ReviewBoard.tsx:243",
+          "purpose": "Dispatches set_property at src/app/workspace/ReviewBoard.tsx:248",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -3371,9 +3344,25 @@
             "errorShape": "discriminated union { ok } | { ok: false, error }"
           },
           "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-ReviewBoard.N6",
+          "kind": "error",
+          "key": "commandError",
+          "purpose": "Renders controller.commandError via the apply-messages table",
+          "expects": {
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-EVT-apply-error-surface"
         }
       ],
-      "errorsHandled": [],
+      "errorsHandled": [
+        {
+          "code": "*",
+          "surface": "apply-messages table",
+          "copyRef": "src/app/workspace/apply-messages.ts"
+        }
+      ],
       "states": [
         "empty",
         "error",
@@ -3384,7 +3373,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/ReviewBoard.tsx:44-317"
+        "src/app/workspace/ReviewBoard.tsx:45-322"
       ],
       "symbols": [
         "ReviewBoard"
@@ -3680,7 +3669,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:234-279"
+        "src/app/workspace/TopBar.tsx:242-287"
       ],
       "symbols": [
         "SaveStateChip"
@@ -4366,7 +4355,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:331-399"
+        "src/app/workspace/TopBar.tsx:339-407"
       ],
       "symbols": [
         "TopBar"
@@ -4400,7 +4389,7 @@
       "dispatches": [
         {
           "type": "unknown",
-          "site": "src/app/workspace/TopBar.tsx:295",
+          "site": "src/app/workspace/TopBar.tsx:303",
           "staticCheck": "dynamic",
           "keys": [
             "type",
@@ -4409,13 +4398,13 @@
         },
         {
           "type": "unknown",
-          "site": "src/app/workspace/TopBar.tsx:308",
+          "site": "src/app/workspace/TopBar.tsx:316",
           "staticCheck": "dynamic",
           "keys": null
         },
         {
           "type": "unknown",
-          "site": "src/app/workspace/TopBar.tsx:319",
+          "site": "src/app/workspace/TopBar.tsx:327",
           "staticCheck": "dynamic",
           "keys": null
         }
@@ -4467,7 +4456,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:283-328"
+        "src/app/workspace/TopBar.tsx:291-336"
       ],
       "symbols": [
         "UndoRedoControls"

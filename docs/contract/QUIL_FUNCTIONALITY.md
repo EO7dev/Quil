@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` f992a70d10c73c21112b706d85965c75ad045635 · `engineApiHash` ff28135b6bb7…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 7c061a3dd5662f21e1d9f9deff272b1bd2b992da · `engineApiHash` ff28135b6bb7…
 
 ## If you are the UI engineer, start here
 
@@ -69,7 +69,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-ERR-STALE_BASE | error-catalog | CommandErrorCode STALE_BASE | implemented | — | The change was built against a version that is no longer current. | src/core/commands.ts:36-64 |
 | FN-ERR-STALE_SPEC | error-catalog | CommandErrorCode STALE_SPEC | implemented | — | The blueprint changed while this edit was being made. | src/core/commands.ts:36-64 |
 | FN-ERR-TARGET_MISSING | error-catalog | CommandErrorCode TARGET_MISSING | implemented | — | The element this action pointed at no longer exists. | src/core/commands.ts:36-64 |
-| FN-EVT-apply-error-surface | event | Apply-result error surfacing (apply-messages table + controller.commandError) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-workspace-ActivityStrip, UI-workspace-EMPTY_PREVIEW, UI-workspace-GeneratePanel, UI-workspace-IDLE_REQUEST, UI-workspace-Inspector, UI-workspace-RulesSurface, UI-workspace-ScopeSheet, UI-workspace-WorkspaceControllerProvider | Every command failure surfaces as a specific, visible message (never silent, never a raw internal string). | src/app/workspace/apply-messages.ts:1-174 |
+| FN-EVT-apply-error-surface | event | Apply-result error surfacing (apply-messages table + controller.commandError) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-workspace-ActivityStrip, UI-workspace-EMPTY_PREVIEW, UI-workspace-GeneratePanel, UI-workspace-IDLE_REQUEST, UI-workspace-Inspector, UI-workspace-ReviewBoard, UI-workspace-RulesSurface, UI-workspace-ScopeSheet, UI-workspace-WorkspaceControllerProvider | Every command failure surfaces as a specific, visible message (never silent, never a raw internal string). | src/app/workspace/apply-messages.ts:1-174 |
 
 ## history
 
@@ -124,7 +124,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 |---|---|---|---|---|---|---|
 | FN-CMD-add_page | command | Dispatch the add_page command | implemented | UI-workspace-LeftNav | Create a new page in the project. | src/core/commands.ts:323-332 |
 | FN-CMD-approve_page_spec | command | Dispatch the approve_page_spec command | implemented | UI-intake-flow-SpecPanel | Approve a page-spec revision, enabling skeleton instantiation. | src/core/commands.ts:313-322 |
-| FN-CMD-edit_page_spec | command | Dispatch the edit_page_spec command | implemented | UI-intake-flow-SpecPanel, UI-workspace-GeneratePanel | Apply a bounded op list to an existing page spec (at most 20 ops, baseSpecVersion guard, explicit orphan confirmation). | src/core/commands.ts:301-312 |
+| FN-CMD-edit_page_spec | command | Dispatch the edit_page_spec command | implemented | UI-intake-flow-SpecPanel | Apply a bounded op list to an existing page spec (at most 20 ops, baseSpecVersion guard, explicit orphan confirmation). | src/core/commands.ts:301-312 |
 | FN-CMD-instantiate_spec_skeleton | command | Dispatch the instantiate_spec_skeleton command | implemented | UI-intake-flow-SpecPanel, UI-workspace-CanvasCol | Create the document skeleton (sections/frames) demanded by an approved page spec. | src/core/commands.ts:371-379 |
 | FN-CMD-remove_page | command | Dispatch the remove_page command | implemented | UI-workspace-LeftNav | Delete a page; orphaned approved decisions require explicit confirmation. | src/core/commands.ts:333-341 |
 | FN-CMD-rename_page | command | Dispatch the rename_page command | implemented | UI-workspace-LeftNav | Rename a page. | src/core/commands.ts:342-351 |

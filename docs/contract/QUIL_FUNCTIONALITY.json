@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "f992a70d10c73c21112b706d85965c75ad045635",
+  "sourceCommit": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -1217,8 +1217,7 @@
       "unverified": [],
       "tests": [],
       "consumers": [
-        "UI-intake-flow-SpecPanel",
-        "UI-workspace-GeneratePanel"
+        "UI-intake-flow-SpecPanel"
       ],
       "evidence": [
         "src/core/commands.ts:301-312"
@@ -3484,6 +3483,7 @@
         "UI-workspace-GeneratePanel",
         "UI-workspace-IDLE_REQUEST",
         "UI-workspace-Inspector",
+        "UI-workspace-ReviewBoard",
         "UI-workspace-RulesSurface",
         "UI-workspace-ScopeSheet",
         "UI-workspace-WorkspaceControllerProvider"
