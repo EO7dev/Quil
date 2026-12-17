@@ -23,8 +23,14 @@ export const layoutSchema = z.enum([...layoutArchetypes]).optional()
 
 export const nodeKindSchema = z.enum([...elementKinds, 'section'])
 
+const borderProps = {
+  borderWidth: z.number().finite().min(0).max(32).optional(),
+  borderColor: colorValue.optional(),
+}
+
 export const sectionPropsSchema = z
   .object({
+    ...borderProps,
     bgColor: colorValue.optional(),
     padding: spacingValue.optional(),
     layout: layoutSchema,
@@ -65,6 +71,7 @@ export const imagePropsSchema = z
 
 export const buttonPropsSchema = z
   .object({
+    ...borderProps,
     label: textValue,
     bgColor: colorValue,
     textColor: colorValue,
@@ -75,6 +82,7 @@ export const buttonPropsSchema = z
 
 export const cardPropsSchema = z
   .object({
+    ...borderProps,
     bgColor: colorValue.optional(),
     radius: radiusValue.optional(),
     padding: spacingValue.optional(),

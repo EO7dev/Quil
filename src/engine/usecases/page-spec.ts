@@ -21,6 +21,12 @@ export interface BuildPageSpecArgs {
   intakeRev: number
 }
 
+function sectionIdentity(section: GeneratedPageSpec['sections'][number]) {
+  const name = section.pattern ?? section.key
+  const role = sectionRoles.find(role => role === name) ?? 'custom'
+  return { role, roleLabel: role === 'custom' ? name : undefined }
+}
+
 export function buildPageSpecFromSuggestion(args: BuildPageSpecArgs): BuildPageSpecResult {
   const { suggested, pageId, pageName, intakeRev } = args
 
@@ -35,15 +41,10 @@ export function buildPageSpecFromSuggestion(args: BuildPageSpecArgs): BuildPageS
     basedOnIntakeRev: intakeRev,
     sections: suggested.sections.map((s) => ({
       key: s.key,
-      // The provider's section key names the role when it matches a
-      // canonical role; anything else becomes a custom frame.
-      role: (sectionRoles as readonly string[]).includes(s.key)
-        ? (s.key as PageSpec['sections'][number]['role'])
-        : 'custom',
-      roleLabel: (sectionRoles as readonly string[]).includes(s.key) ? undefined : s.key,
+      ...sectionIdentity(s),
       purpose: s.purpose,
       goal: s.purpose,
-      layout: 'stack',
+      layout: s.layout ?? 'stack',
       emphasis: 'primary',
       elements: s.elements.map((e, ei) => ({
         key: `${s.key}-el-${ei}`,

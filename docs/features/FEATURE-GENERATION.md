@@ -1,12 +1,12 @@
 # Feature contract for controlled generation
 
-**Status** Draft for joint logic and UI review. **Outcome** A designer can generate a structured section, then vary its layout or refine any blueprint element while keeping approved decisions.
+**Status** Implemented, pending joint review. **Outcome** A designer can generate a structured section, then vary its layout or refine any blueprint element while keeping approved decisions.
 
 ## Commands and state
 
-Use existing strict set_page_spec, instantiate_spec_skeleton, record_candidate and apply_candidate commands. No new persisted fields. The model can request a section using patternRequest in src/core/section-patterns.ts, for example
+Use existing strict set_page_spec, instantiate_spec_skeleton, record_candidate and apply_candidate commands. Optional borderWidth (0–32) and borderColor use the existing props and decision format for buttons, cards and sections. Existing documents need no defaults. Older strict readers may reject new border properties. The model can request a section using patternRequest in src/core/section-patterns.ts, for example
 `{"key":"plans","pattern":"pricing","purpose":"Compare tiers","copy":["Starter","Team","Scale"]}`.
-The adapter expands it to existing typed elements. The blueprint is reviewed before instantiation. New sections inherit the selected layout. Reconciliation must preserve existing nodes.
+Optional details supply three descriptions for features, pricing, testimonials or FAQ. Pricing with details can add three actions. The adapter expands it to existing typed elements. The blueprint is reviewed before instantiation. New sections inherit the selected layout. Reconciliation must preserve existing nodes.
 GeneratePanel reads page, nodes, pageSpecs and decision provenance. Preview is ephemeral. Approval uses the existing atomic batch.
 
 ## API and errors

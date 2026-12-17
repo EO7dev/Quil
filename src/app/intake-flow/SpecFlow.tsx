@@ -15,10 +15,11 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import type { ElementId, PageId, ProjectState, DecisionScope } from '../../core'
+import type { PageId, ProjectState } from '../../core'
 import { type PageSpec } from '../../core/specs'
 import { type SlotValue } from '../../core/intake-schema'
 import {
+  approveCandidate, proposeCandidates, type VariantCandidate,
   buildPageSpecFromSuggestion,
   createIntakeSession,
   newCommandId,
@@ -28,7 +29,7 @@ import {
   runIntakeTurn,
   type VariantProvider,
 } from '../../engine'
-import { buildVariantContext } from '../../core/generation'
+import { generationTarget } from '../../core/generation'
 import { BlueprintEditor } from '../workspace/BlueprintEditor'
 import { DecisionDock } from '../workspace/DecisionDock'
 import { Button } from '../../ui/primitives/Button'
@@ -67,7 +68,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   const [providerError, setProviderError] = React.useState<string | null>(null)
   const [suggestedSpec, setSuggestedSpec] = React.useState<PageSpec | null>(null)
   const [specDraft, setSpecDraft] = React.useState<BlueprintEl[]>([])
-  const [variants, setVariants] = React.useState<Array<{ id: string; name: string; props: Record<string, unknown>; explanation: string }>>([])
+  const [variants, setVariants] = React.useState<Array<VariantCandidate & { name: string }>>([])
   const [activeVariant, setActiveVariant] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
   const [pageIntakeSession, setPageIntakeSession] = React.useState<any>(null)
@@ -76,12 +77,8 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   const [pageAnswerInput, setPageAnswerInput] = React.useState('')
   // Honest provider failure (SCR-003): keep the turn text so Retry re-sends it.
   const lastPageTurn = React.useRef<string>('')
-  // The element + ComponentDef the current candidates were generated for, so
-  // approval re-validates against the same definition that produced them.
-  const [generationTarget, setGenerationTarget] = React.useState<{
-    elementId: ElementId
-    componentDefId: string
-  } | null>(null)
+  const request = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => { request.current?.abort() }, [selectedPageId, store])
 
   const intakeProvider = React.useMemo(resolveIntakeProvider, [])
 
@@ -284,99 +281,47 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
     const pageId = selectedPageId
     if (!pageId) return
 
-    // Generation target: the spec's hero section first element when it is
-    // instantiated, else the page's first section. The chosen element and its
-    // matching ComponentDef are captured so approval re-validates against the
-    // same definition that produced the candidates.
-    let targetId: ElementId | null = null
-    let componentDefId: string | null = null
-    const spec = suggestedSpec
-    if (spec) {
-      const hero = spec.sections.find((s) => s.key === 'hero' || s.role === 'hero')
-      const sectionEl = hero ?? spec.sections[0]
-      const firstEl = sectionEl?.elements[0]
-      if (firstEl?.elementId && state.nodes.has(firstEl.elementId)) {
-        targetId = firstEl.elementId
-        const node = state.nodes.get(firstEl.elementId)!
-        componentDefId = node.kind === 'section' ? 'hero' : node.kind === 'button' ? 'button' : null
-      }
-    }
-    if (!targetId) {
-      const page = state.pages.get(pageId)
-      const firstSection = page?.sectionIds[0]
-      if (firstSection) {
-        const sectionNode = state.nodes.get(firstSection)
-        if (sectionNode) {
-          targetId = sectionNode.id
-          componentDefId = 'hero'
-        }
-      }
-    }
-    if (!targetId) {
-      setProviderError('No element to generate for yet — approve the spec first.')
+    const snapshot = store.getState()
+    const frames = snapshot.pages.get(pageId)?.sectionIds ?? []
+    const id = frames.find(frame => generationTarget(snapshot, frame) === 'hero') ?? frames[0]
+    const node = id && snapshot.nodes.get(id)
+    const targetType = id && generationTarget(snapshot, id)
+    if (!node || !targetType || !variantProvider) {
+      setProviderError('Approve a blueprint and connect a model before generating.')
       return
     }
-
-    const contextResult = buildVariantContext(store.getState(), targetId, (componentDefId ?? 'hero') as never, [])
-    if (!contextResult.ok) {
-      setProviderError(contextResult.error.message)
-      return
-    }
-
-    if (!variantProvider) {
-      setProviderError('Connect a model in Settings — generation needs a real provider.')
-      return
-    }
-
+    if (request.current) return
+    const controller = new AbortController()
+    request.current = controller
+    setSaving(true)
+    setProviderError(null)
     try {
-      const output = await variantProvider.proposeVariants({ context: contextResult.context, instruction: null })
-      const candidates = output.candidates.map((c, i) => ({
-        id: `var-${i + 1}`,
-        name: `Variant ${i + 1}`,
-        props: c.props,
-        explanation: c.explanation,
-      } as { id: string; name: string; props: Record<string, unknown>; explanation: string }))
-      setVariants(candidates)
-      setActiveVariant(candidates[0]?.id ?? null)
-      setGenerationTarget({ elementId: targetId, componentDefId: componentDefId ?? 'hero' })
-    } catch (err) {
-      setProviderError(err instanceof Error ? err.message : 'Generation failed')
+      const result = await proposeCandidates({ store, provider: variantProvider, instruction: '',
+        target: { id: node.id, targetType, rev: node.rev }, signal: controller.signal })
+      if (controller.signal.aborted) return
+      if (!result.ok) {
+        setProviderError(result.error.code === 'CONTEXT_INVALID' ? result.error.message : 'Generation failed. Please retry.')
+        return
+      }
+      setVariants(result.candidates.map((candidate, i) => ({ ...candidate, name: 'Variant ' + (i + 1) })))
+      setActiveVariant(result.candidates[0]?.id ?? null)
+    } finally {
+      request.current = null
+      setSaving(false)
     }
   }
 
-  const handleApproveVariant = async (variantId: string): Promise<void> => {
-    const variant = variants.find((v) => v.id === variantId)
-    const target = generationTarget
-    if (!variant || !target) return
-    setSaving(true)
-    try {
-      // Build patches from variant props.
-      const patches = Object.entries(variant.props).map(([property, value]) => ({ property, value }))
-
-      const targetId = target.elementId
-      const scope: DecisionScope = { kind: 'instance', elementId: targetId }
-      const cmd = {
-        type: 'apply_candidate',
-        commandId: newCommandId('candidate') as never,
-        candidateId: `cand-${variantId}` as never,
-        componentDefId: target.componentDefId,
-        baseRev: store.getState().rev,
-        targetId,
-        patches,
-        scope,
-      }
-      const applied = store.dispatch(cmd)
-      if (!applied.ok) throw new Error(applied.error.message)
-
-      setVariants([])
-      setActiveVariant(null)
-      setGenerationTarget(null)
-      setStage('done')
-    } catch (err) {
-      setProviderError(err instanceof Error ? err.message : 'Failed to apply variant')
-    } finally {
-      setSaving(false)
+  const handleApproveVariant = (variantId: string): void => {
+    const candidate = variants.find(v => v.id === variantId)
+    if (!candidate || saving) return
+    const result = approveCandidate({ store, candidate, scope: 'instance' })
+    if (!result.ok) {
+      setProviderError(result.error.message)
+      return
     }
+    setVariants([])
+    setActiveVariant(null)
+    setStage('done')
   }
 
   // ── Render ────────────────────────────────────────────────────────────

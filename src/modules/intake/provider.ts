@@ -25,6 +25,8 @@ export interface GeneratedPageSpec {
   sections: Array<{
     key: string
     purpose: string
+    layout?: import('../../core/elements').LayoutArchetype
+    pattern?: import('../../core/section-patterns').PatternRequest['pattern']
     elements: Array<{
       key: string
       kind: 'heading' | 'text' | 'image' | 'button' | 'card' | 'navigation' | 'form'

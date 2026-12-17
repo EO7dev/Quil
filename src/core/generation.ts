@@ -19,7 +19,7 @@ import {
   shortTextValue,
   spacingValue
 } from './values'
-import type { NodeKind } from './elements'
+import { propsSchemas, type NodeKind } from './elements'
 import type { PageSpec } from './specs'
 import type { ProjectState } from './state'
 import { resolveElement } from './decisions'
@@ -50,7 +50,7 @@ export function contrastPassesCore(foreground: string, background: string, level
 export interface ComponentPropDef {
   property: string
   required: boolean
-  type: 'color' | 'fontSize' | 'fontWeight' | 'radius' | 'spacing' | 'text' | 'number'
+  type: keyof typeof PROPERTY_VALIDATORS
   min?: number
   max?: number
 }
@@ -72,12 +72,36 @@ export interface ComponentConstraint {
   prop?: string
 }
 
+function definition(kind: NodeKind, fields: Record<string, ComponentPropDef['type']>): ComponentDef {
+  return { id: kind, kind, constraints: [],
+    props: Object.entries(fields).map(([property, type]) => ({ property, type, required: false })) }
+}
+
+export function generationTarget(state: ProjectState, id: ElementId): string | null {
+  const node = state.nodes.get(id)
+  if (!node) return null
+  if (node.kind !== 'section') return node.kind
+  const frame = state.pageSpecs.get(node.pageId)?.sections.find(s => 'sec-' + node.pageId + '-' + s.key === id)
+  return frame?.role === 'hero' ? 'hero' : 'section'
+}
+
 export const targetDefs: Record<string, ComponentDef> = {
+  heading: definition('heading', { text: 'text', level: 'level', color: 'color', fontSize: 'fontSize', fontWeight: 'fontWeight', align: 'align' }),
+  text: definition('text', { text: 'text', color: 'color', fontSize: 'fontSize', lineHeight: 'lineHeight', align: 'align' }),
+  image: definition('image', { alt: 'text', width: 'dimension', height: 'dimension', fit: 'fit' }),
+  card: definition('card', { borderWidth: 'borderWidth', borderColor: 'color', bgColor: 'color', radius: 'radius', padding: 'spacing', gap: 'spacing', shadow: 'shadow' }),
+  navigation: definition('navigation', { bgColor: 'color', items: 'items' }),
+  form: definition('form', { bgColor: 'color', submitLabel: 'text', fields: 'fields' }),
+  section: definition('section', { borderWidth: 'borderWidth', borderColor: 'color', bgColor: 'color', layout: 'layout', gap: 'spacing', padding: 'spacing' }),
   hero: {
     id: 'hero',
     kind: 'section',
     props: [
+      { property: 'borderWidth', required: false, type: 'borderWidth', min: 0, max: 32 },
+      { property: 'borderColor', required: false, type: 'color' },
       { property: 'bgColor', required: true, type: 'color' },
+      { property: 'layout', required: false, type: 'layout' },
+      { property: 'gap', required: false, type: 'spacing' },
       { property: 'padding', required: false, type: 'spacing' }
     ],
     constraints: [
@@ -93,9 +117,12 @@ export const targetDefs: Record<string, ComponentDef> = {
     id: 'button',
     kind: 'button',
     props: [
+      { property: 'borderWidth', required: false, type: 'borderWidth', min: 0, max: 32 },
+      { property: 'borderColor', required: false, type: 'color' },
       { property: 'bgColor', required: true, type: 'color' },
+      { property: 'label', required: false, type: 'text' },
       { property: 'textColor', required: true, type: 'color' },
-      { property: 'radius', required: false, type: 'radius', min: 0, max: 999 },
+      { property: 'radius', required: false, type: 'radius', min: 0, max: 256 },
       { property: 'fontWeight', required: false, type: 'fontWeight' }
     ],
     constraints: [
@@ -123,7 +150,7 @@ export type TargetType = keyof typeof targetDefs
 
 export function getTargetDef(targetType: TargetType): ComponentDef {
   const def = targetDefs[targetType]
-  if (!def) {
+  if (!def || !Object.prototype.hasOwnProperty.call(targetDefs, targetType)) {
     throw new Error(`Unknown target type '${targetType}'`)
   }
   return def
@@ -135,7 +162,17 @@ export function isAllowedProp(targetType: TargetType, property: string): boolean
 
 // ── Per-property value validators ───────────────────────────────────────────
 
-const PROPERTY_VALIDATORS: Record<string, z.ZodTypeAny> = {
+const PROPERTY_VALIDATORS = {
+  borderWidth: propsSchemas.section.shape.borderWidth.unwrap(),
+  level: propsSchemas.heading.shape.level,
+  align: propsSchemas.heading.shape.align.unwrap(),
+  fit: propsSchemas.image.shape.fit,
+  dimension: propsSchemas.image.shape.width.unwrap(),
+  lineHeight: propsSchemas.text.shape.lineHeight.unwrap(),
+  layout: propsSchemas.section.shape.layout.unwrap(),
+  shadow: propsSchemas.card.shape.shadow.unwrap(),
+  fields: propsSchemas.form.shape.fields,
+  items: propsSchemas.navigation.shape.items,
   color: colorValue,
   fontSize: fontSizeValue,
   fontWeight: fontWeightValue,
@@ -146,7 +183,8 @@ const PROPERTY_VALIDATORS: Record<string, z.ZodTypeAny> = {
 } as const
 
 export function validatePropertyValue(propertyType: string, value: unknown): { ok: true; data: unknown } | { ok: false; message: string } {
-  const schema = PROPERTY_VALIDATORS[propertyType]
+  const schema = Object.prototype.hasOwnProperty.call(PROPERTY_VALIDATORS, propertyType)
+    ? PROPERTY_VALIDATORS[propertyType as keyof typeof PROPERTY_VALIDATORS] : undefined
   if (!schema) {
     return { ok: false, message: `No validator for property type '${propertyType}'` }
   }
@@ -231,7 +269,7 @@ export function buildGenerationContext(
     target: {
       id: element.id,
       kind: element.kind,
-      props: { ...element.props },
+      props: { ...(resolved.ok ? resolved.result.props : element.props) },
       pageId: element.pageId
     },
     neighbors: siblings,
@@ -294,6 +332,8 @@ export interface VariantRevisions {
 }
 
 export interface VariantContext {
+  allowedProperties?: string[]
+  navigationPages?: Array<{ pageId: string; name: string }>
   project: VariantProject
   page: VariantPage
   section: VariantSection
@@ -369,14 +409,8 @@ export function buildVariantContext(
     }
   }
 
-  // Target definition: a section whose spec key is 'hero' maps to the hero
-  // definition; a button maps to button; anything else has no definition.
-  let componentDefId: string | null = null
-  if (element.kind === 'section' && sectionKey === 'hero' && targetDefs['hero']) {
-    componentDefId = 'hero'
-  } else if (element.kind === 'button' && targetDefs['button']) {
-    componentDefId = 'button'
-  }
+  const actual = generationTarget(state, element.id)
+  const componentDefId = actual === targetType ? actual : null
 
   const resolved = resolveElement(state, targetId as never)
   const applicable = resolved.ok ? resolved.result.provenance : new Map<string, string>()
@@ -446,8 +480,9 @@ export function buildVariantContext(
       componentDefId,
       purpose: targetPurpose,
       required: targetRequired,
-      props: { ...element.props }
+      props: { ...(resolved.ok ? resolved.result.props : element.props) }
     },
+    ...(element.kind === 'navigation' ? { navigationPages: pageOrder.map(p => ({ pageId: p.id, name: p.name })) } : {}),
     houseRules,
     palette,
     history: history.slice(0, 5),
@@ -493,11 +528,15 @@ export function validateCandidate(
   const constraints: ValidationConstraint[] = []
 
   const def = targetDefs[candidate.componentDefId as TargetType]
-  if (!def) {
+  if (!def || !Object.prototype.hasOwnProperty.call(targetDefs, candidate.componentDefId)) {
     errors.push(`Unknown component definition '${candidate.componentDefId}'`)
     return { ok: false, candidate, constraints, errors }
   }
 
+  if (candidate.targetId !== context.target.id || def.kind !== context.target.kind || !Object.keys(candidate.props).length) {
+    errors.push('Expected a nonempty patch for the selected target')
+  }
+  const effective = { ...context.target.props, ...candidate.props }
   // 1. Each patch property must be in the allowlist for this definition
   const definedProps = new Set(def.props.map((p) => p.property))
   for (const [property] of Object.entries(candidate.props)) {
@@ -520,7 +559,11 @@ export function validateCandidate(
 
   // 2. Required props must be present
   for (const p of def.props) {
-    if (p.required && !(p.property in candidate.props)) {
+    // A required value can be provided by a locked rule. A hero layout
+    // change also inherits its existing background without approving it again.
+    if (p.required && !(p.property in candidate.props) &&
+        !context.applicableDecisions.some(d => d.property === p.property) &&
+        !(def.id === 'hero' && candidate.props.layout !== undefined && effective.bgColor !== undefined)) {
       errors.push(`Required property '${p.property}' is missing for '${def.id}'`)
       constraints.push({
         name: `required:${p.property}`,
@@ -567,8 +610,8 @@ export function validateCandidate(
     if (constraint.check === 'contrast:text-background') {
       const fgProp = constraint.foregroundProp!
       const bgProp = constraint.backgroundProp!
-      const fg = candidate.props[fgProp] as string | undefined
-      const bg = candidate.props[bgProp] as string | undefined
+      const fg = effective[fgProp] as string | undefined
+      const bg = effective[bgProp] as string | undefined
       if (fg && bg) {
         const ratio = contrastRatioCore(fg, bg)
         passes = ratio >= 4.5

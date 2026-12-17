@@ -29,7 +29,7 @@ import { DecisionList } from './DecisionList'
 
 /** Constraint-validation result for one candidate, from core — never AI text. */
 function validationLabel(state: ProjectState, candidate: ControllerCandidate): { ok: boolean; text: string } {
-  const targetType = candidate.componentDefId === 'button' ? 'button' : 'hero'
+  const targetType = candidate.componentDefId
   const context = buildGenerationContext(state, candidate.targetId, targetType)
   if (!context.ok) return { ok: false, text: 'Validation unavailable — target missing from the document' }
   const result = validateCandidate(context.context, {

@@ -34,8 +34,8 @@ import { propsSchemas, type NodeKind } from './elements'
 import type { AssetId, CommandId, DecisionId, ElementId, FactId, PageId } from './ids'
 import { bounds, type DesignElement, type DecisionScope, type FactTopic, type IntakeFact, type IntakeScope, type Page, type ProjectState, factTopics } from './state'
 import type { SpecElement, SpecSection } from './specs'
-import { upsertDecision } from './decisions'
-import { buildGenerationContext, targetDefs, validateCandidate, type TargetType } from './generation'
+import { deepEqual, upsertDecision } from './decisions'
+import { buildGenerationContext, generationTarget, targetDefs, validateCandidate, type TargetType } from './generation'
 import { validateProject } from './validate'
 import {
   canContinue,
@@ -856,7 +856,7 @@ function applyInstantiateSpecSkeletonIn(draft: Draft<ProjectState>, cmd: Instant
         parentId: null,
         childIds: [],
         rev: 0,
-        props: { bgColor: '#ECECE8', padding: { value: 24 } }
+        props: { bgColor: '#ECECE8', padding: { value: 24 }, layout: section.layout ?? 'stack' }
       }
       draft.nodes.set(sectionElementId, sectionNode)
       if (!page.sectionIds.includes(sectionElementId)) {
@@ -995,6 +995,10 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   if (!def) {
     fail('CANDIDATE_INVALID', 'candidate-def', cmd.candidateId, `Unknown component definition '${cmd.componentDefId}'`)
   }
+  if (generationTarget(draft as unknown as ProjectState, node.id) !== cmd.componentDefId ||
+      new Set(cmd.patches.map(p => p.property)).size !== cmd.patches.length) {
+    fail('CANDIDATE_INVALID', 'candidate-def', cmd.candidateId, 'Mismatched target or duplicate property')
+  }
   if (def.kind !== node.kind) {
     fail(
       'CANDIDATE_INVALID',
@@ -1024,7 +1028,9 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   const scope: DecisionScope = cmd.scope ?? { kind: 'instance', elementId: cmd.targetId }
   const target = node
   const proposal = draft.candidateTrail.find((entry) => entry.id === cmd.candidateId)
-  if (proposal && (proposal.targetId !== target.id || proposal.outcome !== 'proposed' ||
+  if (proposal && (proposal.targetId !== target.id || proposal.componentDefId !== cmd.componentDefId ||
+      !deepEqual(proposal.props, Object.fromEntries(cmd.patches.map(p => [p.property, p.value]))) ||
+      proposal.outcome !== 'proposed' ||
       (proposal.targetRev !== undefined && proposal.targetRev !== target.rev))) {
     fail('CANDIDATE_INVALID', 'candidate-target', cmd.targetId, 'Proposal changed. Regenerate before approval.')
   }
@@ -1033,6 +1039,9 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
     fail('CANDIDATE_INVALID', 'candidate-scope', cmd.targetId, 'Scope does not include the target.')
   }
   for (const patch of cmd.patches) {
+    if (patch.property === 'items' && !propsSchemas.navigation.shape.items.parse(patch.value).every(item => draft.pages.has(item.pageId))) {
+      fail('CANDIDATE_INVALID', 'candidate-link', cmd.targetId, 'Unknown navigation page')
+    }
     applySetPropertyIn(draft, {
       type: 'set_property',
       commandId: cmd.commandId,

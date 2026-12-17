@@ -85,7 +85,7 @@ describe('proposeCandidates — happy path', () => {
       target: TARGET,
       instruction: 'make it bolder',
       provider: providerWith([
-        { componentDefId: 'button', props: { text: 'Buy' }, explanation: 'stronger CTA', uses: ['primary'], deviatesFrom: [] },
+        { componentDefId: 'button', props: { label: 'Buy', bgColor: '#111111', textColor: '#ffffff' }, explanation: 'stronger CTA', uses: ['primary'], deviatesFrom: [] },
       ]),
     })
     expect(result.ok).toBe(true)
@@ -104,7 +104,7 @@ describe('proposeCandidates — happy path', () => {
       store,
       target: TARGET,
       instruction: '',
-      provider: providerWith([{ componentDefId: 'button', props: {}, explanation: 'e', uses: [], deviatesFrom: [] }]),
+      provider: providerWith([{ componentDefId: 'button', props: { bgColor: '#111111', textColor: '#ffffff' }, explanation: 'e', uses: [], deviatesFrom: [] }]),
     })
     const trail = store.getState().candidateTrail
     expect(trail).toHaveLength(1)
@@ -113,7 +113,7 @@ describe('proposeCandidates — happy path', () => {
 
   it('is idempotent by commandId when replayed (double propose records distinct proposals)', async () => {
     const { store } = storeWithElement()
-    const provider = providerWith([{ componentDefId: 'button', props: {}, explanation: 'e', uses: [], deviatesFrom: [] }])
+    const provider = providerWith([{ componentDefId: 'button', props: { bgColor: '#111111', textColor: '#ffffff' }, explanation: 'e', uses: [], deviatesFrom: [] }])
     await proposeCandidates({ store, target: TARGET, instruction: '', provider })
     const first = store.getState().candidateTrail.length
     await proposeCandidates({ store, target: TARGET, instruction: '', provider })
@@ -186,4 +186,33 @@ it('rejects resubmission of an approval without another history entry or decisio
   expect(store.getState()).toBe(approved)
   expect(approved.candidateTrail.map(entry => entry.outcome)).toEqual(['approved'])
   expect(approved.decisions.size).toBe(2)
+})
+
+describe('controlled variants', () => {
+  const proposal = (componentDefId: string, props: Record<string, unknown>) =>
+    ({ componentDefId, props, explanation: 'Compare tiers', uses: [], deviatesFrom: [] })
+  const valid = proposal('button', { bgColor: '#111111', textColor: '#ffffff' })
+  it.each([proposal('hero', { bgColor: '#111111' }), proposal('constructor', {}),
+    proposal('button', { ...valid.props, radius: -1 }), valid])('rejects the whole mixed or duplicate set %j', async bad => {
+    const { store } = storeWithElement()
+    const before = store.getState()
+    const result = await proposeCandidates({ store, target: TARGET, provider: providerWith([valid, bad]), instruction: '' })
+    expect(result.ok).toBe(false)
+    expect(store.getState()).toBe(before)
+  })
+
+  it('keeps the winning value and rule ID when the model attempts to override it', async () => {
+    const { store } = storeWithElement()
+    expect(store.dispatch({ type: 'set_property', commandId: 'cmd-lock', targetId: TARGET.id,
+      baseRev: store.getState().rev, property: 'bgColor', value: '#121212',
+      scope: { kind: 'global', targetType: 'button' } }).ok).toBe(true)
+    const rule = [...store.getState().decisions.keys()][0]
+    const target = { ...TARGET, rev: store.getState().nodes.get(TARGET.id)!.rev }
+    const result = await proposeCandidates({ store, target, provider: providerWith([valid]), instruction: '' })
+    if (!result.ok) throw Error(result.error.code)
+    const candidate = result.candidates[0]!
+    expect(candidate.props).toEqual({ textColor: '#ffffff' })
+    expect(approveCandidate({ store, candidate, scope: 'instance' }).ok).toBe(true)
+    expect([...store.getState().decisions.values()].filter(d => d.property === 'bgColor').map(d => d.id)).toEqual([rule])
+  })
 })

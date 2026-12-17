@@ -38,6 +38,10 @@ const fieldSpecs: Record<string, Control> = {
   lineHeight: { control: 'number' },
   align: { control: 'segmented', options: ['left', 'center', 'right', 'justify'] },
   padding: { control: 'number', unit: true },
+  borderWidth: { control: 'number', unit: true },
+  borderColor: { control: 'text' },
+  gap: { control: 'number', unit: true },
+  layout: { control: 'select', options: ['stack', 'centered', 'split', 'grid-2', 'grid-3', 'list'] },
   radius: { control: 'number', unit: true },
   shadow: { control: 'select', options: ['shadow-1', 'shadow-2', 'shadow-3'] },
   fit: { control: 'select', options: ['cover', 'contain', 'fill'] },
@@ -82,8 +86,8 @@ function displayValue(property: string, value: unknown): string {
 
 function buildValue(property: string, raw: string, unit: 'px' | 'rem'): unknown {
   if (property === 'fontSize') return { value: Number(raw), unit }
-  if (property === 'padding') return { value: Number(raw) }
-  if (['radius', 'lineHeight', 'width', 'height'].includes(property)) return Number(raw)
+  if (property === 'padding' || property === 'gap') return { value: Number(raw) }
+  if (['borderWidth', 'radius', 'lineHeight', 'width', 'height'].includes(property)) return Number(raw)
   if (property === 'level') return Number(raw)
   if (property === 'fontWeight') return Number(raw)
   return raw

@@ -136,6 +136,8 @@ export function CanvasCol({
         store={store}
         pageId={activePageId}
         selectedId={selectedId}
+        preview={ws.dockTab === 'build' ? ws.candidatePreview.candidates.find(c =>
+          c.id === ws.candidatePreview.activeId && c.targetId === selectedId) : undefined}
         onSelect={ws.setSelectedId}
         zoom={zoom}
         viewportWidth={viewportPreset === 'auto' ? null : viewportPreset}

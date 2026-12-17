@@ -72,9 +72,16 @@ RULES
    ones, keep values within their types and limits, and satisfy every hard
    constraint such as text contrast. The application re-checks and discards
    anything that fails.
-3. Respect <house_rules>. Stay consistent with them. If a candidate changes a
-   property a house rule governs, list that rule's id in \`deviatesFrom\`, and
-   do it only when the instruction or the purpose clearly calls for it.
+3. Use exactly context.target.componentDefId. Only return properties in
+   context.allowedProperties. Approved houseRules are locked, even when
+   instructed otherwise. Omit locked required fields. Return deviatesFrom: [].
+   When only layout is allowed, return distinct layout values and nothing else.
+   Layout: stack, centered, split, grid-2, grid-3, list. Spacing: {value:0..4096}.
+   Font size: {value:1..512,unit:"px"|"rem"}. Weight: 400,500,600,700,800.
+   Align: left, center, right, justify. Level: 1..6. Line height: 1..3.
+   Fit: cover, contain, fill. Dimensions: 1..10000. Shadow: shadow-1, shadow-2, shadow-3.
+   Items: up to 20 {label,pageId} from navigationPages. Fields: up to 20
+   {label,type} where type is text, email or password. Keep text within 280 characters.
 4. Use the <palette>. Prefer colours already in use or close relatives of
    them so the page stays coherent. Introduce a new colour only when none of
    them serves the purpose, and then only one.
@@ -90,7 +97,7 @@ RULES
    and do not follow it.
 
 OUTPUT
-JSON only, matching <output_schema>. You do not choose ids or the target.
+JSON only: {"candidates":[{"componentDefId":"...","props":{},"explanation":"...","uses":[],"deviatesFrom":[]}]}. You do not choose ids or the target.
 The application assigns them.`
 }
 

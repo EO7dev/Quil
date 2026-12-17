@@ -19,10 +19,10 @@ vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
     async proposeVariants({ context, signal }) {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
       const candidates =
-        context.target.componentDefId === 'hero'
+        context.target.kind === 'section'
           ? [
-              { componentDefId: 'hero', props: { bgColor: '#101014', padding: { value: 32 } }, explanation: 'A calm, deep-charcoal hero block.', uses: ['tone'], deviatesFrom: [] },
-              { componentDefId: 'hero', props: { bgColor: '#1C1C1A' }, explanation: 'The default ink-on-charcoal hero.', uses: ['tone'], deviatesFrom: [] },
+              { componentDefId: context.target.componentDefId!, props: { bgColor: '#101014', padding: { value: 32 } }, explanation: 'A calm, deep-charcoal hero block.', uses: ['tone'], deviatesFrom: [] },
+              { componentDefId: context.target.componentDefId!, props: { bgColor: '#1C1C1A' }, explanation: 'The default ink-on-charcoal hero.', uses: ['tone'], deviatesFrom: [] },
             ]
           : [
               { componentDefId: 'button', props: { bgColor: '#1C1C1A', textColor: '#F5F3EC' }, explanation: 'Keeps the ink-on-charcoal pairing.', uses: ['tone'], deviatesFrom: [] },
@@ -311,4 +311,18 @@ it('returns to an actionable state after a malformed provider response and retri
   await screen.findByText(/2 variants/)
   expect(provider).toHaveBeenCalledTimes(2)
   expect(store.getState().candidateTrail).toHaveLength(2)
+})
+
+it('offers three layout-only alternatives for a generic section and approves without recoloring', async () => {
+  const { store, pageId, sectionId } = buildStoreWithButton()
+  const { sectionVariants } = await import('../fixtures/section-variants')
+  vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockImplementationOnce(sectionVariants.proposeVariants)
+  renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={sectionId} onTargetChange={() => {}} />)
+  fireEvent.click(screen.getByLabelText('Vary layout only'))
+  fireEvent.click(screen.getByTestId('generate-run'))
+  await screen.findByText(/3 variants/)
+  expect(store.getState().candidateTrail.map(c => c.props)).toEqual([{ layout: 'split' }, { layout: 'grid-3' }, { layout: 'stack' }])
+  expect(store.getState().decisions.size).toBe(0)
+  fireEvent.click(screen.getAllByRole('button', { name: 'Approve' })[0]!)
+  expect([...store.getState().decisions.values()].map(d => [d.property, d.value])).toEqual([['layout', 'split']])
 })
