@@ -130,15 +130,19 @@ vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
   }
 })
 
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { ProjectId } from '../../src/core'
 import { projectRepository } from '../../src/persistence'
 import Landing from '../../src/pages/Landing'
 import Projects from '../../src/pages/Projects'
 import { IntakeFlow } from '../../src/app/intake-flow/IntakeFlow'
+import { webcrypto } from 'node:crypto'
+import { draftOwner, saveDraft, type Draft } from '../../src/app/intake-flow/draft'
 
-beforeEach(() => {
+beforeEach(async () => {
+  await saveDraft(draftOwner(), null)
+  sessionStorage.clear()
   setStoredProviderConfig(null)
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
@@ -252,7 +256,7 @@ async function seedConfiguredFlow(): Promise<void> {
   setStoredProviderConfig(VALID_CONFIG)
   await projectRepository.init()
   renderAt(<IntakeFlow />, '/new')
-  fireEvent.click(screen.getByText('Start designing'))
+  fireEvent.click(await screen.findByText('Start designing'))
 }
 
 describe('SCR-003 start turn', () => {
@@ -397,5 +401,143 @@ describe('SCR-003 two runs, two persisted IDs', () => {
       expect(saved).toBeTruthy()
     }
     expect(ids[0]).not.toBe(ids[1])
+  })
+})
+
+describe('Intake recovery', () => {
+  const brief = 'A calm portfolio for clients. Contact me. Pages: "Home" "Work".'
+  const submit = () => {
+    const input = screen.getByTestId('intake-start-input')
+    fireEvent.change(input, { target: { value: brief } })
+    fireEvent.submit(input.closest('form')!)
+  }
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
+  it('opens the saved project without repeating approval when draft cleanup fails', async () => {
+    await seedConfiguredFlow()
+    submit()
+    await screen.findByTestId('intake-stack')
+    const write = vi.spyOn(projectRepository, 'writeSnapshot')
+    const remove = Storage.prototype.removeItem
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (this: Storage, key) {
+      if (key.startsWith('quil.intake.1/')) throw new Error('blocked')
+      remove.call(this, key)
+    })
+    fireEvent.click(screen.getByTestId('intake-approve'))
+    expect(await screen.findByText(/could not clear/i)).toBeTruthy()
+    const id = write.mock.calls[0]![0]
+    expect(screen.getByText('Open workspace').getAttribute('href')).toBe('/p/' + id)
+    expect(screen.queryByTestId('intake-approve')).toBeNull()
+    expect(write).toHaveBeenCalledTimes(1)
+    expect((await projectRepository.load(id))?.pages.size).toBe(2)
+  })
+
+
+  it('retries the original first turn after timeout without inventing a second answer', async () => {
+    const { resolveIntakeProvider } = await import('../../src/engine/ai/provider-config')
+    const plan = vi.spyOn(resolveIntakeProvider()!, 'planIntakeTurn').mockImplementationOnce(() => new Promise(() => {}))
+    await seedConfiguredFlow()
+    vi.useFakeTimers()
+    submit()
+    await act(() => vi.advanceTimersByTimeAsync(45001))
+    expect(screen.getByTestId('intake-provider-error').textContent).toMatch(/timed out/i)
+    expect(screen.queryByTestId('intake-navigated')).toBeNull()
+    vi.useRealTimers()
+    fireEvent.click(screen.getByTestId('intake-retry'))
+    await screen.findByTestId('intake-stack')
+    expect(plan.mock.calls.map(([input]) => input.userTurn)).toEqual([brief, brief])
+  })
+
+  it('locks the approved stack during persistence and recovers the same id after a failed write', async () => {
+    await seedConfiguredFlow()
+    submit()
+    await screen.findByTestId('intake-stack')
+    const write = vi.spyOn(projectRepository, 'writeSnapshot')
+    let fail!: () => void
+    write.mockImplementationOnce(() => new Promise((_, reject) => {
+      fail = () => reject(new Error('private storage details'))
+    }))
+    const approve = screen.getByTestId('intake-approve')
+    fireEvent.click(approve)
+    fireEvent.click(approve)
+    await waitFor(() => expect(write).toHaveBeenCalledTimes(1))
+    const id = write.mock.calls[0]![0]
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Work' }))
+    expect(screen.queryByRole('button', { name: 'Edit Work' })).toBeTruthy()
+    await act(async () => fail())
+    expect(screen.getByTestId('stack-error').textContent).toMatch(/storage.*retry/i)
+    expect(screen.getByTestId('stack-error').textContent).not.toContain('private')
+    expect(screen.queryByTestId('intake-navigated')).toBeNull()
+    expect(await projectRepository.load(id)).toBeNull()
+    fireEvent.click(approve)
+    const done = await screen.findByTestId('intake-navigated')
+    expect(done.getAttribute('data-project-id')).toBe(id)
+    expect(write.mock.calls.map(([key]) => key)).toEqual([id, id])
+    expect((await projectRepository.load(id))?.pages.size).toBe(2)
+  })
+})
+
+describe('SCR-003 encrypted intake drafts', () => {
+  beforeEach(() => { vi.stubGlobal('crypto', webcrypto) })
+
+  it('lets the user retry a blocked discard without losing the stored draft', async () => {
+    setStoredProviderConfig(VALID_CONFIG)
+    const key = 'quil.intake.1/' + draftOwner()
+    sessionStorage.setItem(key, 'enc-v1:incomplete')
+    renderAt(<IntakeFlow />, '/new')
+    await screen.findByText(/Could not restore/)
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => { throw new Error('blocked') })
+    fireEvent.click(screen.getByText('Discard draft'))
+    expect(await screen.findByText(/Could not discard/)).toBeTruthy()
+    expect(sessionStorage.getItem(key)).toBe('enc-v1:incomplete')
+    fireEvent.click(screen.getByText('Discard draft'))
+    expect(await screen.findByText('Start designing')).toBeTruthy()
+    expect(sessionStorage.getItem(key)).toBeNull()
+  })
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('keeps edits visible on encryption failure and restores the recovered save', async () => {
+    const encrypt = vi.spyOn(webcrypto.subtle, 'encrypt').mockRejectedValue(new Error('unavailable'))
+    await seedConfiguredFlow()
+    const input = screen.getByTestId('intake-start-input') as HTMLTextAreaElement
+    fireEvent.change(input, { target: { value: 'Private idea' } })
+    expect(await screen.findByText(/Draft unavailable/)).toBeTruthy()
+    expect(input.value).toBe('Private idea')
+    const key = 'quil.intake.1/' + draftOwner()
+    expect(sessionStorage.getItem(key)).toBeNull()
+    encrypt.mockRestore()
+    fireEvent.change(input, { target: { value: 'Private idea revised' } })
+    expect(await screen.findByText('Draft saved in this tab')).toBeTruthy()
+    expect(screen.queryByText(/Draft unavailable/)).toBeNull()
+    const saved = sessionStorage.getItem(key)
+    expect(saved).toMatch(/^enc-v1:/)
+    expect(saved).not.toContain('Private idea')
+    cleanup()
+    const decrypt = vi.spyOn(webcrypto.subtle, 'decrypt').mockRejectedValueOnce(new Error('busy'))
+    renderAt(<IntakeFlow />, '/new')
+    expect(await screen.findByText(/Could not restore/)).toBeTruthy()
+    expect(sessionStorage.getItem(key)).toBe(saved)
+    fireEvent.click(screen.getByText('Retry'))
+    expect(await screen.findByDisplayValue('Private idea revised')).toBeTruthy()
+    expect(decrypt).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not let a late write overwrite a newer edit or resurrect a cleared draft', async () => {
+    const owner = draftOwner()
+    const key = 'quil.intake.1/' + owner
+    const draft: Draft = { owner, version: 1, at: Date.now(), stage: 'start', commands: [], skipped: [],
+      pages: [], question: null, editId: null, start: 'first', answer: '', name: '', purpose: '' }
+    for (const next of [{ ...draft, start: 'second' }, null]) {
+      let release!: (value: ArrayBuffer) => void
+      const delayed = new Promise<ArrayBuffer>(resolve => { release = resolve })
+      const encrypt = vi.spyOn(webcrypto.subtle, 'encrypt').mockReturnValueOnce(delayed)
+      const first = saveDraft(owner, draft)
+      await vi.waitFor(() => expect(encrypt).toHaveBeenCalled())
+      expect(await saveDraft(owner, next)).toBe(true)
+      const latest = sessionStorage.getItem(key)
+      release(new ArrayBuffer(16))
+      await first
+      expect(sessionStorage.getItem(key)).toBe(latest)
+      encrypt.mockRestore()
+    }
   })
 })

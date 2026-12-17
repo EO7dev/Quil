@@ -33,7 +33,7 @@ export function buildPageSpecFromSuggestion(args: BuildPageSpecArgs): BuildPageS
     version: 1,
     status: 'draft',
     basedOnIntakeRev: intakeRev,
-    sections: suggested.sections.map((s, si) => ({
+    sections: suggested.sections.map((s) => ({
       key: s.key,
       // The provider's section key names the role when it matches a
       // canonical role; anything else becomes a custom frame.

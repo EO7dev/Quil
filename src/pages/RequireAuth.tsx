@@ -7,6 +7,7 @@
 // once per mount while it is still loading.
 
 import * as React from 'react'
+import { consume, destination, remember } from './destination'
 import { Navigate, useLocation } from 'react-router-dom'
 import { getAuthState, initSession, subscribeAuth, type AuthState } from '../engine'
 
@@ -18,6 +19,12 @@ export function RequireAuth({ children }: { children: React.ReactElement }): Rea
     void initSession()
     return subscribeAuth(setAuth)
   }, [])
+
+  const from = destination(location.pathname + location.search + location.hash)
+  React.useLayoutEffect(() => {
+    if (auth.status === 'signed-out') remember(from)
+    if (auth.status === 'signed-in') consume()
+  }, [auth.status, from])
 
   if (auth.status === 'loading') {
     return (
@@ -40,8 +47,8 @@ export function RequireAuth({ children }: { children: React.ReactElement }): Rea
   }
 
   if (auth.status !== 'signed-in') {
-    return <Navigate to="/auth" replace state={{ from: location.pathname }} />
+    return <Navigate to="/auth" replace state={{ from }} />
   }
 
-  return children
+  return <React.Fragment key={auth.provider + auth.user?.id}>{children}</React.Fragment>
 }

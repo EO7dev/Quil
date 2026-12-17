@@ -11,7 +11,8 @@
 //   describes the durable cross-device copy. 'paused' means the session is
 //   gone: remote writes are stopped, queued ops are retained.
 
-import type { ProjectState } from '../core'
+import { newId } from './command-id'
+import { validateProject, type ProjectId, type ProjectState } from '../core'
 import { projectRepository } from '../persistence'
 import { deserializeProjectState } from '../persistence/indexeddb-repository'
 import { migrate, SCHEMA_VERSION } from '../persistence/migration'
@@ -45,9 +46,13 @@ export async function retryProjectSync(projectId: string): Promise<RetrySyncResu
   if (!cloudSyncCoordinator.isActive()) {
     return { ok: false, error: new SyncError('UNAUTHENTICATED', 'Sign in to retry cloud sync', projectId) }
   }
-  await cloudSyncCoordinator.retry(projectId)
+  const sync = cloudSyncCoordinator
+  await sync.retry(projectId)
   const snapshot = cloudSyncCoordinator.getStatus(projectId)
   if (snapshot.error) return { ok: false, error: snapshot.error }
+  if (sync !== cloudSyncCoordinator || snapshot.status !== 'synced') {
+    return { ok: false, error: new SyncError('REMOTE_FAILURE', 'Sync not confirmed', projectId) }
+  }
   return { ok: true }
 }
 
@@ -59,6 +64,8 @@ export async function retryProjectSync(projectId: string): Promise<RetrySyncResu
  * copy. Throws typed errors on timeouts and incompatible payloads.
  */
 export async function loadRemoteProjectState(projectId: string): Promise<ProjectState | null> {
+  const sync = cloudSyncCoordinator
+  const repo = projectRepository
   const remote = remoteGatewayIfActive()
   if (!remote) return null
   const row = await remote.load(projectId)
@@ -75,13 +82,37 @@ export async function loadRemoteProjectState(projectId: string): Promise<Project
   if (state.schemaVersion < SCHEMA_VERSION) {
     state = migrate(state, state.schemaVersion)
   }
-  // Cache locally so the next open works offline. Best effort: a cache write
-  // failure must not block recovery (the store holds the state in memory and
-  // persists on the next flush).
-  try {
-    await projectRepository.writeSnapshot(projectId, state)
-  } catch {
-    // Intentionally tolerated; see above.
+  if (sync !== cloudSyncCoordinator || !sync.isActive() || row.id !== projectId ||
+    state.projectId !== projectId || validateProject(state).length) {
+    throw new PersistenceError('CORRUPT_SNAPSHOT', 'Invalid remote copy or changed session', 'remote-load', projectId)
   }
+  await repo.writeSnapshot(projectId, state, row.rev)
+  sync.seed(projectId, row.rev)
   return state
+}
+
+export async function recoverConflict(projectId: string): Promise<string> {
+  const sync = cloudSyncCoordinator
+  const repo = projectRepository
+  const remote = remoteGatewayIfActive()
+  const conflict = sync.getStatus(projectId).conflict
+  const changed = () => new SyncError('STALE_BASE', 'Versions changed. Review both copies again.', projectId)
+  if (!remote || !conflict || !repo.isLeader(projectId)) throw changed()
+  await repo.flush(projectId)
+  const local = await repo.journal(projectId)
+  const row = await remote.load(projectId)
+  if (!local || !row || row.id !== projectId || row.schemaVersion !== SCHEMA_VERSION ||
+    !sync.isActive() || sync !== cloudSyncCoordinator) throw changed()
+  const state = deserializeProjectState(row.state)
+  if (state.projectId !== projectId || validateProject(state).length) throw changed()
+  if (conflict.remoteRev !== row.rev) {
+    sync.noteConflict(projectId, row.rev)
+    throw changed()
+  }
+  const id = newId('proj') as ProjectId
+  const copy = { ...local.state, projectId: id, name: local.state.name.slice(0, 60) + ' (local copy)' }
+  await repo.fork(projectId, copy, local.state.rev, state, row.rev)
+  sync.seed(projectId, row.rev)
+  void sync.refresh(id)
+  return id
 }

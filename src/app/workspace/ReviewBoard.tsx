@@ -23,7 +23,8 @@ import {
 } from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { useWorkspace, useControllerInstance, type ControllerCandidate } from './controller'
-import { ScopeSheet, type ScopeSheetCandidate } from './ScopeSheet'
+import { describeApplyError } from './apply-messages'
+import { ScopeSheet } from './ScopeSheet'
 import { DecisionList } from './DecisionList'
 
 /** Constraint-validation result for one candidate, from core — never AI text. */
@@ -59,8 +60,9 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
     controller.setCandidatePreview({ candidates: current.candidates, activeId: current.activeId === id ? null : id })
   }
 
+  const [rejectError, setRejectError] = React.useState<string | null>(null)
   const reject = (candidate: ControllerCandidate): void => {
-    store.dispatch({
+    const result = store.dispatch({
       type: 'record_candidate',
       commandId: newCommandId('reject') as never,
       baseRev: store.getState().rev,
@@ -73,6 +75,8 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
       deviatesFrom: candidate.deviatesFrom,
       outcome: 'rejected',
     })
+    if (!result.ok) { setRejectError(describeApplyError(result.error)); return }
+    setRejectError(null)
     const current = controller.getState().candidatePreview
     controller.setCandidatePreview({
       candidates: current.candidates.filter((c) => c.id !== candidate.id),
@@ -86,19 +90,8 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
     (entry) => entry.outcome === 'proposed' && !candidates.some((c) => c.id === entry.id)
   )
 
-  // Staleness has two honest scales (contract §2.3 — candidates carry the rev
-  // they were built on):
-  // - Tray candidates carry the TARGET element's rev (record_candidate itself
-  //   bumps the document rev, so the element rev is the only stable baseline).
-  // - Trail entries carry the DOCUMENT rev at record time; the record command
-  //   itself accounts for +1, so any further document growth means the
-  //   element may have moved and the proposal cannot be approved silently.
-  const isStale = (candidate: { targetId: ElementId; baseRev: number; source: 'tray' | 'trail' }): boolean => {
-    const node = state.nodes.get(candidate.targetId)
-    if (node === undefined) return true
-    if (candidate.source === 'tray') return candidate.baseRev !== node.rev
-    return state.rev > candidate.baseRev + 1
-  }
+  const isStale = (candidate: { targetId: ElementId; baseRev: number }): boolean =>
+    candidate.baseRev !== state.nodes.get(candidate.targetId)?.rev
 
   const [sheetFor, setSheetFor] = React.useState<ControllerCandidate | null>(null)
   const sheetTarget = sheetFor ? state.nodes.get(sheetFor.targetId) : undefined
@@ -145,7 +138,7 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
         <header style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)' }}>
           <GitCompare size={14} strokeWidth={1.75} aria-hidden="true" />
           <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)', fontWeight: 'var(--weight-body)' }}>
-            {candidate.componentDefId}{label ? ` · ${label}` : ''}
+            {candidate.componentDefId} · {candidate.targetId}{label ? ` · ${label}` : ''}
           </span>
           {candidate.source === 'trail' && (
             <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
@@ -188,7 +181,7 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
           <Button
             variant="accent"
             data-testid={`review-approve-${candidate.id}`}
-            disabled={stale}
+            disabled={stale || !validation.ok}
             title={stale ? 'Stale candidates cannot be approved — rebase or regenerate first' : 'Choose the approval scope'}
             onClick={(e) => {
               e.stopPropagation()
@@ -233,6 +226,7 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
         </span>
       </header>
 
+      {rejectError && <div role="alert">{rejectError}</div>}
       {/* Contradiction fixes stay first-class in Review (all four actions). */}
       {contradictions.length > 0 && (
         <section data-testid="review-contradictions" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
@@ -300,7 +294,7 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
               explanation: entry.explanation,
               uses: entry.uses,
               deviatesFrom: entry.deviatesFrom as unknown as CandidateId[],
-              baseRev: entry.baseRev,
+              baseRev: entry.targetRev ?? -1,
               source: 'trail',
             })
           )}
@@ -314,9 +308,13 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
         <ScopeSheet
           store={store}
           pageId={sheetTarget.pageId}
-          candidate={sheetFor as unknown as ScopeSheetCandidate}
-          resolvedProps={sheetTarget.props}
-          onClose={() => setSheetFor(null)}
+          candidate={{ ...sheetFor, targetKind: sheetTarget.kind }}
+          onClose={() => {
+            if (store.getState().seenCandidateIds.includes(sheetFor.id)) {
+              controller.setCandidatePreview({ candidates: candidates.filter(c => c.id !== sheetFor.id), activeId: null })
+            }
+            setSheetFor(null)
+          }}
         />
       )}
     </div>

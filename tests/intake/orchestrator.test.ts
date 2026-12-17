@@ -8,13 +8,7 @@
 // through thrown provider errors.
 
 import { describe, expect, it } from 'vitest'
-import {
-  createIntakeSession,
-  MAX_ASKS_PER_SLOT,
-  MAX_TURNS,
-  step,
-  type IntakeSession,
-} from '../../src/modules/intake/orchestrator'
+import { createIntakeSession, MAX_ASKS_PER_SLOT, MAX_TURNS, step } from '../../src/modules/intake/orchestrator'
 import { validateSlotValue, getSlotDef } from '../../src/core/intake-schema'
 import type { AIProvider, PlanIntakeTurnInput } from '../../src/modules/intake/provider'
 import type { IntakeTurnOutput } from '../../src/modules/intake/schemas'

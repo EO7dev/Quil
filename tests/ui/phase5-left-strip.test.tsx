@@ -14,7 +14,6 @@ import { LayersPanel } from '../../src/app/workspace/LayersPanel'
 import { Inspector } from '../../src/app/workspace/Inspector'
 import { ActivityStrip } from '../../src/app/workspace/ActivityStrip'
 import { deriveStripState } from '../../src/app/workspace/strip-state'
-import type { QuilStore as Store } from '../../src/engine/store'
 
 afterEach(cleanup)
 

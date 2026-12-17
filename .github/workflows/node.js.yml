@@ -30,6 +30,8 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
     - run: npm ci
+    - run: npm run typecheck
+    - run: npm run lint -- --max-warnings=0
     - run: npm run build --if-present
     # Contract kit (CONTRACT-EXTRACT-001): regenerate + validate the
     # docs/contract artifacts. The drift test inside `npm test` covers S4;
@@ -38,6 +40,15 @@ jobs:
     - run: npm run contract:generate
     - run: npm run contract:check
     - run: npm test
+    - run: npx --no-install tsx scripts/check-export.tsx
     # Performance budget gate (docs/PERF.md): the benchmark exits non-zero
     # only when the enforced production-sampled p95 budget is violated.
     - run: npm run bench
+    - name: Run deterministic browser journey with disposable test identity
+      env:
+        VITE_TEST_FAKE_AUTH: 'true'
+      run: |
+        npx --no-install playwright install --with-deps chromium
+        npm run build
+        node e2e/journey.mjs
+        echo 'Scripted browser journey passed. Live service verification is separate.' >> "$GITHUB_STEP_SUMMARY"

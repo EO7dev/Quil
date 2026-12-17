@@ -32,6 +32,7 @@ import {
 import { getSlotDef } from '../../core/intake-schema'
 import type { SpecOp } from '../../core/spec-ops'
 import {
+  buildPageSpecFromSuggestion, resolveIntakeProvider,
   newCommandId,
   type QuilStore,
 } from '../../engine'
@@ -167,6 +168,55 @@ export function SpecPanel({
     if (!applied.ok) setError(applied.error.message)
   }
 
+  const request = React.useRef<AbortController | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  React.useEffect(() => {
+    setBusy(false)
+    setError(null)
+    return () => {
+      request.current?.abort()
+      request.current = null
+    }
+  }, [pageId])
+
+  const suggest = async (): Promise<void> => {
+    if (!page || !pageId || request.current) return
+    const provider = resolveIntakeProvider()
+    if (!provider) { setError('Connect a model in Settings to suggest a blueprint.'); return }
+    const controller = new AbortController()
+    request.current = controller
+    setError(null)
+    setBusy(true)
+    const timer = setTimeout(() => {
+      if (request.current !== controller) return
+      request.current = null
+      controller.abort()
+      setBusy(false)
+      setError('Blueprint generation timed out. Check your provider and retry.')
+    }, 45_000)
+    try {
+      const answers = Object.fromEntries([...state.intake].filter(([, slot]) => slot.value !== undefined)
+        .map(([k, slot]) => [k, typeof slot.value === 'string' ? slot.value : JSON.stringify(slot.value)]))
+      const suggested = await provider.generatePageSpec({ brief: state.brief ? state.brief : (state.turnRecords[0]?.userText ?? ''),
+        pageName: page.name, answers }, controller.signal)
+      controller.signal.throwIfAborted()
+      if (store.getState().rev !== state.rev) { setError('Project changed. Try again.'); return }
+      const result = buildPageSpecFromSuggestion({ suggested, pageName: page.name, pageId, intakeRev: state.intakeRev })
+      if (!result.ok) { setError('Blueprint validation failed. Try again.'); return }
+      const applied = store.dispatch({ type: 'set_page_spec', commandId: newCommandId('spec'),
+        baseRev: state.rev, pageId, spec: result.spec })
+      if (!applied.ok) setError('Unable to save the suggested blueprint. Check the page and retry.')
+    } catch {
+      if (controller === request.current) setError('Could not generate a blueprint. Check your provider and retry.')
+    } finally {
+      clearTimeout(timer)
+      if (controller === request.current) {
+        setBusy(false)
+        request.current = null
+      }
+    }
+  }
+
   const moveSection = (key: string, direction: 'up' | 'down'): void => {
     if (!spec) return
     const idx = spec.sections.findIndex((s) => s.key === key)
@@ -222,7 +272,7 @@ export function SpecPanel({
   return (
     <div
       data-testid="spec-panel"
-      style={{ display: 'flex', gap: 'var(--space-5)', padding: 'var(--space-4)', overflowY: 'auto', minHeight: 0, alignItems: 'flex-start', justifyContent: 'center' }}
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-5)', padding: 'var(--space-4)', overflowY: 'auto', minHeight: 0, alignItems: 'flex-start', justifyContent: 'center' }}
     >
       {/* Centre document — 720px max. */}
       <main style={{ width: 720, maxWidth: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
@@ -293,7 +343,7 @@ export function SpecPanel({
 
         {error && (
           <div data-testid="spec-panel-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', fontSize: 'var(--type-data)', borderRadius: 'var(--radius-control)' }}>
-            {error}. Remedy: press Done editing and retry — the edit re-bases on the current spec version (v{spec?.version ?? '?'}).
+            {error}{spec && <>. Remedy: press Done editing and retry — the edit re-bases on the current spec version (v{spec.version}).</>}
           </div>
         )}
 
@@ -301,9 +351,12 @@ export function SpecPanel({
           <div data-testid="spec-empty" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: 'var(--space-4)', border: 'var(--border-width) dashed var(--border)', borderRadius: 'var(--radius-control)' }}>
             <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)' }}>No blueprint for this page yet.</span>
             <span style={{ fontSize: 'var(--type-body)', color: 'var(--text-secondary)' }}>
-              Answer the intake questions in Discovery and Quil proposes one from your answers.
+              Use your accepted intake answers to generate this page’s blueprint.
             </span>
             <div>
+              <Button data-testid="spec-generate" variant="accent" disabled={!page || busy} onClick={() => { void suggest() }}>
+                {busy ? 'Generating…' : 'Suggest blueprint'}
+              </Button>
               <Link
                 to="/new"
                 data-testid="spec-empty-discovery"
@@ -418,7 +471,7 @@ export function SpecPanel({
           1100px so the 720px document stays usable; requirements are derived
           from the real spec, assumptions from real inferred intake slots. */}
       {wide && (
-        <aside data-testid="blueprint-requirements" style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+        <aside data-testid="blueprint-requirements" style={{ width: 300, maxWidth: '100%', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <div style={{ border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', background: 'var(--panel)', padding: 'var(--space-3)' }}>
             <p style={{ margin: '0 0 var(--space-2)', fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-heading)', color: 'var(--text)' }}>Requirements</p>
             {spec ? (

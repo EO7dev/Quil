@@ -21,7 +21,8 @@ import {
   type AuthGateway,
   type AuthUser,
 } from '../persistence/auth-gateway'
-import { cloudSyncCoordinator } from '../persistence/sync'
+import { selectRepository } from '../persistence/indexeddb-repository'
+import { cloudSyncCoordinator, startSync } from '../persistence/sync'
 import { createSupabaseRemote, type SupabaseRemoteGateway } from '../persistence/supabase-remote'
 import { setStoredProviderConfig } from './ai/byok'
 import type { QuilStore } from './store'
@@ -30,6 +31,7 @@ export type AuthStatus = 'loading' | 'signed-out' | 'signed-in'
 export type AuthProviderKind = 'clerk' | 'supabase' | 'fake' | 'none'
 
 export interface AuthState {
+  readonly exitFailed?: boolean
   readonly status: AuthStatus
   /** Null unless status === 'signed-in'. Never carries provider secrets. */
   readonly user: AuthUser | null
@@ -47,6 +49,21 @@ export function authFail(error: AuthError): AuthResult<never> {
   return { ok: false, error }
 }
 
+// Issue a separate remote client for each sign-in. A delayed request from
+// an older coordinator must never borrow the new subject's token.
+function clerkRemoteFactory(clerk: ClerkAuthGateway, url?: string, anonKey?: string) {
+  return (subject: string): SupabaseRemoteGateway | null => {
+    if (!url || !anonKey) return null
+    return createSupabaseRemote({ url, anonKey, getToken: async () => {
+      if (state.user?.id !== subject) return null
+      const token = await clerk.getToken()
+      return getAuthState().user?.id === subject ? token : null
+    } })
+  }
+}
+
+let forUser: ReturnType<typeof clerkRemoteFactory> | null = null
+
 function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProviderKind; remote: SupabaseRemoteGateway | null } {
   const fake = import.meta.env.VITE_TEST_FAKE_AUTH
   const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
@@ -54,18 +71,21 @@ function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProvider
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
   if (clerkPublishableKey) {
     const clerkGateway = new ClerkAuthGateway()
-    const remote = url && anonKey
-      ? createSupabaseRemote({ url, anonKey, getToken: () => clerkGateway.getToken() })
-      : null
-    return { gateway: clerkGateway, provider: 'clerk', remote }
+    forUser = clerkRemoteFactory(clerkGateway, url, anonKey)
+    return { gateway: clerkGateway, provider: 'clerk', remote: null }
   }
   if (url && anonKey) {
     // The anon key is public by design; RLS is the security boundary. There
     // is no service-role key anywhere in the browser bundle.
+    const client = createClient(url, anonKey)
+    forUser = subject => createSupabaseRemote({ url, anonKey, getToken: async () => {
+      const { data } = await client.auth.getSession()
+      return state.user?.id === subject && data.session?.user.id === subject ? data.session.access_token : null
+    } })
     return {
-      gateway: new SupabaseAuthGateway(createClient(url, anonKey)),
+      gateway: new SupabaseAuthGateway(client),
       provider: 'supabase',
-      remote: createSupabaseRemote({ url, anonKey }),
+      remote: null,
     }
   }
   if (fake === 'true') {
@@ -174,9 +194,15 @@ export function syncClerkSession(
 }
 
 function activateSession(user: AuthUser): void {
+  if (signOutInFlight) return
+  if (state.user?.id === user.id && state.provider === provider && state.user.email === user.email &&
+    (cloudSyncCoordinator.isActive() || !remoteGateway)) return
+  if (state.user) void handleSessionLost()
+  const subject = provider === 'fake' ? user.email : user.id
+  const repo = selectRepository(provider + '/' + subject)
+  if (forUser) remoteGateway = forUser(user.id)
+  startSync(repo, remoteGateway)
   setState({ status: 'signed-in', user, provider })
-  // Remote writes are only possible with a session; bind the cloud gateway.
-  cloudSyncCoordinator.bind(remoteGateway)
 }
 
 /** Internal (engine/cloud.ts): the active session's remote gateway, or null.
@@ -231,6 +257,11 @@ export async function signOut(): Promise<AuthResult<null>> {
 }
 
 async function doSignOut(): Promise<AuthResult<null>> {
+  try {
+    await Promise.all([...stores].map(store => store.drain()))
+  } catch {
+    return authFail(new AuthError('TIMEOUT', 'Local save failed. Retry before signing out.'))
+  }
   setState({ status: 'signed-out', user: null, provider })
   cloudSyncCoordinator.stop()
   for (const store of stores) {
@@ -246,7 +277,7 @@ async function doSignOut(): Promise<AuthResult<null>> {
     try {
       await gateway.signOut()
     } catch (error) {
-      // The session is already gone locally; surface a typed error for retry.
+      setState({ ...state, exitFailed: true })
       return authFail(toAuthError(error))
     }
   }
@@ -283,8 +314,10 @@ export function hasCloudPersistence(): boolean {
 
 /** Internal: attach a gateway without env resolution (tests, deterministic stubs). */
 export function installAuthGateway(installed: AuthGateway, remote: SupabaseRemoteGateway | null = null): void {
+  cloudSyncCoordinator.stop()
   detachAuthChanges?.()
   detachAuthChanges = null
+  forUser = null
   gateway = installed
   provider = installed.kind
   remoteGateway = remote

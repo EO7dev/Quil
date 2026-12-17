@@ -74,7 +74,7 @@ export function deriveStripState({ store, activePageId, requestState, saveStatus
   if (saveStatus === 'error') {
     return {
       priority: 1,
-      text: 'Save failed — Quil retries automatically; if it keeps failing, check browser storage (source: repository)',
+      text: 'Save failed — check browser storage and retry from the header (source: repository)',
       tone: 'danger',
     }
   }

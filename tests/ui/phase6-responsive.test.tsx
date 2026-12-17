@@ -7,10 +7,6 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'
 import { newCommandId } from '../../src/engine/command-id'
-import {
-  WorkspaceControllerProvider,
-  useWorkspace,
-} from '../../src/app/workspace/controller'
 import { Shell } from '../../src/app/workspace/Shell'
 import { MemoryRouter } from 'react-router-dom'
 import { projectRepository } from '../../src/persistence'

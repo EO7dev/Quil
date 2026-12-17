@@ -88,6 +88,7 @@ export default function Landing(): React.ReactElement {
             >
               Design a product that grows with you
             </h1>
+            <p>Before signing up, have an Anthropic or OpenAI-compatible API key ready. Intake and design generation use your provider account and may incur charges. Re-enter the key after a refresh.</p>
             <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-secondary)', margin: '0 0 var(--space-6)', maxWidth: 440 }}>
               Build, refine and evolve your interface without losing its design intent. Quil turns your idea into a
               structured blueprint, then carries every design decision you approve into the work that follows.

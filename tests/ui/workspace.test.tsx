@@ -225,10 +225,10 @@ describe('app router (entry surface)', () => {
     expect(screen.queryByTestId('canvas-card')).toBeNull()
   })
 
-  it('routes /new to the intake flow with the BYOK gate', () => {
+  it('routes /new to the intake flow with the BYOK gate', async () => {
     window.history.pushState({}, '', '/new')
     render(<Router />)
-    expect(screen.getByTestId('intake-flow')).toBeTruthy()
+    expect(await screen.findByTestId('intake-flow')).toBeTruthy()
     // Unconfigured: the gate is the honest Connect-a-model state.
     expect(screen.getByTestId('connect-model')).toBeTruthy()
     expect(screen.getByTestId('connect-model-settings').textContent).toMatch(/Settings/)

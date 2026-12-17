@@ -20,7 +20,6 @@
 // and panels never mount against an unloaded store (dispatch fails closed).
 
 import * as React from 'react'
-import { Link } from 'react-router-dom'
 import { Group, Panel, Separator } from 'react-resizable-panels'
 import { LayoutGrid, Hammer } from 'lucide-react'
 import { type ProjectId } from '../../core'
@@ -35,20 +34,13 @@ import { RulesSurface } from './RulesSurface'
 import { StaleBanner } from './StaleBanner'
 import { RecoveryScreen } from './RecoveryScreen'
 import { describeLoadError } from './load-errors'
-import {
-  createWorkspaceStore,
-  newCommandId,
-  newId,
-  PersistenceError,
-  type QuilStore,
-} from '../../engine'
+import { createWorkspaceStore, type QuilStore } from '../../engine'
 import { CommandPalette } from './CommandPalette'
 import { useWorkspaceShortcuts } from './shortcuts'
 import { affectedCount } from '../../core'
-import { Card } from '../../ui/primitives/Card'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
-import { WorkspaceControllerProvider, useWorkspace, useMediaQuery } from './controller'
+import { WorkspaceControllerProvider, useWorkspace } from './controller'
 import { loadLayout, makeLayoutSaver, type WorkspaceLayout } from './layout-prefs'
 
 /** One short, non-technical sentence for a typed persistence failure. */
@@ -144,7 +136,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
       data-mode={ws.mode}
       style={{
         display: 'grid',
-        gridTemplateRows: 'auto auto minmax(0, 1fr)', // header and strip grow with content — never overlap
+        gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: 'auto auto minmax(0, 1fr)', // header and strip grow with content — never overlap
         height: '100dvh',
         background: 'var(--shell)',
         color: 'var(--text)',
@@ -557,9 +549,11 @@ export function Shell({ projectId, store: injectedStore }: { projectId: ProjectI
   const [initError, setInitError] = React.useState<unknown>(null)
   const [readOnly, setReadOnly] = React.useState(false)
 
+  const mounted = React.useRef(false)
   // Initialize once. init() shares one in-flight promise internally, so a
   // StrictMode double-mount cannot load twice, write twice, or race itself.
   React.useEffect(() => {
+    mounted.current = true
     let cancelled = false
     setLifecycle(store.getLifecycle())
     if (injectedStore) {
@@ -586,7 +580,8 @@ export function Shell({ projectId, store: injectedStore }: { projectId: ProjectI
       cancelled = true
       // Release the write lock and stop timers when navigating away so the
       // next project (or another tab) can acquire the lock immediately.
-      store.dispose()
+      mounted.current = false
+      queueMicrotask(() => { if (!mounted.current) store.dispose() })
     }
   }, [store])
 

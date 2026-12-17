@@ -15,17 +15,18 @@
 
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
-import { Link } from 'react-router-dom'
+import { CloudStatus } from './CloudStatus'
+import { Link, useNavigate } from 'react-router-dom'
 import { ChevronDown, Maximize2, PanelLeft } from 'lucide-react'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
 import { Toast } from '../../ui/primitives/Toast'
 import {
+  exportReact,
   newCommandId,
   type QuilStore,
 } from '../../engine'
 import { useWorkspace, type WorkspaceMode, useWorkspaceSelector } from './controller'
-import { describeApplyError } from './apply-messages'
 
 const MODES: { id: WorkspaceMode; label: string }[] = [
   { id: 'blueprint', label: 'Blueprint' },
@@ -47,6 +48,18 @@ const iconBtn = {
 } as const
 
 /** CMP-004 — project dropdown. Only destinations that really exist. */
+function useSavedNavigation(store: QuilStore) {
+  const navigate = useNavigate()
+  return (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    const path = event.currentTarget.pathname
+    void store.drain().then(() => { navigate(path, path === '/settings'
+      ? { state: { from: '/p/' + store.getState().projectId } } : {}) })
+      .catch(() => { /* stay mounted for the save chip's retry action */ })
+  }
+}
+
 export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement {
   let phone = false
   try {
@@ -54,7 +67,27 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
   } catch {
     phone = false
   }
-  void store
+  const leave = useSavedNavigation(store)
+  const [exportError, setExportError] = React.useState('')
+  const download = () => {
+    const result = exportReact(store.getState())
+    if (!result.ok) { setExportError(result.error); return }
+    setExportError('')
+    let url: string | undefined
+    try {
+      url = URL.createObjectURL(new Blob([result.source], { type: 'text/plain;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'Quil.tsx'
+      link.click()
+    } catch {
+      if (url) URL.revokeObjectURL(url)
+      setExportError('Could not start the download. Check browser download permissions and retry.')
+      return
+    }
+    const started = url
+    window.setTimeout(() => { URL.revokeObjectURL(started) }, 1000)
+  }
   const projectName = useSyncExternalStore(
     (cb) => store.subscribeSlice((s) => s.name, cb),
     () => store.getState().name || 'Untitled Project'
@@ -80,7 +113,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minWidth: 0 }}>
-      <Link to="/" style={{ textDecoration: 'none', fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-title)', color: 'var(--text)', letterSpacing: '-0.02em' }}>
+      <Link to="/" onClick={leave} style={{ textDecoration: 'none', fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-title)', color: 'var(--text)', letterSpacing: '-0.02em' }}>
         Quil
       </Link>
       <div ref={menuRef} style={{ position: 'relative', minWidth: 0, display: phone ? 'none' : undefined }}>
@@ -127,10 +160,12 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
               gap: 'var(--space-1)',
             }}
           >
-            <Link to="/projects" role="menuitem" onClick={() => setMenuOpen(false)} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
+            <button role="menuitem" onClick={download}>Export React</button>
+            {exportError && <span role="alert">{exportError}</span>}
+            <Link to="/projects" role="menuitem" onClick={leave} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
               All projects
             </Link>
-            <Link to="/settings" role="menuitem" onClick={() => setMenuOpen(false)} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
+            <Link to="/settings" state={{ from: '/p/' + store.getState().projectId }} role="menuitem" onClick={leave} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
               Settings
             </Link>
           </div>
@@ -201,7 +236,7 @@ const CHIP_STATUS = {
   saved: { icon: 'saved', text: 'Saved' },
   saving: { icon: 'saving', text: 'Saving…' },
   unsaved: { icon: 'unsaved', text: 'Unsaved changes' },
-  error: { icon: 'error', text: 'Save failed — retrying' },
+  error: { icon: 'error', text: 'Save failed' },
 } as const
 
 export function SaveStateChip({ store }: { store: QuilStore }): React.ReactElement {
@@ -237,12 +272,13 @@ export function SaveStateChip({ store }: { store: QuilStore }): React.ReactEleme
       >
         {/* Status icon + text — never colour alone (WSL-05/07 class). */}
         <Icon name={meta.icon} dense={true} data-testid={`chip-icon-${meta.icon}`} />
-        <span>{meta.text}</span>
+        <span aria-live="polite">{meta.text}</span>
+        {saveStatus === 'error' && <button onClick={() => void store.drain().catch(() => { setToastOpen(true) })}>Retry save</button>}
       </div>
       {toastOpen && (
         <Toast
           open={toastOpen}
-          message={saveStatus === 'error' ? 'Save failed — retrying' : 'Saving…'}
+          message={saveStatus === 'error' ? 'Save failed' : 'Saving…'}
           onClose={() => setToastOpen(false)}
         />
       )}
@@ -301,6 +337,7 @@ export function UndoRedoControls({ store }: { store: QuilStore }): React.ReactEl
 
 /** AppHeader (CMP-002): composition of the parts above. Not fixed. */
 export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
+  const leave = useSavedNavigation(store)
   const { narrow, compact, phone, focusMode, setFocusMode, previewOpen, setPreviewOpen } = useWorkspace()
 
   return (
@@ -313,7 +350,7 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
         borderBottom: 'var(--border-width) solid var(--separator)',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: 'space-between', flexWrap: 'wrap',
         padding: '0 var(--space-4)',
         zIndex: 'var(--z-header)',
         gap: 'var(--space-3)',
@@ -328,8 +365,9 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
       <ModeSwitch />
 
       {/* Right: save state, undo/redo, focus, preview, settings */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', minWidth: 0, gap: 'var(--space-2)' }}>
         <SaveStateChip store={store} />
+        <CloudStatus id={store.getState().projectId} store={store} />
         {/* Collapse order step 2: undo/redo hide below 1100 (keyboard Z/Shift+Z remain). */}
         {!narrow && <UndoRedoControls store={store} />}
         <button
@@ -355,7 +393,8 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
           </Button>
         )}
         <Link
-          to="/settings"
+          to="/settings" state={{ from: '/p/' + store.getState().projectId }}
+          onClick={leave}
           aria-label="Settings"
           title="Settings"
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', color: 'var(--text)' }}

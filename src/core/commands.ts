@@ -154,6 +154,7 @@ export const applyCandidateCommandSchema = z
 export const recordCandidateCommandSchema = z
   .object({
     type: z.literal('record_candidate'),
+    targetRev: z.number().int().nonnegative().optional(),
     commandId: commandIdSchema,
     baseRev: z.number().int().nonnegative(),
     candidateId: candidateIdSchema,

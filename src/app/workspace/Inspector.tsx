@@ -13,11 +13,8 @@ import {
 } from '../../engine'
 import { propsSchemas } from '../../core/elements'
 import { describeApplyError } from './apply-messages'
-import { useWorkspace, useWorkspaceSelector } from './controller'
+import { useWorkspaceSelector } from './controller'
 import { colourTargets } from '../colour'
-import { Button } from '../../ui/primitives/Button'
-import { Chip } from '../../ui/primitives/Chip'
-import { ToggleGroup } from '../../ui/primitives/ToggleGroup'
 import { applicableDecisions, resolveElement, createResolverMemo, type ResolverMemo } from '../../core/decisions/resolver'
 import { colourSwatches, contrastForCandidate, type ColourProperty } from '../colour'
 import { TriangleAlert, Trash2, Check } from 'lucide-react'
@@ -121,7 +118,6 @@ function originFor(kind: NodeKind): string {
 /** Double-click activation on the canvas bumps the controller request; the
  * inspector focuses its first text field for the selected element. */
 function returnInspectionFocus(elementId: ElementId | null, rootRef: React.RefObject<HTMLDivElement | null>): void {
-  const ws = useWorkspace()
   const req = useWorkspaceSelector((s) => s.inspectorFocusReq)
   React.useEffect(() => {
     if (req === 0 || !elementId) return
