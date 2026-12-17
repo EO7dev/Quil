@@ -1,6 +1,6 @@
 # QUIL_UNRESOLVED
 
-> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c
+> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` ccce9673e5cd2b69e299c6a6487442b27a6a9b8b
 
 | ID | Type | Severity | Owner | Status | Title | Acceptance |
 |---|---|---|---|---|---|---|
@@ -43,7 +43,7 @@ Status: `open` · Source: `auto`
 
 ### U-004 — D2: command types never dispatched from the UI
 
-These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_intake_update, confirm_intake, edit_intake_fact, set_brief, set_intake_answer, set_intake_slot, set_page_spec. Of these, engine use cases dispatch (engine-internal): add_section, confirm_intake, set_intake_slot.
+These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_candidate, apply_intake_update, confirm_intake, edit_intake_fact, set_brief, set_intake_answer, set_intake_slot. Of these, engine use cases dispatch (engine-internal): add_section, apply_candidate, confirm_intake, set_intake_slot.
 
 Options:
 - Keep as engine-internal / reserved — no UI work now, dead schema surface remains
@@ -57,7 +57,7 @@ Status: `open` · Source: `auto`
 
 ### U-005 — D6: engine barrel exports with no UI consumer
 
-Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-getSyncStatus, FN-UC-retryProjectSync, FN-UC-signOut, FN-UC-subscribeSyncStatus, FN-UC-SyncError.
+Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-PersistenceError, FN-UC-SyncError.
 
 Options:
 - Remove from the barrel — smaller public API; breaks future planned use

@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c",
-  "engineApiHash": "2b9e41186a3957335de6507ad7af82dd8ea7a796961f1c478222f8d56bb158bc",
+  "sourceCommit": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b",
+  "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "issues": [
     {
@@ -63,7 +63,7 @@
       "acceptance": "contract:check rule D10: table lists every non-type barrel export.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c"
+      "raisedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
     },
     {
       "id": "U-003",
@@ -142,14 +142,14 @@
           "src/core/state.ts:124-155"
         ],
         "ui": [
-          "src/pages/Landing.tsx:32-271",
+          "src/pages/Landing.tsx:32-272",
           "src/app/workspace/BlueprintEditor.tsx:41-91",
-          "src/app/workspace/DecisionDock.tsx:28-63",
-          "src/app/workspace/Lock.tsx:15-27",
-          "src/app/workspace/QuestionCard.tsx:17-72",
+          "src/app/workspace/DecisionDock.tsx:27-62",
+          "src/app/workspace/Lock.tsx:14-26",
+          "src/app/workspace/QuestionCard.tsx:16-71",
           "src/app/workspace/RecoveryScreen.tsx:13-89",
-          "src/app/workspace/ScopePicker.tsx:14-33",
-          "src/app/workspace/ScreenTabs.tsx:30-55",
+          "src/app/workspace/ScopePicker.tsx:9-28",
+          "src/app/workspace/ScreenTabs.tsx:29-54",
           "src/app/workspace/SitemapBoard.tsx:32-63",
           "src/app/workspace/StaleBanner.tsx:12-37",
           "src/app/workspace/ZoomRow.tsx:8-28"
@@ -170,7 +170,7 @@
       "acceptance": "contract:check rule D11: every FN-STATE/FN-LIM id and every UI id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c"
+      "raisedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
     },
     {
       "id": "U-004",
@@ -178,17 +178,17 @@
       "severity": "info",
       "owner": "ui",
       "title": "D2: command types never dispatched from the UI",
-      "detail": "These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_intake_update, confirm_intake, edit_intake_fact, set_brief, set_intake_answer, set_intake_slot, set_page_spec. Of these, engine use cases dispatch (engine-internal): add_section, confirm_intake, set_intake_slot.",
+      "detail": "These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_candidate, apply_intake_update, confirm_intake, edit_intake_fact, set_brief, set_intake_answer, set_intake_slot. Of these, engine use cases dispatch (engine-internal): add_section, apply_candidate, confirm_intake, set_intake_slot.",
       "ui": [],
       "fn": [
         "FN-CMD-add_section",
+        "FN-CMD-apply_candidate",
         "FN-CMD-apply_intake_update",
         "FN-CMD-confirm_intake",
         "FN-CMD-edit_intake_fact",
         "FN-CMD-set_brief",
         "FN-CMD-set_intake_answer",
-        "FN-CMD-set_intake_slot",
-        "FN-CMD-set_page_spec"
+        "FN-CMD-set_intake_slot"
       ],
       "evidence": {
         "logic": [
@@ -197,13 +197,13 @@
       },
       "sites": [
         "FN-CMD-add_section",
+        "FN-CMD-apply_candidate",
         "FN-CMD-apply_intake_update",
         "FN-CMD-confirm_intake",
         "FN-CMD-edit_intake_fact",
         "FN-CMD-set_brief",
         "FN-CMD-set_intake_answer",
-        "FN-CMD-set_intake_slot",
-        "FN-CMD-set_page_spec"
+        "FN-CMD-set_intake_slot"
       ],
       "needs": [],
       "options": [
@@ -220,7 +220,7 @@
       "acceptance": "contract:check rule D2: every FN-CMD id has ≥1 consumer or is listed here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c"
+      "raisedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
     },
     {
       "id": "U-005",
@@ -228,15 +228,13 @@
       "severity": "info",
       "owner": "both",
       "title": "D6: engine barrel exports with no UI consumer",
-      "detail": "Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-getSyncStatus, FN-UC-retryProjectSync, FN-UC-signOut, FN-UC-subscribeSyncStatus, FN-UC-SyncError.",
+      "detail": "Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-PersistenceError, FN-UC-SyncError.",
       "ui": [],
       "fn": [
+        "FN-QRY-createIntakeStore",
         "FN-UC-AuthError",
         "FN-UC-GENERATION_TIMEOUT_MS",
-        "FN-UC-getSyncStatus",
-        "FN-UC-retryProjectSync",
-        "FN-UC-signOut",
-        "FN-UC-subscribeSyncStatus",
+        "FN-UC-PersistenceError",
         "FN-UC-SyncError"
       ],
       "evidence": {
@@ -259,7 +257,7 @@
       "acceptance": "contract:check rule D6: every FN id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c"
+      "raisedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
     },
     {
       "id": "U-006",
@@ -276,14 +274,14 @@
       ],
       "evidence": {
         "ui": [
-          "src/app/workspace/Inspector.tsx:544"
+          "src/app/workspace/Inspector.tsx:540"
         ],
         "logic": [
           "src/core/commands.ts"
         ]
       },
       "sites": [
-        "src/app/workspace/Inspector.tsx:544"
+        "src/app/workspace/Inspector.tsx:540"
       ],
       "needs": [],
       "options": [
@@ -300,7 +298,7 @@
       "acceptance": "tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c"
+      "raisedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
     },
     {
       "id": "U-008",
@@ -324,20 +322,20 @@
           "src/engine/store.ts:164-166"
         ],
         "ui": [
-          "src/app/workspace/ReviewBoard.tsx:252 (supersede_decision)",
-          "src/app/workspace/ReviewBoard.tsx:254 (set_property)",
-          "src/app/workspace/ReviewBoard.tsx:256 (set_property)",
-          "src/app/workspace/RulesSurface.tsx:120 (supersede_decision)",
-          "src/app/workspace/RulesSurface.tsx:124 (set_property)"
+          "src/app/workspace/ReviewBoard.tsx:241 (supersede_decision)",
+          "src/app/workspace/ReviewBoard.tsx:243 (set_property)",
+          "src/app/workspace/ReviewBoard.tsx:245 (set_property)",
+          "src/app/workspace/RulesSurface.tsx:116 (supersede_decision)",
+          "src/app/workspace/RulesSurface.tsx:120 (set_property)"
         ]
       },
       "sites": [
-        "src/app/workspace/ReviewBoard.tsx:252 (supersede_decision)",
-        "src/app/workspace/ReviewBoard.tsx:254 (set_property)",
-        "src/app/workspace/ReviewBoard.tsx:256 (set_property)",
-        "src/app/workspace/RulesSurface.tsx:120 (supersede_decision)",
+        "src/app/workspace/ReviewBoard.tsx:241 (supersede_decision)",
+        "src/app/workspace/ReviewBoard.tsx:243 (set_property)",
+        "src/app/workspace/ReviewBoard.tsx:245 (set_property)",
+        "src/app/workspace/RulesSurface.tsx:116 (supersede_decision)",
+        "src/app/workspace/RulesSurface.tsx:120 (set_property)",
         "src/app/workspace/RulesSurface.tsx:124 (set_property)",
-        "src/app/workspace/RulesSurface.tsx:128 (set_property)",
         "src/app/workspace/shortcuts.ts:111 (undo)",
         "src/app/workspace/shortcuts.ts:114 (redo)"
       ],
@@ -360,7 +358,7 @@
       "acceptance": "contract:check rule D5: zero cast-bypass dispatch sites, or the issue is agreed with a dated plan.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c"
+      "raisedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
     },
     {
       "id": "U-009",
@@ -393,7 +391,7 @@
       "acceptance": "10 consecutive full `npx vitest run` executions pass with zero failures.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c"
+      "raisedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
     },
     {
       "id": "U-010",
@@ -430,7 +428,7 @@
       "acceptance": "contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c"
+      "raisedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
     }
   ]
 }
