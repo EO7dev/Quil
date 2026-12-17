@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 22c4ffd669d7a50c6d1e0911dfa8f3e2cf6f27ea · `engineApiHash` ff28135b6bb7…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` fa7faac1d03c05f6c78615ae3635dcf0e4301490 · `engineApiHash` ff28135b6bb7…
 
 ## If you are the UI engineer, start here
 
@@ -181,7 +181,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-STATE-startingPageId | state | ProjectState.startingPageId | implemented | — | Which page the workspace opens on. | src/core/state.ts:124-155 |
 | FN-STATE-turnRecords | state | ProjectState.turnRecords | implemented | — | Records of intake turns for context/history. | src/core/state.ts:124-155 |
 | FN-STATE-undoStack | state | ProjectState.undoStack | implemented | — | Bounded history of committed commands (undo). | src/core/state.ts:124-155 |
-| FN-UC-approveCandidate | use-case | engine.approveCandidate | implemented | UI-workspace-GeneratePanel, UI-workspace-ScopeSheet | Approve an AI candidate at an explicit scope and record the decision on the trail. | src/engine/index.ts:60-60 |
+| FN-UC-approveCandidate | use-case | engine.approveCandidate | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel, UI-workspace-ScopeSheet | Approve an AI candidate at an explicit scope and record the decision on the trail. | src/engine/index.ts:60-60 |
 | FN-UC-AuthError | use-case | engine.AuthError | implemented | — | Typed authentication error (code) so the UI can offer the right recovery, e.g. sign-in for UNAUTHENTICATED. | src/engine/index.ts:75-75 |
 | FN-UC-buildPageSpecFromSuggestion | use-case | engine.buildPageSpecFromSuggestion | implemented | UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel | Turn a provider suggestion into a validated page-spec input. | src/engine/index.ts:58-58 |
 | FN-UC-buildProjectFromIntake | use-case | engine.buildProjectFromIntake | implemented | UI-intake-flow-IntakeFlow | Build the initial project state from a confirmed intake session (the only sanctioned second write path). | src/engine/index.ts:54-54 |
@@ -195,7 +195,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-UC-initSession | use-case | engine.initSession | implemented | UI-pages-Auth, UI-pages-RequireAuth | Restore a persisted session at startup (idempotent, single-flight). | src/engine/index.ts:73-73 |
 | FN-UC-isByokConfigured | use-case | engine.isByokConfigured | implemented | UI-pages-Workspace | True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003). | src/engine/index.ts:38-38 |
 | FN-UC-PersistenceError | use-case | engine.PersistenceError | implemented | — | Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence. | src/engine/index.ts:11-11 |
-| FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:60-60 |
+| FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:60-60 |
 | FN-UC-recoverConflict | use-case | engine.recoverConflict | implemented | UI-workspace-CloudStatus | Recover a verified remote version after preserving local history under a fresh project id. | src/engine/index.ts:80-80 |
 | FN-UC-resolveIntakeProvider | use-case | engine.resolveIntakeProvider | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel | Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003). | src/engine/index.ts:38-38 |
 | FN-UC-resolveVariantProvider | use-case | engine.resolveVariantProvider | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Resolve the provider for variant generation; null when unconfigured. | src/engine/index.ts:38-38 |

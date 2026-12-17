@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "22c4ffd669d7a50c6d1e0911dfa8f3e2cf6f27ea",
+  "sourceCommit": "fa7faac1d03c05f6c78615ae3635dcf0e4301490",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -191,35 +191,32 @@
       "dispatches": [
         {
           "type": "unknown",
-          "site": "src/app/intake-flow/SpecFlow.tsx:245",
+          "site": "src/app/intake-flow/SpecFlow.tsx:242",
           "staticCheck": "dynamic",
           "keys": null
         },
         {
           "type": "unknown",
-          "site": "src/app/intake-flow/SpecFlow.tsx:260",
+          "site": "src/app/intake-flow/SpecFlow.tsx:257",
           "staticCheck": "dynamic",
           "keys": null
         },
         {
           "type": "unknown",
-          "site": "src/app/intake-flow/SpecFlow.tsx:270",
-          "staticCheck": "dynamic",
-          "keys": null
-        },
-        {
-          "type": "unknown",
-          "site": "src/app/intake-flow/SpecFlow.tsx:368",
+          "site": "src/app/intake-flow/SpecFlow.tsx:267",
           "staticCheck": "dynamic",
           "keys": null
         }
       ],
       "engineCalls": [
         "QuilStore",
+        "VariantCandidate",
         "VariantProvider",
+        "approveCandidate",
         "buildPageSpecFromSuggestion",
         "createIntakeSession",
         "newCommandId",
+        "proposeCandidates",
         "resolveIntakeProvider",
         "resolveVariantProvider",
         "runIntakeTurn"
@@ -239,6 +236,16 @@
         {
           "id": "UI-intake-flow-SpecFlow.N2",
           "kind": "engine-call",
+          "key": "VariantCandidate",
+          "purpose": "Calls engine.VariantCandidate through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-engine-types"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N3",
+          "kind": "engine-call",
           "key": "VariantProvider",
           "purpose": "Calls engine.VariantProvider through the barrel",
           "expects": {
@@ -247,7 +254,17 @@
           "satisfiedBy": "FN-UC-engine-types"
         },
         {
-          "id": "UI-intake-flow-SpecFlow.N3",
+          "id": "UI-intake-flow-SpecFlow.N4",
+          "kind": "engine-call",
+          "key": "approveCandidate",
+          "purpose": "Calls engine.approveCandidate through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-approveCandidate"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N5",
           "kind": "engine-call",
           "key": "buildPageSpecFromSuggestion",
           "purpose": "Calls engine.buildPageSpecFromSuggestion through the barrel",
@@ -257,7 +274,7 @@
           "satisfiedBy": "FN-UC-buildPageSpecFromSuggestion"
         },
         {
-          "id": "UI-intake-flow-SpecFlow.N4",
+          "id": "UI-intake-flow-SpecFlow.N6",
           "kind": "engine-call",
           "key": "createIntakeSession",
           "purpose": "Calls engine.createIntakeSession through the barrel",
@@ -267,7 +284,7 @@
           "satisfiedBy": "FN-UC-createIntakeSession"
         },
         {
-          "id": "UI-intake-flow-SpecFlow.N5",
+          "id": "UI-intake-flow-SpecFlow.N7",
           "kind": "engine-call",
           "key": "newCommandId",
           "purpose": "Calls engine.newCommandId through the barrel",
@@ -277,7 +294,17 @@
           "satisfiedBy": "FN-QRY-newCommandId"
         },
         {
-          "id": "UI-intake-flow-SpecFlow.N6",
+          "id": "UI-intake-flow-SpecFlow.N8",
+          "kind": "engine-call",
+          "key": "proposeCandidates",
+          "purpose": "Calls engine.proposeCandidates through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-proposeCandidates"
+        },
+        {
+          "id": "UI-intake-flow-SpecFlow.N9",
           "kind": "engine-call",
           "key": "resolveIntakeProvider",
           "purpose": "Calls engine.resolveIntakeProvider through the barrel",
@@ -287,7 +314,7 @@
           "satisfiedBy": "FN-UC-resolveIntakeProvider"
         },
         {
-          "id": "UI-intake-flow-SpecFlow.N7",
+          "id": "UI-intake-flow-SpecFlow.N10",
           "kind": "engine-call",
           "key": "resolveVariantProvider",
           "purpose": "Calls engine.resolveVariantProvider through the barrel",
@@ -297,7 +324,7 @@
           "satisfiedBy": "FN-UC-resolveVariantProvider"
         },
         {
-          "id": "UI-intake-flow-SpecFlow.N8",
+          "id": "UI-intake-flow-SpecFlow.N11",
           "kind": "engine-call",
           "key": "runIntakeTurn",
           "purpose": "Calls engine.runIntakeTurn through the barrel",
@@ -307,7 +334,7 @@
           "satisfiedBy": "FN-UC-runIntakeTurn"
         },
         {
-          "id": "UI-intake-flow-SpecFlow.N9",
+          "id": "UI-intake-flow-SpecFlow.N12",
           "kind": "error",
           "key": "commandError",
           "purpose": "Renders controller.commandError via the apply-messages table",
@@ -335,7 +362,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/intake-flow/SpecFlow.tsx:52-568"
+        "src/app/intake-flow/SpecFlow.tsx:53-513"
       ],
       "symbols": [
         "SpecFlow"
@@ -1494,6 +1521,13 @@
           "required": false,
           "default": null,
           "direction": "in"
+        },
+        {
+          "name": "preview",
+          "type": "VariantCandidate | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
         }
       ],
       "ambient": {
@@ -1530,7 +1564,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/CanvasCard.tsx:51-491"
+        "src/app/workspace/CanvasCard.tsx:52-505"
       ],
       "symbols": [
         "CanvasCard"
@@ -1632,7 +1666,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/CanvasCol.tsx:35-149"
+        "src/app/workspace/CanvasCol.tsx:35-151"
       ],
       "symbols": [
         "CanvasCol"
@@ -2182,7 +2216,7 @@
       "dispatches": [
         {
           "type": "record_candidate",
-          "site": "src/app/workspace/GeneratePanel.tsx:150",
+          "site": "src/app/workspace/GeneratePanel.tsx:144",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2214,7 +2248,7 @@
           "id": "UI-workspace-GeneratePanel.N1",
           "kind": "command",
           "key": "record_candidate",
-          "purpose": "Dispatches record_candidate at src/app/workspace/GeneratePanel.tsx:150",
+          "purpose": "Dispatches record_candidate at src/app/workspace/GeneratePanel.tsx:144",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2301,7 +2335,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/GeneratePanel.tsx:62-429"
+        "src/app/workspace/GeneratePanel.tsx:55-428"
       ],
       "symbols": [
         "GeneratePanel"
@@ -2414,7 +2448,7 @@
       "dispatches": [
         {
           "type": "set_property",
-          "site": "src/app/workspace/Inspector.tsx:198",
+          "site": "src/app/workspace/Inspector.tsx:202",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2429,7 +2463,7 @@
         },
         {
           "type": "batch",
-          "site": "src/app/workspace/Inspector.tsx:540",
+          "site": "src/app/workspace/Inspector.tsx:544",
           "staticCheck": "unknown-keys",
           "keys": [
             "type",
@@ -2444,7 +2478,7 @@
         },
         {
           "type": "remove_element",
-          "site": "src/app/workspace/Inspector.tsx:578",
+          "site": "src/app/workspace/Inspector.tsx:582",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2466,7 +2500,7 @@
           "id": "UI-workspace-Inspector.N1",
           "kind": "command",
           "key": "set_property",
-          "purpose": "Dispatches set_property at src/app/workspace/Inspector.tsx:198",
+          "purpose": "Dispatches set_property at src/app/workspace/Inspector.tsx:202",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2478,7 +2512,7 @@
           "id": "UI-workspace-Inspector.N2",
           "kind": "command",
           "key": "batch",
-          "purpose": "Dispatches batch at src/app/workspace/Inspector.tsx:540",
+          "purpose": "Dispatches batch at src/app/workspace/Inspector.tsx:544",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2490,7 +2524,7 @@
           "id": "UI-workspace-Inspector.N3",
           "kind": "command",
           "key": "remove_element",
-          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:578",
+          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:582",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2546,7 +2580,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/Inspector.tsx:129-605"
+        "src/app/workspace/Inspector.tsx:133-609"
       ],
       "symbols": [
         "Inspector"
