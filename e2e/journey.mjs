@@ -129,11 +129,28 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 })
   await click('Move up Work')
   await click('Save edit')
+  if (!live) await page.evaluate(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle)
+    const gate = new Promise(resolve => { window.releaseDraft = resolve })
+    crypto.subtle.encrypt = async (...args) => { await gate; return encrypt(...args) }
+  })
   await click('Back')
   await id('intake-approve').click()
   await expect(id('intake-stack')).toContainText('Projects')
   expect(calls.filter(c => c.includes('Suggest the pages'))).toHaveLength(1)
   expect(calls.at(-1)).toContain('clients')
+  if (!live) {
+    await expect(id('draft-status')).toHaveText('Saving draft…')
+    expect(await page.evaluate(() => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      window.releaseDraft()
+      return event.defaultPrevented
+    })).toBe(true)
+  }
+  await expect(id('draft-status')).toHaveText('Draft saved in this tab')
+  if (!live) expect(await page.evaluate(() =>
+    window.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(true)
   await page.reload()
   if (!live) await login()
   await configure('intake')

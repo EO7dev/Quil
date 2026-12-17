@@ -82,7 +82,7 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
   const creating = React.useRef(false)
   const pendingProject = React.useRef<{ fingerprint: string; state: import('../../core').ProjectState } | null>(null)
   const [cleanupFailed, setCleanupFailed] = React.useState(false)
-  const [draftError, setDraftError] = React.useState(false)
+  const [draftStatus, setDraftStatus] = React.useState<'pending' | 'saved' | 'failed'>('pending')
   const [stage, setStage] = React.useState<FlowStage>(getStoredProviderConfig() && data ? data.stage : 'key')
   const [session, setSession] = React.useState(() => restored ?? createIntakeSession())
   const [providerError, setProviderError] = React.useState<string | null>(null)
@@ -112,15 +112,29 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
     request.current?.abort()
     request.current = null
   }, [])
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (stage === 'key' || stage === 'done') return
     let active = true
+    // A reload cancels Web Crypto. Warn until this exact edit is durable.
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    setDraftStatus('pending')
     void saveDraft(owner, {
       version: 1, at: Date.now(), owner, commands: commands.current, skipped, pages, editId,
       stage: stage === 'provider-fail' || (stage === 'questions' && !commands.current.length) ? (commands.current.length ? 'questions' : 'start') : stage,
       question: currentQuestion, start: startInput, answer: answerInput, name: editingName, purpose: editingPurpose,
-    }).then(ok => { if (active) setDraftError(!ok) })
-    return () => { active = false }
+    }).then(ok => {
+      if (!active) return
+      if (ok) window.removeEventListener('beforeunload', warn)
+      setDraftStatus(ok ? 'saved' : 'failed')
+    })
+    return () => {
+      active = false
+      window.removeEventListener('beforeunload', warn)
+    }
   }, [owner, stage, session, currentQuestion, skipped, pages, editId, startInput, answerInput, editingName, editingPurpose])
 
   const prepare = async (accepted: IntakeSession, signal: AbortSignal): Promise<void> => {
@@ -811,5 +825,12 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
     : stage === 'stack' ? renderStack()
     : renderDone()
 
-  return <div data-testid="intake-flow">{draftError && stage !== 'done' && <p role="alert">Draft unavailable after refresh. Keep this tab open.</p>}{content}</div>
+  return <div data-testid="intake-flow">
+    {stage !== 'key' && stage !== 'done' && (draftStatus === 'failed'
+      ? <p role="alert">Draft unavailable after refresh. Keep this tab open.</p>
+      : <div data-testid="draft-status" style={{ textAlign: 'center', fontSize: 'var(--type-data)', color: 'var(--text-muted)' }}>
+          {draftStatus === 'saved' ? 'Draft saved in this tab' : 'Saving draft…'}
+        </div>)}
+    {content}
+  </div>
 }
