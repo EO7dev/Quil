@@ -357,3 +357,16 @@ it('uses keyboard selection, previews a different layout on canvas and commits o
   expect([...store.getState().decisions.values()].map(d => [d.property, d.value])).toEqual([['layout', 'grid-3']])
   expect(canvas.style.gridTemplateColumns).toBe('repeat(3, 1fr)')
 })
+
+it.each([['AUTH', /key/i], ['RATE_LIMITED', /limit/i], ['INVALID_RESPONSE', /invalid/i]])(
+  'reports %s with a safe remedy and no raw model content', async (code, message) => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    const before = store.getState()
+    vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockRejectedValueOnce({ code, message: 'private provider payload' })
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId} onTargetChange={() => {}} />)
+    fireEvent.click(screen.getByTestId('generate-run'))
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toMatch(message)
+    expect(alert.textContent).not.toContain('private provider payload')
+    expect(store.getState()).toBe(before)
+  })

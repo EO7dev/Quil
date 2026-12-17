@@ -5,7 +5,25 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 grant usage on schema extensions to anon, authenticated;
-grant execute on all functions in schema extensions to anon, authenticated;
+-- Only grant the test helpers, including pgTAP's internal dependencies.
+-- Other extensions have protected functions owned by Supabase. All grants
+-- are rolled back with the test transaction.
+do $test_grants$
+declare
+  helper regprocedure;
+begin
+  for helper in
+    select p.oid::regprocedure
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_depend d on d.classid = 'pg_proc'::regclass and d.objid = p.oid
+    join pg_catalog.pg_extension e on d.refclassid = 'pg_extension'::regclass and d.refobjid = e.oid
+    where d.deptype = 'e' and e.extname = 'pgtap'
+      and p.pronamespace = 'extensions'::regnamespace and p.prokind = 'f'
+  loop
+    execute format('grant execute on function %s to anon, authenticated', helper);
+  end loop;
+end;
+$test_grants$;
 select extensions.plan(30);
 
 -- Anonymous sessions cannot read any cloud table and cannot call either RPC.

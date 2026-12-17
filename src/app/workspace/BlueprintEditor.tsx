@@ -14,7 +14,7 @@ type BlueprintElement = {
 interface BlueprintEditorProps {
   elements: BlueprintElement[]
   onChange: (elements: BlueprintElement[]) => void
-  onApprove: () => void
+  onApprove?: () => void
 }
 
 const KINDS = ['heading', 'text', 'button', 'card', 'navigation', 'form', 'image']
@@ -83,9 +83,9 @@ export function BlueprintEditor({ elements, onChange, onApprove }: BlueprintEdit
           />
         ))}
       </div>
-      <div style={{ marginTop: 'var(--space-4)', display: 'flex', justifyContent: 'flex-end' }}>
+      {onApprove && <div style={{ marginTop: 'var(--space-4)', display: 'flex', justifyContent: 'flex-end' }}>
         <Button variant="accent" onClick={onApprove}>Approve blueprint</Button>
-      </div>
+      </div>}
     </div>
   )
 }

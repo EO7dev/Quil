@@ -157,3 +157,85 @@ it('leaves the entire proposal pending when the final approval batch operation f
   expect(store.getState()).toBe(before)
   expect(before.candidateTrail.every(c => c.outcome === 'proposed')).toBe(true)
 })
+
+function changeLayout(store: QuilStore, layout: string) {
+  const state = store.getState()
+  const pageId = 'page-home' as never
+  const spec = state.pageSpecs.get(pageId)
+  if (!spec) throw Error('Missing spec')
+  const result = store.dispatch({ type: 'edit_page_spec', commandId: 'cmd-edit-' + layout, pageId,
+    baseRev: state.rev, baseSpecVersion: spec.version, ops: [{ op: 'update_section', key: 'plans', patch: { layout } }] })
+  if (!result.ok) throw Error(result.error.message)
+}
+
+it('discards a response after a spec-only edit without recording any candidates', async () => {
+  const store = instantiate()
+  const request = layoutRequest(store)
+  const result = await proposeCandidates({ ...request, provider: { async proposeVariants() {
+    changeLayout(store, 'centered')
+    return sectionVariants.proposeVariants()
+  } } })
+  expect(result).toMatchObject({ ok: false, error: { code: 'CONTEXT_INVALID' } })
+  expect(store.getState().candidateTrail).toHaveLength(0)
+})
+
+it('updates inherited layout but keeps children, unrelated edits and the approved override', () => {
+  const store = instantiate()
+  const set = (property: string, value: unknown, scoped: boolean) => {
+    expect(store.dispatch({ type: 'set_property', targetId: plans, property, value,
+      commandId: 'cmd-set-' + property, baseRev: store.getState().rev,
+      ...(scoped ? { scope: { kind: 'instance', elementId: plans } } : {}) }).ok).toBe(true)
+  }
+  set('gap', { value: 33 }, false)
+  set('layout', 'list', true)
+  const before = store.getState()
+  changeLayout(store, 'split')
+  expect(store.dispatch({ type: 'instantiate_spec_skeleton', commandId: 'cmd-refresh',
+    pageId: 'page-home', baseRev: store.getState().rev }).ok).toBe(true)
+  const after = store.getState()
+  expect(after.nodes.get(plans)?.props).toMatchObject({ layout: 'split', gap: { value: 33 } })
+  expect(after.nodes.get(plans)?.childIds).toEqual(before.nodes.get(plans)?.childIds)
+  expect(after.decisions).toEqual(before.decisions)
+  const resolved = resolveElement(after, plans)
+  expect(resolved.ok && resolved.result.props.layout).toBe('list')
+})
+
+it.each([
+  ['button', { label: 'Subscribe' }], ['button', { radius: 16 }], ['hero', { padding: { value: 36 } }],
+] as const)('approves a partial %s patch without re-approving inherited colors %j', async (kind, props) => {
+  const store = instantiate()
+  const target = [...store.getState().nodes.values()].find(n => generationTarget(store.getState(), n.id) === kind)
+  if (!target) throw Error('Missing target')
+  const result = await proposeCandidates({ store, target: { ...target, targetType: kind }, instruction: '',
+    provider: { async proposeVariants() { return { candidates: [
+      { componentDefId: kind, props, explanation: 'Adjust emphasis', uses: [], deviatesFrom: [] },
+    ] } } } })
+  if (!result.ok) throw Error(result.error.code)
+  const candidate = result.candidates[0]
+  if (!candidate) throw Error('No candidate')
+  expect(approveCandidate({ store, candidate, scope: 'instance' }).ok).toBe(true)
+  expect([...store.getState().decisions.values()].map(d => d.property)).toEqual(Object.keys(props))
+})
+
+it('does not let a delayed rejection overwrite an approved proposal', async () => {
+  const store = instantiate()
+  const result = await proposeCandidates(layoutRequest(store))
+  if (!result.ok) throw Error(result.error.code)
+  const candidate = result.candidates[0]
+  if (!candidate) throw Error('Missing proposal')
+  expect(approveCandidate({ store, candidate, scope: 'instance' }).ok).toBe(true)
+  const before = store.getState()
+  const { id, baseRev, ...fields } = candidate
+  const late = store.dispatch({ type: 'record_candidate', ...fields, candidateId: id, targetRev: baseRev,
+    baseRev: before.rev, commandId: 'cmd-late-reject', outcome: 'rejected' })
+  expect(late).toMatchObject({ ok: false, error: { code: 'CANDIDATE_INVALID' } })
+  expect(store.getState()).toBe(before)
+})
+
+it('rejects malformed slots even when Zod processes a dirty object', () => {
+  for (const copy of [[], ['one'], ['one', 'two'], ['one', 'two', 'three', 'four']]) {
+    expect(parse({ ...section, copy }).success).toBe(false)
+    expect(parse({ ...section, details: copy }).success).toBe(false)
+    expect(parse({ ...section, details: section.copy, actions: copy }).success).toBe(false)
+  }
+})

@@ -13,7 +13,7 @@
 
 import { deepEqual, resolveElement, type ProjectState } from '../../core'
 import { propsSchemas } from '../../core/elements'
-import { buildGenerationContext, buildVariantContext, generationTarget, targetDefs, validateCandidate, type Candidate, type TargetType } from '../../core/generation'
+import { buildGenerationContext, buildVariantContext, generationTarget, getTargetDef, validateCandidate, type Candidate, type TargetType } from '../../core/generation'
 import type { CandidateId, ElementId, PageId } from '../../core/ids'
 import type { CommandError } from '../../core/commands'
 import { variantOutputSchema } from '../../modules/variants/schemas'
@@ -92,11 +92,13 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
 
   const context = contextResult.context
   const definition = context.target.componentDefId
-  if (!definition || (args.layoutOnly && context.target.kind !== 'section')) {
+  const def = definition && getTargetDef(definition)
+  const specVersion = context.revisions.specVersion
+  if (!definition || !def || target.rev !== context.revisions.targetRev || (args.layoutOnly && context.target.kind !== 'section')) {
     return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'Select a matching target and retry.' } }
   }
   const locked = new Set(context.houseRules.map(rule => rule.property))
-  const known = targetDefs[definition]!.props.map(p => p.property)
+  const known = def.props.map(p => p.property)
   const allowed = known.filter(key => !locked.has(key) && (!args.layoutOnly || key === 'layout'))
   const noChanges = { ok: false, error: { code: 'CONTEXT_INVALID',
     message: 'No unlocked changes. Review approved rules or change the instruction and retry.' } } as const
@@ -118,9 +120,10 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
       context: contextResult.context, instruction: instruction.trim() || null, signal: controller.signal,
     }), aborted])
     controller.signal.throwIfAborted()
-    // Injected providers may explicitly report that there are no options.
-    if (Array.isArray(output.candidates) && output.candidates.length === 0) return { ok: true, candidates: [] }
-    output = variantOutputSchema.parse(output)
+    // Only the explicit empty result is valid without a candidate.
+    if (!(Array.isArray(output.candidates) && output.candidates.length === 0 && Object.keys(output).length === 1)) {
+      output = variantOutputSchema.parse(output)
+    }
   } catch (err) {
     if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
       return { ok: false, error: { code: 'ABORTED' } }
@@ -133,11 +136,12 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
 
   const state = store.getState()
   const current = buildGenerationContext(state, targetId, definition)
-  if (!current.ok || state.nodes.get(targetId)?.rev !== target.rev ||
+  if (!current.ok || (current.context.pageSpec?.version ?? 0) !== specVersion || state.nodes.get(targetId)?.rev !== target.rev ||
       generationTarget(state, targetId) !== definition ||
       !deepEqual(current.context.applicableDecisions, context.houseRules)) {
     return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'Target changed. Generate again.' } }
   }
+  if (!output.candidates.length) return { ok: true, candidates: [] }
   // A valid element ID alone can consume the entire 64-character budget.
   const prefix = 'cand-' + targetId + '-' + state.rev + '-'
   const checked: Candidate[] = []
@@ -152,7 +156,12 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
     const id = (prefix.length < 64 ? prefix + index : newId('cand')) as CandidateId
     const patch = { candidateId: id, componentDefId: definition, targetId, props }
     if (!validateCandidate(current.context, patch, checked).ok) return invalid
-    if (props.items && !propsSchemas.navigation.shape.items.parse(props.items).every(item => state.pages.has(item.pageId))) return invalid
+    if (props.items !== undefined) {
+      const items = propsSchemas.navigation.shape.items.safeParse(props.items)
+      if (!items.success || items.data.some(item => !state.pages.has(item.pageId))) {
+        return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'A navigation destination is unavailable. Check the pages and retry.' } }
+      }
+    }
     checked.push(patch)
     mapped.push({ id, componentDefId: definition, props, explanation: candidate.explanation,
       uses: candidate.uses, deviatesFrom: [], baseRev: target.rev, targetId })

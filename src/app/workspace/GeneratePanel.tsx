@@ -34,6 +34,7 @@ import {
 import { Button } from '../../ui/primitives/Button'
 import { DecisionDock } from './DecisionDock'
 import { useWorkspace, useControllerInstance, type ControllerCandidate } from './controller'
+import { providerMessage } from './provider-message'
 import { describeApplyError } from './apply-messages'
 
 // Candidate shape moved to the controller (ControllerCandidate) in Phase 4 —
@@ -180,7 +181,7 @@ export function GeneratePanel({
             setError(request.signal.aborted ? 'Cancelled. Generate alternatives to retry.' : 'Generation timed out. Generate again to retry.')
             return
           case 'PROVIDER_ERROR':
-            setError('Generation failed. Check your provider in Settings and retry.')
+            setError(providerMessage(result.error.cause))
             return
           case 'CONTEXT_INVALID':
             setError(result.error.message)
@@ -194,6 +195,8 @@ export function GeneratePanel({
       const mapped = result.candidates
       controller.setCandidatePreview({ candidates: mapped, activeId: mapped[0]?.id ?? null })
       ws.setRequestState({ status: mapped.length > 0 ? 'idle' : 'empty', error: null })
+    } catch {
+      if (abortRef.current === request) setError('Could not finish generation. Check the current target and retry.')
     } finally {
       if (abortRef.current === request) abortRef.current = null
     }
@@ -201,7 +204,10 @@ export function GeneratePanel({
 
   const approve = (candidateId: string): void => {
     const candidate = candidates.find((c) => c.id === candidateId)
-    if (!candidate) return
+    if (!candidate) {
+      setError('This alternative is no longer available. Generate again.')
+      return
+    }
     const result = approveCandidate({ store, candidate, scope })
     if (!result.ok) {
       if (result.error.code === 'CONFLICT_NEEDS_CONFIRMATION') {
@@ -324,7 +330,7 @@ export function GeneratePanel({
 
       {section && <label style={{ fontSize: 'var(--type-body)' }}>
         <input type="checkbox" checked={layoutOnly} disabled={busy}
-          onChange={event => setLayoutOnly(event.target.checked)} /> Vary layout only
+          onChange={event => { setLayoutOnly(event.target.checked) }} /> Vary layout only
       </label>}
       <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>Approved properties stay locked during generation.</span>
       {/* Scope row — the approval scope, defaulting to this element. */}
@@ -402,7 +408,11 @@ export function GeneratePanel({
         onApprove={approve}
         onReject={(id) => {
           const candidate = candidates.find((c) => c.id === id)
-          if (!candidate || !recordOutcome(candidate, 'rejected')) return
+          if (!candidate) {
+            setError('This alternative is no longer available. Generate again.')
+            return
+          }
+          if (!recordOutcome(candidate, 'rejected')) return
           setCandidates((current) => current.filter((c) => c.id !== id))
         }}
         onRegenerate={() => void generate()}

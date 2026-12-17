@@ -36,6 +36,8 @@ import {
   newCommandId,
   type QuilStore,
 } from '../../engine'
+import { providerMessage } from '../workspace/provider-message'
+import { describeApplyError } from '../workspace/apply-messages'
 import { useMediaQuery } from '../workspace/controller'
 import { Button } from '../../ui/primitives/Button'
 import {
@@ -165,7 +167,7 @@ export function SpecPanel({
       baseSpecVersion: spec.version,
       ops,
     })
-    if (!applied.ok) setError(applied.error.message)
+    if (!applied.ok) setError(applied.error.code + ' · ' + describeApplyError(applied.error))
   }
 
   const request = React.useRef<AbortController | null>(null)
@@ -205,9 +207,9 @@ export function SpecPanel({
       if (!result.ok) { setError('Blueprint validation failed. Try again.'); return }
       const applied = store.dispatch({ type: 'set_page_spec', commandId: newCommandId('spec'),
         baseRev: state.rev, pageId, spec: result.spec })
-      if (!applied.ok) setError('Unable to save the suggested blueprint. Check the page and retry.')
-    } catch {
-      if (controller === request.current) setError('Could not generate a blueprint. Check your provider and retry.')
+      if (!applied.ok) setError(applied.error.code + ' · ' + describeApplyError(applied.error))
+    } catch (error) {
+      if (controller === request.current) setError(providerMessage(error))
     } finally {
       clearTimeout(timer)
       if (controller === request.current) {
@@ -242,7 +244,7 @@ export function SpecPanel({
       baseRev: store.getState().rev,
       pageId,
     })
-    if (!applied.ok) setError(applied.error.message)
+    if (!applied.ok) setError(applied.error.code + ' · ' + describeApplyError(applied.error))
   }
 
   const approve = (): void => {
@@ -256,7 +258,7 @@ export function SpecPanel({
       baseSpecVersion: spec.version,
     })
     if (!applied.ok) {
-      setError(applied.error.message)
+      setError(applied.error.code + ' · ' + describeApplyError(applied.error))
       return
     }
     onApproved()

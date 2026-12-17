@@ -6,14 +6,15 @@ import { shortTextValue } from './values'
 // Compact alternative to an explicit element list. Only Quil assigns IDs.
 export const patternNames = ['hero', 'features', 'pricing', 'testimonials', 'faq',
   'contact', 'cta', 'footer', 'product-showcase', 'logo-cloud'] as const
+const slotsSchema = z.tuple([shortTextValue, shortTextValue, shortTextValue])
 export const patternRequest = z.object({
   key: specKeySchema,
   pattern: z.enum(patternNames),
   purpose: shortTextValue,
   layout: z.enum(layoutArchetypes).optional(),
-  copy: z.array(shortTextValue).length(3),
-  details: z.array(shortTextValue).length(3).optional(),
-  actions: z.array(shortTextValue).length(3).optional(),
+  copy: slotsSchema,
+  details: slotsSchema.optional(),
+  actions: slotsSchema.optional(),
 }).strict().refine(s => (!s.details || ['pricing', 'features', 'testimonials', 'faq'].includes(s.pattern)) &&
   (!s.actions || (s.pattern === 'pricing' && s.details !== undefined)))
 export type PatternRequest = z.infer<typeof patternRequest>
@@ -35,23 +36,27 @@ export const patterns: Record<PatternRequest['pattern'], {
   'logo-cloud': { layout: 'grid-3', children: ['image', 'image', 'image'] },
 }
 
-export function patternElements(input: PatternRequest) {
-  const children = patterns[input.pattern].children
-  const slots = input.copy.map((purpose, i) => ({
-    kind: input.details ? 'heading' as const : children[i]!, purpose,
-  }))
-  if (input.details) {
-    const descriptions = input.details.map(purpose => ({ kind: 'text' as const, purpose }))
-    if ((input.layout ?? patterns[input.pattern].layout) === 'grid-3') {
-      slots.push(...descriptions)
-      for (const purpose of input.actions ?? []) slots.push({ kind: 'button', purpose })
-    } else {
-      return slots.flatMap((title, i) => [
-        title, descriptions[i]!, ...(input.actions ? [{ kind: 'button' as const, purpose: input.actions[i]! }] : []),
-      ])
+export function patternElements(request: PatternRequest) {
+  const parsed = patternRequest.safeParse(request)
+  if (!parsed.success) return null
+  const input = parsed.data
+  const pattern = patterns[input.pattern]
+  const grid = (input.layout ?? pattern.layout) === 'grid-3'
+  const titles: Array<{ kind: ElementKind; purpose: string }> = []
+  const details: typeof titles = []
+  const actions: typeof titles = []
+  for (const i of [0, 1, 2] as const) {
+    titles.push({ kind: input.details ? 'heading' : pattern.children[i], purpose: input.copy[i] })
+    if (input.details) {
+      const row = grid ? details : titles
+      row.push({ kind: 'text', purpose: input.details[i] })
+      if (input.actions) {
+        const buttons = grid ? actions : titles
+        buttons.push({ kind: 'button', purpose: input.actions[i] })
+      }
     }
   }
-  return slots
+  return [...titles, ...details, ...actions]
 }
 
 export const patternGuide = Object.entries(patterns).map(([name, def]) =>

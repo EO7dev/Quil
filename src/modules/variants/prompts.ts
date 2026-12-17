@@ -68,8 +68,8 @@ RULES
    page for this audience. In \`explanation\` (one sentence, under 140
    characters) say how, naming the page or section purpose. Generic taste
    ("looks modern") is not an explanation.
-2. Stay inside <definition>. Set only listed props, always set the required
-   ones, keep values within their types and limits, and satisfy every hard
+2. Stay inside <definition>. Send only changed props. Required values may be inherited
+   from the resolved target. Keep values within their types and limits, and satisfy every hard
    constraint such as text contrast. The application re-checks and discards
    anything that fails.
 3. Use exactly context.target.componentDefId. Only return properties in

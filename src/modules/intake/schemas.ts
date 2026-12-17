@@ -76,16 +76,20 @@ export const specSectionSchema = z.object({
   elements: z.array(specElementSchema).min(1).max(20)
 }).strict()
 
-const composite = patternRequest.transform(input => {
-    const pattern = patterns[input.pattern]
-    return {
-      key: input.key, purpose: input.purpose, layout: input.layout ?? pattern.layout,
-      pattern: input.pattern,
-      elements: patternElements(input).map(({ kind, purpose }, i) => ({
-        key: 'slot-' + i, kind, purpose, required: true,
-      })),
-    }
-  })
+const composite = patternRequest.transform((input, ctx) => {
+  const elements = patternElements(input)
+  if (!elements) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid section slots' })
+    return z.NEVER
+  }
+  return {
+    key: input.key, purpose: input.purpose, layout: input.layout ?? patterns[input.pattern].layout,
+    pattern: input.pattern,
+    elements: elements.map(({ kind, purpose }, i) => ({
+      key: 'slot-' + i, kind, purpose, required: true,
+    })),
+  }
+})
 
 export const pageSpecResponseSchema = z.object({
   name: shortTextValue,

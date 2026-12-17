@@ -61,6 +61,10 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
   }
 
   const [rejectError, setRejectError] = React.useState<string | null>(null)
+  const applyFix = (command: unknown): void => {
+    const result = store.dispatch(command)
+    setRejectError(result.ok ? null : describeApplyError(result.error))
+  }
   const reject = (candidate: ControllerCandidate): void => {
     const result = store.dispatch({
       type: 'record_candidate',
@@ -243,11 +247,11 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
                 onClick={() => {
                   const decision = c.decisionId ? state.decisions.get(c.decisionId) : undefined
                   if (c.fix.kind === 'remove-rule' && c.decisionId) {
-                    store.dispatch({ type: 'supersede_decision', commandId: newCommandId('supersede') as never, baseRev: state.rev, decisionId: c.decisionId })
+                    applyFix({ type: 'supersede_decision', commandId: newCommandId('supersede') as never, baseRev: state.rev, decisionId: c.decisionId })
                   } else if (c.fix.kind === 'make-exception' && decision && c.elementId && c.property) {
-                    store.dispatch({ type: 'set_property', commandId: newCommandId('exception') as never, baseRev: state.rev, targetId: c.elementId, property: c.property, value: decision.value, scope: { kind: 'instance', elementId: c.elementId } })
+                    applyFix({ type: 'set_property', commandId: newCommandId('exception') as never, baseRev: state.rev, targetId: c.elementId, property: c.property, value: decision.value, scope: { kind: 'instance', elementId: c.elementId } })
                   } else if (c.fix.kind === 'adopt-rule' && decision && c.elementId && c.property) {
-                    store.dispatch({ type: 'set_property', commandId: newCommandId('adopt') as never, baseRev: state.rev, targetId: c.elementId, property: c.property, value: decision.value })
+                    applyFix({ type: 'set_property', commandId: newCommandId('adopt') as never, baseRev: state.rev, targetId: c.elementId, property: c.property, value: decision.value })
                   } else {
                     ws.setMode('blueprint')
                   }

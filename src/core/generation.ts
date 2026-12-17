@@ -22,7 +22,7 @@ import {
 import { propsSchemas, type NodeKind } from './elements'
 import type { PageSpec } from './specs'
 import type { ProjectState } from './state'
-import { resolveElement } from './decisions'
+import { deepEqual, resolveElement } from './decisions'
 import { renderBrief } from './intake-schema'
 
 // culori is a pure color library (no React/DOM/network/AI), safe for core/.
@@ -148,16 +148,13 @@ export const targetDefs: Record<string, ComponentDef> = {
 
 export type TargetType = keyof typeof targetDefs
 
-export function getTargetDef(targetType: TargetType): ComponentDef {
-  const def = targetDefs[targetType]
-  if (!def || !Object.prototype.hasOwnProperty.call(targetDefs, targetType)) {
-    throw new Error(`Unknown target type '${targetType}'`)
-  }
-  return def
+export function getTargetDef(targetType: string): ComponentDef | undefined {
+  const definitions: Partial<Record<string, ComponentDef>> = targetDefs
+  return Object.prototype.hasOwnProperty.call(definitions, targetType) ? definitions[targetType] : undefined
 }
 
 export function isAllowedProp(targetType: TargetType, property: string): boolean {
-  return getTargetDef(targetType).props.some((p) => p.property === property)
+  return getTargetDef(targetType)?.props.some(p => p.property === property) ?? false
 }
 
 // ── Per-property value validators ───────────────────────────────────────────
@@ -516,7 +513,10 @@ function patchesAreNearIdentical(a: Array<{ property: string; value: unknown }>,
   if (a.length !== b.length) return false
   const aSorted = [...a].sort((x, y) => x.property.localeCompare(y.property))
   const bSorted = [...b].sort((x, y) => x.property.localeCompare(y.property))
-  return aSorted.every((p, i) => p.property === bSorted[i]!.property && JSON.stringify(p.value) === JSON.stringify(bSorted[i]!.value))
+  return aSorted.every((p, i) => {
+    const other = bSorted[i]
+    return other !== undefined && p.property === other.property && deepEqual(p.value, other.value)
+  })
 }
 
 export function validateCandidate(
@@ -527,8 +527,8 @@ export function validateCandidate(
   const errors: string[] = []
   const constraints: ValidationConstraint[] = []
 
-  const def = targetDefs[candidate.componentDefId as TargetType]
-  if (!def || !Object.prototype.hasOwnProperty.call(targetDefs, candidate.componentDefId)) {
+  const def = getTargetDef(candidate.componentDefId)
+  if (!def) {
     errors.push(`Unknown component definition '${candidate.componentDefId}'`)
     return { ok: false, candidate, constraints, errors }
   }
@@ -557,27 +557,13 @@ export function validateCandidate(
     }
   }
 
-  // 2. Required props must be present
-  for (const p of def.props) {
-    // A required value can be provided by a locked rule. A hero layout
-    // change also inherits its existing background without approving it again.
-    if (p.required && !(p.property in candidate.props) &&
-        !context.applicableDecisions.some(d => d.property === p.property) &&
-        !(def.id === 'hero' && candidate.props.layout !== undefined && effective.bgColor !== undefined)) {
-      errors.push(`Required property '${p.property}' is missing for '${def.id}'`)
-      constraints.push({
-        name: `required:${p.property}`,
-        automated: true,
-        pass: false,
-        message: `Required property '${p.property}' is missing`
-      })
-    } else if (p.required && p.property in candidate.props) {
-      constraints.push({
-        name: `required:${p.property}`,
-        automated: true,
-        pass: true
-      })
-    }
+  // Validate the resulting design. Inherited values must not become new decisions.
+  for (const p of def.props.filter(prop => prop.required)) {
+    const pass = Object.prototype.hasOwnProperty.call(effective, p.property) &&
+      validatePropertyValue(p.type, effective[p.property]).ok
+    const message = pass ? undefined : 'Missing or invalid required property ' + p.property
+    constraints.push({ name: 'required:' + p.property, automated: true, pass, message })
+    if (message) errors.push(message)
   }
 
   // 3. Per-property value validation
