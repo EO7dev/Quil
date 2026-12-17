@@ -28,14 +28,60 @@ import { Chip } from '../../ui/primitives/Chip'
 type FlowStage = 'key' | 'start' | 'questions' | 'provider-fail' | 'stack' | 'done'
 
 export function IntakeFlow(): React.ReactElement {
-  const navigate = useNavigate()
   const owner = draftOwner()
-  const { store, data, session: restored } = React.useMemo(() => resumeDraft(owner), [owner])
+  return <RestoreIntake key={owner} owner={owner} />
+}
+
+type Restored = Awaited<ReturnType<typeof resumeDraft>>
+
+function RestoreIntake({ owner }: { owner: string }): React.ReactElement {
+  const [initial, setInitial] = React.useState<Restored>()
+  const [failure, setFailure] = React.useState<string | null>(null)
+  const [attempt, setAttempt] = React.useState(0)
+
+  React.useEffect(() => {
+    let active = true
+    let current: Restored | undefined
+    void resumeDraft(owner).then(result => {
+      if (!active) return result.store.dispose()
+      current = result
+      setInitial(result)
+    }, () => {
+      if (active) setFailure('Could not restore your draft. Check browser storage and retry.')
+    })
+    return () => {
+      active = false
+      current?.store.dispose()
+    }
+  }, [owner, attempt])
+
+  if (initial) return <IntakeEditor owner={owner} initial={initial} />
+  if (!failure) return <p role="status">Restoring draft…</p>
+  const retry = () => {
+    setFailure(null)
+    setAttempt(n => n + 1)
+  }
+  const discard = async () => {
+    setFailure(null)
+    if (await saveDraft(owner, null)) retry()
+    else setFailure('Could not discard your draft. Check browser storage and try again.')
+  }
+  return <div>
+    <p role="alert">{failure}</p>
+    <Button onClick={retry}>Retry</Button>
+    <Button onClick={discard}>Discard draft</Button>
+  </div>
+}
+
+function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }): React.ReactElement {
+  const navigate = useNavigate()
+  const { store, data, session: restored } = initial
   const commands = React.useRef<Draft['commands']>(data?.commands ?? [])
   const [skipped, setSkipped] = React.useState(data?.skipped ?? [])
   const request = React.useRef<AbortController | null>(null)
   const creating = React.useRef(false)
   const pendingProject = React.useRef<{ fingerprint: string; state: import('../../core').ProjectState } | null>(null)
+  const [cleanupFailed, setCleanupFailed] = React.useState(false)
   const [draftError, setDraftError] = React.useState(false)
   const [stage, setStage] = React.useState<FlowStage>(getStoredProviderConfig() && data ? data.stage : 'key')
   const [session, setSession] = React.useState(() => restored ?? createIntakeSession())
@@ -68,11 +114,13 @@ export function IntakeFlow(): React.ReactElement {
   }, [])
   React.useEffect(() => {
     if (stage === 'key' || stage === 'done') return
-    setDraftError(!saveDraft(owner, {
+    let active = true
+    void saveDraft(owner, {
       version: 1, at: Date.now(), owner, commands: commands.current, skipped, pages, editId,
       stage: stage === 'provider-fail' || (stage === 'questions' && !commands.current.length) ? (commands.current.length ? 'questions' : 'start') : stage,
       question: currentQuestion, start: startInput, answer: answerInput, name: editingName, purpose: editingPurpose,
-    }))
+    }).then(ok => { if (active) setDraftError(!ok) })
+    return () => { active = false }
   }, [owner, stage, session, currentQuestion, skipped, pages, editId, startInput, answerInput, editingName, editingPurpose])
 
   const prepare = async (accepted: IntakeSession, signal: AbortSignal): Promise<void> => {
@@ -275,7 +323,8 @@ export function IntakeFlow(): React.ReactElement {
       await persistNewProject(state)
       // Persist first (SCR-003 gate), show the honest completion state with
       // the created id, then navigate so Shell loads the saved project.
-      saveDraft(owner, null)
+      const cleared = await saveDraft(owner, null)
+      setCleanupFailed(!cleared)
       setCreatedId(state.projectId)
       setStage('done')
 
@@ -288,10 +337,10 @@ export function IntakeFlow(): React.ReactElement {
   }
 
   React.useEffect(() => {
-    if (!createdId) return
+    if (!createdId || cleanupFailed) return
     const timer = window.setTimeout(() => navigate('/p/' + createdId, { replace: true }), 900)
     return () => window.clearTimeout(timer)
-  }, [createdId, navigate])
+  }, [createdId, navigate, cleanupFailed])
 
   // Confirmed facts vs inferred assumptions (SCR-003): rendered from the real
   // session slots, distinctly labelled. basis 'stated' = the user said it;
@@ -638,10 +687,15 @@ export function IntakeFlow(): React.ReactElement {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--shell)', color: 'var(--text)', fontFamily: 'var(--font-sans)' }}>
       <Card padded style={{ maxWidth: 420, textAlign: 'center' }}>
         <h1 data-testid="intake-navigated" data-project-id={createdId ?? ''} style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: '0 0 var(--space-2)' }}>Project ready</h1>
-        <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', marginBottom: 'var(--space-7)' }}>
-          Your page stack is approved. Opening the workspace…
-        </p>
+        {cleanupFailed ? <>
+          <p role="alert">Project saved, but Quil could not clear the draft. Avoid approving it again.</p>
+          <Link to={'/p/' + createdId}>Open workspace</Link>
+        </> : <>
+          <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', marginBottom: 'var(--space-7)' }}>
+            Your page stack is approved. Opening the workspace…
+          </p>
           <Button variant="accent" onClick={() => setStage('key')}>Start over</Button>
+        </>}
       </Card>
     </div>
   )
@@ -757,5 +811,5 @@ export function IntakeFlow(): React.ReactElement {
     : stage === 'stack' ? renderStack()
     : renderDone()
 
-  return <div data-testid="intake-flow">{draftError && <p role="alert">Draft unavailable after refresh. Keep this tab open.</p>}{content}</div>
+  return <div data-testid="intake-flow">{draftError && stage !== 'done' && <p role="alert">Draft unavailable after refresh. Keep this tab open.</p>}{content}</div>
 }

@@ -11,11 +11,11 @@ const DRAFT_SALT = 'quil:intake:draft:v1'
 
 function toB64(bytes: Uint8Array): string {
   let bin = ''
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
+  for (const byte of bytes) bin += String.fromCharCode(byte)
   return btoa(bin)
 }
 
-function fromB64(b64: string): Uint8Array {
+function fromB64(b64: string): Uint8Array<ArrayBuffer> {
   const bin = atob(b64)
   const out = new Uint8Array(bin.length)
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
@@ -41,10 +41,11 @@ async function encryptDraft(owner: string, plaintext: string): Promise<string> {
 }
 
 async function decryptDraft(owner: string, packed: string): Promise<string | null> {
-  const parts = packed.split(':')
-  if (parts.length !== 3 || parts[0] !== DRAFT_CIPHER_VERSION) return null
-  const iv = fromB64(parts[1])
-  const data = fromB64(parts[2])
+  const [version, nonce, ciphertext, extra] = packed.split(':')
+  if (version !== DRAFT_CIPHER_VERSION || !nonce || !ciphertext || extra !== undefined) return null
+  const iv = fromB64(nonce)
+  if (iv.length !== DRAFT_IV_BYTES) return null
+  const data = fromB64(ciphertext)
   const key = await deriveDraftKey(owner)
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data)
   return dec.decode(plain)
@@ -71,28 +72,45 @@ export function draftOwner(): string {
 const key = (owner: string) => 'quil.intake.1/' + owner
 const limit = 200_000
 
-export async function saveDraft(owner: string, data: Draft | null): Promise<boolean> {
-  try {
-    if (!data) sessionStorage.removeItem(key(owner))
-    else {
-      const value = JSON.stringify(schema.parse(data))
-      const encrypted = await encryptDraft(owner, value)
-      if (encrypted.length > limit) return false
-      sessionStorage.setItem(key(owner), encrypted)
+// Encryption can finish out of order. Only the latest edit may commit,
+// and clearing a completed intake invalidates all outstanding writes.
+const pending = new Map<string, Promise<boolean>>()
+
+export function saveDraft(owner: string, data: Draft | null): Promise<boolean> {
+  const write = Promise.resolve().then(async () => {
+    if (pending.get(owner) !== write) return false
+    try {
+      if (!data) sessionStorage.removeItem(key(owner))
+      else {
+        const encrypted = await encryptDraft(owner, JSON.stringify(schema.parse(data)))
+        if (pending.get(owner) !== write || encrypted.length > limit) return false
+        sessionStorage.setItem(key(owner), encrypted)
+      }
+      return true
+    } catch { return false }
+    finally {
+      if (pending.get(owner) === write) pending.delete(owner)
     }
-    return true
-  } catch { return false }
+  })
+  pending.set(owner, write)
+  return write
 }
 
 export async function resumeDraft(owner: string) {
+  while (pending.has(owner)) await pending.get(owner)
   const store = createIntakeStore()
   try {
     const raw = sessionStorage.getItem(key(owner))
-    if (!raw || raw.length > limit) return { store }
+    if (!raw) return { store }
+    if (raw.length > limit) throw Error()
     const decrypted = await decryptDraft(owner, raw)
     if (!decrypted || decrypted.length > limit) throw Error()
     const data = schema.parse(JSON.parse(decrypted))
     const age = Date.now() - data.at
+    if (age > 86_400_000 && sessionStorage.getItem(key(owner)) === raw) {
+      sessionStorage.removeItem(key(owner))
+      return { store }
+    }
     if (data.owner !== owner || age < 0 || age > 86_400_000 ||
       new Set(data.pages.map(p => p.id)).size !== data.pages.length ||
       (data.editId && !data.pages.some(p => p.id === data.editId)) ||
@@ -106,9 +124,8 @@ export async function resumeDraft(owner: string) {
       summary: [...intake].filter(([, v]) => v.value !== undefined).map(([k, v]) => k + '=' + JSON.stringify(v.value) + ' (' + v.basis + ')').join('; ') }
     if (data.stage === 'stack' && !session.complete) throw Error()
     return { store, data, session }
-  } catch {
+  } catch (error) {
     store.dispose()
-    await saveDraft(owner, null)
-    return { store: createIntakeStore() }
+    throw error
   }
 }
