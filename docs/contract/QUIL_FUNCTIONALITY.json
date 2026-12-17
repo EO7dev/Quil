@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "fa7faac1d03c05f6c78615ae3635dcf0e4301490",
+  "sourceCommit": "159df5ce01075bfbaa815f94f5300087bb67ecd8",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -937,6 +937,7 @@
       ],
       "tests": [],
       "consumers": [
+        "UI-intake-flow-SpecFlow",
         "UI-workspace-Inspector"
       ],
       "evidence": [
@@ -1539,6 +1540,7 @@
       ],
       "tests": [],
       "consumers": [
+        "UI-intake-flow-SpecFlow",
         "UI-workspace-GeneratePanel",
         "UI-workspace-ReviewBoard"
       ],
@@ -2344,7 +2346,6 @@
       "consumers": [
         "UI-workspace-DecisionList",
         "UI-workspace-Inspector",
-        "UI-workspace-ReviewBoard",
         "UI-workspace-RulesSurface"
       ],
       "evidence": [
@@ -2513,7 +2514,6 @@
       "tests": [],
       "consumers": [
         "UI-workspace-DecisionList",
-        "UI-workspace-ReviewBoard",
         "UI-workspace-RulesSurface"
       ],
       "evidence": [
@@ -2612,7 +2612,7 @@
         "type": "BATCH_FAILED"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1431",
+        "ok": "Raised by: src/core/apply.ts:1449",
         "errors": []
       },
       "preconditions": [],
@@ -3028,7 +3028,7 @@
         "type": "EMPTY_HISTORY"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1447",
+        "ok": "Raised by: src/core/apply.ts:1465",
         "errors": []
       },
       "preconditions": [],
@@ -3061,7 +3061,7 @@
         "type": "EMPTY_REDO"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1492",
+        "ok": "Raised by: src/core/apply.ts:1510",
         "errors": []
       },
       "preconditions": [],
@@ -3094,7 +3094,7 @@
         "type": "INVALID_COMMAND"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1266",
+        "ok": "Raised by: src/core/apply.ts:1284",
         "errors": []
       },
       "preconditions": [],
@@ -3127,7 +3127,7 @@
         "type": "INVARIANT_VIOLATION"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1319, src/core/apply.ts:1398, src/core/apply.ts:1460, src/core/apply.ts:1505",
+        "ok": "Raised by: src/core/apply.ts:1337, src/core/apply.ts:1416, src/core/apply.ts:1478, src/core/apply.ts:1523",
         "errors": []
       },
       "preconditions": [],
@@ -3368,7 +3368,7 @@
         "type": "STALE_BASE"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1299",
+        "ok": "Raised by: src/core/apply.ts:1317",
         "errors": []
       },
       "preconditions": [],
@@ -3436,7 +3436,7 @@
         "type": "TARGET_MISSING"
       },
       "result": {
-        "ok": "Raised by: src/core/generation.ts:243, src/core/generation.ts:355, src/core/generation.ts:360",
+        "ok": "Raised by: src/core/generation.ts:240, src/core/generation.ts:352, src/core/generation.ts:357",
         "errors": []
       },
       "preconditions": [],
@@ -3479,6 +3479,7 @@
       "consumers": [
         "UI-intake-flow-IntakeFlow",
         "UI-intake-flow-SpecFlow",
+        "UI-intake-flow-SpecPanel",
         "UI-workspace-ActivityStrip",
         "UI-workspace-EMPTY_PREVIEW",
         "UI-workspace-GeneratePanel",

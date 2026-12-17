@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "fa7faac1d03c05f6c78615ae3635dcf0e4301490",
+  "sourceCommit": "159df5ce01075bfbaa815f94f5300087bb67ecd8",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "issues": [
@@ -63,7 +63,7 @@
       "acceptance": "contract:check rule D10: table lists every non-type barrel export.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "fa7faac1d03c05f6c78615ae3635dcf0e4301490"
+      "raisedAt": "159df5ce01075bfbaa815f94f5300087bb67ecd8"
     },
     {
       "id": "U-003",
@@ -168,7 +168,7 @@
       "acceptance": "contract:check rule D11: every FN-STATE/FN-LIM id and every UI id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "fa7faac1d03c05f6c78615ae3635dcf0e4301490"
+      "raisedAt": "159df5ce01075bfbaa815f94f5300087bb67ecd8"
     },
     {
       "id": "U-004",
@@ -218,7 +218,7 @@
       "acceptance": "contract:check rule D2: every FN-CMD id has ≥1 consumer or is listed here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "fa7faac1d03c05f6c78615ae3635dcf0e4301490"
+      "raisedAt": "159df5ce01075bfbaa815f94f5300087bb67ecd8"
     },
     {
       "id": "U-005",
@@ -255,7 +255,7 @@
       "acceptance": "contract:check rule D6: every FN id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "fa7faac1d03c05f6c78615ae3635dcf0e4301490"
+      "raisedAt": "159df5ce01075bfbaa815f94f5300087bb67ecd8"
     },
     {
       "id": "U-006",
@@ -272,14 +272,14 @@
       ],
       "evidence": {
         "ui": [
-          "src/app/workspace/Inspector.tsx:544"
+          "src/app/workspace/Inspector.tsx:559"
         ],
         "logic": [
           "src/core/commands.ts"
         ]
       },
       "sites": [
-        "src/app/workspace/Inspector.tsx:544"
+        "src/app/workspace/Inspector.tsx:559"
       ],
       "needs": [],
       "options": [
@@ -296,7 +296,7 @@
       "acceptance": "tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "fa7faac1d03c05f6c78615ae3635dcf0e4301490"
+      "raisedAt": "159df5ce01075bfbaa815f94f5300087bb67ecd8"
     },
     {
       "id": "U-008",
@@ -306,7 +306,6 @@
       "title": "D5: UI→engine boundary is runtime-only (as never casts at dispatch)",
       "detail": "QuilStore.dispatch(command: unknown) (src/engine/store.ts:164) accepts untyped input, and the UI builds payloads inline with `as never` casts. Mechanical counts: 42 dispatch call lines across 16 files in src/app + src/pages; 6 dispatch sites cast the whole payload at the boundary (cast-bypass); 50 `as never` occurrences overall (most on commandId: `newCommandId('x') as never`). The boundary is therefore checked only at runtime — zod rejects bad payloads with INVALID_COMMAND. Recommendation (NOT implemented in this task, per non-goals): typed command builders exported from the engine barrel (e.g. engine.cmd.setProperty({…}) returning a validated Command), which also fixes the D4 mismatch (U-006) class permanently.",
       "ui": [
-        "UI-workspace-ReviewBoard",
         "UI-workspace-RulesSurface"
       ],
       "fn": [
@@ -320,17 +319,14 @@
           "src/engine/store.ts:164-166"
         ],
         "ui": [
-          "src/app/workspace/ReviewBoard.tsx:246 (supersede_decision)",
-          "src/app/workspace/ReviewBoard.tsx:248 (set_property)",
-          "src/app/workspace/ReviewBoard.tsx:250 (set_property)",
           "src/app/workspace/RulesSurface.tsx:116 (supersede_decision)",
-          "src/app/workspace/RulesSurface.tsx:120 (set_property)"
+          "src/app/workspace/RulesSurface.tsx:120 (set_property)",
+          "src/app/workspace/RulesSurface.tsx:124 (set_property)",
+          "src/app/workspace/shortcuts.ts:111 (undo)",
+          "src/app/workspace/shortcuts.ts:114 (redo)"
         ]
       },
       "sites": [
-        "src/app/workspace/ReviewBoard.tsx:246 (supersede_decision)",
-        "src/app/workspace/ReviewBoard.tsx:248 (set_property)",
-        "src/app/workspace/ReviewBoard.tsx:250 (set_property)",
         "src/app/workspace/RulesSurface.tsx:116 (supersede_decision)",
         "src/app/workspace/RulesSurface.tsx:120 (set_property)",
         "src/app/workspace/RulesSurface.tsx:124 (set_property)",
@@ -356,7 +352,7 @@
       "acceptance": "contract:check rule D5: zero cast-bypass dispatch sites, or the issue is agreed with a dated plan.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "fa7faac1d03c05f6c78615ae3635dcf0e4301490"
+      "raisedAt": "159df5ce01075bfbaa815f94f5300087bb67ecd8"
     },
     {
       "id": "U-009",
@@ -389,7 +385,7 @@
       "acceptance": "10 consecutive full `npx vitest run` executions pass with zero failures.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "fa7faac1d03c05f6c78615ae3635dcf0e4301490"
+      "raisedAt": "159df5ce01075bfbaa815f94f5300087bb67ecd8"
     },
     {
       "id": "U-010",
@@ -426,7 +422,7 @@
       "acceptance": "contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "fa7faac1d03c05f6c78615ae3635dcf0e4301490"
+      "raisedAt": "159df5ce01075bfbaa815f94f5300087bb67ecd8"
     }
   ]
 }

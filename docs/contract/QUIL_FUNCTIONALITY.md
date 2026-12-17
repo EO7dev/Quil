@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` fa7faac1d03c05f6c78615ae3635dcf0e4301490 · `engineApiHash` ff28135b6bb7…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 159df5ce01075bfbaa815f94f5300087bb67ecd8 · `engineApiHash` ff28135b6bb7…
 
 ## If you are the UI engineer, start here
 
@@ -23,8 +23,8 @@ This is what the engine can do, how to call it, and what states and errors you m
 | ID | Kind | Name | Status | Consumers | Outcome | Evidence |
 |---|---|---|---|---|---|---|
 | FN-CMD-apply_candidate | command | Dispatch the apply_candidate command | implemented | — | Promote an AI-proposed variant into approved decisions at an explicit scope (instance/page/global) — the only proposal-to-constraint path. | src/core/commands.ts:131-153 |
-| FN-CMD-record_candidate | command | Dispatch the record_candidate command | implemented | UI-workspace-GeneratePanel, UI-workspace-ReviewBoard | Record an AI proposal on the candidate trail without touching the document (preview/reject). | src/core/commands.ts:154-170 |
-| FN-CMD-supersede_decision | command | Dispatch the supersede_decision command | implemented | UI-workspace-DecisionList, UI-workspace-ReviewBoard, UI-workspace-RulesSurface | Explicitly retire an approved rule, keeping history. | src/core/commands.ts:171-179 |
+| FN-CMD-record_candidate | command | Dispatch the record_candidate command | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel, UI-workspace-ReviewBoard | Record an AI proposal on the candidate trail without touching the document (preview/reject). | src/core/commands.ts:154-170 |
+| FN-CMD-supersede_decision | command | Dispatch the supersede_decision command | implemented | UI-workspace-DecisionList, UI-workspace-RulesSurface | Explicitly retire an approved rule, keeping history. | src/core/commands.ts:171-179 |
 
 ## document-editing
 
@@ -32,10 +32,10 @@ This is what the engine can do, how to call it, and what states and errors you m
 |---|---|---|---|---|---|---|
 | FN-CMD-add_element | command | Dispatch the add_element command | implemented | UI-workspace-ToolStrip | Insert a new element into an existing container. | src/core/commands.ts:88-99 |
 | FN-CMD-add_section | command | Dispatch the add_section command | implemented | — | Insert a new section (a top-level container on a page). | src/core/commands.ts:100-110 |
-| FN-CMD-batch | command | Dispatch the batch command | implemented | UI-workspace-Inspector | Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate). | src/core/commands.ts:407-414 |
+| FN-CMD-batch | command | Dispatch the batch command | implemented | UI-intake-flow-SpecFlow, UI-workspace-Inspector | Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate). | src/core/commands.ts:407-414 |
 | FN-CMD-move_element | command | Dispatch the move_element command | implemented | UI-workspace-LayersPanel | Reparent or reorder an element within its page (drag in Layers). | src/core/commands.ts:120-130 |
 | FN-CMD-remove_element | command | Dispatch the remove_element command | implemented | UI-workspace-Inspector | Delete an element; dependent decisions become orphaned but stay in history. | src/core/commands.ts:111-119 |
-| FN-CMD-set_property | command | Dispatch the set_property command | implemented | UI-workspace-DecisionList, UI-workspace-Inspector, UI-workspace-ReviewBoard, UI-workspace-RulesSurface | Change one property of one element — the most common edit (inspector fields, canvas gestures, approved AI values all end here). | src/core/commands.ts:75-87 |
+| FN-CMD-set_property | command | Dispatch the set_property command | implemented | UI-workspace-DecisionList, UI-workspace-Inspector, UI-workspace-RulesSurface | Change one property of one element — the most common edit (inspector fields, canvas gestures, approved AI values all end here). | src/core/commands.ts:75-87 |
 | FN-QRY-defaultPropsFor | query | engine.defaultPropsFor | implemented | UI-workspace-ToolStrip | Default props for an element kind; insert flows pre-fill them. | src/engine/index.ts:18-18 |
 | FN-QRY-insertableKinds | query | engine.insertableKinds | implemented | UI-workspace-ToolStrip | Which element kinds may be inserted; insert affordances enable and disable from this. | src/engine/index.ts:18-18 |
 | FN-QRY-insertParent | query | engine.insertParent | implemented | UI-workspace-ToolStrip | Compute the insert-parent target for a new element (typed factory for tree edits). | src/engine/index.ts:18-18 |
@@ -69,7 +69,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-ERR-STALE_BASE | error-catalog | CommandErrorCode STALE_BASE | implemented | — | The change was built against a version that is no longer current. | src/core/commands.ts:36-64 |
 | FN-ERR-STALE_SPEC | error-catalog | CommandErrorCode STALE_SPEC | implemented | — | The blueprint changed while this edit was being made. | src/core/commands.ts:36-64 |
 | FN-ERR-TARGET_MISSING | error-catalog | CommandErrorCode TARGET_MISSING | implemented | — | The element this action pointed at no longer exists. | src/core/commands.ts:36-64 |
-| FN-EVT-apply-error-surface | event | Apply-result error surfacing (apply-messages table + controller.commandError) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-workspace-ActivityStrip, UI-workspace-EMPTY_PREVIEW, UI-workspace-GeneratePanel, UI-workspace-IDLE_REQUEST, UI-workspace-Inspector, UI-workspace-ReviewBoard, UI-workspace-RulesSurface, UI-workspace-ScopeSheet, UI-workspace-WorkspaceControllerProvider | Every command failure surfaces as a specific, visible message (never silent, never a raw internal string). | src/app/workspace/apply-messages.ts:1-174 |
+| FN-EVT-apply-error-surface | event | Apply-result error surfacing (apply-messages table + controller.commandError) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel, UI-workspace-ActivityStrip, UI-workspace-EMPTY_PREVIEW, UI-workspace-GeneratePanel, UI-workspace-IDLE_REQUEST, UI-workspace-Inspector, UI-workspace-ReviewBoard, UI-workspace-RulesSurface, UI-workspace-ScopeSheet, UI-workspace-WorkspaceControllerProvider | Every command failure surfaces as a specific, visible message (never silent, never a raw internal string). | src/app/workspace/apply-messages.ts:1-174 |
 
 ## history
 
