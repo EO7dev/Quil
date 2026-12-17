@@ -82,7 +82,7 @@ export function Workspace(): React.ReactElement {
             your Anthropic or OpenAI-compatible key in Settings, then reopen this project. Nothing was generated or
             changed in the meantime.
           </p>
-          <Link to="/settings">
+          <Link to="/settings" state={{ from: '/p/' + projectId }}>
             <Button variant="accent">
               <span data-testid="connect-model-settings">Open Settings</span>
             </Button>

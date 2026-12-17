@@ -1,6 +1,6 @@
 # QUIL_UNRESOLVED
 
-> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c
+> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 22c4ffd669d7a50c6d1e0911dfa8f3e2cf6f27ea
 
 | ID | Type | Severity | Owner | Status | Title | Acceptance |
 |---|---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Status: `open` · Source: `auto`
 
 ### U-003 — D11: capabilities and surfaces with no engine-side link
 
-State slices / bounds constants no selector reads: FN-LIM-maxBatchSize, FN-LIM-maxBriefLength, FN-LIM-maxCandidatePatches, FN-LIM-maxCandidateTrail, FN-LIM-maxDecisions, FN-LIM-maxDepth, FN-LIM-maxFactAnswer, FN-LIM-maxFacts, FN-LIM-maxFactsPerTurn, FN-LIM-maxHistory, FN-LIM-maxIntakeAnswers, FN-LIM-maxNameLength, FN-LIM-maxNodesPerPage, FN-LIM-maxPages, FN-LIM-maxPageTurns, FN-LIM-maxProjectTurns, FN-LIM-maxSeenIds, FN-LIM-maxSeenTurnIds, FN-LIM-maxSpecElementsPerSection, FN-LIM-maxSpecOpsPerCommand, FN-LIM-maxSpecSections, FN-LIM-maxTextLength, FN-LIM-maxTurnRecords, FN-LIM-maxTurnText, FN-STATE-assets, FN-STATE-brief, FN-STATE-candidateTrail, FN-STATE-decisions, FN-STATE-facts, FN-STATE-intake, FN-STATE-intakeAnswers, FN-STATE-intakeRev, FN-STATE-intakeStatus, FN-STATE-name, FN-STATE-nextDecisionSeq, FN-STATE-nextFactSeq, FN-STATE-nodes, FN-STATE-pageIntake, FN-STATE-pages, FN-STATE-pageSpecs, FN-STATE-projectId, FN-STATE-redoStack, FN-STATE-rev, FN-STATE-schemaVersion, FN-STATE-seenCandidateIds, FN-STATE-seenCommandIds, FN-STATE-seenTurnIds, FN-STATE-startingPageId, FN-STATE-turnRecords, FN-STATE-undoStack. Presentational or wrapper surfaces with no needs: UI-pages-Landing, UI-workspace-BlueprintEditor, UI-workspace-DecisionDock, UI-workspace-Lock, UI-workspace-QuestionCard, UI-workspace-RecoveryScreen, UI-workspace-ScopePicker, UI-workspace-ScreenTabs, UI-workspace-SitemapBoard, UI-workspace-StaleBanner, UI-workspace-ZoomRow.
+State slices / bounds constants no selector reads: FN-LIM-maxBatchSize, FN-LIM-maxBriefLength, FN-LIM-maxCandidatePatches, FN-LIM-maxCandidateTrail, FN-LIM-maxDecisions, FN-LIM-maxDepth, FN-LIM-maxFactAnswer, FN-LIM-maxFacts, FN-LIM-maxFactsPerTurn, FN-LIM-maxHistory, FN-LIM-maxIntakeAnswers, FN-LIM-maxNameLength, FN-LIM-maxNodesPerPage, FN-LIM-maxPages, FN-LIM-maxPageTurns, FN-LIM-maxProjectTurns, FN-LIM-maxSeenIds, FN-LIM-maxSeenTurnIds, FN-LIM-maxSpecElementsPerSection, FN-LIM-maxSpecOpsPerCommand, FN-LIM-maxSpecSections, FN-LIM-maxTextLength, FN-LIM-maxTurnRecords, FN-LIM-maxTurnText, FN-STATE-assets, FN-STATE-brief, FN-STATE-candidateTrail, FN-STATE-decisions, FN-STATE-facts, FN-STATE-intake, FN-STATE-intakeAnswers, FN-STATE-intakeRev, FN-STATE-intakeStatus, FN-STATE-name, FN-STATE-nextDecisionSeq, FN-STATE-nextFactSeq, FN-STATE-nodes, FN-STATE-pageIntake, FN-STATE-pages, FN-STATE-pageSpecs, FN-STATE-projectId, FN-STATE-redoStack, FN-STATE-rev, FN-STATE-schemaVersion, FN-STATE-seenCandidateIds, FN-STATE-seenCommandIds, FN-STATE-seenTurnIds, FN-STATE-startingPageId, FN-STATE-turnRecords, FN-STATE-undoStack. Presentational or wrapper surfaces with no needs: UI-pages-Landing, UI-workspace-BlueprintEditor, UI-workspace-DecisionDock, UI-workspace-Lock, UI-workspace-QuestionCard, UI-workspace-RecoveryScreen, UI-workspace-ScreenTabs, UI-workspace-SitemapBoard, UI-workspace-StaleBanner, UI-workspace-ZoomRow.
 
 Options:
 - Classify as internal / presentational — documents reality
@@ -43,7 +43,7 @@ Status: `open` · Source: `auto`
 
 ### U-004 — D2: command types never dispatched from the UI
 
-These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_intake_update, confirm_intake, edit_intake_fact, set_brief, set_intake_answer, set_intake_slot, set_page_spec. Of these, engine use cases dispatch (engine-internal): add_section, confirm_intake, set_intake_slot.
+These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_candidate, apply_intake_update, confirm_intake, edit_intake_fact, set_brief, set_intake_answer, set_intake_slot. Of these, engine use cases dispatch (engine-internal): add_section, apply_candidate, confirm_intake, set_intake_slot.
 
 Options:
 - Keep as engine-internal / reserved — no UI work now, dead schema surface remains
@@ -57,7 +57,7 @@ Status: `open` · Source: `auto`
 
 ### U-005 — D6: engine barrel exports with no UI consumer
 
-Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-getSyncStatus, FN-UC-retryProjectSync, FN-UC-signOut, FN-UC-subscribeSyncStatus, FN-UC-SyncError.
+Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-PersistenceError, FN-UC-SyncError.
 
 Options:
 - Remove from the barrel — smaller public API; breaks future planned use

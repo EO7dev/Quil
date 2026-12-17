@@ -42,7 +42,7 @@ beforeEach(async () => {
   FallbackLock.reset()
   const idb = (globalThis as unknown as { indexedDB: IDBFactory }).indexedDB
   await new Promise<void>((resolve) => {
-    const req = idb.deleteDatabase('Quil')
+    const req = idb.deleteDatabase(projectRepository.databaseName)
     req.onsuccess = () => resolve()
     req.onerror = () => resolve()
   })

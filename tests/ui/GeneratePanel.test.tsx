@@ -1,9 +1,10 @@
 import { describe, expect, it, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'
 import { newCommandId } from '../../src/engine/command-id'
 import type React from 'react'
+import { resolveVariantProvider } from '../../src/engine'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
 import type { VariantProvider } from '../../src/modules/variants/provider'
@@ -33,7 +34,11 @@ vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
   return { ...actual, resolveVariantProvider: () => fixtureVariantProvider }
 })
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
 
 /** GeneratePanel reads the workspace controller: every render is provider-wrapped. */
 function renderGenerate(store: QuilStore, jsx: React.ReactElement): void {
@@ -199,4 +204,111 @@ describe('GeneratePanel - variant generation dock', () => {
       expect(screen.getByText(/2 candidates/)).toBeTruthy()
     })
   })
+})
+
+describe('Proposal failure and recovery', () => {
+  const proposal = { componentDefId: 'button', props: { bgColor: '#101014', textColor: '#EDEBE4' },
+    explanation: 'Fixture', uses: [], deviatesFrom: [] }
+  it('does not show or persist a partial tray when one proposal cannot be recorded', async () => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    const initial = store.getState()
+    vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockResolvedValueOnce({
+      candidates: [proposal, { ...proposal, explanation: 'x'.repeat(281) }],
+    })
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId} onTargetChange={() => {}} />)
+    fireEvent.click(screen.getByTestId('generate-run'))
+    await waitFor(() => expect(screen.queryByTestId('generate-cancel')).toBeNull())
+    expect(screen.getByTestId('generate-request-state').textContent).toMatch(/retry|again/i)
+    expect(screen.queryByText(/2 variants/)).toBeNull()
+    expect(store.getState()).toBe(initial)
+    fireEvent.click(screen.getByTestId('generate-run'))
+    await screen.findByText(/2 variants/)
+    expect(store.getState().candidateTrail).toHaveLength(2)
+  })
+
+  it('ignores a late provider after switching targets and keeps the replacement tray', async () => {
+    const { store, pageId, buttonId, sectionId } = buildStoreWithButton()
+    let late!: () => void
+    vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockImplementationOnce(() =>
+      new Promise(resolve => { late = () => resolve({ candidates: [proposal] }) }))
+    const view = (id: ElementId) => <WorkspaceControllerProvider store={store}>
+      <GeneratePanel store={store} pageId={pageId} targetId={id} onTargetChange={() => {}} />
+    </WorkspaceControllerProvider>
+    const ui = render(view(buttonId))
+    fireEvent.click(screen.getByTestId('generate-run'))
+    ui.rerender(view(sectionId))
+    expect(screen.queryByTestId('generate-cancel')).toBeNull()
+    fireEvent.click(screen.getByTestId('generate-run'))
+    await screen.findByText(/2 variants/)
+    const current = store.getState()
+    await act(async () => late())
+    expect(store.getState()).toBe(current)
+    expect(current.candidateTrail.map(c => c.targetId)).toEqual([sectionId, sectionId])
+    expect(screen.getByText(/2 variants/)).toBeTruthy()
+  })
+
+  it('ends a timed out generation even if the provider never observes abort', async () => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    vi.useFakeTimers()
+    vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockImplementationOnce(() => new Promise(() => {}))
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId} onTargetChange={() => {}} />)
+    fireEvent.click(screen.getByTestId('generate-run'))
+    await act(() => vi.advanceTimersByTimeAsync(30001))
+    expect(screen.queryByTestId('generate-cancel')).toBeNull()
+    expect(screen.getByTestId('generate-request-state').textContent).toMatch(/timed out/i)
+    expect(store.getState().candidateTrail).toHaveLength(0)
+    vi.useRealTimers()
+    fireEvent.click(screen.getByTestId('generate-run'))
+    await screen.findByText(/2 variants/)
+  })
+
+  it('keeps the active proposal when the bus refuses rejection, then retries once', async () => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId} onTargetChange={() => {}} />)
+    fireEvent.click(screen.getByTestId('generate-run'))
+    await screen.findByText(/2 variants/)
+    const before = store.getState()
+    vi.spyOn(store, 'dispatch').mockReturnValueOnce({ ok: false,
+      error: { code: 'READ_ONLY', message: 'Read only', rule: 'single-writer', target: 'store' } })
+    const reject = () => fireEvent.click(screen.getAllByRole('button', { name: 'Reject' })[0]!)
+    reject()
+    expect(screen.getByTestId('generate-request-state').textContent).toMatch(/read-only/i)
+    expect(screen.getByText(/2 variants/)).toBeTruthy()
+    expect(store.getState()).toBe(before)
+    reject()
+    expect(store.getState().candidateTrail.map(c => c.outcome)).toEqual(['rejected', 'proposed'])
+    expect(screen.queryByTestId('generate-error')).toBeNull()
+  })
+})
+
+it('records and approves a target with a maximum-length element id', async () => {
+  const { store, pageId, sectionId } = buildStoreWithButton()
+  const id = ('el-' + 'x'.repeat(61)) as ElementId
+  expect(store.dispatch({ type: 'add_element', commandId: 'cmd-long', baseRev: store.getState().rev,
+    elementId: id, parentId: sectionId, kind: 'button',
+    props: { label: 'Long', bgColor: '#1C1C1A', textColor: '#F5F3EC' } }).ok).toBe(true)
+  renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={id} onTargetChange={() => {}} />)
+  fireEvent.click(screen.getByTestId('generate-run'))
+  await screen.findByText(/2 variants/)
+  expect(store.getState().candidateTrail).toHaveLength(2)
+  fireEvent.click(screen.getAllByRole('button', { name: 'Approve' })[0]!)
+  expect(store.getState().candidateTrail[0]).toMatchObject({ outcome: 'approved', targetId: id })
+  expect(store.getState().seenCandidateIds).toHaveLength(1)
+})
+
+it('returns to an actionable state after a malformed provider response and retries once', async () => {
+  const { store, pageId, buttonId } = buildStoreWithButton()
+  const before = store.getState()
+  const provider = vi.spyOn(resolveVariantProvider()!, 'proposeVariants')
+    .mockResolvedValueOnce(JSON.parse('{"candidates":null}'))
+  renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId} onTargetChange={() => {}} />)
+  fireEvent.click(screen.getByTestId('generate-run'))
+  await screen.findByTestId('generate-error')
+  expect(screen.getByTestId('generate-error').textContent).toMatch(/retry|again/i)
+  expect(screen.queryByTestId('generate-cancel')).toBeNull()
+  expect(store.getState()).toBe(before)
+  fireEvent.click(screen.getByTestId('generate-run'))
+  await screen.findByText(/2 variants/)
+  expect(provider).toHaveBeenCalledTimes(2)
+  expect(store.getState().candidateTrail).toHaveLength(2)
 })

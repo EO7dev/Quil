@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "7f4f85eb1e446942a8f8db95ac49ddf4e0cf709c",
-  "engineApiHash": "2b9e41186a3957335de6507ad7af82dd8ea7a796961f1c478222f8d56bb158bc",
+  "sourceCommit": "22c4ffd669d7a50c6d1e0911dfa8f3e2cf6f27ea",
+  "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
     {
@@ -29,7 +29,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:30-30"
+        "src/engine/index.ts:31-31"
       ],
       "symbols": [
         "DEFAULT_BASE_URLS"
@@ -64,7 +64,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:31-31"
+        "src/engine/index.ts:32-32"
       ],
       "symbols": [
         "getPersistedProviderPrefs"
@@ -99,7 +99,7 @@
         "UI-workspace-ActivityStrip"
       ],
       "evidence": [
-        "src/engine/index.ts:35-35"
+        "src/engine/index.ts:36-36"
       ],
       "symbols": [
         "getStoredByokKey"
@@ -135,7 +135,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:32-32"
+        "src/engine/index.ts:33-33"
       ],
       "symbols": [
         "getStoredProviderConfig"
@@ -170,7 +170,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:33-33"
+        "src/engine/index.ts:34-34"
       ],
       "symbols": [
         "setStoredProviderConfig"
@@ -205,7 +205,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:34-34"
+        "src/engine/index.ts:35-35"
       ],
       "symbols": [
         "validateProviderConfig"
@@ -241,7 +241,7 @@
         "UI-settings-ModelCombobox"
       ],
       "evidence": [
-        "src/engine/index.ts:38-38"
+        "src/engine/index.ts:39-39"
       ],
       "symbols": [
         "VERIFIED_MODELS"
@@ -438,7 +438,7 @@
         "UI-workspace-LeftNav"
       ],
       "evidence": [
-        "src/core/commands.ts:322-331"
+        "src/core/commands.ts:323-332"
       ],
       "symbols": [
         "addPageCommandSchema",
@@ -619,6 +619,7 @@
         "commandId unseen (replays are idempotent no-ops)"
       ],
       "reads": [
+        "candidateTrail",
         "nodes",
         "seenCandidateIds"
       ],
@@ -637,9 +638,7 @@
         "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
       ],
       "tests": [],
-      "consumers": [
-        "UI-workspace-ScopeSheet"
-      ],
+      "consumers": [],
       "evidence": [
         "src/core/commands.ts:131-153"
       ],
@@ -769,7 +768,7 @@
       "tests": [],
       "consumers": [],
       "evidence": [
-        "src/core/commands.ts:212-268"
+        "src/core/commands.ts:213-269"
       ],
       "symbols": [
         "applyIntakeUpdateCommandSchema",
@@ -860,7 +859,7 @@
         "UI-intake-flow-SpecPanel"
       ],
       "evidence": [
-        "src/core/commands.ts:312-321"
+        "src/core/commands.ts:313-322"
       ],
       "symbols": [
         "approvePageSpecCommandSchema",
@@ -940,7 +939,7 @@
         "UI-workspace-Inspector"
       ],
       "evidence": [
-        "src/core/commands.ts:406-413"
+        "src/core/commands.ts:407-414"
       ],
       "symbols": [
         "batchCommandSchema",
@@ -1023,7 +1022,7 @@
       "tests": [],
       "consumers": [],
       "evidence": [
-        "src/core/commands.ts:291-299"
+        "src/core/commands.ts:292-300"
       ],
       "symbols": [
         "confirmIntakeCommandSchema",
@@ -1117,7 +1116,7 @@
       "tests": [],
       "consumers": [],
       "evidence": [
-        "src/core/commands.ts:280-290"
+        "src/core/commands.ts:281-291"
       ],
       "symbols": [
         "editIntakeFactCommandSchema",
@@ -1218,11 +1217,10 @@
       "unverified": [],
       "tests": [],
       "consumers": [
-        "UI-intake-flow-SpecPanel",
-        "UI-workspace-GeneratePanel"
+        "UI-intake-flow-SpecPanel"
       ],
       "evidence": [
-        "src/core/commands.ts:300-311"
+        "src/core/commands.ts:301-312"
       ],
       "symbols": [
         "editPageSpecCommandSchema",
@@ -1308,7 +1306,7 @@
         "UI-workspace-CanvasCol"
       ],
       "evidence": [
-        "src/core/commands.ts:370-378"
+        "src/core/commands.ts:371-379"
       ],
       "symbols": [
         "instantiateSpecSkeletonCommandSchema",
@@ -1484,6 +1482,12 @@
             "required": true
           },
           {
+            "name": "targetRev",
+            "type": "number",
+            "required": false,
+            "bounds": "int min:0"
+          },
+          {
             "name": "type",
             "type": "literal",
             "required": true,
@@ -1535,11 +1539,10 @@
       "tests": [],
       "consumers": [
         "UI-workspace-GeneratePanel",
-        "UI-workspace-ReviewBoard",
-        "UI-workspace-ScopeSheet"
+        "UI-workspace-ReviewBoard"
       ],
       "evidence": [
-        "src/core/commands.ts:154-169"
+        "src/core/commands.ts:154-170"
       ],
       "symbols": [
         "recordCandidateCommandSchema",
@@ -1612,7 +1615,7 @@
         "UI-workspace-Shell"
       ],
       "evidence": [
-        "src/core/commands.ts:186-192"
+        "src/core/commands.ts:187-193"
       ],
       "symbols": [
         "redoCommandSchema",
@@ -1784,7 +1787,7 @@
         "UI-workspace-LeftNav"
       ],
       "evidence": [
-        "src/core/commands.ts:332-340"
+        "src/core/commands.ts:333-341"
       ],
       "symbols": [
         "removePageCommandSchema",
@@ -1874,7 +1877,7 @@
         "UI-workspace-LeftNav"
       ],
       "evidence": [
-        "src/core/commands.ts:341-350"
+        "src/core/commands.ts:342-351"
       ],
       "symbols": [
         "renamePageCommandSchema",
@@ -1957,7 +1960,7 @@
       "tests": [],
       "consumers": [],
       "evidence": [
-        "src/core/commands.ts:193-201"
+        "src/core/commands.ts:194-202"
       ],
       "symbols": [
         "setBriefCommandSchema",
@@ -2046,7 +2049,7 @@
       "tests": [],
       "consumers": [],
       "evidence": [
-        "src/core/commands.ts:202-211"
+        "src/core/commands.ts:203-212"
       ],
       "symbols": [
         "setIntakeAnswerCommandSchema",
@@ -2143,7 +2146,7 @@
       "tests": [],
       "consumers": [],
       "evidence": [
-        "src/core/commands.ts:269-279"
+        "src/core/commands.ts:270-280"
       ],
       "symbols": [
         "setIntakeSlotCommandSchema",
@@ -2229,9 +2232,11 @@
       "status": "implemented",
       "unverified": [],
       "tests": [],
-      "consumers": [],
+      "consumers": [
+        "UI-intake-flow-SpecPanel"
+      ],
       "evidence": [
-        "src/core/commands.ts:360-369"
+        "src/core/commands.ts:361-370"
       ],
       "symbols": [
         "setPageSpecCommandSchema",
@@ -2426,7 +2431,7 @@
         "UI-workspace-LeftNav"
       ],
       "evidence": [
-        "src/core/commands.ts:351-359"
+        "src/core/commands.ts:352-360"
       ],
       "symbols": [
         "setStartingPageCommandSchema",
@@ -2511,7 +2516,7 @@
         "UI-workspace-RulesSurface"
       ],
       "evidence": [
-        "src/core/commands.ts:170-178"
+        "src/core/commands.ts:171-179"
       ],
       "symbols": [
         "supersedeDecisionCommandSchema",
@@ -2584,7 +2589,7 @@
         "UI-workspace-Shell"
       ],
       "evidence": [
-        "src/core/commands.ts:179-185"
+        "src/core/commands.ts:180-186"
       ],
       "symbols": [
         "undoCommandSchema",
@@ -2606,7 +2611,7 @@
         "type": "BATCH_FAILED"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1410",
+        "ok": "Raised by: src/core/apply.ts:1422",
         "errors": []
       },
       "preconditions": [],
@@ -2639,7 +2644,7 @@
         "type": "BLOCKED"
       },
       "result": {
-        "ok": "Raised by: src/engine/store.ts:196, src/engine/store.ts:207",
+        "ok": "Raised by: src/engine/store.ts:187, src/engine/store.ts:198",
         "errors": []
       },
       "preconditions": [],
@@ -3022,7 +3027,7 @@
         "type": "EMPTY_HISTORY"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1426",
+        "ok": "Raised by: src/core/apply.ts:1438",
         "errors": []
       },
       "preconditions": [],
@@ -3055,7 +3060,7 @@
         "type": "EMPTY_REDO"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1471",
+        "ok": "Raised by: src/core/apply.ts:1483",
         "errors": []
       },
       "preconditions": [],
@@ -3088,7 +3093,7 @@
         "type": "INVALID_COMMAND"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1245",
+        "ok": "Raised by: src/core/apply.ts:1257",
         "errors": []
       },
       "preconditions": [],
@@ -3121,7 +3126,7 @@
         "type": "INVARIANT_VIOLATION"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1298, src/core/apply.ts:1377, src/core/apply.ts:1439, src/core/apply.ts:1484",
+        "ok": "Raised by: src/core/apply.ts:1310, src/core/apply.ts:1389, src/core/apply.ts:1451, src/core/apply.ts:1496",
         "errors": []
       },
       "preconditions": [],
@@ -3294,7 +3299,7 @@
         "type": "READ_ONLY"
       },
       "result": {
-        "ok": "Raised by: src/engine/store.ts:221",
+        "ok": "Raised by: src/engine/store.ts:212",
         "errors": []
       },
       "preconditions": [],
@@ -3362,7 +3367,7 @@
         "type": "STALE_BASE"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1278",
+        "ok": "Raised by: src/core/apply.ts:1290",
         "errors": []
       },
       "preconditions": [],
@@ -3478,14 +3483,9 @@
         "UI-workspace-GeneratePanel",
         "UI-workspace-IDLE_REQUEST",
         "UI-workspace-Inspector",
-        "UI-workspace-ModeSwitch",
-        "UI-workspace-ProjectMenu",
+        "UI-workspace-ReviewBoard",
         "UI-workspace-RulesSurface",
-        "UI-workspace-SaveStateChip",
         "UI-workspace-ScopeSheet",
-        "UI-workspace-ToolStrip",
-        "UI-workspace-TopBar",
-        "UI-workspace-UndoRedoControls",
         "UI-workspace-WorkspaceControllerProvider"
       ],
       "evidence": [
@@ -3531,6 +3531,7 @@
         "UI-workspace-ActivityStrip",
         "UI-workspace-CanvasCard",
         "UI-workspace-CanvasCol",
+        "UI-workspace-CloudStatus",
         "UI-workspace-CommandPalette",
         "UI-workspace-DecisionList",
         "UI-workspace-EMPTY_PREVIEW",
@@ -3545,6 +3546,7 @@
         "UI-workspace-RightDock",
         "UI-workspace-RulesSurface",
         "UI-workspace-SaveStateChip",
+        "UI-workspace-ScopePicker",
         "UI-workspace-ScopeSheet",
         "UI-workspace-Shell",
         "UI-workspace-ToolStrip",
@@ -3553,7 +3555,7 @@
         "UI-workspace-WorkspaceControllerProvider"
       ],
       "evidence": [
-        "src/engine/index.ts:14-14"
+        "src/engine/index.ts:15-15"
       ],
       "symbols": [
         "QuilStore"
@@ -3591,7 +3593,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3630,7 +3632,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3669,7 +3671,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3708,7 +3710,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3747,7 +3749,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3786,7 +3788,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3825,7 +3827,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3864,7 +3866,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3903,7 +3905,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3942,7 +3944,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -3981,7 +3983,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4020,7 +4022,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4059,7 +4061,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4098,7 +4100,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4137,7 +4139,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4176,7 +4178,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4215,7 +4217,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4254,7 +4256,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4293,7 +4295,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4332,7 +4334,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4371,7 +4373,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4410,7 +4412,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4449,7 +4451,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4488,7 +4490,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:156-181"
+        "src/core/state.ts:157-182"
       ],
       "symbols": [
         "bounds",
@@ -4516,11 +4518,9 @@
       "reads": [],
       "writes": [],
       "status": "implemented",
-      "consumers": [
-        "UI-intake-flow-IntakeFlow"
-      ],
+      "consumers": [],
       "evidence": [
-        "src/engine/index.ts:49-49"
+        "src/engine/index.ts:50-50"
       ],
       "symbols": [
         "createIntakeStore"
@@ -4551,7 +4551,7 @@
         "UI-workspace-Shell"
       ],
       "evidence": [
-        "src/engine/index.ts:48-48"
+        "src/engine/index.ts:49-49"
       ],
       "symbols": [
         "createWorkspaceStore"
@@ -4582,7 +4582,7 @@
         "UI-workspace-ToolStrip"
       ],
       "evidence": [
-        "src/engine/index.ts:17-17"
+        "src/engine/index.ts:18-18"
       ],
       "symbols": [
         "defaultPropsFor"
@@ -4613,7 +4613,7 @@
         "UI-workspace-ToolStrip"
       ],
       "evidence": [
-        "src/engine/index.ts:17-17"
+        "src/engine/index.ts:18-18"
       ],
       "symbols": [
         "insertableKinds"
@@ -4644,7 +4644,7 @@
         "UI-workspace-ToolStrip"
       ],
       "evidence": [
-        "src/engine/index.ts:17-17"
+        "src/engine/index.ts:18-18"
       ],
       "symbols": [
         "insertParent"
@@ -4675,7 +4675,7 @@
         "UI-pages-Projects"
       ],
       "evidence": [
-        "src/engine/index.ts:45-45"
+        "src/engine/index.ts:46-46"
       ],
       "symbols": [
         "listProjects"
@@ -4703,7 +4703,6 @@
       "writes": [],
       "status": "implemented",
       "consumers": [
-        "UI-intake-flow-IntakeFlow",
         "UI-intake-flow-SpecFlow",
         "UI-intake-flow-SpecPanel",
         "UI-root-gestures-helpers",
@@ -4719,14 +4718,12 @@
         "UI-workspace-ReviewBoard",
         "UI-workspace-RulesSurface",
         "UI-workspace-SaveStateChip",
-        "UI-workspace-ScopeSheet",
-        "UI-workspace-Shell",
         "UI-workspace-ToolStrip",
         "UI-workspace-TopBar",
         "UI-workspace-UndoRedoControls"
       ],
       "evidence": [
-        "src/engine/index.ts:16-16"
+        "src/engine/index.ts:17-17"
       ],
       "symbols": [
         "newCommandId"
@@ -4754,12 +4751,12 @@
       "writes": [],
       "status": "implemented",
       "consumers": [
+        "UI-intake-flow-IntakeFlow",
         "UI-workspace-LeftNav",
-        "UI-workspace-Shell",
         "UI-workspace-ToolStrip"
       ],
       "evidence": [
-        "src/engine/index.ts:16-16"
+        "src/engine/index.ts:17-17"
       ],
       "symbols": [
         "newId"
@@ -5753,10 +5750,11 @@
       },
       "status": "implemented",
       "consumers": [
-        "UI-workspace-GeneratePanel"
+        "UI-workspace-GeneratePanel",
+        "UI-workspace-ScopeSheet"
       ],
       "evidence": [
-        "src/engine/index.ts:59-59"
+        "src/engine/index.ts:60-60"
       ],
       "symbols": [
         "approveCandidate",
@@ -5790,7 +5788,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:74-74"
+        "src/engine/index.ts:75-75"
       ],
       "symbols": [
         "AuthError"
@@ -5822,10 +5820,11 @@
       },
       "status": "implemented",
       "consumers": [
-        "UI-intake-flow-SpecFlow"
+        "UI-intake-flow-SpecFlow",
+        "UI-intake-flow-SpecPanel"
       ],
       "evidence": [
-        "src/engine/index.ts:57-57"
+        "src/engine/index.ts:58-58"
       ],
       "symbols": [
         "buildPageSpecFromSuggestion"
@@ -5860,7 +5859,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:53-53"
+        "src/engine/index.ts:54-54"
       ],
       "symbols": [
         "buildProjectFromIntake"
@@ -5895,7 +5894,7 @@
         "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:19-19"
+        "src/engine/index.ts:20-20"
       ],
       "symbols": [
         "complete"
@@ -5931,7 +5930,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:86-86"
+        "src/engine/index.ts:87-87"
       ],
       "symbols": [
         "createIntakeSession"
@@ -5966,7 +5965,7 @@
         "UI-pages-Projects"
       ],
       "evidence": [
-        "src/engine/index.ts:46-46"
+        "src/engine/index.ts:47-47"
       ],
       "symbols": [
         "deleteProject"
@@ -6003,7 +6002,7 @@
         "UI-workspace-WorkspaceControllerProvider"
       ],
       "evidence": [
-        "src/engine/index.ts:66-66"
+        "src/engine/index.ts:67-67"
       ],
       "symbols": [
         "ApproveScope",
@@ -6039,6 +6038,45 @@
       ]
     },
     {
+      "id": "FN-UC-exportReact",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.exportReact",
+      "userOutcome": "Download a portable static TSX module for approved pages or show a repair diagnostic.",
+      "entryPoint": {
+        "via": "import { exportReact } from 'src/engine' (the only public door)",
+        "type": "exportReact"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(state: ProjectState) => Output",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Keep the original project unchanged and show a recovery action.",
+        "loading": "Prevent repeated submission while work is pending."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-ModeSwitch",
+        "UI-workspace-ProjectMenu",
+        "UI-workspace-SaveStateChip",
+        "UI-workspace-TopBar",
+        "UI-workspace-UndoRedoControls"
+      ],
+      "evidence": [
+        "src/engine/index.ts:14-14"
+      ],
+      "symbols": [
+        "exportReact"
+      ]
+    },
+    {
       "id": "FN-UC-GENERATION_TIMEOUT_MS",
       "area": "store-lifecycle",
       "kind": "use-case",
@@ -6065,7 +6103,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:59-59"
+        "src/engine/index.ts:60-60"
       ],
       "symbols": [
         "GENERATION_TIMEOUT_MS"
@@ -6097,10 +6135,11 @@
       "status": "implemented",
       "consumers": [
         "UI-pages-Auth",
-        "UI-pages-RequireAuth"
+        "UI-pages-RequireAuth",
+        "UI-pages-Settings"
       ],
       "evidence": [
-        "src/engine/index.ts:72-72"
+        "src/engine/index.ts:73-73"
       ],
       "symbols": [
         "getAuthState"
@@ -6130,9 +6169,11 @@
         "loading": "Statuses: synced, syncing, pending, error, conflict, paused. 'paused' means the session is gone and remote writes are stopped."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-CloudStatus"
+      ],
       "evidence": [
-        "src/engine/index.ts:79-79"
+        "src/engine/index.ts:80-80"
       ],
       "symbols": [
         "getSyncStatus"
@@ -6164,10 +6205,11 @@
       },
       "status": "implemented",
       "consumers": [
+        "UI-pages-Auth",
         "UI-pages-RequireAuth"
       ],
       "evidence": [
-        "src/engine/index.ts:72-72"
+        "src/engine/index.ts:73-73"
       ],
       "symbols": [
         "initSession"
@@ -6202,7 +6244,7 @@
         "UI-pages-Workspace"
       ],
       "evidence": [
-        "src/engine/index.ts:37-37"
+        "src/engine/index.ts:38-38"
       ],
       "symbols": [
         "isByokConfigured"
@@ -6237,9 +6279,7 @@
         "loading": "Use cases that call providers may take seconds — the calling surface owns any in-flight indicator (see its annotation)."
       },
       "status": "implemented",
-      "consumers": [
-        "UI-workspace-Shell"
-      ],
+      "consumers": [],
       "evidence": [
         "src/engine/index.ts:11-11"
       ],
@@ -6276,7 +6316,7 @@
         "UI-intake-flow-IntakeFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:47-47"
+        "src/engine/index.ts:48-48"
       ],
       "symbols": [
         "persistNewProject"
@@ -6311,11 +6351,46 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:59-59"
+        "src/engine/index.ts:60-60"
       ],
       "symbols": [
         "proposeCandidates",
         "ProposeCandidatesArgs"
+      ]
+    },
+    {
+      "id": "FN-UC-recoverConflict",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.recoverConflict",
+      "userOutcome": "Recover a verified remote version after preserving local history under a fresh project id.",
+      "entryPoint": {
+        "via": "import { recoverConflict } from 'src/engine' (the only public door)",
+        "type": "recoverConflict"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(projectId: string) => Promise<string>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Keep the original project unchanged and show a recovery action.",
+        "loading": "Prevent repeated submission while work is pending."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-CloudStatus"
+      ],
+      "evidence": [
+        "src/engine/index.ts:80-80"
+      ],
+      "symbols": [
+        "recoverConflict"
       ]
     },
     {
@@ -6345,10 +6420,11 @@
       "status": "implemented",
       "consumers": [
         "UI-intake-flow-IntakeFlow",
-        "UI-intake-flow-SpecFlow"
+        "UI-intake-flow-SpecFlow",
+        "UI-intake-flow-SpecPanel"
       ],
       "evidence": [
-        "src/engine/index.ts:37-37"
+        "src/engine/index.ts:38-38"
       ],
       "symbols": [
         "resolveIntakeProvider"
@@ -6388,7 +6464,7 @@
         "UI-workspace-GeneratePanel"
       ],
       "evidence": [
-        "src/engine/index.ts:37-37"
+        "src/engine/index.ts:38-38"
       ],
       "symbols": [
         "resolveVariantProvider"
@@ -6423,9 +6499,11 @@
         "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-CloudStatus"
+      ],
       "evidence": [
-        "src/engine/index.ts:79-79"
+        "src/engine/index.ts:80-80"
       ],
       "symbols": [
         "retryProjectSync"
@@ -6461,7 +6539,7 @@
         "UI-intake-flow-SpecFlow"
       ],
       "evidence": [
-        "src/engine/index.ts:55-55"
+        "src/engine/index.ts:56-56"
       ],
       "symbols": [
         "runIntakeTurn",
@@ -6497,7 +6575,7 @@
         "UI-pages-Auth"
       ],
       "evidence": [
-        "src/engine/index.ts:72-72"
+        "src/engine/index.ts:73-73"
       ],
       "symbols": [
         "signIn"
@@ -6528,9 +6606,12 @@
         "error": "Typed AuthError results — map the code to copy (INVALID_CREDENTIALS, EMAIL_TAKEN, EMAIL_NOT_CONFIRMED, RATE_LIMITED, TIMEOUT, NOT_CONFIGURED); never render the raw message string."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-pages-Auth",
+        "UI-pages-Settings"
+      ],
       "evidence": [
-        "src/engine/index.ts:72-72"
+        "src/engine/index.ts:73-73"
       ],
       "symbols": [
         "signOut"
@@ -6565,7 +6646,7 @@
         "UI-pages-Auth"
       ],
       "evidence": [
-        "src/engine/index.ts:72-72"
+        "src/engine/index.ts:73-73"
       ],
       "symbols": [
         "signUp"
@@ -6601,7 +6682,7 @@
         "UI-pages-RequireAuth"
       ],
       "evidence": [
-        "src/engine/index.ts:72-72"
+        "src/engine/index.ts:73-73"
       ],
       "symbols": [
         "subscribeAuth"
@@ -6631,9 +6712,11 @@
         "loading": "Render only the statuses the surface owns; 'conflict' surfaces the stale-revision recovery affordance."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-CloudStatus"
+      ],
       "evidence": [
-        "src/engine/index.ts:79-79"
+        "src/engine/index.ts:80-80"
       ],
       "symbols": [
         "subscribeSyncStatus"
@@ -6667,7 +6750,7 @@
         "UI-root-ClerkSessionBridge"
       ],
       "evidence": [
-        "src/engine/index.ts:72-72"
+        "src/engine/index.ts:73-73"
       ],
       "symbols": [
         "syncClerkSession"
@@ -6699,7 +6782,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/engine/index.ts:81-81"
+        "src/engine/index.ts:82-82"
       ],
       "symbols": [
         "SyncError"

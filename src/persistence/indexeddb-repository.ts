@@ -10,6 +10,7 @@ import {
   SaveStatus,
   PersistenceError,
 } from './repository'
+import type { CloudSyncCoordinator } from './sync'
 import { saveStatusStore } from './save-status'
 import { SCHEMA_VERSION, migrate } from './migration'
 import { mapEntries, rebuildMap } from './serialize'
@@ -160,7 +161,15 @@ interface QuilDB extends Dexie {
   snapshots: Table<StoredSnapshot, number>
 }
 
+// The snapshot and its unacknowledged suffix share a single IndexedDB row.
+// Retain one replay base, not a second full project per operation.
+interface Journal {
+  rev: number | null
+  base: StoredProject['state']
+  ops: CommittedOp[]
+}
 interface StoredProject {
+  journal?: Journal
   id: string
   state: ReturnType<typeof serializeProjectState>
   rev: number
@@ -236,7 +245,9 @@ class DexieProjectRepository implements ProjectRepository {
   private pageHideHandler: (() => void) | null = null
   private initPromise: Promise<void> | null = null
   /** Projects with an in-flight flush, so flush is never re-entered concurrently. */
-  private flushing = new Set<string>()
+  private flushing = new Map<string, Promise<void>>()
+  private closing = new Map<string, Promise<void>>()
+  onCommit?: CloudSyncCoordinator['onCommit']
   /** Consecutive failed flush attempts per project (bounded retry). */
   private flushRetries = new Map<string, number>()
   private retryTimers = new Map<string, ReturnType<typeof setTimeout>>()
@@ -245,7 +256,10 @@ class DexieProjectRepository implements ProjectRepository {
   static readonly RETRY_BASE_MS = 500
   static readonly RETRY_MAX_MS = 8000
 
-  constructor(snapshotEvery = SNAPSHOT_EVERY) {
+  readonly databaseName: string
+
+  constructor(snapshotEvery = SNAPSHOT_EVERY, databaseName = DB_NAME) {
+    this.databaseName = databaseName
     this.snapshotEvery = snapshotEvery
   }
 
@@ -266,7 +280,7 @@ class DexieProjectRepository implements ProjectRepository {
   }
 
   private async doInit(): Promise<void> {
-    this.db = new Dexie(DB_NAME) as QuilDB
+    this.db = new Dexie(this.databaseName) as QuilDB
     this.db.version(DB_VERSION).stores({
       projects: 'id',
       ops: '++id, projectId, seq',
@@ -277,26 +291,30 @@ class DexieProjectRepository implements ProjectRepository {
     // Page-level: flush pending ops when the tab becomes hidden or is unloaded.
     this.pageVisibilityHandler = () => {
       if (document.visibilityState === 'hidden') {
-        void this.flushAll()
+        void this.flushAll().catch(() => { /* retained for retry */ })
       }
     }
     this.pageHideHandler = () => {
-      void this.flushAll()
+      void this.flushAll().catch(() => { /* retained for retry */ })
     }
     document.addEventListener('visibilitychange', this.pageVisibilityHandler)
     window.addEventListener('pagehide', this.pageHideHandler)
   }
 
+  statusKey(id: string): string {
+    return this.databaseName === DB_NAME ? id : this.databaseName + '/' + id
+  }
+
   private status(projectId: string): SaveStatus {
-    return saveStatusStore.getStatus(projectId)
+    return saveStatusStore.getStatus(this.statusKey(projectId))
   }
 
   private setStatus(projectId: string, status: SaveStatus): void {
-    saveStatusStore.setStatus(projectId, status)
+    saveStatusStore.setStatus(this.statusKey(projectId), status)
   }
 
   subscribe(projectId: string, listener: (status: SaveStatus) => void): () => void {
-    return saveStatusStore.subscribe(projectId, listener)
+    return saveStatusStore.subscribe(this.statusKey(projectId), listener)
   }
 
   getSaveStatus(projectId: string): SaveStatus {
@@ -305,6 +323,24 @@ class DexieProjectRepository implements ProjectRepository {
 
   isLeader(projectId: string): boolean {
     return this.leaders.get(projectId) ?? false
+  }
+
+  // A drain can exceed its caller's deadline while IndexedDB is still
+  // working. Keep the queue and single-flight transaction for a safe retry.
+  reportDrainFailure(id: string): void {
+    if (this.pendingOps.get(id)?.length) this.setStatus(id, 'error')
+  }
+
+  drainAndClose(id: string): Promise<void> {
+    const closing = this.closing.get(id)
+    if (closing) return closing
+    if (!this.pendingOps.get(id)?.length && !this.flushing.has(id)) {
+      this.close(id)
+      return Promise.resolve()
+    }
+    const done = this.flush(id).then(() => { this.close(id) }).finally(() => this.closing.delete(id))
+    this.closing.set(id, done)
+    return done
   }
 
   close(projectId: string): void {
@@ -333,26 +369,25 @@ class DexieProjectRepository implements ProjectRepository {
     const existing = this.locks.get(projectId)
     if (existing) return this.leaders.get(projectId) ?? false
 
-    // Try the browser Web Locks API first. Use the Lock-object form
-    // (no callback) so the lock is held until we explicitly release it.
-    if (typeof navigator !== 'undefined' && (navigator as any).locks) {
-      try {
-        const lock = await (navigator as any).locks.request(`quil-${projectId}`, {
-          mode: 'exclusive',
-          ifAvailable: true,
-        })
-        this.locks.set(projectId, { release: () => lock.release() })
-        this.leaders.set(projectId, true)
-        this.setupBroadcastChannel(projectId)
-        return true
-      } catch {
-        // Lock not available or already held — fall through to fallback
-      }
+    // A Web Lock lives until the callback promise resolves.
+    const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
+    if (locks) {
+      return new Promise<boolean>((resolve, reject) => {
+        void locks.request(this.statusKey(projectId), { ifAvailable: true }, lock => {
+          if (!lock) { resolve(false); return }
+          return new Promise<void>(release => {
+            this.locks.set(projectId, { release })
+            this.leaders.set(projectId, true)
+            this.setupBroadcastChannel(projectId)
+            resolve(true)
+          })
+        }).catch((error: unknown) => { reject(error instanceof Error ? error : new Error('Lock request failed')) })
+      })
     }
 
     // Fallback: in-memory lock
     const fallback = new FallbackLock()
-    const acquired = await fallback.acquire(projectId)
+    const acquired = await fallback.acquire(this.statusKey(projectId))
     this.locks.set(projectId, fallback)
     if (acquired) {
       this.leaders.set(projectId, true)
@@ -377,7 +412,7 @@ class DexieProjectRepository implements ProjectRepository {
   private setupBroadcastChannel(projectId: string): void {
     if (typeof BroadcastChannel === 'undefined') return
     if (this.broadcastChannels.has(projectId)) return
-    const bc = new BroadcastChannel(`quil-${projectId}`)
+    const bc = new BroadcastChannel(this.statusKey(projectId))
     this.broadcastChannels.set(projectId, bc)
     bc.onmessage = (event) => {
       const { type } = event.data || {}
@@ -401,7 +436,11 @@ class DexieProjectRepository implements ProjectRepository {
 
   /** Ensure this tab holds the write lock for the project. Called on load. */
   async ensureLeader(projectId: string): Promise<boolean> {
-    if (this.leaders.get(projectId)) return true
+    await this.closing.get(projectId)
+    if (this.leaders.get(projectId)) {
+      if (this.pendingOps.get(projectId)?.length) await this.flush(projectId)
+      return true
+    }
     return this.acquireLock(projectId)
   }
 
@@ -579,8 +618,7 @@ class DexieProjectRepository implements ProjectRepository {
 
       // If this is the first flush for this project and we have a base state,
       // write the initial snapshot immediately so subsequent flushes have a base.
-      const snapExists = (await this.db.projects.get(projectId)) !== undefined
-      if (!snapExists && baseState) {
+      if (baseState && !await this.db.projects.get(projectId)) {
         await this.writeSnapshot(projectId, baseState)
       }
     } catch (err) {
@@ -629,21 +667,34 @@ class DexieProjectRepository implements ProjectRepository {
     await Promise.all(projects.map((pid) => this.flush(pid)))
   }
 
-  async flush(projectId: string): Promise<void> {
-    // Never re-enter: a visibility flush racing the debounced flush would
-    // otherwise apply the same queue twice or interleave writes.
-    if (this.flushing.has(projectId)) return
-    const pending = this.pendingOps.get(projectId)
-    if (!pending || pending.length === 0) return
-    const batch = pending.splice(0, pending.length)
-    this.flushing.add(projectId)
+  flush(projectId: string): Promise<void> {
+    const active = this.flushing.get(projectId)
+    if (active) return active
+    const timer = this.flushTimers.get(projectId)
+    if (timer) clearTimeout(timer)
+    this.flushTimers.delete(projectId)
+    const work = this.drainQueue(projectId).finally(() => this.flushing.delete(projectId))
+    this.flushing.set(projectId, work)
+    return work
+  }
 
-    try {
-      await this.flushBatch(projectId, batch)
+  private async drainQueue(projectId: string): Promise<void> {
+    const queue = this.pendingOps.get(projectId)
+    while (queue?.length) {
+      if (!this.isLeader(projectId)) throw new Error('Write lock lost')
+      const batch = queue.slice()
+      this.setStatus(projectId, 'saving')
+      try {
+        await this.flushBatch(projectId, batch)
+      } catch (error) {
+        this.setStatus(projectId, 'error')
+        throw error
+      }
+      queue.splice(0, batch.length)
       this.flushRetries.set(projectId, 0)
-    } finally {
-      this.flushing.delete(projectId)
+      this.onCommit?.(projectId)
     }
+    if (queue) this.setStatus(projectId, 'saved')
   }
 
   /** Apply one batch to the stored snapshot and persist ops + new snapshot. */
@@ -678,11 +729,11 @@ class DexieProjectRepository implements ProjectRepository {
 
     for (const op of batch) {
       if (op.baseRev !== newRev) {
-        continue // stale base: skip rather than corrupt
+        throw new Error('Stale local operation')
       }
       const result = applyCommand(state, op.command)
       if (!result.ok) {
-        continue // skip invalid ops
+        throw new Error('Invalid local operation')
       }
       state = result.state
       newRev = state.rev
@@ -704,8 +755,11 @@ class DexieProjectRepository implements ProjectRepository {
       }
     }
 
-    try {
-      await this.db.transaction('rw', this.db.projects, this.db.ops, async () => {
+    await this.db.transaction('rw', this.db.projects, this.db.ops, this.db.snapshots, async () => {
+        const live = await this.db.projects.get(projectId)
+        if (!live || live.rev !== snap.rev || !this.isLeader(projectId)) throw new Error('Local base changed')
+        const journal = live.journal
+        if (journal) journal.ops.push(...batch)
         for (const op of opsToStore) {
           await this.db.ops.add(op)
         }
@@ -713,15 +767,14 @@ class DexieProjectRepository implements ProjectRepository {
         const serialized = serializeProjectState(state) as Record<string, unknown>
         await this.db.projects.put({
           id: projectId,
+          journal,
           state: serialized,
           rev: state.rev,
           schemaVersion: state.schemaVersion,
           checksum: checksum(JSON.stringify(serialized)),
           updatedAt: Date.now(),
         } as StoredProject)
-      })
 
-      // Write numbered snapshots after the transaction commits
       for (const { seq: s, rev: r, serialized: b } of snapshotBoundaries) {
         await this.db.snapshots.add({
           projectId,
@@ -734,24 +787,63 @@ class DexieProjectRepository implements ProjectRepository {
         } as StoredSnapshot)
       }
 
-      this.setStatus(projectId, 'saved')
-      this.broadcastFlush(projectId)
-    } catch (err) {
-      this.setStatus(projectId, 'error')
-      // The transaction failed, so NOTHING was committed: requeue the whole
-      // batch (ops already folded into the failed transaction included), or
-      // those edits would exist in memory but be lost on reload.
-      const pendingQueue = this.pendingOps.get(projectId) ?? []
-      pendingQueue.unshift(...batch)
-      this.pendingOps.set(projectId, pendingQueue)
-      throw err
-    }
+    })
+    this.broadcastFlush(projectId)
   }
 
-  async writeSnapshot(projectId: string, state: ProjectState): Promise<void> {
+  async journal(id: string) {
+    await this.init()
+    const row = await this.db.projects.get(id)
+    if (!row?.journal) return null
+    return { rev: row.journal.rev, base: deserializeProjectState(row.journal.base),
+      state: this.verifyAndDeserialize(row), ops: row.journal.ops }
+  }
+
+  // Preserve the local history under a fresh project id before installing
+  // the remote version. No remote delete, force write or last-writer-wins.
+  async fork(id: string, copy: ProjectState, expected: number, remote: ProjectState, rev: number): Promise<void> {
+    await this.db.transaction('rw', this.db.projects, this.db.ops, this.db.snapshots, async () => {
+      const row = await this.db.projects.get(id)
+      if (!row || row.rev !== expected || (this.pendingOps.get(id)?.length ?? 0) > 0 ||
+        await this.db.projects.get(copy.projectId)) throw new Error('Local project changed')
+      await this.writeSnapshot(copy.projectId, copy, null)
+      await this.db.ops.where('projectId').equals(id).modify({ projectId: copy.projectId })
+      await this.db.snapshots.where('projectId').equals(id).modify(snapshot => {
+        const state = deserializeProjectState(snapshot.state)
+        state.projectId = copy.projectId
+        snapshot.projectId = copy.projectId
+        snapshot.state = serializeProjectState(state)
+        snapshot.checksum = checksum(JSON.stringify(snapshot.state))
+      })
+      await this.writeSnapshot(id, remote, rev)
+    })
+  }
+
+  async acknowledge(id: string, expected: number | null, ids: string[], state: ProjectState): Promise<void> {
+    await this.db.transaction('rw', this.db.projects, async () => {
+      const row = await this.db.projects.get(id)
+      const journal = row?.journal
+      if (!row || !journal || journal.rev !== expected || ids.some((v, i) => journal.ops[i]?.commandId !== v)) {
+        throw new Error('Pending operations changed')
+      }
+      journal.ops.splice(0, ids.length)
+      journal.rev = (expected ?? 0) + ids.length
+      journal.base = serializeProjectState(state)
+      await this.db.projects.put(row)
+    })
+  }
+
+  async pendingIds(): Promise<string[]> {
+    await this.init()
+    return (await this.db.projects.toArray()).filter(row => row.journal &&
+      (row.journal.rev === null || row.journal.ops.length)).map(row => row.id)
+  }
+
+  async writeSnapshot(projectId: string, state: ProjectState, remoteRev?: number | null): Promise<void> {
     const serialized = serializeProjectState(state) as Record<string, unknown>
     await this.db.projects.put({
       id: projectId,
+      journal: remoteRev === undefined ? undefined : { rev: remoteRev, base: serialized, ops: [] },
       state: serialized,
       rev: state.rev,
       schemaVersion: state.schemaVersion,
@@ -792,6 +884,13 @@ class DexieProjectRepository implements ProjectRepository {
   }
 }
 
-export const projectRepository = new DexieProjectRepository()
+export let projectRepository = new DexieProjectRepository()
+const accounts = new Map<string, DexieProjectRepository>()
+export function selectRepository(owner: string): DexieProjectRepository {
+  const name = DB_NAME + '/account/' + encodeURIComponent(owner)
+  projectRepository = accounts.get(name) ?? new DexieProjectRepository(SNAPSHOT_EVERY, name)
+  accounts.set(name, projectRepository)
+  return projectRepository
+}
 export { DexieProjectRepository, FallbackLock, DB_NAME, DB_VERSION }
 export type { QuilDB }

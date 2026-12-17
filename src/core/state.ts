@@ -100,6 +100,7 @@ export interface CandidateRecord {
   uses: string[]
   /** House rules the proposal overrides. */
   deviatesFrom: DecisionId[]
+  targetRev?: number
   /** The document revision the proposal was computed from. */
   baseRev: number
   outcome: CandidateOutcome

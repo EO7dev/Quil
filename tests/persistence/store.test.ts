@@ -14,7 +14,7 @@ beforeEach(async () => {
   // Await the deletion so a pending delete cannot race this test's writes.
   const idb = (globalThis as unknown as { indexedDB: IDBFactory }).indexedDB
   await new Promise<void>((resolve) => {
-    const req = idb.deleteDatabase('Quil')
+    const req = idb.deleteDatabase(projectRepository.databaseName)
     // Do NOT resolve on 'blocked': that fires while the previous connection
     // is still open and the delete has not run yet.
     req.onsuccess = () => resolve()

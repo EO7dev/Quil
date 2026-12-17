@@ -11,11 +11,13 @@
 // failures are returned raw ({ code: 'PROVIDER_ERROR', cause }) so the UI
 // formats them exactly as before.
 
+import { deepEqual, resolveElement, type ProjectState } from '../../core'
 import { buildVariantContext, type TargetType } from '../../core/generation'
 import type { CandidateId, ElementId, PageId } from '../../core/ids'
 import type { CommandError } from '../../core/commands'
+import { variantOutputSchema } from '../../modules/variants/schemas'
 import type { VariantProvider } from '../../modules/variants/provider'
-import { newCommandId } from '../command-id'
+import { newCommandId, newId } from '../command-id'
 import type { QuilStore } from '../store'
 
 /** Max time a variant generation request may block before the tab gives up. */
@@ -52,6 +54,23 @@ export interface ProposeCandidatesArgs {
   signal?: AbortSignal
 }
 
+// Frame status is part of the same document change as the proposal or
+// approval. The selected page may have changed since generation began.
+function frameChange(state: ProjectState, id: ElementId, status: 'needs-approval' | 'approved') {
+  const pageId = state.nodes.get(id)?.pageId
+  if (!pageId) return []
+  const spec = state.pageSpecs.get(pageId)
+  if (!spec) return []
+  const section = spec.sections.find(s =>
+    'sec-' + pageId + '-' + s.key === id || s.elements.some(e => e.elementId === id))
+  if (!section || section.status === status) return []
+  return [{
+    type: 'edit_page_spec', commandId: newCommandId('frame-status'), baseRev: state.rev,
+    pageId, baseSpecVersion: spec.version,
+    ops: [{ op: 'update_section', key: section.key, patch: { status } }],
+  }]
+}
+
 export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<ProposeVariantsResult> {
   const { store, target, instruction, provider, signal } = args
   const targetId = target.id
@@ -69,59 +88,76 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
     return { ok: false, error: { code: 'CONTEXT_INVALID', message: contextResult.error.message } }
   }
 
-  const abortController = new AbortController()
-  const abortTimer = setTimeout(() => abortController.abort(), GENERATION_TIMEOUT_MS)
-  const onCallerAbort = (): void => abortController.abort()
-  signal?.addEventListener('abort', onCallerAbort)
-
+  if (signal?.aborted) return { ok: false, error: { code: 'ABORTED' } }
+  const controller = new AbortController()
+  const cancel = () => { controller.abort() }
+  signal?.addEventListener('abort', cancel)
+  const timer = setTimeout(cancel, GENERATION_TIMEOUT_MS)
   let output: Awaited<ReturnType<VariantProvider['proposeVariants']>>
   try {
-    output = await provider.proposeVariants({
-      context: contextResult.context,
-      instruction: instruction.trim() ? instruction.trim() : null,
-      signal: abortController.signal,
+    // A provider can ignore cancellation. Settle the caller independently.
+    const aborted = new Promise<never>((_, reject) => {
+      controller.signal.addEventListener('abort', () => { reject(new Error('Generation aborted')) }, { once: true })
     })
+    output = await Promise.race([provider.proposeVariants({
+      context: contextResult.context, instruction: instruction.trim() || null, signal: controller.signal,
+    }), aborted])
+    controller.signal.throwIfAborted()
+    // Injected providers may explicitly report that there are no options.
+    if (Array.isArray(output.candidates) && output.candidates.length === 0) return { ok: true, candidates: [] }
+    output = variantOutputSchema.parse(output)
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
+    if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
       return { ok: false, error: { code: 'ABORTED' } }
     }
     return { ok: false, error: { code: 'PROVIDER_ERROR', cause: err } }
   } finally {
-    clearTimeout(abortTimer)
-    signal?.removeEventListener('abort', onCallerAbort)
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', cancel)
   }
 
+  const state = store.getState()
+  if (state.nodes.get(targetId)?.rev !== target.rev) {
+    return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'Target changed. Generate again.' } }
+  }
+  // A valid element ID alone can consume the entire 64-character budget.
+  const prefix = 'cand-' + targetId + '-' + state.rev + '-'
   const mapped: VariantCandidate[] = output.candidates.map((candidate, index) => ({
-    id: `cand-${targetId}-${store.getState().rev}-${index}` as CandidateId,
+    id: (prefix.length < 64 ? prefix + index : newId('cand')) as CandidateId,
     componentDefId: candidate.componentDefId,
     props: candidate.props,
     explanation: candidate.explanation,
     uses: candidate.uses,
-    deviatesFrom: candidate.deviatesFrom,
+    deviatesFrom: deviations(state, targetId, candidate.props),
     // The element's rev, not the document's: record_candidate bumps the
     // document rev itself, which would make every fresh candidate stale.
     baseRev: target.rev,
     targetId,
   }))
 
-  // Fail closed: zero candidates is a legitimate "no valid proposal", not
-  // an error the user must act on.
-  for (const candidate of mapped) {
-    store.dispatch({
-      type: 'record_candidate',
-      commandId: newCommandId('record') as never,
-      baseRev: store.getState().rev,
-      candidateId: candidate.id,
-      targetId: candidate.targetId,
-      componentDefId: candidate.componentDefId,
-      props: candidate.props,
-      explanation: candidate.explanation,
-      uses: candidate.uses,
-      deviatesFrom: candidate.deviatesFrom as never,
-      outcome: 'proposed',
-    })
+  const records = mapped.map(candidate => ({
+    type: 'record_candidate',
+    commandId: newCommandId('record'),
+    baseRev: state.rev,
+    candidateId: candidate.id,
+    targetId: candidate.targetId,
+    componentDefId: candidate.componentDefId,
+    props: candidate.props,
+    explanation: candidate.explanation,
+    uses: candidate.uses,
+    deviatesFrom: candidate.deviatesFrom,
+    targetRev: candidate.baseRev,
+    outcome: 'proposed',
+  }))
+  const recorded = store.dispatch({
+    type: 'batch', commandId: newCommandId('propose'),
+    commands: [...records, ...frameChange(state, targetId, 'needs-approval')],
+  })
+  if (!recorded.ok) {
+    const message = recorded.error.code === 'READ_ONLY' ? 'Open the editable tab to retry.'
+      : 'Could not record the proposals. Check the target and generate again.'
+    return { ok: false, error: { code: 'CONTEXT_INVALID', message } }
   }
-
   return { ok: true, candidates: mapped }
 }
 
@@ -137,11 +173,33 @@ export interface ApproveCandidateArgs {
   store: QuilStore
   candidate: VariantCandidate
   scope: ApproveScope
-  target: { id: ElementId; kind: string; pageId: PageId | null }
+  confirmedRules?: string[]
+  target?: { id: ElementId; kind: string; pageId: PageId | null }
+}
+
+function deviations(state: ProjectState, id: ElementId, props: Record<string, unknown>): string[] {
+  const baseline = resolveElement(state, id)
+  if (!baseline.ok) return []
+  return [...baseline.result.provenance].filter(([key]) => Object.prototype.hasOwnProperty.call(props, key) &&
+    !deepEqual(props[key], baseline.result.props[key])).map(([, rule]) => rule).sort()
 }
 
 export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateResult {
-  const { store, candidate, scope, target } = args
+  const { store, candidate, scope } = args
+  const state = store.getState()
+  const target = state.nodes.get(candidate.targetId)
+  const record = state.candidateTrail.find((item) => item.id === candidate.id)
+  if (!target || candidate.baseRev !== target.rev || (record && (record.targetRev !== target.rev ||
+    record.targetId !== target.id || record.outcome !== 'proposed' || record.componentDefId !== candidate.componentDefId ||
+    !deepEqual(record.props, candidate.props)))) {
+    return { ok: false, error: { code: 'CANDIDATE_INVALID', rule: 'candidate-target', target: candidate.targetId,
+      message: 'Target missing or changed. Regenerate the proposal.' } }
+  }
+  const rules = deviations(state, target.id, candidate.props)
+  if (rules.length && JSON.stringify(args.confirmedRules) !== JSON.stringify(rules)) {
+    return { ok: false, error: { code: 'CONFLICT_NEEDS_CONFIRMATION', rule: 'effective-rules', target: target.id,
+      message: 'Review and confirm changed rules.' } }
+  }
 
   const scopeFor = (): Record<string, unknown> => {
     if (scope === 'global') return { kind: 'global', targetType: target.kind }
@@ -149,34 +207,37 @@ export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateRe
     return { kind: 'instance', elementId: target.id }
   }
 
-  const applied = store.dispatch({
+  if (state.seenCandidateIds.includes(candidate.id)) {
+    return { ok: false, error: { code: 'CANDIDATE_INVALID', rule: 'already-approved', target: candidate.targetId,
+      message: 'Already approved. Regenerate to make another change.' } }
+  }
+  const apply = {
     type: 'apply_candidate',
-    commandId: newCommandId('approve') as never,
+    commandId: newCommandId('approve'),
     candidateId: candidate.id,
     componentDefId: candidate.componentDefId,
-    baseRev: store.getState().rev,
+    baseRev: state.rev,
     targetId: candidate.targetId,
     patches: Object.entries(candidate.props).map(([property, value]) => ({ property, value })),
-    scope: scopeFor() as never,
-  })
-  if (!applied.ok) {
-    return { ok: false, error: applied.error }
+    scope: scopeFor(),
   }
-
-  // The trail records the outcome; approval itself already applied.
-  store.dispatch({
+  const approval = {
     type: 'record_candidate',
-    commandId: newCommandId('record-approved') as never,
-    baseRev: store.getState().rev,
+    commandId: newCommandId('record-approved'),
+    baseRev: state.rev,
     candidateId: candidate.id,
     targetId: candidate.targetId,
     componentDefId: candidate.componentDefId,
     props: candidate.props,
     explanation: candidate.explanation,
     uses: candidate.uses,
-    deviatesFrom: candidate.deviatesFrom,
+    targetRev: candidate.baseRev,
+    deviatesFrom: rules,
     outcome: 'approved',
+  }
+  const applied = store.dispatch({
+    type: 'batch', commandId: newCommandId('approval'),
+    commands: [apply, approval, ...frameChange(state, target.id, 'approved')],
   })
-
-  return { ok: true }
+  return applied.ok ? { ok: true } : { ok: false, error: applied.error }
 }

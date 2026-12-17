@@ -1,3 +1,4 @@
+import { projectRepository } from '../../src/persistence'
 // Phase 3 — header decomposition, save-state chip, undo/redo reasons, collapse
 // order, layout persistence (quil.layout). Written red first per AGENTS.md.
 import { describe, expect, it, vi, afterEach } from 'vitest'
@@ -53,17 +54,17 @@ describe('save-state chip (repository is the only source)', () => {
     const store = makeStore('proj-save-error')
     renderTopBar(store)
     act(() => {
-      saveStatusStore.setStatus('proj-save-error', 'error')
+      saveStatusStore.setStatus(projectRepository.statusKey('proj-save-error'), 'error')
     })
     const chip = screen.getByTestId('save-state')
-    expect(chip.textContent).toContain('Save failed — retrying')
+    expect(chip.textContent).toContain('Save failed')
     expect(screen.getByTestId('chip-icon-error')).toBeTruthy()
   })
   it('saved status shows the saved icon and text', () => {
     const store = makeStore('proj-save-saved')
     renderTopBar(store)
     act(() => {
-      saveStatusStore.setStatus('proj-save-saved', 'saved')
+      saveStatusStore.setStatus(projectRepository.statusKey('proj-save-saved'), 'saved')
     })
     expect(screen.getByTestId('save-state').textContent).toContain('Saved')
     expect(screen.getByTestId('chip-icon-saved')).toBeTruthy()
@@ -72,7 +73,7 @@ describe('save-state chip (repository is the only source)', () => {
     const store = makeStore('proj-save-saving')
     renderTopBar(store)
     act(() => {
-      saveStatusStore.setStatus('proj-save-saving', 'saving')
+      saveStatusStore.setStatus(projectRepository.statusKey('proj-save-saving'), 'saving')
     })
     expect(screen.getByTestId('save-state').textContent).toContain('Saving')
     expect(screen.getByTestId('chip-icon-saving')).toBeTruthy()
@@ -189,7 +190,7 @@ describe('control → command completeness (no control without a command)', () =
     // menu opens with only real destinations
     fireEvent.click(screen.getByRole('button', { name: /Header project/ }))
     const menu = screen.getByRole('menu', { name: 'Project menu' })
-    expect(menu.textContent).not.toMatch(/export/i) // no export action (unsupported)
+    expect(menu.textContent).toContain('Export React')
     expect(menu.textContent).not.toMatch(/rename/i) // no rename command exists
   })
 })

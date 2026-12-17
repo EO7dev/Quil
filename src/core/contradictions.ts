@@ -73,16 +73,6 @@ export function scopeTarget(scope: DecisionScope): string {
   return `every ${scope.targetType}`
 }
 
-/** Does this decision apply to this element? (Approved only.) */
-function appliesTo(dec: DesignDecision, node: DesignElement): boolean {
-  if (dec.status !== 'approved') return false
-  if (dec.scope.kind === 'instance') return dec.scope.elementId === node.id
-  if (dec.scope.kind === 'page') {
-    return dec.scope.pageId === node.pageId && dec.scope.targetType === node.kind
-  }
-  return dec.scope.targetType === node.kind
-}
-
 /** The elements a scope covers, for counting and for drift checks. */
 export function elementsForScope(
   state: ProjectState,

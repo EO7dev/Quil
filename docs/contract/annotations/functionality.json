@@ -926,6 +926,20 @@
     },
     "userOutcome": "Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence."
   },
+  "FN-UC-recoverConflict": {
+    "uiGuidance": {
+      "error": "Keep the original project unchanged and show a recovery action.",
+      "loading": "Prevent repeated submission while work is pending."
+    },
+    "userOutcome": "Recover a verified remote version after preserving local history under a fresh project id."
+  },
+  "FN-UC-exportReact": {
+    "uiGuidance": {
+      "error": "Keep the original project unchanged and show a recovery action.",
+      "loading": "Prevent repeated submission while work is pending."
+    },
+    "userOutcome": "Download a portable static TSX module for approved pages or show a repair diagnostic."
+  },
   "FN-UC-approveCandidate": {
     "uiGuidance": {
       "error": "Returns { ok: false, error: { code, message } } \u2014 map the code to copy (apply-messages or inline); never render the raw message string.",

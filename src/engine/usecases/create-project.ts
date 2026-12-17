@@ -41,7 +41,7 @@ export function buildProjectFromIntake(
     intakeAnswers: intake.intakeAnswers,
     facts: intake.facts,
     pageIntake: intake.pageIntake,
-    brief: intake.brief,
+    brief: intake.brief || intake.turnRecords[0]?.userText || '',
     turnRecords: intake.turnRecords,
     seenTurnIds: intake.seenTurnIds,
     intakeRev: intake.intakeRev,
@@ -63,13 +63,14 @@ export function buildProjectFromIntake(
       baseRev: state.rev,
       scope: { kind: 'project' } as never,
       slot: 'pages',
-      value: pages.map((p) => ({ name: p.name, purpose: p.purpose })),
+      value: pages.map((p) => ({ name: p.name, purpose: p.purpose.trim() || p.name })),
     })
 
     // Add approved pages so ids are stable and history is recorded.
     for (let i = 0; i < pages.length; i++) {
       const page = pages[i]!
-      const pageId = pageIdSchema.parse(`page-${page.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${i + 1}`) as never
+      if (page.name.length > 80) throw new Error('invalid id: shorten the page name to 80 characters')
+      const pageId = pageIdSchema.parse(`page-${page.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 22)}-${i + 1}`) as never
       dispatchOne({
         type: 'add_page',
         commandId: newCommandId('page') as never,

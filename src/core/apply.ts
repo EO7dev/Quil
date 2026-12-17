@@ -941,6 +941,7 @@ function applyRecordCandidateIn(draft: Draft<ProjectState>, cmd: RecordCandidate
   const existing = draft.candidateTrail.find((r) => r.id === cmd.candidateId)
   if (existing) {
     existing.outcome = cmd.outcome
+    if (cmd.outcome === 'approved') existing.deviatesFrom = cmd.deviatesFrom
     return []
   }
 
@@ -952,6 +953,7 @@ function applyRecordCandidateIn(draft: Draft<ProjectState>, cmd: RecordCandidate
     explanation: cmd.explanation,
     uses: cmd.uses,
     deviatesFrom: cmd.deviatesFrom,
+    targetRev: cmd.targetRev,
     baseRev: cmd.baseRev,
     outcome: cmd.outcome,
     createdAt: Date.now(),
@@ -1020,6 +1022,16 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   // An approval is a decision: record it at the command's scope (default
   // instance). Section targets stay instance-only.
   const scope: DecisionScope = cmd.scope ?? { kind: 'instance', elementId: cmd.targetId }
+  const target = node
+  const proposal = draft.candidateTrail.find((entry) => entry.id === cmd.candidateId)
+  if (proposal && (proposal.targetId !== target.id || proposal.outcome !== 'proposed' ||
+      (proposal.targetRev !== undefined && proposal.targetRev !== target.rev))) {
+    fail('CANDIDATE_INVALID', 'candidate-target', cmd.targetId, 'Proposal changed. Regenerate before approval.')
+  }
+  if (scope.kind === 'instance' ? scope.elementId !== target.id :
+      target.kind === 'section' || scope.targetType !== target.kind || (scope.kind === 'page' && scope.pageId !== target.pageId)) {
+    fail('CANDIDATE_INVALID', 'candidate-scope', cmd.targetId, 'Scope does not include the target.')
+  }
   for (const patch of cmd.patches) {
     applySetPropertyIn(draft, {
       type: 'set_property',

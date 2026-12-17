@@ -330,6 +330,12 @@
       "error"
     ]
   },
+  "UI-workspace-CloudStatus": {
+    "hotPath": false,
+    "mountedIn": ["TopBar", "Projects"],
+    "purpose": "Show remote acknowledgement separately from local save and offer retry or recovery.",
+    "states": ["loading", "error"]
+  },
   "UI-workspace-SaveStateChip": {
     "hotPath": false,
     "mountedIn": [

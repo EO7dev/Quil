@@ -5,7 +5,6 @@
 
 import * as React from 'react'
 import { Button } from '../../ui/primitives/Button'
-import { Chip } from '../../ui/primitives/Chip'
 
 interface VariantElement {
   id: string
@@ -44,9 +43,9 @@ export function DecisionDock({ variants, activeVariantId, onPreview, onApprove, 
                 Preview
               </Button>
               {activeVariant?.id === variant.id ? (
-                <Button variant="solid" onClick={() => onApprove(variant.id)}>Approve</Button>
+                <Button variant="solid" disabled={variant.stale} onClick={() => { onApprove(variant.id) }}>Approve</Button>
               ) : (
-                <Button variant="solid" onClick={() => onApprove(variant.id)} disabled>Approve</Button>
+                <Button variant="solid" onClick={() => { onApprove(variant.id) }} disabled>Approve</Button>
               )}
               <Button variant="solid" onClick={() => onReject(variant.id)}>Reject</Button>
               {variant.stale ? (

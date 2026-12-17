@@ -45,13 +45,13 @@ afterEach(() => {
 })
 
 describe('unconfigured app → Connect-a-model', () => {
-  it('IntakeFlow gate shows the Connect-a-model state linking to Settings, with no way to start', () => {
+  it('IntakeFlow gate shows the Connect-a-model state linking to Settings, with no way to start', async () => {
     render(
       <MemoryRouter initialEntries={['/new']}>
         <IntakeFlow />
       </MemoryRouter>
     )
-    expect(screen.getByTestId('connect-model')).toBeTruthy()
+    expect(await screen.findByTestId('connect-model')).toBeTruthy()
     expect(screen.getByTestId('connect-model-settings').textContent).toMatch(/Settings/i)
     // No silent start: the engine never runs unconfigured, and there is no
     // demo button either — the mock provider no longer exists.
@@ -92,7 +92,7 @@ describe('unconfigured app → Connect-a-model', () => {
 })
 
 describe('configured app → the gate opens', () => {
-  it('IntakeFlow advances past the key gate when a full provider config is stored', () => {
+  it('IntakeFlow advances past the key gate when a full provider config is stored', async () => {
     setStoredProviderConfig(VALID_CONFIG)
     render(
       <MemoryRouter initialEntries={['/new']}>
@@ -101,7 +101,7 @@ describe('configured app → the gate opens', () => {
     )
     // The honest configured state: the flow can start, nothing auto-runs.
     expect(screen.queryByTestId('connect-model')).toBeNull()
-    expect(screen.getByText('Start designing')).toBeTruthy()
+    expect(await screen.findByText('Start designing')).toBeTruthy()
     expect(screen.getByTestId('gate-settings')).toBeTruthy()
   })
 })

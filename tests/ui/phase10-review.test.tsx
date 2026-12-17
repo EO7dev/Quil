@@ -1,11 +1,11 @@
 // Phase 10 — Build dock panel + Review mode gates. Red first per AGENTS.md.
 import fs from 'node:fs'
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QuilStore } from '../../src/engine/store'
 import { newCommandId } from '../../src/engine/command-id'
-import { createProjectState, applyCommand, affectedCount, type ElementId, type PageId, type ProjectId, type DecisionScope } from '../../src/core'
+import { createProjectState, affectedCount, type ElementId, type PageId, type ProjectId, type DecisionScope } from '../../src/core'
 import { GeneratePanel } from '../../src/app/workspace/GeneratePanel'
 import { ReviewBoard } from '../../src/app/workspace/ReviewBoard'
 import { DecisionList } from '../../src/app/workspace/DecisionList'
@@ -62,11 +62,11 @@ function build(): Build {
 function recordProposed(b: Build, candidateId: string, props: Record<string, unknown>, baseRev?: number): void {
   b.store.dispatch({
     type: 'record_candidate', commandId: newCommandId('rec') as never, baseRev: b.store.getState().rev,
+    targetRev: baseRev ?? b.store.getState().nodes.get(b.buttonId)!.rev,
     candidateId, targetId: b.buttonId, componentDefId: 'button',
     props, explanation: 'Quieter label, lighter surface', uses: ['label', 'bgColor'],
     deviatesFrom: [], outcome: 'proposed',
   })
-  void baseRev
 }
 
 const renderReview = (b: Build, ui: React.ReactNode) =>
@@ -107,11 +107,10 @@ describe('P10 Build dock panel', () => {
 
   it('keeps a per-target draft: switching targets restores that target’s own draft', () => {
     const b = build()
-    let target = b.buttonId as ElementId | null
     const view = (id: ElementId | null): React.ReactElement => (
       <WorkspaceControllerProvider store={b.store}>
         <MemoryRouter initialEntries={['/p/proj-p10']}>
-          <GeneratePanel store={b.store} pageId={b.pageId} targetId={id} onTargetChange={(next) => { target = next; rerender(view(next)) }} />
+          <GeneratePanel store={b.store} pageId={b.pageId} targetId={id} onTargetChange={(next) => { rerender(view(next)) }} />
         </MemoryRouter>
       </WorkspaceControllerProvider>
     )
@@ -188,6 +187,37 @@ describe('P10 Review mode', () => {
     // Approving a stale candidate via the store must be rejected by the bus too.
   })
 
+  it('diffs the winning rule and requires consent even when the model names none', () => {
+    const b = build()
+    for (const [kind, value] of [['global', '#111111'], ['page', '#222222'], ['instance', '#333333']] as const) {
+      const scope = kind === 'instance' ? { kind, elementId: b.buttonId } : kind === 'page'
+        ? { kind, pageId: b.pageId, targetType: 'button' } : { kind, targetType: 'button' }
+      expect(b.store.dispatch({ type: 'set_property', commandId: newCommandId('rule'), baseRev: b.store.getState().rev,
+        targetId: b.buttonId, property: 'bgColor', value, scope }).ok).toBe(true)
+    }
+    const winning = [...b.store.getState().decisions.values()].slice(-1)[0]!
+    recordProposed(b, 'cand-1', { bgColor: '#22222A', textColor: '#F5F3EC', radius: 8 })
+    renderReview(b, <ReviewBoard store={b.store} />)
+    fireEvent.click(screen.getByTestId('review-approve-cand-1'))
+    expect(screen.getByTestId('scope-diff-bgColor').textContent).toContain('#333333')
+    expect((screen.getByTestId('scope-confirm') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Confirm changes/ }))
+    fireEvent.click(screen.getByTestId('scope-confirm'))
+    expect(b.store.getState().candidateTrail[0]?.deviatesFrom).toEqual([winning.id])
+    expect(b.store.getState().decisions.get(winning.id)?.status).toBe('superseded')
+  })
+
+  it('checks the restored target again at confirm', () => {
+    const b = build()
+    recordProposed(b, 'cand-1', { bgColor: '#22222A', textColor: '#F5F3EC', radius: 8 })
+    renderReview(b, <ReviewBoard store={b.store} />)
+    fireEvent.click(screen.getByTestId('review-approve-cand-1'))
+    b.store.dispatch({ type: 'set_property', commandId: newCommandId('later'), baseRev: b.store.getState().rev, targetId: b.buttonId, property: 'radius', value: 6 })
+    fireEvent.click(screen.getByTestId('scope-confirm'))
+    expect(b.store.getState().decisions.size).toBe(0)
+    expect(screen.getByTestId('scope-sheet').textContent).toMatch(/regenerate/i)
+  })
+
   it('scope sheet: resolver affected count equals the apply_candidate applied count', () => {
     const b = build()
     recordProposed(b, 'cand-1', { bgColor: '#22222A', textColor: '#F5F3EC', radius: 8 })
@@ -259,4 +289,51 @@ describe('P10 Review mode', () => {
     expect(src).not.toMatch(/opacity:\s*0\.55/)
     expect(src).not.toMatch(/opacity:/)
   })
+})
+
+it('keeps approval atomic when the trail write fails and lets the user retry and undo once', () => {
+  const b = build()
+  recordProposed(b, 'cand-write', { bgColor: '#22222A', textColor: '#F5F3EC', radius: 8 })
+  const before = b.store.getState()
+  renderReview(b, <ReviewBoard store={b.store} />)
+  fireEvent.click(screen.getByTestId('review-approve-cand-write'))
+  const dispatch = b.store.dispatch.bind(b.store)
+  // Simulate a malformed trail entry at the command boundary, including inside a batch.
+  const corrupt = (command: unknown): unknown => {
+    if (!command || typeof command !== 'object' || !('type' in command)) return command
+    if (command.type === 'record_candidate') return { ...command, explanation: '' }
+    if ('commands' in command && Array.isArray(command.commands)) return { ...command, commands: command.commands.map(corrupt) }
+    return command
+  }
+  const injection = vi.spyOn(b.store, 'dispatch').mockImplementation(command => dispatch(corrupt(command)))
+  fireEvent.click(screen.getByTestId('scope-confirm'))
+  expect(screen.getByTestId('scope-error').textContent).toBeTruthy()
+  expect(b.store.getState()).toBe(before)
+  injection.mockRestore()
+  fireEvent.click(screen.getByTestId('scope-confirm'))
+  expect(screen.queryByTestId('scope-sheet')).toBeNull()
+  const approved = b.store.getState()
+  expect(approved.candidateTrail.map(c => c.outcome)).toEqual(['approved'])
+  expect(approved.decisions.size).toBe(3)
+  expect(approved.rev).toBe(before.rev + 1)
+  expect(approved.seenCandidateIds.filter(id => id === 'cand-write')).toHaveLength(1)
+  expect(dispatch({ type: 'undo', commandId: newCommandId('undo') }).ok).toBe(true)
+  expect(b.store.getState().candidateTrail[0]?.outcome).toBe('proposed')
+  expect(b.store.getState().decisions.size).toBe(0)
+})
+
+it('explains a refused Review rejection without losing the proposal', () => {
+  const b = build()
+  recordProposed(b, 'cand-review', { bgColor: '#22222A', textColor: '#F5F3EC' })
+  renderReview(b, <ReviewBoard store={b.store} />)
+  const before = b.store.getState()
+  vi.spyOn(b.store, 'dispatch').mockReturnValueOnce({ ok: false,
+    error: { code: 'READ_ONLY', message: 'Read only', rule: 'single-writer', target: 'store' } })
+  const reject = screen.getByTestId('review-reject-cand-review')
+  fireEvent.click(reject)
+  expect(screen.getByRole('alert').textContent).toMatch(/read-only/i)
+  expect(b.store.getState()).toBe(before)
+  fireEvent.click(reject)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(b.store.getState().candidateTrail[0]?.outcome).toBe('rejected')
 })

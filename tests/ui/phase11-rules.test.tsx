@@ -7,7 +7,7 @@ import { QuilStore } from '../../src/engine/store'
 import { newCommandId } from '../../src/engine/command-id'
 import {
   createProjectState, resolveElement, precedenceChain, affectedCount, formatValue,
-  type ElementId, type PageId, type ProjectId, type DecisionScope,
+  type ElementId, type PageId, type ProjectId,
 } from '../../src/core'
 import { RulesSurface } from '../../src/app/workspace/RulesSurface'
 import { WorkspaceControllerProvider } from '../../src/app/workspace/controller'
@@ -336,4 +336,3 @@ describe('P11 secret grep test', () => {
 
 void affectedCount
 void formatValue
-type DecisionScopeCheck = DecisionScope

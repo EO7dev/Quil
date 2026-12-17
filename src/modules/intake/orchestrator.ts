@@ -166,7 +166,9 @@ function validateTurn(
 
   // 5. done accepted only if coverage says every required slot is stated.
   if (data.next.kind === 'done') {
-    const cov = coverage(session.slots)
+    const proposed = new Map(session.slots)
+    for (const update of updates) proposed.set(update.slot, { ...emptySlotValue(), ...update })
+    const cov = coverage(proposed)
     if (!cov.complete) {
       // Replace with best remaining gap using fallbackQuestion (3.5).
       const gap = [...cov.missing, ...cov.inferred][0]

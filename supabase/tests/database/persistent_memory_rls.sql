@@ -106,8 +106,8 @@ reset role;
 -- foreign-key cascades remove the corresponding operations and snapshots.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"user-b","role":"authenticated"}';
-select extensions.is(
-  (with deleted as (delete from public.projects where id = 'rls-project-a' returning id) select count(*) from deleted),
+with deleted as (delete from public.projects where id = 'rls-project-a' returning id)
+select extensions.is((select count(*) from deleted),
   0::bigint, 'cross-user project delete affects no rows'
 );
 reset role;
@@ -115,8 +115,8 @@ select extensions.is((select count(*) from public.projects where id = 'rls-proje
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"user-a","role":"authenticated"}';
-select extensions.is(
-  (with deleted as (delete from public.projects where id = 'rls-project-a' returning id) select count(*) from deleted),
+with deleted as (delete from public.projects where id = 'rls-project-a' returning id)
+select extensions.is((select count(*) from deleted),
   1::bigint, 'owner can delete their project'
 );
 reset role;

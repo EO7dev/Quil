@@ -8,7 +8,6 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Lock } from 'lucide-react'
-import type { ElementId } from '../../core'
 import {
   newCommandId,
   type QuilStore,
@@ -16,7 +15,7 @@ import {
 import { CanvasCard } from './CanvasCard'
 import { ZoomRow } from './ZoomRow'
 import { ToolStrip } from './ToolStrip'
-import { useWorkspace, useWorkspaceSelector } from './controller'
+import { useWorkspace } from './controller'
 
 /** Fit zoom for the current viewport preview: deterministic clamp of the
  * 1200px card minus breathing room over the target width. No layout probing. */

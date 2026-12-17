@@ -7,6 +7,8 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import SettingsPage from '../../src/pages/Settings'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import * as engine from '../../src/engine'
 
 const h = vi.hoisted(() => ({ impl: async () => 'ok', lastReq: null as unknown }))
 
@@ -138,4 +140,24 @@ describe('Settings — Test connection', () => {
     await waitFor(() => expect(screen.getByTestId('settings-test-result').textContent).toMatch(/model name/i))
     expect(called).toBe(0)
   })
+})
+
+it('keeps sign-out available after a rejected request and navigates only after retry', async () => {
+  const exit = vi.spyOn(engine, 'signOut')
+    .mockRejectedValueOnce(new Error('private details'))
+    .mockResolvedValueOnce({ ok: true, value: null })
+  try {
+    render(<MemoryRouter initialEntries={['/settings']}><Routes>
+      <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/auth" element={<p>Signed out</p>} />
+    </Routes></MemoryRouter>)
+    fireEvent.click(screen.getByText('Sign out'))
+    expect(await screen.findByText(/Could not sign out/)).toBeTruthy()
+    expect(screen.queryByText('Signed out')).toBeNull()
+    fireEvent.click(screen.getByText('Sign out'))
+    expect(await screen.findByText('Signed out')).toBeTruthy()
+    expect(exit).toHaveBeenCalledTimes(2)
+  } finally {
+    exit.mockRestore()
+  }
 })
