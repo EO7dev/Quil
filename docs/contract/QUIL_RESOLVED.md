@@ -1,6 +1,6 @@
 # QUIL_RESOLVED
 
-> Generated. Verified need↔capability matches and closed issues. `contractVersion` 1.0.0 · `sourceCommit` 6152dc11f5afa61956c7a8ef63e65953c1d274ee
+> Generated. Verified need↔capability matches and closed issues. `contractVersion` 1.0.0 · `sourceCommit` f8b2df6cf79abebb30eed108c34eb410f4246386
 
 | ID | Type | UI | FN | Closes | Verified by |
 |---|---|---|---|---|---|
@@ -148,26 +148,27 @@
 | R-142 | MATCHED | UI-workspace-SaveStateChip | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
 | R-143 | MATCHED | UI-workspace-SaveStateChip | FN-QRY-newCommandId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
 | R-144 | MATCHED | UI-workspace-SaveStateChip | FN-UC-exportReact | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-145 | MATCHED | UI-workspace-ScopeSheet | FN-EVT-apply-error-surface | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-146 | MATCHED | UI-workspace-ScopeSheet | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-147 | MATCHED | UI-workspace-ScopeSheet | FN-UC-approveCandidate | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-148 | MATCHED | UI-workspace-Shell | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-149 | MATCHED | UI-workspace-Shell | FN-QRY-createWorkspaceStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-150 | MATCHED | UI-workspace-ToolStrip | FN-CMD-add_element | — | static: dispatch payload keys ⊆ zod schema keys; wiring: surface renders commandError via apply-messages |
-| R-151 | MATCHED | UI-workspace-ToolStrip | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-152 | MATCHED | UI-workspace-ToolStrip | FN-QRY-defaultPropsFor | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-153 | MATCHED | UI-workspace-ToolStrip | FN-QRY-insertableKinds | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-154 | MATCHED | UI-workspace-ToolStrip | FN-QRY-insertParent | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-155 | MATCHED | UI-workspace-ToolStrip | FN-QRY-newCommandId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-156 | MATCHED | UI-workspace-ToolStrip | FN-QRY-newId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-157 | MATCHED | UI-workspace-TopBar | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-158 | MATCHED | UI-workspace-TopBar | FN-QRY-newCommandId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-159 | MATCHED | UI-workspace-TopBar | FN-UC-exportReact | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-160 | MATCHED | UI-workspace-UndoRedoControls | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-161 | MATCHED | UI-workspace-UndoRedoControls | FN-QRY-newCommandId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-162 | MATCHED | UI-workspace-UndoRedoControls | FN-UC-exportReact | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-163 | MATCHED | UI-workspace-WorkspaceControllerProvider | FN-EVT-apply-error-surface | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-164 | MATCHED | UI-workspace-WorkspaceControllerProvider | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
-| R-165 | MATCHED | UI-workspace-WorkspaceControllerProvider | FN-UC-engine-types | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-145 | MATCHED | UI-workspace-ScopePicker | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-146 | MATCHED | UI-workspace-ScopeSheet | FN-EVT-apply-error-surface | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-147 | MATCHED | UI-workspace-ScopeSheet | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-148 | MATCHED | UI-workspace-ScopeSheet | FN-UC-approveCandidate | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-149 | MATCHED | UI-workspace-Shell | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-150 | MATCHED | UI-workspace-Shell | FN-QRY-createWorkspaceStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-151 | MATCHED | UI-workspace-ToolStrip | FN-CMD-add_element | — | static: dispatch payload keys ⊆ zod schema keys; wiring: surface renders commandError via apply-messages |
+| R-152 | MATCHED | UI-workspace-ToolStrip | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-153 | MATCHED | UI-workspace-ToolStrip | FN-QRY-defaultPropsFor | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-154 | MATCHED | UI-workspace-ToolStrip | FN-QRY-insertableKinds | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-155 | MATCHED | UI-workspace-ToolStrip | FN-QRY-insertParent | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-156 | MATCHED | UI-workspace-ToolStrip | FN-QRY-newCommandId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-157 | MATCHED | UI-workspace-ToolStrip | FN-QRY-newId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-158 | MATCHED | UI-workspace-TopBar | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-159 | MATCHED | UI-workspace-TopBar | FN-QRY-newCommandId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-160 | MATCHED | UI-workspace-TopBar | FN-UC-exportReact | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-161 | MATCHED | UI-workspace-UndoRedoControls | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-162 | MATCHED | UI-workspace-UndoRedoControls | FN-QRY-newCommandId | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-163 | MATCHED | UI-workspace-UndoRedoControls | FN-UC-exportReact | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-164 | MATCHED | UI-workspace-WorkspaceControllerProvider | FN-EVT-apply-error-surface | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-165 | MATCHED | UI-workspace-WorkspaceControllerProvider | FN-LC-QuilStore | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
+| R-166 | MATCHED | UI-workspace-WorkspaceControllerProvider | FN-UC-engine-types | — | static: symbol consumed via the engine barrel; wiring: surface renders commandError via apply-messages |
 
 

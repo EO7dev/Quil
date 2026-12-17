@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "6152dc11f5afa61956c7a8ef63e65953c1d274ee",
+  "sourceCommit": "f8b2df6cf79abebb30eed108c34eb410f4246386",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -3546,6 +3546,7 @@
         "UI-workspace-RightDock",
         "UI-workspace-RulesSurface",
         "UI-workspace-SaveStateChip",
+        "UI-workspace-ScopePicker",
         "UI-workspace-ScopeSheet",
         "UI-workspace-Shell",
         "UI-workspace-ToolStrip",

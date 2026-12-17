@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "6152dc11f5afa61956c7a8ef63e65953c1d274ee",
+  "sourceCommit": "f8b2df6cf79abebb30eed108c34eb410f4246386",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -22,7 +22,7 @@
       "dispatches": [
         {
           "type": "unknown",
-          "site": "src/app/intake-flow/draft.ts:119",
+          "site": "src/app/intake-flow/draft.ts:120",
           "staticCheck": "dynamic",
           "keys": null
         }
@@ -159,7 +159,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/intake-flow/IntakeFlow.tsx:30-33"
+        "src/app/intake-flow/IntakeFlow.tsx:32-35"
       ],
       "symbols": [
         "IntakeFlow"
@@ -1013,7 +1013,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/pages/Settings.tsx:71-407"
+        "src/pages/Settings.tsx:78-414"
       ],
       "symbols": [
         "Settings"
@@ -3675,14 +3675,14 @@
       "id": "UI-workspace-ScopePicker",
       "file": "src/app/workspace/ScopePicker.tsx",
       "symbol": "ScopePicker",
-      "kind": "presentational",
+      "kind": "surface",
       "mountedIn": [
         "GeneratePanel › approve row"
       ],
       "props": [
         {
           "name": "store",
-          "type": "any",
+          "type": "QuilStore",
           "required": true,
           "default": null,
           "direction": "in"
@@ -3709,9 +3709,22 @@
         "hooks": []
       },
       "dispatches": [],
-      "engineCalls": [],
+      "engineCalls": [
+        "QuilStore"
+      ],
       "navigates": [],
-      "needs": [],
+      "needs": [
+        {
+          "id": "UI-workspace-ScopePicker.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        }
+      ],
       "errorsHandled": [],
       "states": [
         "empty"
@@ -3721,7 +3734,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/ScopePicker.tsx:9-28"
+        "src/app/workspace/ScopePicker.tsx:10-29"
       ],
       "symbols": [
         "ScopePicker"
