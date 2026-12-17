@@ -38,6 +38,10 @@ const fieldSpecs: Record<string, Control> = {
   lineHeight: { control: 'number' },
   align: { control: 'segmented', options: ['left', 'center', 'right', 'justify'] },
   padding: { control: 'number', unit: true },
+  borderWidth: { control: 'number', unit: true },
+  borderColor: { control: 'text' },
+  gap: { control: 'number', unit: true },
+  layout: { control: 'select', options: ['stack', 'centered', 'split', 'grid-2', 'grid-3', 'list'] },
   radius: { control: 'number', unit: true },
   shadow: { control: 'select', options: ['shadow-1', 'shadow-2', 'shadow-3'] },
   fit: { control: 'select', options: ['cover', 'contain', 'fill'] },
@@ -73,7 +77,7 @@ function shapeFor(kind: NodeKind): Record<string, unknown> | undefined {
 function displayValue(property: string, value: unknown): string {
   if (value == null) return ''
   if (typeof value === 'string' || typeof value === 'number') return String(value)
-  if (property === 'fontSize' || property === 'padding') {
+  if (property === 'fontSize' || property === 'padding' || property === 'gap') {
     const v = value as { value?: number }
     return v?.value == null ? '' : String(v.value)
   }
@@ -82,8 +86,8 @@ function displayValue(property: string, value: unknown): string {
 
 function buildValue(property: string, raw: string, unit: 'px' | 'rem'): unknown {
   if (property === 'fontSize') return { value: Number(raw), unit }
-  if (property === 'padding') return { value: Number(raw) }
-  if (['radius', 'lineHeight', 'width', 'height'].includes(property)) return Number(raw)
+  if (property === 'padding' || property === 'gap') return { value: Number(raw) }
+  if (['borderWidth', 'radius', 'lineHeight', 'width', 'height'].includes(property)) return Number(raw)
   if (property === 'level') return Number(raw)
   if (property === 'fontWeight') return Number(raw)
   return raw
@@ -187,8 +191,15 @@ export function Inspector({
 
   const commit = (property: string, value: unknown): boolean => {
     setError(null)
+    if (resolved?.ok && resolved.result.provenance.has(property)) {
+      setError('An approved rule controls this value. Review it in Rules before editing.')
+      return false
+    }
     const field = fields[property]
-    if (!field) return false
+    if (!field) {
+      setError('This property is no longer available. Select the element again.')
+      return false
+    }
     const schema = field as { safeParse: (v: unknown) => { success: boolean; data?: unknown; error?: { issues?: { message?: string }[] } } }
     const parsed = schema.safeParse(value)
     if (!parsed.success) {
@@ -213,7 +224,7 @@ export function Inspector({
   const renderField = (property: string): React.ReactNode => {
     const spec = fieldSpecs[property]
     if (!spec) return null
-    const value = (element.props as Record<string, unknown>)[property]
+    const value = (resolved?.ok ? resolved.result.props : element.props)[property]
     const shown = displayValue(property, value)
 
     if (spec.control === 'readonly') {
@@ -282,7 +293,15 @@ export function Inspector({
           data-testid={`field-input-${property}`}
           defaultValue={shown}
           inputMode={spec.control === 'number' ? 'decimal' : 'text'}
-          onBlur={(e) => commit(property, buildValue(property, e.currentTarget.value, unit))}
+          onBlur={(e) => {
+            const raw = e.currentTarget.value
+            if (raw === shown) return
+            if (spec.control === 'number' && !raw.trim()) {
+              setError('Enter a number. The previous value has been kept.')
+              return
+            }
+            commit(property, buildValue(property, raw, unit))
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur()
           }}

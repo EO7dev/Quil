@@ -12,7 +12,8 @@
 // formats them exactly as before.
 
 import { deepEqual, resolveElement, type ProjectState } from '../../core'
-import { buildVariantContext, type TargetType } from '../../core/generation'
+import { propsSchemas } from '../../core/elements'
+import { buildGenerationContext, buildVariantContext, generationTarget, getTargetDef, validateCandidate, type Candidate, type TargetType } from '../../core/generation'
 import type { CandidateId, ElementId, PageId } from '../../core/ids'
 import type { CommandError } from '../../core/commands'
 import { variantOutputSchema } from '../../modules/variants/schemas'
@@ -49,6 +50,7 @@ export interface ProposeCandidatesArgs {
   /** The render-time target element snapshot (id, kind and element rev). */
   target: { id: ElementId; targetType: TargetType; rev: number }
   instruction: string
+  layoutOnly?: boolean
   provider: VariantProvider
   /** Caller-owned cancel signal; the timeout AbortController is engine-owned. */
   signal?: AbortSignal
@@ -88,6 +90,21 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
     return { ok: false, error: { code: 'CONTEXT_INVALID', message: contextResult.error.message } }
   }
 
+  const context = contextResult.context
+  const definition = context.target.componentDefId
+  const def = definition && getTargetDef(definition)
+  const specVersion = context.revisions.specVersion
+  if (!definition || !def || target.rev !== context.revisions.targetRev || (args.layoutOnly && context.target.kind !== 'section')) {
+    return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'Select a matching target and retry.' } }
+  }
+  const locked = new Set(context.houseRules.map(rule => rule.property))
+  const known = def.props.map(p => p.property)
+  const allowed = known.filter(key => !locked.has(key) && (!args.layoutOnly || key === 'layout'))
+  const noChanges = { ok: false, error: { code: 'CONTEXT_INVALID',
+    message: 'No unlocked changes. Review approved rules or change the instruction and retry.' } } as const
+  if (!allowed.length) return noChanges
+  context.allowedProperties = [...allowed]
+
   if (signal?.aborted) return { ok: false, error: { code: 'ABORTED' } }
   const controller = new AbortController()
   const cancel = () => { controller.abort() }
@@ -103,9 +120,10 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
       context: contextResult.context, instruction: instruction.trim() || null, signal: controller.signal,
     }), aborted])
     controller.signal.throwIfAborted()
-    // Injected providers may explicitly report that there are no options.
-    if (Array.isArray(output.candidates) && output.candidates.length === 0) return { ok: true, candidates: [] }
-    output = variantOutputSchema.parse(output)
+    // Only the explicit empty result is valid without a candidate.
+    if (!(Array.isArray(output.candidates) && output.candidates.length === 0 && Object.keys(output).length === 1)) {
+      output = variantOutputSchema.parse(output)
+    }
   } catch (err) {
     if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
       return { ok: false, error: { code: 'ABORTED' } }
@@ -117,24 +135,37 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
   }
 
   const state = store.getState()
-  if (state.nodes.get(targetId)?.rev !== target.rev) {
+  const current = buildGenerationContext(state, targetId, definition)
+  if (!current.ok || (current.context.pageSpec?.version ?? 0) !== specVersion || state.nodes.get(targetId)?.rev !== target.rev ||
+      generationTarget(state, targetId) !== definition ||
+      !deepEqual(current.context.applicableDecisions, context.houseRules)) {
     return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'Target changed. Generate again.' } }
   }
+  if (!output.candidates.length) return { ok: true, candidates: [] }
   // A valid element ID alone can consume the entire 64-character budget.
   const prefix = 'cand-' + targetId + '-' + state.rev + '-'
-  const mapped: VariantCandidate[] = output.candidates.map((candidate, index) => ({
-    id: (prefix.length < 64 ? prefix + index : newId('cand')) as CandidateId,
-    componentDefId: candidate.componentDefId,
-    props: candidate.props,
-    explanation: candidate.explanation,
-    uses: candidate.uses,
-    deviatesFrom: deviations(state, targetId, candidate.props),
-    // The element's rev, not the document's: record_candidate bumps the
-    // document rev itself, which would make every fresh candidate stale.
-    baseRev: target.rev,
-    targetId,
-  }))
-
+  const checked: Candidate[] = []
+  const mapped: VariantCandidate[] = []
+  const invalid = { ok: false, error: { code: 'CONTEXT_INVALID',
+    message: 'Invalid or duplicate alternatives. Generate again.' } } as const
+  for (const [index, candidate] of output.candidates.entries()) {
+    if (candidate.componentDefId !== definition ||
+        Object.keys(candidate.props).some(key => !known.includes(key))) return invalid
+    const props = Object.fromEntries(Object.entries(candidate.props).filter(([key]) => allowed.includes(key)))
+    if (!Object.keys(props).length) return noChanges
+    const id = (prefix.length < 64 ? prefix + index : newId('cand')) as CandidateId
+    const patch = { candidateId: id, componentDefId: definition, targetId, props }
+    if (!validateCandidate(current.context, patch, checked).ok) return invalid
+    if (props.items !== undefined) {
+      const items = propsSchemas.navigation.shape.items.safeParse(props.items)
+      if (!items.success || items.data.some(item => !state.pages.has(item.pageId))) {
+        return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'A navigation destination is unavailable. Check the pages and retry.' } }
+      }
+    }
+    checked.push(patch)
+    mapped.push({ id, componentDefId: definition, props, explanation: candidate.explanation,
+      uses: candidate.uses, deviatesFrom: [], baseRev: target.rev, targetId })
+  }
   const records = mapped.map(candidate => ({
     type: 'record_candidate',
     commandId: newCommandId('record'),
