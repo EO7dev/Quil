@@ -10,6 +10,7 @@ import {
   SaveStatus,
   PersistenceError,
 } from './repository'
+import type { CloudSyncCoordinator } from './sync'
 import { saveStatusStore } from './save-status'
 import { SCHEMA_VERSION, migrate } from './migration'
 import { mapEntries, rebuildMap } from './serialize'
@@ -246,7 +247,7 @@ class DexieProjectRepository implements ProjectRepository {
   /** Projects with an in-flight flush, so flush is never re-entered concurrently. */
   private flushing = new Map<string, Promise<void>>()
   private closing = new Map<string, Promise<void>>()
-  onCommit?: (_id: string) => void
+  onCommit?: CloudSyncCoordinator['onCommit']
   /** Consecutive failed flush attempts per project (bounded retry). */
   private flushRetries = new Map<string, number>()
   private retryTimers = new Map<string, ReturnType<typeof setTimeout>>()

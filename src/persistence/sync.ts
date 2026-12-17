@@ -116,6 +116,8 @@ export class CloudSyncCoordinator implements SyncCoordinator {
     this.repository = repository
   }
 
+  readonly onCommit = (id: string): void => { void this.refresh(id) }
+
   // Do not trust a stale in-memory snapshot after a restart or concurrent edit.
   async refresh(id: string): Promise<void> {
     if (!this.repository) return
@@ -407,10 +409,10 @@ export function startSync(repo: DexieProjectRepository, remote: SupabaseRemoteGa
   cloudSyncCoordinator.stop()
   const sync = new CloudSyncCoordinator(repo)
   cloudSyncCoordinator = sync
-  repo.onCommit = id => { void sync.refresh(id) }
+  repo.onCommit = sync.onCommit
   sync.bind(remote)
   if (remote) void repo.pendingIds().then(ids => {
-    for (const id of ids) void sync.refresh(id)
+    ids.forEach(sync.onCommit)
   }).catch(() => { /* listProjects and store.init surface database errors */ })
 }
 

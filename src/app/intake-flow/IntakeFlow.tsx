@@ -161,7 +161,8 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
     }
   }
 
-  const run = async (work: (_signal: AbortSignal) => Promise<void>): Promise<void> => {
+  const reviewStack = (signal: AbortSignal) => prepare(session, signal)
+  const run = async (work: typeof reviewStack): Promise<void> => {
     if (request.current !== null || creating.current) return
     const controller = new AbortController()
     request.current = controller
@@ -297,9 +298,7 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
     setPages(editId ? pages.map(p => p.id === editId ? page : p) : [...pages, page])
     cancel()
   }
-  const handleEditPage = (index: number): void => {
-    const page = pages[index]
-    if (!page) return
+  const handleEditPage = (page: DraftPage): void => {
     setEditingName(page.name)
     setEditingPurpose(page.purpose)
     setEditId(page.id)
@@ -615,7 +614,7 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
 
       {session.complete && (
         <footer style={{ padding: 'var(--space-7)', borderTop: 'var(--border-width) solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
-          <Button variant="accent" data-testid="intake-approve" onClick={() => void run(signal => prepare(session, signal))} disabled={saving}>
+          <Button variant="accent" data-testid="intake-approve" onClick={() => void run(reviewStack)} disabled={saving}>
             {saving ? 'Preparing pages…' : 'Review page stack →'}
           </Button>
         </footer>
@@ -663,7 +662,7 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
                 <div style={{ display: 'flex', gap: 'var(--space-1)', marginLeft: 'auto' }}>
                   <button aria-label={"Move up " + page.name} onClick={() => { handleReorderUp(index) }} disabled={saving || index === 0} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === 0 ? 'var(--text-muted)' : 'var(--text)', cursor: index === 0 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↑</button>
                   <button aria-label={"Move down " + page.name} onClick={() => { handleReorderDown(index) }} disabled={saving || index === pages.length - 1} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === pages.length - 1 ? 'var(--text-muted)' : 'var(--text)', cursor: index === pages.length - 1 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↓</button>
-                  <button disabled={saving} aria-label={"Edit " + page.name} onClick={() => { handleEditPage(index) }} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✎</button>
+                  <button disabled={saving} aria-label={"Edit " + page.name} onClick={() => { handleEditPage(page) }} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✎</button>
                   <button disabled={saving} aria-label={"Remove " + page.name} onClick={() => { handleRemovePage(index) }} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--danger)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✕</button>
                 </div>
               </div>

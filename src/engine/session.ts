@@ -51,7 +51,18 @@ export function authFail(error: AuthError): AuthResult<never> {
 
 // Issue a separate remote client for each sign-in. A delayed request from
 // an older coordinator must never borrow the new subject's token.
-let forUser: ((_subject: string) => SupabaseRemoteGateway | null) | null = null
+function clerkRemoteFactory(clerk: ClerkAuthGateway, url?: string, anonKey?: string) {
+  return (subject: string): SupabaseRemoteGateway | null => {
+    if (!url || !anonKey) return null
+    return createSupabaseRemote({ url, anonKey, getToken: async () => {
+      if (state.user?.id !== subject) return null
+      const token = await clerk.getToken()
+      return getAuthState().user?.id === subject ? token : null
+    } })
+  }
+}
+
+let forUser: ReturnType<typeof clerkRemoteFactory> | null = null
 
 function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProviderKind; remote: SupabaseRemoteGateway | null } {
   const fake = import.meta.env.VITE_TEST_FAKE_AUTH
@@ -60,13 +71,7 @@ function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProvider
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
   if (clerkPublishableKey) {
     const clerkGateway = new ClerkAuthGateway()
-    forUser = subject => url && anonKey
-      ? createSupabaseRemote({ url, anonKey, getToken: async () => {
-        if (state.user?.id !== subject) return null
-        const token = await clerkGateway.getToken()
-        return getAuthState().user?.id === subject ? token : null
-      } })
-      : null
+    forUser = clerkRemoteFactory(clerkGateway, url, anonKey)
     return { gateway: clerkGateway, provider: 'clerk', remote: null }
   }
   if (url && anonKey) {

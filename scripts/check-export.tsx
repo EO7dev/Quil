@@ -7,7 +7,7 @@ import { exportReact } from '../src/engine/export-react'
 const fixture = demoProject()
 const button = fixture.nodes.get('el-demo-btn-1' as never)
 if (!button) throw Error('Missing demo button')
-button.props.label = 'Publish <unsafe>'
+button.props.label = 'Publish & save'
 const result = exportReact(fixture)
 if (!result.ok) throw Error(result.error)
 const root = process.cwd()
@@ -19,7 +19,7 @@ try {
     "import Quil, { manifest } from './Quil.js'",
     "import { renderToStaticMarkup } from 'react-dom/server'",
     "const html = renderToStaticMarkup(<Quil />)",
-    "if (!html.includes('Publish &lt;unsafe&gt;') || !html.includes('#868076') || manifest.version !== 1) throw Error('Bad export')",
+    "if (!html.includes('Publish &amp; save') || !html.includes('#868076') || manifest.version !== 1) throw Error('Bad export')",
   ].join('\n'), { flag: 'wx' })
   process.chdir(root)
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--strict', '--skipLibCheck',
