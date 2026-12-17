@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Waitlist, Privacy } from './Waitlist'
 
 // Editorial marketing only; no engine, auth or workspace imports.
-// Original portrait: Ron Lach, Pexels 9759916. See public/assets/SOURCES.md.
+// The portrait stays outside the public bundle pending rights review.
 export default function Landing() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
@@ -12,8 +12,8 @@ export default function Landing() {
         observer.unobserve(entry.target)
       }
     }, { threshold: .12 })
-    document.querySelectorAll('.reveal').forEach(node => observer.observe(node))
-    return () => observer.disconnect()
+    document.querySelectorAll('.reveal').forEach(node => { observer.observe(node) })
+    return () => { observer.disconnect() }
   }, [])
   return (<><a className="skip-link" href="#main-content">Skip to content</a>
     
@@ -58,10 +58,11 @@ export default function Landing() {
           </div>
           
           <figure className="editorial-portrait" aria-hidden="true">
-            <img src="/assets/images/portrait-768.webp"
-              srcSet="/assets/images/portrait-480.webp 480w, /assets/images/portrait-768.webp 768w, /assets/images/portrait-1200.webp 1200w"
-              sizes="(max-width: 900px) 85vw, 40vw"
-              alt="" width="1200" height="1800" decoding="async" fetchPriority="high" />
+            <svg width="100%" height="100%" viewBox="0 0 400 540" fill="none">
+              {Array.from({ length: 26 }, (_, i) =>
+                <ellipse key={i} cx="200" cy="270" rx={80+i*3} ry="190"
+                  transform={'rotate(' + i*6 + ' 200 270)'} stroke="#C4D2FF" opacity={0.25+i/48} />)}
+            </svg>
           </figure>
           <aside className="editorial-panel">
             <div className="editorial-panel-copy">
@@ -208,7 +209,7 @@ export default function Landing() {
                 <strong>Primary action</strong>
                 <div className="decision-approved">Approved for all pages</div>
               </div>
-              <span style={{marginLeft:"auto",color:"var(--success)"}}>
+              <span className="approval-icon">
                 <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><use href="/assets/icons/quil.svg#check-circle-2"></use></svg>
               </span>
             </div>

@@ -32,6 +32,12 @@ jobs:
     - run: npm ci
     - run: npm run typecheck
     - run: npm run lint -- --max-warnings=0
+    - name: Check isolated launch app and server
+      run: |
+        npx --no-install tsc -p quil-launch
+        npx --no-install vitest run --root quil-launch
+        npx --no-install vite build --config quil-launch/vite.config.ts
+        test ! -e quil-launch/dist/assets/images
     - run: npm run build --if-present
     # Contract kit (CONTRACT-EXTRACT-001): regenerate + validate the
     # docs/contract artifacts. The drift test inside `npm test` covers S4;

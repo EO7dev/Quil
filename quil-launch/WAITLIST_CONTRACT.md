@@ -1,23 +1,9 @@
-# Public waitlist — proposed frontend/backend contract
+# Public waitlist v1
 
-Status: PROPOSED, for EO7dev review. This is not an approved engine contract or an implemented server. It does not change the public engine barrel or generated contract files. The separate prelaunch entry uses same-origin HTTP only, not the workspace engine. The backend owner should confirm or revise this contract before enabling registration.
+Registration defaults to closed. The separate site uses same-origin HTTP and never imports the studio. See README.md for the activation checklist.
 
-## GET /api/waitlist/config
-
-200 JSON: `{ "enabled": false, "privacyUrl": "/privacy" }`
-
-Both keys required; enabled is boolean, privacyUrl is a same-origin absolute path. Do not expose secrets, private contact data, or provider configuration. Set enabled true only after the endpoint, anti-abuse protection, privacy notice and email consent/confirmation flow have been verified. Missing/non-JSON/malformed responses leave the UI closed with Retry.
-
-## POST /api/waitlist
-
-Request JSON: `{ "email": "designer@example.test", "consent": true }`
-
-Client trims the email and checks format, length <=254 and explicit opt-in. Server MUST independently validate all fields, enforce consent/version evidence, reject abusive or unauthorized cross-origin requests, prevent enumeration, use durable idempotency/deduplication and protect subscriber data. If a browser challenge is required, agree on a challenge token extension before enabling. Provider, storage and delivery are backend-owned.
-
-202 JSON: `{ "status": "accepted" }` — generic acknowledgement for new or already-registered addresses, without exposing membership or guaranteeing delivery. For double opt-in, only confirmed addresses may receive launch marketing. Other statuses: 400/422 invalid, 429 rate-limited, 503 temporarily unavailable; any unexpected status or malformed success is treated as unavailable. No provider error text rendered. No automatic POST retry. No real subscriber test data in source or logs. Server handles suppression, unsubscribe, privacy/deletion and rate limiting. No backend credential belongs in Vite variables.
-
-## Review checklist
-- Logic owner approves endpoint/schema and privacy path or requests a revision.
-- Test unconfigured, valid submission, missing consent, invalid email, concurrent/duplicate, network timeout, invalid response, 429 and provider failure.
-- Before public launch: verify the actual server, anti-abuse controls, opt-in records, confirmation/unsubscribe, privacy/legal details and owner-only canary.
-- Deploy only isolated quil-launch/dist, never repository root or existing app build. Review noindex removal, domain/canonical metadata and social artwork separately.
+- GET /api/waitlist/config returns 200 with a boolean enabled and privacyUrl equal to /privacy. Missing settings or invalid responses keep the form closed.
+- POST /api/waitlist requires same-origin JSON of at most 1 KiB with exactly email (trimmed, normalized to lowercase, max 254) and consent (literal true). The server records v1 consent for early-access invitations and launch updates. The database enforces 10 requests per client and 200 total per hour. Successful new and duplicate requests both receive 202 with {"status":"accepted"}. This means the request was processed, without asserting delivery or membership. No automatic browser retries. Errors include 400/413/415/422 input, 403 origin, 429 rate limit and 503 unavailable.
+- GET /api/dispatch requires the cron Bearer secret. Each call cleans expired records and leases up to five verification jobs. The initial write doubles as a durable queue. Concurrent workers skip locked jobs. Up to five attempts use the same provider idempotency key for each job, including after an ambiguous acknowledgement. Provider delivery and opening an email do not confirm consent.
+- Email links contain purpose-bound signatures in URL fragments. GET never changes consent. Explicit POST /api/waitlist/action accepts action (confirm or unsubscribe) and token. Confirmation is single use within 24 hours. Unsubscribe removes the address immediately, including pending requests, and retains a keyed suppression record for 180 days. A reused or expired confirmation returns 410. No signup switch is required to unsubscribe.
+- Only send marketing to rows with confirmed_at within 180 days, removed_at null and a current email. Recheck immediately before delivery. Every message must include the same signed unsubscribe link. This PR does not implement a campaign sender. Restrict operator access and handle authenticated privacy requests directly. Reconcile processor deletion and backups separately.

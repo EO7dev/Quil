@@ -10,10 +10,10 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   useEffect(() => {
     const controller = new AbortController()
-    getWaitlistConfig(controller.signal).then(value => {
+    void getWaitlistConfig(controller.signal).then(value => {
       if (!controller.signal.aborted) { setConfig(value); setLoading(false) }
     })
-    return () => controller.abort()
+    return () => { controller.abort() }
   }, [revision])
   function retry() { setLoading(true); setConfig(null); setRevision(n => n + 1) }
   return <ConfigContext.Provider value={{ config, loading, retry }}>{children}</ConfigContext.Provider>
@@ -25,7 +25,7 @@ export function Waitlist() {
   const [consent, setConsent] = useState(false)
   const [state, setState] = useState<'idle' | 'pending' | 'accepted' | 'invalid' | 'rate-limited' | 'unavailable'>('idle')
   const pending = useRef<AbortController | null>(null)
-  useEffect(() => () => pending.current?.abort(), [])
+  useEffect(() => () => { pending.current?.abort() }, [])
   const enabled = config?.enabled === true && !loading
   const busy = state === 'pending'
   const done = state === 'accepted'
@@ -55,13 +55,13 @@ export function Waitlist() {
   return <div className="waitlist-card">
     <h3>Be among the first.</h3>
     <p>Join the waitlist for launch updates and early-access invitations. The full studio is still in development.</p>
-    <form id="waitlist-form" onSubmit={onSubmit} aria-busy={busy} aria-describedby="waitlist-notice">
+    <form id="waitlist-form" onSubmit={event => { void onSubmit(event) }} aria-busy={busy} aria-describedby="waitlist-notice">
       <label htmlFor="waitlist-email">Email address</label>
       <div className="waitlist-fields">
-        <input id="waitlist-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required disabled={locked} value={email} onChange={event => setEmail(event.target.value)} />
+        <input id="waitlist-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required disabled={locked} value={email} onChange={event => { setEmail(event.target.value) }} />
         <button id="waitlist-submit" type="submit" className="btn btn-primary" disabled={locked}>{busy ? 'Submitting…' : done ? 'Request received' : 'Join the waitlist'} <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="/assets/icons/quil.svg#arrow-up-right" /></svg></button>
       </div>
-      <label className="waitlist-consent"><input type="checkbox" name="consent" required disabled={locked} checked={consent} onChange={event => setConsent(event.target.checked)} /><span>I agree to receive Quil early-access invitations and launch updates. I can unsubscribe at any time.</span></label>
+      <label className="waitlist-consent"><input type="checkbox" name="consent" required disabled={locked} checked={consent} onChange={event => { setConsent(event.target.checked) }} /><span>I agree to receive Quil early-access invitations and launch updates. I can unsubscribe at any time.</span></label>
       <p id="waitlist-notice" className="waitlist-note">{loading ? 'Checking registration availability.' : enabled ? 'Confirm your email to join.' : 'Registration is not open yet.'} <a href="#privacy">Privacy notice</a></p>
       {!enabled && !loading && <button type="button" className="btn btn-ghost" onClick={retry}>Check availability again</button>}
       <p id="waitlist-status" role="status" aria-live="polite" aria-atomic="true" data-kind={['invalid','rate-limited','unavailable'].includes(state) ? 'error' : undefined}>{messages[state]}</p>

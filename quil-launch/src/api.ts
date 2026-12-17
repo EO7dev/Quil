@@ -1,10 +1,10 @@
-// Proposed public HTTP contract; backend owner must approve and implement it.
+// Public waitlist HTTP contract. The server checks all fields independently.
 // No provider keys, backend SDK, authentication or persistence in this frontend.
 import { z } from 'zod'
 
 const configSchema = z.object({
   enabled: z.boolean(),
-  privacyUrl: z.string().startsWith('/').refine(value => !value.startsWith('//') && !value.includes('\\') && !/[\u0000-\u0020]/.test(value)),
+  privacyUrl: z.literal('/privacy'),
 }).strict()
 const acceptedSchema = z.object({ status: z.literal('accepted') }).strict()
 const emailSchema = z.string().trim().max(254).email()
