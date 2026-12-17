@@ -2,6 +2,54 @@ import { z } from 'zod'
 import { applyIntakeUpdateCommandSchema, coverage, getSlotDef } from '../../core'
 import { createIntakeStore, getAuthState, type IntakeSession } from '../../engine'
 
+const enc = new TextEncoder()
+const dec = new TextDecoder()
+const DRAFT_CIPHER_VERSION = 'enc-v1'
+const DRAFT_KDF_ITERATIONS = 120_000
+const DRAFT_IV_BYTES = 12
+const DRAFT_SALT = 'quil:intake:draft:v1'
+
+function toB64(bytes: Uint8Array): string {
+  let bin = ''
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
+  return btoa(bin)
+}
+
+function fromB64(b64: string): Uint8Array {
+  const bin = atob(b64)
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
+
+async function deriveDraftKey(owner: string): Promise<CryptoKey> {
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode('quil-draft-key-material'), 'PBKDF2', false, ['deriveKey'])
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: enc.encode(DRAFT_SALT + '/' + owner), iterations: DRAFT_KDF_ITERATIONS, hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  )
+}
+
+async function encryptDraft(owner: string, plaintext: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(DRAFT_IV_BYTES))
+  const key = await deriveDraftKey(owner)
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plaintext))
+  return DRAFT_CIPHER_VERSION + ':' + toB64(iv) + ':' + toB64(new Uint8Array(cipher))
+}
+
+async function decryptDraft(owner: string, packed: string): Promise<string | null> {
+  const parts = packed.split(':')
+  if (parts.length !== 3 || parts[0] !== DRAFT_CIPHER_VERSION) return null
+  const iv = fromB64(parts[1])
+  const data = fromB64(parts[2])
+  const key = await deriveDraftKey(owner)
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data)
+  return dec.decode(plain)
+}
+
 const slot = z.string().refine(k => getSlotDef(k)?.key === k)
 const row = z.object({ id: z.string().min(1).max(100), name: z.string().trim().min(1).max(280), purpose: z.string().max(280) }).strict()
 export type DraftPage = z.infer<typeof row>
@@ -23,24 +71,27 @@ export function draftOwner(): string {
 const key = (owner: string) => 'quil.intake.1/' + owner
 const limit = 200_000
 
-export function saveDraft(owner: string, data: Draft | null): boolean {
+export async function saveDraft(owner: string, data: Draft | null): Promise<boolean> {
   try {
     if (!data) sessionStorage.removeItem(key(owner))
     else {
       const value = JSON.stringify(schema.parse(data))
-      if (value.length > limit) return false
-      sessionStorage.setItem(key(owner), value)
+      const encrypted = await encryptDraft(owner, value)
+      if (encrypted.length > limit) return false
+      sessionStorage.setItem(key(owner), encrypted)
     }
     return true
   } catch { return false }
 }
 
-export function resumeDraft(owner: string) {
+export async function resumeDraft(owner: string) {
   const store = createIntakeStore()
   try {
     const raw = sessionStorage.getItem(key(owner))
     if (!raw || raw.length > limit) return { store }
-    const data = schema.parse(JSON.parse(raw))
+    const decrypted = await decryptDraft(owner, raw)
+    if (!decrypted || decrypted.length > limit) throw Error()
+    const data = schema.parse(JSON.parse(decrypted))
     const age = Date.now() - data.at
     if (data.owner !== owner || age < 0 || age > 86_400_000 ||
       new Set(data.pages.map(p => p.id)).size !== data.pages.length ||
@@ -57,7 +108,7 @@ export function resumeDraft(owner: string) {
     return { store, data, session }
   } catch {
     store.dispose()
-    saveDraft(owner, null)
+    await saveDraft(owner, null)
     return { store: createIntakeStore() }
   }
 }
