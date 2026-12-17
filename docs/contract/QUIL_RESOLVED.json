@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b",
+  "sourceCommit": "f992a70d10c73c21112b706d85965c75ad045635",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -12,7 +12,7 @@
         "curated: READ_ONLY never reaches commandError — the UI handles it one level earlier via controller.readOnly (src/app/workspace/controller.tsx:83,258-265), which disables edit affordances, and LeftNav renders 'Read-only — another tab is editing this project' (src/app/workspace/LeftNav.tsx:41)",
         "curated: BLOCKED never reaches commandError — dispatch is only reachable in an editable lifecycle; Workspace gates mount/load/recovery on store lifecycle (src/pages/Workspace.tsx), so a BLOCKED state renders as loading/recovery instead of a command error"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b",
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635",
       "fn": [
         "FN-ERR-BLOCKED",
         "FN-ERR-READ_ONLY"
@@ -25,7 +25,7 @@
       "verifiedBy": [
         "curated dismissal: All flagged imports are sanctioned by the architecture contract: docs/ARCHITECTURE.md dependency matrix allows app → core for 'types, schemas, pure read helpers only', and every flagged symbol (resolveElement, createResolverMemo, propsSchemas, spacingValue) is a pure read helper or schema. The layers test (tests/lint/layers.test.ts) enforces the exact allowlist and passes."
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b",
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635",
       "ui": [
         "UI-intake-flow-IntakeFlow",
         "UI-intake-flow-SpecFlow",
@@ -62,7 +62,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-004",
@@ -86,7 +86,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-005",
@@ -110,7 +110,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-006",
@@ -134,7 +134,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-007",
@@ -158,7 +158,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-008",
@@ -182,7 +182,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-009",
@@ -206,7 +206,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-010",
@@ -230,7 +230,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-011",
@@ -254,7 +254,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-012",
@@ -278,7 +278,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-013",
@@ -302,7 +302,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-014",
@@ -326,7 +326,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-015",
@@ -350,7 +350,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-016",
@@ -374,7 +374,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-017",
@@ -398,7 +398,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-018",
@@ -422,7 +422,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-019",
@@ -446,7 +446,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-020",
@@ -470,7 +470,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-021",
@@ -494,7 +494,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-022",
@@ -510,7 +510,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-023",
@@ -526,7 +526,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-024",
@@ -542,7 +542,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-025",
@@ -558,7 +558,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-026",
@@ -574,7 +574,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-027",
@@ -590,7 +590,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-028",
@@ -606,7 +606,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-029",
@@ -622,7 +622,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-030",
@@ -638,7 +638,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-031",
@@ -654,7 +654,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-032",
@@ -670,7 +670,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-033",
@@ -686,7 +686,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-034",
@@ -702,7 +702,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-035",
@@ -718,7 +718,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-036",
@@ -734,7 +734,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-037",
@@ -750,7 +750,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-038",
@@ -766,7 +766,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-039",
@@ -782,7 +782,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-040",
@@ -798,7 +798,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-041",
@@ -814,7 +814,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-042",
@@ -830,7 +830,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-043",
@@ -846,7 +846,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-044",
@@ -862,7 +862,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-045",
@@ -878,7 +878,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-046",
@@ -894,7 +894,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-047",
@@ -910,7 +910,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-048",
@@ -926,7 +926,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-049",
@@ -942,7 +942,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-050",
@@ -958,7 +958,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-051",
@@ -974,7 +974,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-052",
@@ -990,7 +990,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-053",
@@ -1006,7 +1006,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-054",
@@ -1022,7 +1022,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-055",
@@ -1038,7 +1038,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-056",
@@ -1054,7 +1054,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-057",
@@ -1070,7 +1070,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-058",
@@ -1086,7 +1086,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-059",
@@ -1102,7 +1102,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-060",
@@ -1118,7 +1118,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-061",
@@ -1134,7 +1134,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-062",
@@ -1150,7 +1150,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-063",
@@ -1166,7 +1166,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-064",
@@ -1182,7 +1182,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-065",
@@ -1198,7 +1198,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-066",
@@ -1214,7 +1214,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-067",
@@ -1230,7 +1230,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-068",
@@ -1246,7 +1246,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-069",
@@ -1262,7 +1262,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-070",
@@ -1278,7 +1278,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-071",
@@ -1294,7 +1294,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-072",
@@ -1310,7 +1310,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-073",
@@ -1326,7 +1326,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-074",
@@ -1342,7 +1342,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-075",
@@ -1358,7 +1358,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-076",
@@ -1374,7 +1374,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-077",
@@ -1390,7 +1390,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-078",
@@ -1406,7 +1406,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-079",
@@ -1422,7 +1422,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-080",
@@ -1438,7 +1438,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-081",
@@ -1454,7 +1454,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-082",
@@ -1470,7 +1470,7 @@
         "static: APPLY_MESSAGES table is exhaustive over CommandErrorCode (compile-time Record)",
         "wiring: surface of the intended kind reads controller.commandError"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-083",
@@ -1486,7 +1486,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-084",
@@ -1502,7 +1502,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-085",
@@ -1518,7 +1518,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-086",
@@ -1534,7 +1534,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-087",
@@ -1550,7 +1550,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-088",
@@ -1566,7 +1566,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-089",
@@ -1582,7 +1582,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-090",
@@ -1598,7 +1598,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-091",
@@ -1614,7 +1614,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-092",
@@ -1630,7 +1630,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-093",
@@ -1646,7 +1646,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-094",
@@ -1662,7 +1662,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-095",
@@ -1678,7 +1678,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-096",
@@ -1694,7 +1694,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-097",
@@ -1710,7 +1710,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-098",
@@ -1726,7 +1726,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-099",
@@ -1742,7 +1742,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-100",
@@ -1758,7 +1758,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-101",
@@ -1774,7 +1774,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-102",
@@ -1790,7 +1790,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-103",
@@ -1806,7 +1806,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-104",
@@ -1822,7 +1822,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-105",
@@ -1838,7 +1838,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-106",
@@ -1854,7 +1854,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-107",
@@ -1870,7 +1870,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-108",
@@ -1886,7 +1886,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-109",
@@ -1902,7 +1902,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-110",
@@ -1918,7 +1918,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-111",
@@ -1934,7 +1934,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-112",
@@ -1950,7 +1950,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-113",
@@ -1966,7 +1966,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-114",
@@ -1982,7 +1982,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-115",
@@ -1998,7 +1998,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-116",
@@ -2014,7 +2014,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-117",
@@ -2030,7 +2030,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-118",
@@ -2046,7 +2046,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-119",
@@ -2062,7 +2062,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-120",
@@ -2078,7 +2078,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-121",
@@ -2094,7 +2094,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-122",
@@ -2110,7 +2110,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-123",
@@ -2126,7 +2126,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-124",
@@ -2142,7 +2142,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-125",
@@ -2158,7 +2158,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-126",
@@ -2174,7 +2174,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-127",
@@ -2190,7 +2190,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-128",
@@ -2206,7 +2206,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-129",
@@ -2222,7 +2222,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-130",
@@ -2238,7 +2238,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-131",
@@ -2254,7 +2254,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-132",
@@ -2270,7 +2270,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-133",
@@ -2286,7 +2286,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-134",
@@ -2302,7 +2302,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-135",
@@ -2318,7 +2318,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-136",
@@ -2334,7 +2334,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-137",
@@ -2350,7 +2350,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-138",
@@ -2366,7 +2366,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-139",
@@ -2382,7 +2382,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-140",
@@ -2398,7 +2398,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-141",
@@ -2414,7 +2414,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-142",
@@ -2430,7 +2430,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-143",
@@ -2446,7 +2446,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-144",
@@ -2462,7 +2462,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-145",
@@ -2478,7 +2478,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-146",
@@ -2494,7 +2494,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-147",
@@ -2510,7 +2510,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-148",
@@ -2526,7 +2526,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-149",
@@ -2542,7 +2542,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-150",
@@ -2558,7 +2558,7 @@
         "static: dispatch payload keys ⊆ zod schema keys",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-151",
@@ -2574,7 +2574,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-152",
@@ -2590,7 +2590,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-153",
@@ -2606,7 +2606,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-154",
@@ -2622,7 +2622,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-155",
@@ -2638,7 +2638,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-156",
@@ -2654,7 +2654,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-157",
@@ -2670,7 +2670,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-158",
@@ -2686,7 +2686,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-159",
@@ -2702,7 +2702,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-160",
@@ -2718,7 +2718,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-161",
@@ -2734,7 +2734,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-162",
@@ -2750,7 +2750,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-163",
@@ -2766,7 +2766,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-164",
@@ -2782,7 +2782,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     },
     {
       "id": "R-165",
@@ -2798,7 +2798,7 @@
         "static: symbol consumed via the engine barrel",
         "wiring: surface renders commandError via apply-messages"
       ],
-      "resolvedAt": "ccce9673e5cd2b69e299c6a6487442b27a6a9b8b"
+      "resolvedAt": "f992a70d10c73c21112b706d85965c75ad045635"
     }
   ]
 }
