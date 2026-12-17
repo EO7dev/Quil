@@ -54,8 +54,8 @@ function useSavedNavigation(store: QuilStore) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
     event.preventDefault()
     const path = event.currentTarget.pathname
-    void store.drain().then(() => navigate(path, path === '/settings'
-      ? { state: { from: '/p/' + store.getState().projectId } } : {}))
+    void store.drain().then(() => { navigate(path, path === '/settings'
+      ? { state: { from: '/p/' + store.getState().projectId } } : {}) })
       .catch(() => { /* stay mounted for the save chip's retry action */ })
   }
 }
@@ -71,7 +71,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
   const [exportError, setExportError] = React.useState('')
   const download = () => {
     const result = exportReact(store.getState())
-    if (!result.ok) return setExportError(result.error)
+    if (!result.ok) { setExportError(result.error); return }
     setExportError('')
     let url: string | undefined
     try {
@@ -86,7 +86,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
       return
     }
     const started = url
-    window.setTimeout(() => URL.revokeObjectURL(started), 1000)
+    window.setTimeout(() => { URL.revokeObjectURL(started) }, 1000)
   }
   const projectName = useSyncExternalStore(
     (cb) => store.subscribeSlice((s) => s.name, cb),
@@ -273,7 +273,7 @@ export function SaveStateChip({ store }: { store: QuilStore }): React.ReactEleme
         {/* Status icon + text — never colour alone (WSL-05/07 class). */}
         <Icon name={meta.icon} dense={true} data-testid={`chip-icon-${meta.icon}`} />
         <span aria-live="polite">{meta.text}</span>
-        {saveStatus === 'error' && <button onClick={() => void store.drain().catch(() => setToastOpen(true))}>Retry save</button>}
+        {saveStatus === 'error' && <button onClick={() => void store.drain().catch(() => { setToastOpen(true) })}>Retry save</button>}
       </div>
       {toastOpen && (
         <Toast

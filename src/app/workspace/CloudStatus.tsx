@@ -19,7 +19,7 @@ function ProjectStatus({ id, store }: Props): React.ReactElement {
   const [message, setMessage] = React.useState('')
   const active = React.useRef(false)
   const local = React.useSyncExternalStore(
-    callback => store?.onSaveStatus(callback) ?? (() => {}),
+    callback => store?.onSaveStatus(callback) ?? (() => undefined),
     () => store?.getSaveStatus(),
   )
   React.useEffect(() => {
@@ -33,6 +33,7 @@ function ProjectStatus({ id, store }: Props): React.ReactElement {
   }, [id, store])
   const { status, conflict, pendingOps } = snapshot
 
+  const isActive = () => active.current
   const retry = async () => {
     setBusy(true)
     setMessage('')
@@ -40,9 +41,9 @@ function ProjectStatus({ id, store }: Props): React.ReactElement {
       if (conflict && store) {
         if (!window.confirm('Keep the local history as a new project and restore the cloud version here?')) return
         await store.drain()
-        if (!active.current) return
+        if (!isActive()) return
         const copy = await recoverConflict(id)
-        if (!active.current) return
+        if (!isActive()) return
         store.dispose()
         window.location.replace('/p/' + copy)
       } else {
@@ -56,9 +57,9 @@ function ProjectStatus({ id, store }: Props): React.ReactElement {
   return <span aria-live="polite" data-testid="cloud-status">
     {status === 'synced' && local && local !== 'saved' ? 'Cloud waiting for local save' : labels[status]}{pendingOps > 0 ? ' · ' + pendingOps + ' pending' : ''}
     {conflict && <> · Remote revision {conflict.remoteRev ?? 'unknown'}
-      {store && store.isLeader() && <button disabled={busy} onClick={retry}>Keep both</button>}
+      {store && store.isLeader() && <button disabled={busy} onClick={() => { void retry() }}>Keep both</button>}
     </>}
-    {(status === 'error' || status === 'pending') && <button disabled={busy} onClick={retry}>Retry sync</button>}
+    {(status === 'error' || status === 'pending') && <button disabled={busy} onClick={() => { void retry() }}>Retry sync</button>}
     {message && <span role="alert">{message}</span>}
   </span>
 }

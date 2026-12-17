@@ -1022,7 +1022,7 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   // An approval is a decision: record it at the command's scope (default
   // instance). Section targets stay instance-only.
   const scope: DecisionScope = cmd.scope ?? { kind: 'instance', elementId: cmd.targetId }
-  const target = draft.nodes.get(cmd.targetId)!
+  const target = node
   const proposal = draft.candidateTrail.find((entry) => entry.id === cmd.candidateId)
   if (proposal && (proposal.targetId !== target.id || proposal.outcome !== 'proposed' ||
       (proposal.targetRev !== undefined && proposal.targetRev !== target.rev))) {

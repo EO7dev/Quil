@@ -53,17 +53,24 @@ function Account({ saved }: { saved: boolean }): React.ReactElement {
   const resume = destination(location.state?.from)
   const [busy, setBusy] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
+  const exit = async () => {
+    setBusy(true)
+    setFailed(false)
+    try {
+      const result = await signOut()
+      if (!result.ok) setFailed(true)
+      else navigate('/auth', { replace: true })
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
   return <section aria-label="Account">
     <p>{getAuthState().user?.email}</p>
     {saved && (resume.startsWith('/p/') || resume.startsWith('/new')) &&
-      <button onClick={() => navigate(resume, { replace: true })}>Continue to {resume.startsWith('/p/') ? 'project' : 'intake'}</button>}
-    <button disabled={busy} onClick={async () => {
-      setBusy(true)
-      const result = await signOut()
-      setBusy(false)
-      if (!result.ok) setFailed(true)
-      else void navigate('/auth', { replace: true })
-    }}>Sign out</button>
+      <button onClick={() => { navigate(resume, { replace: true }) }}>Continue to {resume.startsWith('/p/') ? 'project' : 'intake'}</button>}
+    <button disabled={busy} onClick={() => { void exit() }}>Sign out</button>
     {failed && <p role="alert">Could not sign out. Check your connection and retry.</p>}
   </section>
 }

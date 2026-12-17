@@ -260,7 +260,7 @@ export class QuilStore {
     this.listeners.clear()
     const close = () => this.repository.drainAndClose(this.state.projectId)
     if (this.lifecycle === 'uninitialized') return
-    const work = this.lifecycle === 'initializing' ? this.initPromise!.then(close, close) : close()
+    const work = this.lifecycle === 'initializing' && this.initPromise ? this.initPromise.then(close, close) : close()
     void work.catch(() => { /* retain queue and lock for recovery on reopen */ })
   }
 }

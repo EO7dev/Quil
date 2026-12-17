@@ -41,8 +41,9 @@ async function encryptDraft(owner: string, plaintext: string): Promise<string> {
 }
 
 async function decryptDraft(owner: string, packed: string): Promise<string | null> {
-  const [version, nonce, ciphertext, extra] = packed.split(':')
-  if (version !== DRAFT_CIPHER_VERSION || !nonce || !ciphertext || extra !== undefined) return null
+  const parts = packed.split(':')
+  const [version, nonce, ciphertext] = parts
+  if (version !== DRAFT_CIPHER_VERSION || !nonce || !ciphertext || parts.length !== 3) return null
   const iv = fromB64(nonce)
   if (iv.length !== DRAFT_IV_BYTES) return null
   const data = fromB64(ciphertext)
@@ -113,10 +114,10 @@ export async function resumeDraft(owner: string) {
     }
     if (data.owner !== owner || age < 0 || age > 86_400_000 ||
       new Set(data.pages.map(p => p.id)).size !== data.pages.length ||
-      (data.editId && !data.pages.some(p => p.id === data.editId)) ||
+      (data.editId !== null && !data.pages.some(p => p.id === data.editId)) ||
       data.skipped.some(k => getSlotDef(k)?.required !== false)) throw Error()
     for (const [i, cmd] of data.commands.entries()) {
-      if (cmd.scope || cmd.baseRev !== i || cmd.turnId !== 'turn-' + (i + 1) || !store.dispatch(cmd).ok) throw Error()
+      if (cmd.scope !== undefined || cmd.baseRev !== i || cmd.turnId !== 'turn-' + (i + 1) || !store.dispatch(cmd).ok) throw Error()
     }
     const { intake, turnRecords } = store.getState()
     const session: IntakeSession = { turnIdCounter: data.commands.length, slots: intake, turnRecords,

@@ -49,7 +49,7 @@ function useReturnAfterAuth(): void {
     if (auth.status !== 'signed-in' || returned.current) return
     returned.current = true
     const saved = consume()
-    void navigate(destination(location.state?.from ?? saved), { replace: true })
+    navigate(destination(location.state?.from ?? saved), { replace: true })
   }, [auth.status, location.state, navigate])
 }
 

@@ -51,7 +51,7 @@ export function authFail(error: AuthError): AuthResult<never> {
 
 // Issue a separate remote client for each sign-in. A delayed request from
 // an older coordinator must never borrow the new subject's token.
-let forUser: ((subject: string) => SupabaseRemoteGateway | null) | null = null
+let forUser: ((_subject: string) => SupabaseRemoteGateway | null) | null = null
 
 function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProviderKind; remote: SupabaseRemoteGateway | null } {
   const fake = import.meta.env.VITE_TEST_FAKE_AUTH
@@ -64,7 +64,7 @@ function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProvider
       ? createSupabaseRemote({ url, anonKey, getToken: async () => {
         if (state.user?.id !== subject) return null
         const token = await clerkGateway.getToken()
-        return state.user?.id === subject ? token : null
+        return getAuthState().user?.id === subject ? token : null
       } })
       : null
     return { gateway: clerkGateway, provider: 'clerk', remote: null }

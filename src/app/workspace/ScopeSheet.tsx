@@ -191,7 +191,7 @@ export function ScopeSheet({
         )}
 
         {rules.length > 0 && <label>
-          <input type="checkbox" checked={consent === signature} onChange={e => setConsent(e.target.checked ? signature : '')} />
+          <input type="checkbox" checked={consent === signature} onChange={e => { setConsent(e.target.checked ? signature : '') }} />
           Confirm changes to {rules.join(', ')}
         </label>}
         <Button variant="accent" disabled={rules.length > 0 && consent !== signature} data-testid="scope-confirm" onClick={confirm}>

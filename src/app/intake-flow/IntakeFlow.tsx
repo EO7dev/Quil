@@ -25,6 +25,8 @@ import { draftOwner, resumeDraft, saveDraft, type DraftPage, type Draft } from '
 import { Card } from '../../ui/primitives/Card'
 import { Chip } from '../../ui/primitives/Chip'
 
+const isCancelled = (signal: AbortSignal) => signal.aborted
+
 type FlowStage = 'key' | 'start' | 'questions' | 'provider-fail' | 'stack' | 'done'
 
 export function IntakeFlow(): React.ReactElement {
@@ -43,7 +45,7 @@ function RestoreIntake({ owner }: { owner: string }): React.ReactElement {
     let active = true
     let current: Restored | undefined
     void resumeDraft(owner).then(result => {
-      if (!active) return result.store.dispose()
+      if (!active) { result.store.dispose(); return }
       current = result
       setInitial(result)
     }, () => {
@@ -69,7 +71,7 @@ function RestoreIntake({ owner }: { owner: string }): React.ReactElement {
   return <div>
     <p role="alert">{failure}</p>
     <Button onClick={retry}>Retry</Button>
-    <Button onClick={discard}>Discard draft</Button>
+    <Button onClick={() => { void discard() }}>Discard draft</Button>
   </div>
 }
 
@@ -138,7 +140,8 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
   }, [owner, stage, session, currentQuestion, skipped, pages, editId, startInput, answerInput, editingName, editingPurpose])
 
   const prepare = async (accepted: IntakeSession, signal: AbortSignal): Promise<void> => {
-    if (!provider || !coverage(accepted.slots).complete || signal.aborted) return
+    if (!provider || !coverage(accepted.slots).complete) return
+    if (isCancelled(signal)) return
     if (pages.length) { setStage('stack'); return }
     const answers = Object.fromEntries([...accepted.slots].filter(([, v]) => v.value !== undefined)
       .map(([k, v]) => [k, typeof v.value === 'string' ? v.value : JSON.stringify(v.value)]))
@@ -158,8 +161,8 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
     }
   }
 
-  const run = async (work: (signal: AbortSignal) => Promise<void>): Promise<void> => {
-    if (request.current || creating.current) return
+  const run = async (work: (_signal: AbortSignal) => Promise<void>): Promise<void> => {
+    if (request.current !== null || creating.current) return
     const controller = new AbortController()
     request.current = controller
     setSaving(true)
@@ -255,7 +258,11 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
       await prepare(accepted, signal)
       return
     }
-    const def = getSlotDef(gap)!
+    const def = getSlotDef(gap)
+    if (!def) {
+      setProviderError('Unknown question. Review the previous answer and retry.')
+      return
+    }
     setCurrentQuestion({ kind: 'ask', slots: [gap], question: def.fallbackQuestion,
       options: def.options?.slice(0, 5).map(o => o.label) ?? [], why: def.description })
     setSession({ ...accepted, lastQuestion: def.fallbackQuestion })
@@ -279,18 +286,20 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
   }
   const handleSaveEdit = (): void => {
     const name = editingName.trim()
-    if (!name) return setProviderError('Enter a page name.')
-    if (name.length > 80) return setProviderError('Use at most 80 characters for the page name.')
+    if (!name) { setProviderError('Enter a page name.'); return }
+    if (name.length > 80) { setProviderError('Use at most 80 characters for the page name.'); return }
     if (pages.some(p => p.id !== editId && p.name.trim().toLowerCase() === name.toLowerCase())) {
-      return setProviderError('Choose a different page name.')
+      setProviderError('Choose a different page name.')
+      return
     }
-    if (!editId && pages.length >= 12) return setProviderError('The stack can contain up to 12 pages.')
+    if (!editId && pages.length >= 12) { setProviderError('The stack can contain up to 12 pages.'); return }
     const page = { id: editId ?? newId('row'), name, purpose: editingPurpose.trim() }
     setPages(editId ? pages.map(p => p.id === editId ? page : p) : [...pages, page])
     cancel()
   }
   const handleEditPage = (index: number): void => {
-    const page = pages[index]!
+    const page = pages[index]
+    if (!page) return
     setEditingName(page.name)
     setEditingPurpose(page.purpose)
     setEditId(page.id)
@@ -315,7 +324,7 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
   }
 
   const handleApproveStack = async (): Promise<void> => {
-    if (!session.complete || !pages.length || creating.current || editId || request.current) return
+    if (!session.complete || !pages.length || creating.current || editId !== null || request.current !== null) return
     creating.current = true
     setSaving(true)
     setProviderError(null)
@@ -352,8 +361,8 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
 
   React.useEffect(() => {
     if (!createdId || cleanupFailed) return
-    const timer = window.setTimeout(() => navigate('/p/' + createdId, { replace: true }), 900)
-    return () => window.clearTimeout(timer)
+    const timer = window.setTimeout(() => { navigate('/p/' + createdId, { replace: true }) }, 900)
+    return () => { window.clearTimeout(timer) }
   }, [createdId, navigate, cleanupFailed])
 
   // Confirmed facts vs inferred assumptions (SCR-003): rendered from the real
@@ -618,7 +627,7 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
     <div data-testid="intake-stack" style={{ minHeight: '100vh', background: 'var(--shell)', color: 'var(--text)', fontFamily: 'var(--font-sans)', display: 'flex', flexDirection: 'column' }}>
       <header style={{ padding: 'var(--space-4) var(--space-7)', borderBottom: 'var(--border-width) solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)' }}>Quil · Pages</span>
-        <Button variant="solid" disabled={saving} onClick={() => setStage('questions')}>Back</Button>
+        <Button variant="solid" disabled={saving} onClick={() => { setStage('questions') }}>Back</Button>
       </header>
 
       {/* Failures here must never be silent: project creation errors surface inline. */}
@@ -652,10 +661,10 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 'var(--space-1)', marginLeft: 'auto' }}>
-                  <button aria-label={"Move up " + page.name} onClick={() => handleReorderUp(index)} disabled={saving || index === 0} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === 0 ? 'var(--text-muted)' : 'var(--text)', cursor: index === 0 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↑</button>
-                  <button aria-label={"Move down " + page.name} onClick={() => handleReorderDown(index)} disabled={saving || index === pages.length - 1} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === pages.length - 1 ? 'var(--text-muted)' : 'var(--text)', cursor: index === pages.length - 1 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↓</button>
-                  <button disabled={saving} aria-label={"Edit " + page.name} onClick={() => handleEditPage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✎</button>
-                  <button disabled={saving} aria-label={"Remove " + page.name} onClick={() => handleRemovePage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--danger)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✕</button>
+                  <button aria-label={"Move up " + page.name} onClick={() => { handleReorderUp(index) }} disabled={saving || index === 0} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === 0 ? 'var(--text-muted)' : 'var(--text)', cursor: index === 0 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↑</button>
+                  <button aria-label={"Move down " + page.name} onClick={() => { handleReorderDown(index) }} disabled={saving || index === pages.length - 1} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === pages.length - 1 ? 'var(--text-muted)' : 'var(--text)', cursor: index === pages.length - 1 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↓</button>
+                  <button disabled={saving} aria-label={"Edit " + page.name} onClick={() => { handleEditPage(index) }} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✎</button>
+                  <button disabled={saving} aria-label={"Remove " + page.name} onClick={() => { handleRemovePage(index) }} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--danger)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✕</button>
                 </div>
               </div>
             </Card>
@@ -690,7 +699,7 @@ function IntakeEditor({ owner, initial }: { owner: string; initial: Restored }):
       </div>
 
       <footer style={{ padding: 'var(--space-7)', borderTop: 'var(--border-width) solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant="accent" data-testid="intake-approve" onClick={handleApproveStack} disabled={saving || !!editId || !pages.length || pages.some(p => !p.name.trim() || p.name.length > 80) || new Set(pages.map(p => p.name.trim().toLowerCase())).size !== pages.length}>
+        <Button variant="accent" data-testid="intake-approve" onClick={() => { void handleApproveStack() }} disabled={saving || !!editId || !pages.length || pages.some(p => !p.name.trim() || p.name.length > 80) || new Set(pages.map(p => p.name.trim().toLowerCase())).size !== pages.length}>
           {saving ? 'Creating project…' : 'Approve stack →'}
           </Button>
         </footer>

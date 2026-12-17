@@ -246,7 +246,7 @@ class DexieProjectRepository implements ProjectRepository {
   /** Projects with an in-flight flush, so flush is never re-entered concurrently. */
   private flushing = new Map<string, Promise<void>>()
   private closing = new Map<string, Promise<void>>()
-  onCommit?: (id: string) => void
+  onCommit?: (_id: string) => void
   /** Consecutive failed flush attempts per project (bounded retry). */
   private flushRetries = new Map<string, number>()
   private retryTimers = new Map<string, ReturnType<typeof setTimeout>>()
@@ -255,7 +255,10 @@ class DexieProjectRepository implements ProjectRepository {
   static readonly RETRY_BASE_MS = 500
   static readonly RETRY_MAX_MS = 8000
 
-  constructor(snapshotEvery = SNAPSHOT_EVERY, readonly databaseName = DB_NAME) {
+  readonly databaseName: string
+
+  constructor(snapshotEvery = SNAPSHOT_EVERY, databaseName = DB_NAME) {
+    this.databaseName = databaseName
     this.snapshotEvery = snapshotEvery
   }
 
@@ -334,7 +337,7 @@ class DexieProjectRepository implements ProjectRepository {
       this.close(id)
       return Promise.resolve()
     }
-    const done = this.flush(id).then(() => this.close(id)).finally(() => this.closing.delete(id))
+    const done = this.flush(id).then(() => { this.close(id) }).finally(() => this.closing.delete(id))
     this.closing.set(id, done)
     return done
   }
@@ -366,9 +369,10 @@ class DexieProjectRepository implements ProjectRepository {
     if (existing) return this.leaders.get(projectId) ?? false
 
     // A Web Lock lives until the callback promise resolves.
-    if (typeof navigator !== 'undefined' && navigator.locks) {
+    const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
+    if (locks) {
       return new Promise<boolean>((resolve, reject) => {
-        void navigator.locks.request(this.statusKey(projectId), { ifAvailable: true }, lock => {
+        void locks.request(this.statusKey(projectId), { ifAvailable: true }, lock => {
           if (!lock) { resolve(false); return }
           return new Promise<void>(release => {
             this.locks.set(projectId, { release })
@@ -376,7 +380,7 @@ class DexieProjectRepository implements ProjectRepository {
             this.setupBroadcastChannel(projectId)
             resolve(true)
           })
-        }).catch(reject)
+        }).catch((error: unknown) => { reject(error instanceof Error ? error : new Error('Lock request failed')) })
       })
     }
 
@@ -799,7 +803,7 @@ class DexieProjectRepository implements ProjectRepository {
   async fork(id: string, copy: ProjectState, expected: number, remote: ProjectState, rev: number): Promise<void> {
     await this.db.transaction('rw', this.db.projects, this.db.ops, this.db.snapshots, async () => {
       const row = await this.db.projects.get(id)
-      if (!row || row.rev !== expected || this.pendingOps.get(id)?.length ||
+      if (!row || row.rev !== expected || (this.pendingOps.get(id)?.length ?? 0) > 0 ||
         await this.db.projects.get(copy.projectId)) throw new Error('Local project changed')
       await this.writeSnapshot(copy.projectId, copy, null)
       await this.db.ops.where('projectId').equals(id).modify({ projectId: copy.projectId })

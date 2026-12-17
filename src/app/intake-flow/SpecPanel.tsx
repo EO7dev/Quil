@@ -182,7 +182,7 @@ export function SpecPanel({
   const suggest = async (): Promise<void> => {
     if (!page || !pageId || request.current) return
     const provider = resolveIntakeProvider()
-    if (!provider) return setError('Connect a model in Settings to suggest a blueprint.')
+    if (!provider) { setError('Connect a model in Settings to suggest a blueprint.'); return }
     const controller = new AbortController()
     request.current = controller
     setError(null)
@@ -197,12 +197,12 @@ export function SpecPanel({
     try {
       const answers = Object.fromEntries([...state.intake].filter(([, slot]) => slot.value !== undefined)
         .map(([k, slot]) => [k, typeof slot.value === 'string' ? slot.value : JSON.stringify(slot.value)]))
-      const suggested = await provider.generatePageSpec({ brief: state.brief || state.turnRecords[0]?.userText || '',
+      const suggested = await provider.generatePageSpec({ brief: state.brief ? state.brief : (state.turnRecords[0]?.userText ?? ''),
         pageName: page.name, answers }, controller.signal)
       controller.signal.throwIfAborted()
-      if (store.getState().rev !== state.rev) return setError('Project changed. Try again.')
+      if (store.getState().rev !== state.rev) { setError('Project changed. Try again.'); return }
       const result = buildPageSpecFromSuggestion({ suggested, pageName: page.name, pageId, intakeRev: state.intakeRev })
-      if (!result.ok) return setError('Blueprint validation failed. Try again.')
+      if (!result.ok) { setError('Blueprint validation failed. Try again.'); return }
       const applied = store.dispatch({ type: 'set_page_spec', commandId: newCommandId('spec'),
         baseRev: state.rev, pageId, spec: result.spec })
       if (!applied.ok) setError('Unable to save the suggested blueprint. Check the page and retry.')
@@ -354,7 +354,7 @@ export function SpecPanel({
               Use your accepted intake answers to generate this page’s blueprint.
             </span>
             <div>
-              <Button data-testid="spec-generate" variant="accent" disabled={!page || busy} onClick={suggest}>
+              <Button data-testid="spec-generate" variant="accent" disabled={!page || busy} onClick={() => { void suggest() }}>
                 {busy ? 'Generating…' : 'Suggest blueprint'}
               </Button>
               <Link

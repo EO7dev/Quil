@@ -90,21 +90,21 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
 
   if (signal?.aborted) return { ok: false, error: { code: 'ABORTED' } }
   const controller = new AbortController()
-  const cancel = () => controller.abort()
+  const cancel = () => { controller.abort() }
   signal?.addEventListener('abort', cancel)
   const timer = setTimeout(cancel, GENERATION_TIMEOUT_MS)
   let output: Awaited<ReturnType<VariantProvider['proposeVariants']>>
   try {
     // A provider can ignore cancellation. Settle the caller independently.
     const aborted = new Promise<never>((_, reject) => {
-      controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true })
+      controller.signal.addEventListener('abort', () => { reject(new Error('Generation aborted')) }, { once: true })
     })
     output = await Promise.race([provider.proposeVariants({
       context: contextResult.context, instruction: instruction.trim() || null, signal: controller.signal,
     }), aborted])
     controller.signal.throwIfAborted()
     // Injected providers may explicitly report that there are no options.
-    if (Array.isArray(output?.candidates) && output.candidates.length === 0) return { ok: true, candidates: [] }
+    if (Array.isArray(output.candidates) && output.candidates.length === 0) return { ok: true, candidates: [] }
     output = variantOutputSchema.parse(output)
   } catch (err) {
     if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) {

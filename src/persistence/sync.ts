@@ -110,7 +110,11 @@ export class CloudSyncCoordinator implements SyncCoordinator {
   private readonly inFlight = new Map<string, Promise<void>>()
   private readonly dirty = new Set<string>()
   private generation = 0
-  constructor(private readonly repository?: DexieProjectRepository) {}
+  private readonly repository?: DexieProjectRepository
+
+  constructor(repository?: DexieProjectRepository) {
+    this.repository = repository
+  }
 
   // Do not trust a stale in-memory snapshot after a restart or concurrent edit.
   async refresh(id: string): Promise<void> {

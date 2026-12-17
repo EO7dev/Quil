@@ -3,10 +3,11 @@
 // Shows the scope of a decision: Instance / Screen / Global
 // with live affected-element counts.
 
+import type { QuilStore } from '../../engine'
 import * as React from 'react'
 import { ToggleGroup } from '../../ui/primitives/ToggleGroup'
 
-export function ScopePicker({ property }: { store: any; elementId: string; property: string }): React.ReactElement {
+export function ScopePicker({ property }: { store: QuilStore; elementId: string; property: string }): React.ReactElement {
   const [scope, setScope] = React.useState<'instance' | 'screen' | 'global'>('instance')
 
   return (

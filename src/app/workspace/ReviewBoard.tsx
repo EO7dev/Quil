@@ -75,7 +75,7 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
       deviatesFrom: candidate.deviatesFrom,
       outcome: 'rejected',
     })
-    if (!result.ok) return setRejectError(describeApplyError(result.error))
+    if (!result.ok) { setRejectError(describeApplyError(result.error)); return }
     setRejectError(null)
     const current = controller.getState().candidatePreview
     controller.setCandidatePreview({
