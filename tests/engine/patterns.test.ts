@@ -2,7 +2,8 @@ import { createProjectState, generationTarget, resolveElement } from '../../src/
 import { QuilStore } from '../../src/engine/store'
 import { approveCandidate, proposeCandidates } from '../../src/engine/usecases/variants'
 
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import { sectionVariants } from '../fixtures/section-variants'
 import { pageSpecResponseSchema } from '../../src/modules/intake/schemas'
 import { patternNames } from '../../src/core/section-patterns'
 import { buildPageSpecFromSuggestion } from '../../src/engine/usecases/page-spec'
@@ -103,4 +104,56 @@ it('discards generation if a global rule changes during the request', async () =
     } } })
   expect(result.ok).toBe(false)
   expect(store.getState().candidateTrail).toHaveLength(0)
+})
+
+const plans = 'sec-page-home-plans' as never
+function layoutRequest(store: QuilStore) {
+  return { store, target: { id: plans, targetType: 'section', rev: store.getState().nodes.get(plans)!.rev },
+    instruction: '', layoutOnly: true, provider: sectionVariants }
+}
+
+it('keeps the original section, child IDs and rule provenance through reconciliation', async () => {
+  const store = instantiate()
+  const result = await proposeCandidates(layoutRequest(store))
+  if (!result.ok) throw Error(result.error.code)
+  expect(approveCandidate({ store, candidate: result.candidates[0]!, scope: 'instance' }).ok).toBe(true)
+  const before = store.getState()
+  expect(store.dispatch({ type: 'instantiate_spec_skeleton', commandId: 'cmd-reconcile',
+    pageId: 'page-home', baseRev: before.rev }).ok).toBe(true)
+  const after = store.getState()
+  expect(after.nodes).toEqual(before.nodes)
+  expect(after.decisions).toEqual(before.decisions)
+  const resolved = resolveElement(after, plans)
+  expect(resolved.ok && resolved.result.props.layout).toBe('split')
+  expect(resolved.ok && resolved.result.provenance.get('layout')).toBe([...before.decisions.keys()][0])
+})
+
+it('skips the provider when layout is already locked', async () => {
+  const store = instantiate()
+  expect(store.dispatch({ type: 'set_property', targetId: plans, commandId: 'cmd-lock',
+    property: 'layout', value: 'stack', scope: { kind: 'instance', elementId: plans }, baseRev: store.getState().rev }).ok).toBe(true)
+  const before = store.getState()
+  const provider = { proposeVariants: vi.fn(sectionVariants.proposeVariants) }
+  expect(await proposeCandidates({ ...layoutRequest(store), provider })).toMatchObject({ ok: false, error: { code: 'CONTEXT_INVALID' } })
+  expect(provider.proposeVariants).not.toHaveBeenCalled()
+  expect(store.getState()).toBe(before)
+})
+
+it('leaves the entire proposal pending when the final approval batch operation fails', async () => {
+  const store = instantiate()
+  const result = await proposeCandidates(layoutRequest(store))
+  if (!result.ok) throw Error(result.error.code)
+  const before = store.getState()
+  const dispatch = store.dispatch.bind(store)
+  const write = vi.spyOn(store, 'dispatch').mockImplementationOnce(command => {
+    const batch = command as { commands: Record<string, unknown>[] }
+    expect(batch.commands.map(c => c.type)).toEqual(['apply_candidate', 'record_candidate', 'edit_page_spec'])
+    return dispatch({ ...batch, commands: batch.commands.map(c =>
+      c.type === 'edit_page_spec' ? { ...c, baseSpecVersion: 999 } : c) })
+  })
+  const approval = approveCandidate({ store, candidate: result.candidates[0]!, scope: 'instance' })
+  expect(write).toHaveBeenCalledOnce()
+  expect(approval.ok).toBe(false)
+  expect(store.getState()).toBe(before)
+  expect(before.candidateTrail.every(c => c.outcome === 'proposed')).toBe(true)
 })

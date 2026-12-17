@@ -1,3 +1,6 @@
+import userEvent from '@testing-library/user-event'
+import { CanvasCol } from '../../src/app/workspace/CanvasCol'
+import { RightDock } from '../../src/app/workspace/RightDock'
 import { describe, expect, it, afterEach, vi } from 'vitest'
 import { act, render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
@@ -325,4 +328,32 @@ it('offers three layout-only alternatives for a generic section and approves wit
   expect(store.getState().decisions.size).toBe(0)
   fireEvent.click(screen.getAllByRole('button', { name: 'Approve' })[0]!)
   expect([...store.getState().decisions.values()].map(d => [d.property, d.value])).toEqual([['layout', 'split']])
+})
+
+it('uses keyboard selection, previews a different layout on canvas and commits only that layout', async () => {
+  const user = userEvent.setup()
+  const { store, sectionId } = buildStoreWithButton()
+  const { sectionVariants } = await import('../fixtures/section-variants')
+  vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockImplementationOnce(sectionVariants.proposeVariants)
+  renderGenerate(store, <><CanvasCol store={store} /><RightDock store={store} /></>)
+  const press = async (control: HTMLElement, key = '{Enter}') => {
+    control.focus()
+    expect(document.activeElement).toBe(control)
+    await user.keyboard(key)
+  }
+  await press(await screen.findByTestId('generate-target-' + sectionId))
+  await press(screen.getByLabelText('Vary layout only'), ' ')
+  await press(screen.getByTestId('generate-run'))
+  await screen.findByText(/3 variants/)
+  const canvas = screen.getByTestId('element-' + sectionId)
+  expect(canvas.style.flexDirection).toBe('row')
+  const before = store.getState()
+  await press(screen.getAllByRole('button', { name: 'Preview' })[1]!)
+  expect(canvas.style.gridTemplateColumns).toBe('repeat(3, 1fr)')
+  expect(store.getState()).toBe(before)
+  expect(before.nodes.get(sectionId)?.props.layout).toBeUndefined()
+  expect(before.decisions.size).toBe(0)
+  await press(screen.getAllByRole('button', { name: 'Approve' })[1]!)
+  expect([...store.getState().decisions.values()].map(d => [d.property, d.value])).toEqual([['layout', 'grid-3']])
+  expect(canvas.style.gridTemplateColumns).toBe('repeat(3, 1fr)')
 })
