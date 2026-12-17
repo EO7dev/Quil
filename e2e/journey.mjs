@@ -122,6 +122,11 @@ try {
   await id('intake-skip').click()
   await click('Edit Work')
   await page.getByPlaceholder('Page name').fill('Projects')
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 850 })
+    await expect(page.getByRole('button', { name: 'Save edit' })).toBeInViewport({ ratio: 0.99 })
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
   await click('Move up Work')
   await click('Save edit')
   await click('Back')
@@ -151,6 +156,13 @@ try {
   await page.getByTestId(/^spec-screen-/).last().click()
   await page.getByTestId(/^spec-screen-/).first().click()
   await expect(id('save-state')).toContainText('Saved')
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 850 })
+    await expect(id('left-overlay')).toHaveCount(0)
+    await expect(id('workspace-header').getByRole('link', { name: 'Settings' })).toBeInViewport({ ratio: 0.99 })
+    await expect(id('cloud-status')).toBeInViewport({ ratio: 0.99 })
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
   if (live) {
     phase = 'interrupted save'
     await expect(id('cloud-status')).toContainText('failed', { timeout: 30000 })

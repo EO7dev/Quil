@@ -90,7 +90,7 @@ export function ActivityStrip({ store }: { store: QuilStore }): React.ReactEleme
       </span>
       <span
         data-testid="strip-ai-state"
-        style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: aiTone, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', flexShrink: 1, minWidth: 0 }}
+        style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: aiTone, overflowWrap: 'anywhere', flexShrink: 1, minWidth: 0 }}
       >
         <Icon name={ai.priority <= 2 ? 'error' : ai.priority <= 5 ? 'loading' : 'check'} dense={true} aria-hidden="true" />
         <span>{ai.text}</span>

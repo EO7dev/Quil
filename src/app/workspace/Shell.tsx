@@ -136,7 +136,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
       data-mode={ws.mode}
       style={{
         display: 'grid',
-        gridTemplateRows: 'auto auto minmax(0, 1fr)', // header and strip grow with content — never overlap
+        gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: 'auto auto minmax(0, 1fr)', // header and strip grow with content — never overlap
         height: '100dvh',
         background: 'var(--shell)',
         color: 'var(--text)',

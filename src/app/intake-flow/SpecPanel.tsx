@@ -266,7 +266,7 @@ export function SpecPanel({
   return (
     <div
       data-testid="spec-panel"
-      style={{ display: 'flex', gap: 'var(--space-5)', padding: 'var(--space-4)', overflowY: 'auto', minHeight: 0, alignItems: 'flex-start', justifyContent: 'center' }}
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-5)', padding: 'var(--space-4)', overflowY: 'auto', minHeight: 0, alignItems: 'flex-start', justifyContent: 'center' }}
     >
       {/* Centre document — 720px max. */}
       <main style={{ width: 720, maxWidth: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
@@ -465,7 +465,7 @@ export function SpecPanel({
           1100px so the 720px document stays usable; requirements are derived
           from the real spec, assumptions from real inferred intake slots. */}
       {wide && (
-        <aside data-testid="blueprint-requirements" style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+        <aside data-testid="blueprint-requirements" style={{ width: 300, maxWidth: '100%', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <div style={{ border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', background: 'var(--panel)', padding: 'var(--space-3)' }}>
             <p style={{ margin: '0 0 var(--space-2)', fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-heading)', color: 'var(--text)' }}>Requirements</p>
             {spec ? (

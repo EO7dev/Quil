@@ -265,13 +265,13 @@ export function WorkspaceControllerProvider({
     controller.set({ narrow, compact, phone, readOnly })
   }, [controller, narrow, compact, phone, readOnly])
 
-  // Responsive defaults applied once on mount: dock collapsed ≤1280; below
+  // Apply defaults on entry to each smaller breakpoint: dock collapsed ≤1280; below
   // 768 the pages drawer starts closed so the Design limited-support state
   // (or canvas) is the first thing on screen — browsing stays one tap away.
   React.useEffect(() => {
     if (compact) controller.setDockOpen(false)
     if (phone) controller.setLeftOpen(false)
-  }, [controller]) // mount-time responsive default
+  }, [controller, compact, phone])
 
   // Keep the active page valid when pages change (add/remove). Mirrors the
   // behaviour CanvasCol had, now owned by the controller so the active page

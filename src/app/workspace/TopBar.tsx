@@ -342,7 +342,7 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
         borderBottom: 'var(--border-width) solid var(--separator)',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: 'space-between', flexWrap: 'wrap',
         padding: '0 var(--space-4)',
         zIndex: 'var(--z-header)',
         gap: 'var(--space-3)',
@@ -357,7 +357,7 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
       <ModeSwitch />
 
       {/* Right: save state, undo/redo, focus, preview, settings */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', minWidth: 0, gap: 'var(--space-2)' }}>
         <SaveStateChip store={store} />
         <CloudStatus id={store.getState().projectId} store={store} />
         {/* Collapse order step 2: undo/redo hide below 1100 (keyboard Z/Shift+Z remain). */}

@@ -580,10 +580,10 @@ export function IntakeFlow(): React.ReactElement {
             <Card padded key={page.id} style={{ marginBottom: 'var(--space-3)', border: 'var(--border-width) solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
                 <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', width: 20 }}>{index + 1}</span>
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                   <span style={{ fontSize: 'var(--type-body)', fontWeight: 'var(--weight-body)', color: 'var(--text)' }}>{page.name}</span>
                   {page.purpose && (
-                    <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', marginLeft: 'var(--space-2)' }}>{page.purpose}</span>
+                    <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', display: wide ? 'inline' : 'block', marginLeft: wide ? 'var(--space-2)' : 0 }}>{page.purpose}</span>
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 'var(--space-1)', marginLeft: 'auto' }}>
@@ -596,18 +596,18 @@ export function IntakeFlow(): React.ReactElement {
             </Card>
           ))}
 
-          <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-7)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: 'var(--space-7)' }}>
             <input
               maxLength={80} value={editingName}
               onChange={(e) => setEditingName(e.target.value)}
-              placeholder="Page name"
-              style={{ flex: 1, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
+              aria-label="Page name" placeholder="Page name"
+              style={{ flex: '1 1 14rem', minWidth: 0, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
             />
             <input
               maxLength={280} value={editingPurpose}
               onChange={(e) => setEditingPurpose(e.target.value)}
-              placeholder="Purpose (optional)"
-              style={{ flex: 1, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
+              aria-label="Purpose (optional)" placeholder="Purpose (optional)"
+              style={{ flex: '1 1 14rem', minWidth: 0, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
             />
             <Button variant="accent" onClick={handleSaveEdit} disabled={saving}>
               {editId ? 'Save edit' : 'Add'}
