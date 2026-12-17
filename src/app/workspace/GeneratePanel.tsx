@@ -42,18 +42,6 @@ type ScopeChoice = 'instance' | 'screen' | 'global'
 
 const MAX_INSTRUCTION_CHARS = 280
 
-/** The spec section that owns a target element, if any. */
-function sectionKeyForTarget(state: ProjectState, targetId: ElementId): string | null {
-  for (const spec of state.pageSpecs.values()) {
-    for (const section of spec.sections) {
-      const sectionElementId = `sec-${spec.pageId}-${section.key}`
-      if (sectionElementId === targetId) return section.key
-      if (section.elements.some((element) => element.elementId === targetId)) return section.key
-    }
-  }
-  return null
-}
-
 /** Breadcrumb middle segment: the owning section's id (document structure). */
 function breadcrumbMiddle(state: ProjectState, target: { id: ElementId; parentId: ElementId | null }): string {
   if (target.parentId) {
@@ -150,23 +138,16 @@ export function GeneratePanel({
     return node === undefined || c.baseRev !== node.rev
   }).length
 
-  /** Persist a frame's generation status (pending → generating → needs-approval → approved). */
-  const setFrameStatus = (sectionKey: string, status: 'generating' | 'needs-approval' | 'approved'): void => {
-    if (!pageId) return
-    const spec = store.getState().pageSpecs.get(pageId)
-    if (!spec) return
-    store.dispatch({
-      type: 'edit_page_spec',
-      commandId: newCommandId('frame-status') as never,
-      baseRev: store.getState().rev,
-      pageId,
-      baseSpecVersion: spec.version,
-      ops: [{ op: 'update_section', key: sectionKey, patch: { status } }],
-    })
-  }
+  React.useLayoutEffect(() => () => {
+    const pending = abortRef.current
+    if (!pending) return
+    abortRef.current = null
+    pending.abort()
+    controller.getState().setRequestState({ status: 'idle', error: null })
+  }, [controller, store, pageId, targetId])
 
-  const recordOutcome = (candidate: ControllerCandidate, outcome: CandidateOutcome): void => {
-    store.dispatch({
+  const recordOutcome = (candidate: ControllerCandidate, outcome: CandidateOutcome): boolean => {
+    const result = store.dispatch({
       type: 'record_candidate',
       commandId: newCommandId('record') as never,
       baseRev: store.getState().rev,
@@ -179,104 +160,66 @@ export function GeneratePanel({
       deviatesFrom: candidate.deviatesFrom as never,
       outcome,
     })
+    setError(result.ok ? null : describeApplyError(result.error))
+    return result.ok
   }
 
   const generate = async (): Promise<void> => {
-    if (!target || !targetDef) return
-    setError(null)
+    if (!target || !targetDef || abortRef.current) return
+    const provider = resolveVariantProvider()
+    if (!provider) {
+      setError('Connect a model in Settings to generate alternatives.')
+      return
+    }
+    const request = new AbortController()
+    abortRef.current = request
     ws.setRequestState({ status: 'running', error: null })
     try {
-      const sectionKey = sectionKeyForTarget(store.getState(), target.id)
-      if (sectionKey) setFrameStatus(sectionKey, 'generating')
-
-      // No model connected: surface the Connect-a-model state — nothing runs
-      // without a real provider (SCR-003 revised).
-      const provider = resolveVariantProvider()
-      if (!provider) {
-        abortRef.current = null
-        setError('Connect a model in Settings — generation needs a real provider. Nothing runs without one.')
-        return
-      }
-
-      const cancelController = new AbortController()
-      abortRef.current = cancelController
-      try {
-        const result = await proposeCandidates({
-          store,
-          target: { id: target.id, targetType: targetDef, rev: target.rev },
-          instruction,
-          provider,
-          signal: cancelController.signal,
-        })
-        if (!result.ok) {
-          switch (result.error.code) {
-            case 'ABORTED':
-              setError('Cancelled — the request was stopped. Generate alternatives to retry.')
-              break
-            case 'PROVIDER_ERROR':
-              setError(
-                result.error.cause instanceof Error
-                  ? `${result.error.cause.message} — check the provider key in Settings and retry.`
-                  : 'Generation failed — check the provider key in Settings and retry.'
-              )
-              break
-            case 'CONTEXT_INVALID':
-              setError(result.error.message)
-              break
-            default: {
-              const never: never = result.error
-              void never
-            }
+      const result = await proposeCandidates({
+        store, target: { id: target.id, targetType: targetDef, rev: target.rev },
+        instruction, provider, signal: request.signal,
+      })
+      if (abortRef.current !== request) return
+      if (!result.ok) {
+        switch (result.error.code) {
+          case 'ABORTED':
+            setError(request.signal.aborted ? 'Cancelled. Generate alternatives to retry.' : 'Generation timed out. Generate again to retry.')
+            return
+          case 'PROVIDER_ERROR':
+            setError('Generation failed. Check your provider in Settings and retry.')
+            return
+          case 'CONTEXT_INVALID':
+            setError(result.error.message)
+            return
+          default: {
+            const never: never = result.error
+            return never
           }
-          return
         }
-        const mapped = result.candidates
-        setCandidates(() => mapped)
-        setActiveId(mapped[0]?.id ?? null)
-        if (sectionKey && mapped.length > 0) setFrameStatus(sectionKey, 'needs-approval')
-        // Terminal success state: honest empty when the provider returned no
-        // valid proposal (not an error the user must act on).
-        ws.setRequestState({ status: mapped.length > 0 ? 'idle' : 'empty', error: null })
-      } finally {
-        abortRef.current = null
       }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? `${err.message} — check the provider key in Settings and retry.`
-          : 'Generation failed — check the provider key in Settings and retry.'
-      )
+      const mapped = result.candidates
+      controller.setCandidatePreview({ candidates: mapped, activeId: mapped[0]?.id ?? null })
+      ws.setRequestState({ status: mapped.length > 0 ? 'idle' : 'empty', error: null })
+    } finally {
+      if (abortRef.current === request) abortRef.current = null
     }
   }
 
-  const approve = async (candidateId: string): Promise<void> => {
+  const approve = (candidateId: string): void => {
     const candidate = candidates.find((c) => c.id === candidateId)
     if (!candidate) return
-    setError(null)
-    ws.setRequestState({ status: 'running', error: null })
-    {
-      const result = approveCandidate({
-        store,
-        candidate,
-        scope,
-
-      })
-      if (!result.ok) {
-        ws.setRequestState({ status: 'idle', error: null })
-        if (result.error.code === 'CONFLICT_NEEDS_CONFIRMATION') {
-          ws.setMode('review')
-          return
-        }
-        setError(describeApplyError(result.error))
+    const result = approveCandidate({ store, candidate, scope })
+    if (!result.ok) {
+      if (result.error.code === 'CONFLICT_NEEDS_CONFIRMATION') {
+        ws.setMode('review')
         return
       }
-
-      setCandidates((current) => current.filter((c) => c.id !== candidateId))
-      setActiveId(null)
-      const sectionKey = sectionKeyForTarget(store.getState(), candidate.targetId)
-      if (sectionKey) setFrameStatus(sectionKey, 'approved')
-      ws.setRequestState({ status: 'idle', error: null })
+      setError(describeApplyError(result.error))
+      return
     }
+    if (!abortRef.current) setError(null)
+    setCandidates(current => current.filter(c => c.id !== candidateId))
+    setActiveId(null)
   }
 
   return (
@@ -457,10 +400,10 @@ export function GeneratePanel({
         }))}
         activeVariantId={activeId}
         onPreview={(id) => setActiveId(id as CandidateId)}
-        onApprove={(id) => void approve(id)}
+        onApprove={approve}
         onReject={(id) => {
           const candidate = candidates.find((c) => c.id === id)
-          if (candidate) recordOutcome(candidate, 'rejected')
+          if (!candidate || !recordOutcome(candidate, 'rejected')) return
           setCandidates((current) => current.filter((c) => c.id !== id))
         }}
         onRegenerate={() => void generate()}

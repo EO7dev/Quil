@@ -35,9 +35,13 @@ export async function listProjects(): Promise<ProjectSummary[]> {
       // The cloud copy is authoritative for a signed-in user: it is what a
       // second device would recover. A remote failure degrades to the local
       // cache below (offline tolerance) — sync status stays honest.
+      // A create can finish after the server took its list snapshot.
+      // Keep pending IDs from both sides of that request.
+      const pending = new Set(await repo.pendingIds())
+      check()
       const rows = await remote.listProjects()
       check()
-      const pending = new Set(await repo.pendingIds())
+      for (const id of await repo.pendingIds()) pending.add(id)
       const merged = new Map(rows.map(row => [row.id, row]))
       for (const item of await repo.listProjects()) if (pending.has(item.id)) merged.set(item.id, item)
       check()

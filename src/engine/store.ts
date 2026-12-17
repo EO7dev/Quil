@@ -244,7 +244,13 @@ export class QuilStore {
    * sign-out (no further writes may reach any storage through this store). */
   async drain(): Promise<void> {
     if (this.disposed || !this.isLeader() || this.lifecycle !== 'ready') return
-    await withTimeout(this.repository.flush(this.state.projectId))
+    const id = this.state.projectId
+    try {
+      await withTimeout(this.repository.flush(id))
+    } catch (error) {
+      this.repository.reportDrainFailure(id)
+      throw error
+    }
   }
 
   dispose(): void {

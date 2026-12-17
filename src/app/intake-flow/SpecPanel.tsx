@@ -187,7 +187,13 @@ export function SpecPanel({
     request.current = controller
     setError(null)
     setBusy(true)
-    const timer = setTimeout(() => controller.abort(), 45_000)
+    const timer = setTimeout(() => {
+      if (request.current !== controller) return
+      request.current = null
+      controller.abort()
+      setBusy(false)
+      setError('Blueprint generation timed out. Check your provider and retry.')
+    }, 45_000)
     try {
       const answers = Object.fromEntries([...state.intake].filter(([, slot]) => slot.value !== undefined)
         .map(([k, slot]) => [k, typeof slot.value === 'string' ? slot.value : JSON.stringify(slot.value)]))
@@ -337,7 +343,7 @@ export function SpecPanel({
 
         {error && (
           <div data-testid="spec-panel-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', fontSize: 'var(--type-data)', borderRadius: 'var(--radius-control)' }}>
-            {error}. Remedy: press Done editing and retry — the edit re-bases on the current spec version (v{spec?.version ?? '?'}).
+            {error}{spec && <>. Remedy: press Done editing and retry — the edit re-bases on the current spec version (v{spec.version}).</>}
           </div>
         )}
 

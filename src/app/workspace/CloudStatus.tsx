@@ -6,15 +6,31 @@ const labels = {
   synced: 'Cloud synced', error: 'Cloud sync failed', conflict: 'Cloud conflict',
 }
 
-export function CloudStatus({ id, store }: { id: string; store?: QuilStore }): React.ReactElement {
+type Props = { id: string; store?: QuilStore }
+
+export function CloudStatus(props: Props): React.ReactElement {
+  // A retry belongs to the project that started it, including its feedback.
+  return <ProjectStatus key={props.id} {...props} />
+}
+
+function ProjectStatus({ id, store }: Props): React.ReactElement {
   const [snapshot, setSnapshot] = React.useState(() => getSyncStatus(id))
   const [busy, setBusy] = React.useState(false)
   const [message, setMessage] = React.useState('')
+  const active = React.useRef(false)
+  const local = React.useSyncExternalStore(
+    callback => store?.onSaveStatus(callback) ?? (() => {}),
+    () => store?.getSaveStatus(),
+  )
   React.useEffect(() => {
+    active.current = true
     setSnapshot(getSyncStatus(id))
-    setMessage('')
-    return subscribeSyncStatus(id, setSnapshot)
-  }, [id])
+    const unsubscribe = subscribeSyncStatus(id, next => {
+      setSnapshot(next)
+      if (next.status === 'synced') setMessage('')
+    })
+    return () => { active.current = false; unsubscribe() }
+  }, [id, store])
   const { status, conflict, pendingOps } = snapshot
 
   const retry = async () => {
@@ -24,7 +40,9 @@ export function CloudStatus({ id, store }: { id: string; store?: QuilStore }): R
       if (conflict && store) {
         if (!window.confirm('Keep the local history as a new project and restore the cloud version here?')) return
         await store.drain()
+        if (!active.current) return
         const copy = await recoverConflict(id)
+        if (!active.current) return
         store.dispose()
         window.location.replace('/p/' + copy)
       } else {
@@ -36,7 +54,7 @@ export function CloudStatus({ id, store }: { id: string; store?: QuilStore }): R
     } finally { setBusy(false) }
   }
   return <span aria-live="polite" data-testid="cloud-status">
-    {labels[status]}{pendingOps > 0 ? ' · ' + pendingOps + ' pending' : ''}
+    {status === 'synced' && local && local !== 'saved' ? 'Cloud waiting for local save' : labels[status]}{pendingOps > 0 ? ' · ' + pendingOps + ' pending' : ''}
     {conflict && <> · Remote revision {conflict.remoteRev ?? 'unknown'}
       {store && store.isLeader() && <button disabled={busy} onClick={retry}>Keep both</button>}
     </>}

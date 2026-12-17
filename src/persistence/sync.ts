@@ -236,7 +236,7 @@ export class CloudSyncCoordinator implements SyncCoordinator {
   }
 
   private pauseAll(): void {
-    for (const projectId of new Set([...this.outbox.keys(), ...this.snapshots.keys()])) {
+    for (const projectId of new Set([...this.outbox.keys(), ...this.snapshots.keys(), ...this.listeners.keys()])) {
       const snapshot = this.snapshots.get(projectId)
       this.patch(projectId, {
         status: 'paused',
@@ -294,7 +294,14 @@ export class CloudSyncCoordinator implements SyncCoordinator {
       if (repo) {
         const journal = await repo.journal(id)
         if (epoch !== this.generation || !journal) return
-        if (!journal.ops.length && journal.rev !== null) { this.seed(id, journal.rev); return }
+        if (!journal.ops.length && journal.rev !== null) {
+          if (remote && current() && !await remote.hasSession()) {
+            if (current()) this.stop()
+            return
+          }
+          if (epoch === this.generation && !this.dirty.has(id)) this.seed(id, journal.rev)
+          return
+        }
         this.outbox.set(id, { ops: journal.ops, createState: journal.rev === null ? journal.base : null,
           expectedRev: journal.rev ?? 0, state: journal.state, base: journal.base })
         this.patch(id, { pendingOps: journal.ops.length, ackedRev: journal.rev, status: current() ? 'pending' : 'paused' })

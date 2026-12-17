@@ -23,6 +23,7 @@ import {
 } from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { useWorkspace, useControllerInstance, type ControllerCandidate } from './controller'
+import { describeApplyError } from './apply-messages'
 import { ScopeSheet } from './ScopeSheet'
 import { DecisionList } from './DecisionList'
 
@@ -59,8 +60,9 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
     controller.setCandidatePreview({ candidates: current.candidates, activeId: current.activeId === id ? null : id })
   }
 
+  const [rejectError, setRejectError] = React.useState<string | null>(null)
   const reject = (candidate: ControllerCandidate): void => {
-    store.dispatch({
+    const result = store.dispatch({
       type: 'record_candidate',
       commandId: newCommandId('reject') as never,
       baseRev: store.getState().rev,
@@ -73,6 +75,8 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
       deviatesFrom: candidate.deviatesFrom,
       outcome: 'rejected',
     })
+    if (!result.ok) return setRejectError(describeApplyError(result.error))
+    setRejectError(null)
     const current = controller.getState().candidatePreview
     controller.setCandidatePreview({
       candidates: current.candidates.filter((c) => c.id !== candidate.id),
@@ -222,6 +226,7 @@ export function ReviewBoard({ store }: { store: QuilStore }): React.ReactElement
         </span>
       </header>
 
+      {rejectError && <div role="alert">{rejectError}</div>}
       {/* Contradiction fixes stay first-class in Review (all four actions). */}
       {contradictions.length > 0 && (
         <section data-testid="review-contradictions" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>

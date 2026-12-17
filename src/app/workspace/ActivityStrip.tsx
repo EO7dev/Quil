@@ -46,8 +46,8 @@ export function ActivityStrip({ store }: { store: QuilStore }): React.ReactEleme
     saved: 'All changes saved',
     saving: 'Saving…',
     unsaved: 'Unsaved changes',
-    error: 'Save failed — retrying',
-  }[saveStatus] ?? 'All changes saved'
+    error: 'Save failed — use Retry save',
+  }[saveStatus]
 
   const tone = saveStatus === 'error' ? 'var(--danger)' : saveStatus === 'unsaved' ? 'var(--warning)' : 'var(--text-secondary)'
   // The seven-row priority table (strip-state.ts) — derived from real signals,

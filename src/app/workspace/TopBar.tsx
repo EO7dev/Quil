@@ -73,12 +73,20 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
     const result = exportReact(store.getState())
     if (!result.ok) return setExportError(result.error)
     setExportError('')
-    const url = URL.createObjectURL(new Blob([result.source], { type: 'text/plain;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'Quil.tsx'
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    let url: string | undefined
+    try {
+      url = URL.createObjectURL(new Blob([result.source], { type: 'text/plain;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'Quil.tsx'
+      link.click()
+    } catch {
+      if (url) URL.revokeObjectURL(url)
+      setExportError('Could not start the download. Check browser download permissions and retry.')
+      return
+    }
+    const started = url
+    window.setTimeout(() => URL.revokeObjectURL(started), 1000)
   }
   const projectName = useSyncExternalStore(
     (cb) => store.subscribeSlice((s) => s.name, cb),

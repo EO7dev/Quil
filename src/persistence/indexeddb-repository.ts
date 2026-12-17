@@ -321,6 +321,12 @@ class DexieProjectRepository implements ProjectRepository {
     return this.leaders.get(projectId) ?? false
   }
 
+  // A drain can exceed its caller's deadline while IndexedDB is still
+  // working. Keep the queue and single-flight transaction for a safe retry.
+  reportDrainFailure(id: string): void {
+    if (this.pendingOps.get(id)?.length) this.setStatus(id, 'error')
+  }
+
   drainAndClose(id: string): Promise<void> {
     const closing = this.closing.get(id)
     if (closing) return closing

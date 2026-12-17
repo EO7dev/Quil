@@ -103,7 +103,9 @@ export function IntakeFlow(): React.ReactElement {
     setSaving(true)
     setProviderError(null)
     const timer = window.setTimeout(() => {
+      if (request.current !== controller) return
       controller.abort()
+      if (!commands.current.length) setStage('provider-fail')
       request.current = null
       setSaving(false)
       setProviderError('Request timed out. Check your model and retry.')
@@ -277,9 +279,9 @@ export function IntakeFlow(): React.ReactElement {
       setCreatedId(state.projectId)
       setStage('done')
 
-    } catch (err) {
+    } catch {
       creating.current = false
-      setProviderError(err instanceof Error ? err.message : 'Failed to create project')
+      setProviderError('Could not confirm the local save. Check browser storage and your session, then retry.')
     } finally {
       setSaving(false)
     }
@@ -587,10 +589,10 @@ export function IntakeFlow(): React.ReactElement {
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 'var(--space-1)', marginLeft: 'auto' }}>
-                  <button aria-label={"Move up " + page.name} onClick={() => handleReorderUp(index)} disabled={index === 0} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === 0 ? 'var(--text-muted)' : 'var(--text)', cursor: index === 0 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↑</button>
-                  <button aria-label={"Move down " + page.name} onClick={() => handleReorderDown(index)} disabled={index === pages.length - 1} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === pages.length - 1 ? 'var(--text-muted)' : 'var(--text)', cursor: index === pages.length - 1 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↓</button>
-                  <button aria-label={"Edit " + page.name} onClick={() => handleEditPage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✎</button>
-                  <button aria-label={"Remove " + page.name} onClick={() => handleRemovePage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--danger)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✕</button>
+                  <button aria-label={"Move up " + page.name} onClick={() => handleReorderUp(index)} disabled={saving || index === 0} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === 0 ? 'var(--text-muted)' : 'var(--text)', cursor: index === 0 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↑</button>
+                  <button aria-label={"Move down " + page.name} onClick={() => handleReorderDown(index)} disabled={saving || index === pages.length - 1} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: index === pages.length - 1 ? 'var(--text-muted)' : 'var(--text)', cursor: index === pages.length - 1 ? 'not-allowed' : 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>↓</button>
+                  <button disabled={saving} aria-label={"Edit " + page.name} onClick={() => handleEditPage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✎</button>
+                  <button disabled={saving} aria-label={"Remove " + page.name} onClick={() => handleRemovePage(index)} style={{ minHeight: 'var(--hit-area)', minWidth: 'var(--hit-area)', background: 'transparent', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--danger)', cursor: 'pointer', fontSize: 'var(--type-data)', fontFamily: 'var(--font-sans)', padding: '0 var(--space-1)' }}>✕</button>
                 </div>
               </div>
             </Card>
@@ -598,13 +600,13 @@ export function IntakeFlow(): React.ReactElement {
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: 'var(--space-7)' }}>
             <input
-              maxLength={80} value={editingName}
+              disabled={saving} maxLength={80} value={editingName}
               onChange={(e) => setEditingName(e.target.value)}
               aria-label="Page name" placeholder="Page name"
               style={{ flex: '1 1 14rem', minWidth: 0, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
             />
             <input
-              maxLength={280} value={editingPurpose}
+              disabled={saving} maxLength={280} value={editingPurpose}
               onChange={(e) => setEditingPurpose(e.target.value)}
               aria-label="Purpose (optional)" placeholder="Purpose (optional)"
               style={{ flex: '1 1 14rem', minWidth: 0, minHeight: 'var(--hit-area-standard)', background: 'var(--panel)', border: 'var(--border-width) solid var(--border)', borderRadius: 'var(--radius-control)', color: 'var(--text)', padding: '0 var(--space-3)', fontFamily: 'var(--font-sans)', fontSize: 'var(--type-body)' }}
