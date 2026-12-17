@@ -509,16 +509,6 @@ export type CandidateValidationResult =
   | { ok: true; candidate: Candidate; constraints: ValidationConstraint[] }
   | { ok: false; candidate: Candidate; constraints: ValidationConstraint[]; errors: string[] }
 
-function patchesAreNearIdentical(a: Array<{ property: string; value: unknown }>, b: Array<{ property: string; value: unknown }>): boolean {
-  if (a.length !== b.length) return false
-  const aSorted = [...a].sort((x, y) => x.property.localeCompare(y.property))
-  const bSorted = [...b].sort((x, y) => x.property.localeCompare(y.property))
-  return aSorted.every((p, i) => {
-    const other = bSorted[i]
-    return other !== undefined && p.property === other.property && deepEqual(p.value, other.value)
-  })
-}
-
 export function validateCandidate(
   context: GenerationContext,
   candidate: Candidate,
@@ -639,10 +629,7 @@ export function validateCandidate(
   const isDuplicate = existingCandidates.some((c) =>
     c.componentDefId === candidate.componentDefId &&
     c.targetId === candidate.targetId &&
-    patchesAreNearIdentical(
-      Object.entries(c.props).map(([k, v]) => ({ property: k, value: v })),
-      Object.entries(candidate.props).map(([k, v]) => ({ property: k, value: v }))
-    )
+    deepEqual(c.props, candidate.props)
   )
   constraints.push({
     name: 'dedupe:near-identical',
