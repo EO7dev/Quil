@@ -1,6 +1,6 @@
 # QUIL_UI_PROPS
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 7c061a3dd5662f21e1d9f9deff272b1bd2b992da · `engineApiHash` ff28135b6bb7…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 302898e81969f26933b620585ec849c5bc2075f3 · `engineApiHash` ff28135b6bb7…
 
 ## If you are the logic engineer, start here
 
@@ -18,7 +18,7 @@ _None._
 
 | ID | File | Symbol | Kind | Dispatches | Needs | Purpose | Evidence |
 |---|---|---|---|---|---|---|---|
-| UI-intake-flow-IntakeFlow | src/app/intake-flow/IntakeFlow.tsx | IntakeFlow | surface | 1 (0 flagged) | UI-intake-flow-IntakeFlow.N1, UI-intake-flow-IntakeFlow.N2, UI-intake-flow-IntakeFlow.N3, UI-intake-flow-IntakeFlow.N4, UI-intake-flow-IntakeFlow.N5, UI-intake-flow-IntakeFlow.N6, UI-intake-flow-IntakeFlow.N7, UI-intake-flow-IntakeFlow.N8, UI-intake-flow-IntakeFlow.N9, UI-intake-flow-IntakeFlow.N10 | Runs the guided intake conversation: questions, answers, dynamic facts and confirmation, then hands off to project creation. | src/app/intake-flow/IntakeFlow.tsx:30-761 |
+| UI-intake-flow-IntakeFlow | src/app/intake-flow/IntakeFlow.tsx | IntakeFlow | surface | 1 (0 flagged) | UI-intake-flow-IntakeFlow.N1, UI-intake-flow-IntakeFlow.N2, UI-intake-flow-IntakeFlow.N3, UI-intake-flow-IntakeFlow.N4, UI-intake-flow-IntakeFlow.N5, UI-intake-flow-IntakeFlow.N6, UI-intake-flow-IntakeFlow.N7, UI-intake-flow-IntakeFlow.N8, UI-intake-flow-IntakeFlow.N9, UI-intake-flow-IntakeFlow.N10 | Runs the guided intake conversation: questions, answers, dynamic facts and confirmation, then hands off to project creation. | src/app/intake-flow/IntakeFlow.tsx:30-33 |
 | UI-intake-flow-SpecFlow | src/app/intake-flow/SpecFlow.tsx | SpecFlow | surface | 4 (0 flagged) | UI-intake-flow-SpecFlow.N1, UI-intake-flow-SpecFlow.N2, UI-intake-flow-SpecFlow.N3, UI-intake-flow-SpecFlow.N4, UI-intake-flow-SpecFlow.N5, UI-intake-flow-SpecFlow.N6, UI-intake-flow-SpecFlow.N7, UI-intake-flow-SpecFlow.N8, UI-intake-flow-SpecFlow.N9 | Blueprint flow for page specs: provider suggestion, bounded spec edits, orphan confirmation, approval and skeleton instantiation. | src/app/intake-flow/SpecFlow.tsx:52-568 |
 | UI-intake-flow-SpecPanel | src/app/intake-flow/SpecPanel.tsx | SpecPanel | surface | 4 (0 flagged) | UI-intake-flow-SpecPanel.N1, UI-intake-flow-SpecPanel.N2, UI-intake-flow-SpecPanel.N3, UI-intake-flow-SpecPanel.N4, UI-intake-flow-SpecPanel.N5, UI-intake-flow-SpecPanel.N6, UI-intake-flow-SpecPanel.N7, UI-intake-flow-SpecPanel.N8 | Panel for editing one page-spec section inline (role, content, order) during the blueprint flow. | src/app/intake-flow/SpecPanel.tsx:109-508 |
 | UI-pages-Auth | src/pages/Auth.tsx | Auth | surface | 0 (0 flagged) | UI-pages-Auth.N1, UI-pages-Auth.N2, UI-pages-Auth.N3, UI-pages-Auth.N4, UI-pages-Auth.N5, UI-pages-Auth.N6, UI-pages-Auth.N7 | Public sign-in and sign-up; the only non-marketing surface reachable without a session. | src/pages/Auth.tsx:78-86 |

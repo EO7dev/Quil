@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da",
+  "sourceCommit": "302898e81969f26933b620585ec849c5bc2075f3",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "issues": [
@@ -63,7 +63,7 @@
       "acceptance": "contract:check rule D10: table lists every non-type barrel export.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da"
+      "raisedAt": "302898e81969f26933b620585ec849c5bc2075f3"
     },
     {
       "id": "U-003",
@@ -170,7 +170,7 @@
       "acceptance": "contract:check rule D11: every FN-STATE/FN-LIM id and every UI id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da"
+      "raisedAt": "302898e81969f26933b620585ec849c5bc2075f3"
     },
     {
       "id": "U-004",
@@ -220,7 +220,7 @@
       "acceptance": "contract:check rule D2: every FN-CMD id has ≥1 consumer or is listed here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da"
+      "raisedAt": "302898e81969f26933b620585ec849c5bc2075f3"
     },
     {
       "id": "U-005",
@@ -257,7 +257,7 @@
       "acceptance": "contract:check rule D6: every FN id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da"
+      "raisedAt": "302898e81969f26933b620585ec849c5bc2075f3"
     },
     {
       "id": "U-006",
@@ -298,7 +298,7 @@
       "acceptance": "tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da"
+      "raisedAt": "302898e81969f26933b620585ec849c5bc2075f3"
     },
     {
       "id": "U-008",
@@ -358,7 +358,7 @@
       "acceptance": "contract:check rule D5: zero cast-bypass dispatch sites, or the issue is agreed with a dated plan.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da"
+      "raisedAt": "302898e81969f26933b620585ec849c5bc2075f3"
     },
     {
       "id": "U-009",
@@ -391,7 +391,7 @@
       "acceptance": "10 consecutive full `npx vitest run` executions pass with zero failures.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da"
+      "raisedAt": "302898e81969f26933b620585ec849c5bc2075f3"
     },
     {
       "id": "U-010",
@@ -428,7 +428,7 @@
       "acceptance": "contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "7c061a3dd5662f21e1d9f9deff272b1bd2b992da"
+      "raisedAt": "302898e81969f26933b620585ec849c5bc2075f3"
     }
   ]
 }
