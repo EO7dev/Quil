@@ -115,6 +115,7 @@ export class CloudSyncCoordinator implements SyncCoordinator {
   // Do not trust a stale in-memory snapshot after a restart or concurrent edit.
   async refresh(id: string): Promise<void> {
     if (!this.repository) return
+    if (this.getStatus(id).status === 'synced' && this.isActive()) this.patch(id, { status: 'pending' })
     if (this.inFlight.has(id)) {
       this.dirty.add(id)
       return this.inFlight.get(id)
@@ -271,7 +272,12 @@ export class CloudSyncCoordinator implements SyncCoordinator {
     const running = this.inFlight.get(id)
     if (running) return running
     const epoch = this.generation
-    const run = this.upload(id, epoch).finally(() => {
+    const run = Promise.resolve().then(async () => {
+      do {
+        this.dirty.delete(id)
+        await this.upload(id, epoch)
+      } while (this.dirty.has(id) && this.isActive() && epoch === this.generation && !this.getStatus(id).error)
+    }).finally(() => {
       this.inFlight.delete(id)
       if (this.dirty.delete(id) && this.getStatus(id).status === 'synced') void this.refresh(id)
     })
@@ -364,7 +370,7 @@ export class CloudSyncCoordinator implements SyncCoordinator {
       }
       if (valid()) {
         this.outbox.delete(id)
-        this.patch(id, { status: 'synced', error: null, conflict: null, pendingOps: 0 })
+        this.patch(id, { status: this.dirty.has(id) ? 'pending' : 'synced', error: null, conflict: null, pendingOps: 0 })
       }
     } catch (error) {
       if (epoch !== this.generation) return

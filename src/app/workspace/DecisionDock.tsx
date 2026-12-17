@@ -43,7 +43,7 @@ export function DecisionDock({ variants, activeVariantId, onPreview, onApprove, 
                 Preview
               </Button>
               {activeVariant?.id === variant.id ? (
-                <Button variant="solid" onClick={() => onApprove(variant.id)}>Approve</Button>
+                <Button variant="solid" disabled={variant.stale} onClick={() => onApprove(variant.id)}>Approve</Button>
               ) : (
                 <Button variant="solid" onClick={() => onApprove(variant.id)} disabled>Approve</Button>
               )}

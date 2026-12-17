@@ -44,3 +44,11 @@ jobs:
     # Performance budget gate (docs/PERF.md): the benchmark exits non-zero
     # only when the enforced production-sampled p95 budget is violated.
     - run: npm run bench
+    - name: Run deterministic browser journey with disposable test identity
+      env:
+        VITE_TEST_FAKE_AUTH: 'true'
+      run: |
+        npx --no-install playwright install --with-deps chromium
+        npm run build
+        node e2e/journey.mjs
+        echo 'Scripted browser journey passed. Live service verification is separate.' >> "$GITHUB_STEP_SUMMARY"

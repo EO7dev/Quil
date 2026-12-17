@@ -16,7 +16,7 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { CloudStatus } from './CloudStatus'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ChevronDown, Maximize2, PanelLeft } from 'lucide-react'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
@@ -48,6 +48,18 @@ const iconBtn = {
 } as const
 
 /** CMP-004 — project dropdown. Only destinations that really exist. */
+function useSavedNavigation(store: QuilStore) {
+  const navigate = useNavigate()
+  return (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    const path = event.currentTarget.pathname
+    void store.drain().then(() => navigate(path, path === '/settings'
+      ? { state: { from: '/p/' + store.getState().projectId } } : {}))
+      .catch(() => { /* stay mounted for the save chip's retry action */ })
+  }
+}
+
 export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement {
   let phone = false
   try {
@@ -55,6 +67,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
   } catch {
     phone = false
   }
+  const leave = useSavedNavigation(store)
   const [exportError, setExportError] = React.useState('')
   const download = () => {
     const result = exportReact(store.getState())
@@ -92,7 +105,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minWidth: 0 }}>
-      <Link to="/" style={{ textDecoration: 'none', fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-title)', color: 'var(--text)', letterSpacing: '-0.02em' }}>
+      <Link to="/" onClick={leave} style={{ textDecoration: 'none', fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-title)', color: 'var(--text)', letterSpacing: '-0.02em' }}>
         Quil
       </Link>
       <div ref={menuRef} style={{ position: 'relative', minWidth: 0, display: phone ? 'none' : undefined }}>
@@ -141,10 +154,10 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
           >
             <button role="menuitem" onClick={download}>Export React</button>
             {exportError && <span role="alert">{exportError}</span>}
-            <Link to="/projects" role="menuitem" onClick={() => setMenuOpen(false)} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
+            <Link to="/projects" role="menuitem" onClick={leave} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
               All projects
             </Link>
-            <Link to="/settings" state={{ from: '/p/' + store.getState().projectId }} role="menuitem" onClick={() => setMenuOpen(false)} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
+            <Link to="/settings" state={{ from: '/p/' + store.getState().projectId }} role="menuitem" onClick={leave} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
               Settings
             </Link>
           </div>
@@ -316,6 +329,7 @@ export function UndoRedoControls({ store }: { store: QuilStore }): React.ReactEl
 
 /** AppHeader (CMP-002): composition of the parts above. Not fixed. */
 export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
+  const leave = useSavedNavigation(store)
   const { narrow, compact, phone, focusMode, setFocusMode, previewOpen, setPreviewOpen } = useWorkspace()
 
   return (
@@ -372,6 +386,7 @@ export function TopBar({ store }: { store: QuilStore }): React.ReactElement {
         )}
         <Link
           to="/settings" state={{ from: '/p/' + store.getState().projectId }}
+          onClick={leave}
           aria-label="Settings"
           title="Settings"
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'var(--hit-area-standard)', minWidth: 'var(--hit-area-standard)', color: 'var(--text)' }}

@@ -71,7 +71,7 @@ export class QuilStore {
       // as not-found: creation is the intake flow's explicit job
       // (IntakeFlow writes the snapshot before navigating to /p/:id).
       const saved = await withTimeout(this.repository.load(this.state.projectId))
-      if (this.disposed || this.sync !== cloudSyncCoordinator) return
+      if (this.disposed || this.sync !== cloudSyncCoordinator) throw new Error('Workspace closed during initialization')
       if (saved) {
         void this.sync.refresh(this.state.projectId)
         this.state = saved
@@ -178,7 +178,7 @@ export class QuilStore {
    * - ready lifecycle without the write lock: another tab owns the project.
    */
   dispatch(command: unknown): ApplyResult {
-    if (this.disposed) {
+    if (this.disposed || this.lifecycle === 'initializing' || this.sync !== cloudSyncCoordinator) {
       // Disposed (unmount, navigation or sign-out): no state is reachable
       // through a disposed store, and no persistence may be scheduled.
       return {

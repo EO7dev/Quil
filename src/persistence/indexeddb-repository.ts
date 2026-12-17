@@ -607,8 +607,7 @@ class DexieProjectRepository implements ProjectRepository {
 
       // If this is the first flush for this project and we have a base state,
       // write the initial snapshot immediately so subsequent flushes have a base.
-      const snapExists = (await this.db.projects.get(projectId)) !== undefined
-      if (!snapExists && baseState) {
+      if (baseState && !await this.db.projects.get(projectId)) {
         await this.writeSnapshot(projectId, baseState)
       }
     } catch (err) {

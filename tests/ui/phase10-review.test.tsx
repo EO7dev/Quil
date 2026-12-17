@@ -187,6 +187,26 @@ describe('P10 Review mode', () => {
     // Approving a stale candidate via the store must be rejected by the bus too.
   })
 
+  it('diffs the winning rule and requires consent even when the model names none', () => {
+    const b = build()
+    for (const [kind, value] of [['global', '#111111'], ['page', '#222222'], ['instance', '#333333']] as const) {
+      const scope = kind === 'instance' ? { kind, elementId: b.buttonId } : kind === 'page'
+        ? { kind, pageId: b.pageId, targetType: 'button' } : { kind, targetType: 'button' }
+      expect(b.store.dispatch({ type: 'set_property', commandId: newCommandId('rule'), baseRev: b.store.getState().rev,
+        targetId: b.buttonId, property: 'bgColor', value, scope }).ok).toBe(true)
+    }
+    const winning = [...b.store.getState().decisions.values()].slice(-1)[0]!
+    recordProposed(b, 'cand-1', { bgColor: '#22222A', textColor: '#F5F3EC', radius: 8 })
+    renderReview(b, <ReviewBoard store={b.store} />)
+    fireEvent.click(screen.getByTestId('review-approve-cand-1'))
+    expect(screen.getByTestId('scope-diff-bgColor').textContent).toContain('#333333')
+    expect((screen.getByTestId('scope-confirm') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Confirm changes/ }))
+    fireEvent.click(screen.getByTestId('scope-confirm'))
+    expect(b.store.getState().candidateTrail[0]?.deviatesFrom).toEqual([winning.id])
+    expect(b.store.getState().decisions.get(winning.id)?.status).toBe('superseded')
+  })
+
   it('checks the restored target again at confirm', () => {
     const b = build()
     recordProposed(b, 'cand-1', { bgColor: '#22222A', textColor: '#F5F3EC', radius: 8 })

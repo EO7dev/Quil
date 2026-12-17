@@ -35,6 +35,7 @@ export function IntakeFlow(): React.ReactElement {
   const [skipped, setSkipped] = React.useState(data?.skipped ?? [])
   const request = React.useRef<AbortController | null>(null)
   const creating = React.useRef(false)
+  const pendingProject = React.useRef<{ fingerprint: string; state: import('../../core').ProjectState } | null>(null)
   const [draftError, setDraftError] = React.useState(false)
   const [stage, setStage] = React.useState<FlowStage>(getStoredProviderConfig() && data ? data.stage : 'key')
   const [session, setSession] = React.useState(() => restored ?? createIntakeSession())
@@ -63,6 +64,7 @@ export function IntakeFlow(): React.ReactElement {
 
   React.useEffect(() => () => {
     request.current?.abort()
+    request.current = null
   }, [])
   React.useEffect(() => {
     if (stage === 'key' || stage === 'done') return
@@ -83,7 +85,11 @@ export function IntakeFlow(): React.ReactElement {
       if (signal.aborted) return
       const fallback = accepted.slots.get('pages')?.value
       const rows = suggested.length ? suggested : Array.isArray(fallback) ? fallback : []
-      setPages(rows.slice(0, 12).map(({ name, purpose }) => ({ name, purpose: purpose ?? '', id: newId('row') })))
+      const suggestions = rows.slice(0, 12).map(({ name, purpose }) => ({ name: name.trim(), purpose: purpose ?? '', id: newId('row') }))
+      if (suggestions.some(row => !row.name || row.name.length > 80) || new Set(suggestions.map(p => p.name.toLowerCase())).size !== suggestions.length) {
+        setProviderError('Use distinct page names of 1 to 80 characters before approving.')
+      }
+      setPages(suggestions)
       setStage('stack')
     } catch {
       if (!signal.aborted) setProviderError('Could not suggest pages. Review the stack to try again.')
@@ -96,8 +102,15 @@ export function IntakeFlow(): React.ReactElement {
     request.current = controller
     setSaving(true)
     setProviderError(null)
+    const timer = window.setTimeout(() => {
+      controller.abort()
+      request.current = null
+      setSaving(false)
+      setProviderError('Request timed out. Check your model and retry.')
+    }, 45_000)
     try { await work(controller.signal) }
     finally {
+      window.clearTimeout(timer)
       if (request.current === controller) {
         request.current = null
         setSaving(false)
@@ -149,6 +162,7 @@ export function IntakeFlow(): React.ReactElement {
       case 'advanced': {
         if (outcome.commandError) {
           setProviderError(outcome.commandError)
+          if (!commands.current.length) setStage('provider-fail')
           return
         }
         if (outcome.command) commands.current.push(outcome.command)
@@ -202,6 +216,7 @@ export function IntakeFlow(): React.ReactElement {
   const handleSaveEdit = (): void => {
     const name = editingName.trim()
     if (!name) return setProviderError('Enter a page name.')
+    if (name.length > 80) return setProviderError('Use at most 80 characters for the page name.')
     if (pages.some(p => p.id !== editId && p.name.trim().toLowerCase() === name.toLowerCase())) {
       return setProviderError('Choose a different page name.')
     }
@@ -250,7 +265,9 @@ export function IntakeFlow(): React.ReactElement {
         setProviderError(result.error.message)
         return
       }
-      const state = result.state
+      const fingerprint = JSON.stringify([store.getState().rev, pages])
+      const state = pendingProject.current?.fingerprint === fingerprint ? pendingProject.current.state : result.state
+      pendingProject.current = { fingerprint, state }
 
       // Persist then navigate so Shell loads the saved state.
       await persistNewProject(state)
@@ -525,7 +542,7 @@ export function IntakeFlow(): React.ReactElement {
       {session.complete && (
         <footer style={{ padding: 'var(--space-7)', borderTop: 'var(--border-width) solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
           <Button variant="accent" data-testid="intake-approve" onClick={() => void run(signal => prepare(session, signal))} disabled={saving}>
-            {saving ? 'Creating project…' : 'Review page stack →'}
+            {saving ? 'Preparing pages…' : 'Review page stack →'}
           </Button>
         </footer>
       )}
@@ -608,7 +625,7 @@ export function IntakeFlow(): React.ReactElement {
       </div>
 
       <footer style={{ padding: 'var(--space-7)', borderTop: 'var(--border-width) solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant="accent" data-testid="intake-approve" onClick={handleApproveStack} disabled={saving || !!editId || pages.length === 0 || new Set(pages.map(p => p.name.trim().toLowerCase())).size !== pages.length}>
+        <Button variant="accent" data-testid="intake-approve" onClick={handleApproveStack} disabled={saving || !!editId || !pages.length || pages.some(p => !p.name.trim() || p.name.length > 80) || new Set(pages.map(p => p.name.trim().toLowerCase())).size !== pages.length}>
           {saving ? 'Creating project…' : 'Approve stack →'}
           </Button>
         </footer>

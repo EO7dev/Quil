@@ -49,6 +49,10 @@ export function authFail(error: AuthError): AuthResult<never> {
   return { ok: false, error }
 }
 
+// Issue a separate remote client for each sign-in. A delayed request from
+// an older coordinator must never borrow the new subject's token.
+let forUser: ((subject: string) => SupabaseRemoteGateway | null) | null = null
+
 function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProviderKind; remote: SupabaseRemoteGateway | null } {
   const fake = import.meta.env.VITE_TEST_FAKE_AUTH
   const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
@@ -56,18 +60,27 @@ function resolveGateway(): { gateway: AuthGateway | null; provider: AuthProvider
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
   if (clerkPublishableKey) {
     const clerkGateway = new ClerkAuthGateway()
-    const remote = url && anonKey
-      ? createSupabaseRemote({ url, anonKey, getToken: () => clerkGateway.getToken() })
+    forUser = subject => url && anonKey
+      ? createSupabaseRemote({ url, anonKey, getToken: async () => {
+        if (state.user?.id !== subject) return null
+        const token = await clerkGateway.getToken()
+        return state.user?.id === subject ? token : null
+      } })
       : null
-    return { gateway: clerkGateway, provider: 'clerk', remote }
+    return { gateway: clerkGateway, provider: 'clerk', remote: null }
   }
   if (url && anonKey) {
     // The anon key is public by design; RLS is the security boundary. There
     // is no service-role key anywhere in the browser bundle.
+    const client = createClient(url, anonKey)
+    forUser = subject => createSupabaseRemote({ url, anonKey, getToken: async () => {
+      const { data } = await client.auth.getSession()
+      return state.user?.id === subject && data.session?.user.id === subject ? data.session.access_token : null
+    } })
     return {
-      gateway: new SupabaseAuthGateway(createClient(url, anonKey)),
+      gateway: new SupabaseAuthGateway(client),
       provider: 'supabase',
-      remote: createSupabaseRemote({ url, anonKey }),
+      remote: null,
     }
   }
   if (fake === 'true') {
@@ -182,6 +195,7 @@ function activateSession(user: AuthUser): void {
   if (state.user) void handleSessionLost()
   const subject = provider === 'fake' ? user.email : user.id
   const repo = selectRepository(provider + '/' + subject)
+  if (forUser) remoteGateway = forUser(user.id)
   startSync(repo, remoteGateway)
   setState({ status: 'signed-in', user, provider })
 }
@@ -298,6 +312,7 @@ export function installAuthGateway(installed: AuthGateway, remote: SupabaseRemot
   cloudSyncCoordinator.stop()
   detachAuthChanges?.()
   detachAuthChanges = null
+  forUser = null
   gateway = installed
   provider = installed.kind
   remoteGateway = remote

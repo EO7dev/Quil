@@ -9,7 +9,7 @@
 // surfaced with its remedy. Nothing here previews or mutates until Confirm.
 
 import * as React from 'react'
-import { affectedCount, formatValue, resolveElement } from '../../core'
+import { affectedCount, deepEqual, formatValue, resolveElement } from '../../core'
 import type { CandidateId, DecisionScope, ElementId, NodeKind, PageId } from '../../core'
 import {
   approveCandidate,
@@ -69,7 +69,7 @@ export function ScopeSheet({
   const resolvedProps = resolved.ok ? resolved.result.props : {}
   const rules = resolved.ok ? [...resolved.result.provenance].filter(([key]) =>
     Object.keys(candidate.props).includes(key) &&
-    JSON.stringify(candidate.props[key]) !== JSON.stringify(resolvedProps[key])).map(([, id]) => id).sort() : []
+    !deepEqual(candidate.props[key], resolvedProps[key])).map(([, id]) => id).sort() : []
   const [consent, setConsent] = React.useState('')
   const signature = JSON.stringify([choice, rules])
   const confirm = (): void => {

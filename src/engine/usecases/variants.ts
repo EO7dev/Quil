@@ -11,7 +11,7 @@
 // failures are returned raw ({ code: 'PROVIDER_ERROR', cause }) so the UI
 // formats them exactly as before.
 
-import { resolveElement, type ProjectState } from '../../core'
+import { deepEqual, resolveElement, type ProjectState } from '../../core'
 import { buildVariantContext, type TargetType } from '../../core/generation'
 import type { CandidateId, ElementId, PageId } from '../../core/ids'
 import type { CommandError } from '../../core/commands'
@@ -147,7 +147,7 @@ function deviations(state: ProjectState, id: ElementId, props: Record<string, un
   const baseline = resolveElement(state, id)
   if (!baseline.ok) return []
   return [...baseline.result.provenance].filter(([key]) => Object.prototype.hasOwnProperty.call(props, key) &&
-    JSON.stringify(props[key]) !== JSON.stringify(baseline.result.props[key])).map(([, rule]) => rule).sort()
+    !deepEqual(props[key], baseline.result.props[key])).map(([, rule]) => rule).sort()
 }
 
 export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateResult {
@@ -157,8 +157,7 @@ export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateRe
   const record = state.candidateTrail.find((item) => item.id === candidate.id)
   if (!target || candidate.baseRev !== target.rev || (record && (record.targetRev !== target.rev ||
     record.targetId !== target.id || record.outcome !== 'proposed' || record.componentDefId !== candidate.componentDefId ||
-    Object.keys(record.props).length !== Object.keys(candidate.props).length ||
-    Object.keys(record.props).some(k => JSON.stringify(record.props[k]) !== JSON.stringify(candidate.props[k]))))) {
+    !deepEqual(record.props, candidate.props)))) {
     return { ok: false, error: { code: 'CANDIDATE_INVALID', rule: 'candidate-target', target: candidate.targetId,
       message: 'Target missing or changed. Regenerate the proposal.' } }
   }
@@ -174,6 +173,10 @@ export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateRe
     return { kind: 'instance', elementId: target.id }
   }
 
+  if (state.seenCandidateIds.includes(candidate.id)) {
+    return { ok: false, error: { code: 'CANDIDATE_INVALID', rule: 'already-approved', target: candidate.targetId,
+      message: 'Already approved. Regenerate to make another change.' } }
+  }
   const applied = store.dispatch({
     type: 'apply_candidate',
     commandId: newCommandId('approve') as never,

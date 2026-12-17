@@ -32,6 +32,7 @@ import {
 import { getSlotDef } from '../../core/intake-schema'
 import type { SpecOp } from '../../core/spec-ops'
 import {
+  buildPageSpecFromSuggestion, resolveIntakeProvider,
   newCommandId,
   type QuilStore,
 } from '../../engine'
@@ -165,6 +166,49 @@ export function SpecPanel({
       ops,
     })
     if (!applied.ok) setError(applied.error.message)
+  }
+
+  const request = React.useRef<AbortController | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  React.useEffect(() => {
+    setBusy(false)
+    setError(null)
+    return () => {
+      request.current?.abort()
+      request.current = null
+    }
+  }, [pageId])
+
+  const suggest = async (): Promise<void> => {
+    if (!page || !pageId || request.current) return
+    const provider = resolveIntakeProvider()
+    if (!provider) return setError('Connect a model in Settings to suggest a blueprint.')
+    const controller = new AbortController()
+    request.current = controller
+    setError(null)
+    setBusy(true)
+    const timer = setTimeout(() => controller.abort(), 45_000)
+    try {
+      const answers = Object.fromEntries([...state.intake].filter(([, slot]) => slot.value !== undefined)
+        .map(([k, slot]) => [k, typeof slot.value === 'string' ? slot.value : JSON.stringify(slot.value)]))
+      const suggested = await provider.generatePageSpec({ brief: state.brief || state.turnRecords[0]?.userText || '',
+        pageName: page.name, answers }, controller.signal)
+      controller.signal.throwIfAborted()
+      if (store.getState().rev !== state.rev) return setError('Project changed. Try again.')
+      const result = buildPageSpecFromSuggestion({ suggested, pageName: page.name, pageId, intakeRev: state.intakeRev })
+      if (!result.ok) return setError('Blueprint validation failed. Try again.')
+      const applied = store.dispatch({ type: 'set_page_spec', commandId: newCommandId('spec'),
+        baseRev: state.rev, pageId, spec: result.spec })
+      if (!applied.ok) setError('Unable to save the suggested blueprint. Check the page and retry.')
+    } catch {
+      if (controller === request.current) setError('Could not generate a blueprint. Check your provider and retry.')
+    } finally {
+      clearTimeout(timer)
+      if (controller === request.current) {
+        setBusy(false)
+        request.current = null
+      }
+    }
   }
 
   const moveSection = (key: string, direction: 'up' | 'down'): void => {
@@ -301,9 +345,12 @@ export function SpecPanel({
           <div data-testid="spec-empty" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: 'var(--space-4)', border: 'var(--border-width) dashed var(--border)', borderRadius: 'var(--radius-control)' }}>
             <span style={{ fontSize: 'var(--type-body)', color: 'var(--text)' }}>No blueprint for this page yet.</span>
             <span style={{ fontSize: 'var(--type-body)', color: 'var(--text-secondary)' }}>
-              Answer the intake questions in Discovery and Quil proposes one from your answers.
+              Use your accepted intake answers to generate this page’s blueprint.
             </span>
             <div>
+              <Button data-testid="spec-generate" variant="accent" disabled={!page || busy} onClick={suggest}>
+                {busy ? 'Generating…' : 'Suggest blueprint'}
+              </Button>
               <Link
                 to="/new"
                 data-testid="spec-empty-discovery"
