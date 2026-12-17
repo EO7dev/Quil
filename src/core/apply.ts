@@ -34,8 +34,8 @@ import { propsSchemas, type NodeKind } from './elements'
 import type { AssetId, CommandId, DecisionId, ElementId, FactId, PageId } from './ids'
 import { bounds, type DesignElement, type DecisionScope, type FactTopic, type IntakeFact, type IntakeScope, type Page, type ProjectState, factTopics } from './state'
 import type { SpecElement, SpecSection } from './specs'
-import { upsertDecision } from './decisions'
-import { buildGenerationContext, targetDefs, validateCandidate, type TargetType } from './generation'
+import { deepEqual, upsertDecision } from './decisions'
+import { buildGenerationContext, generationTarget, getTargetDef, validateCandidate, type TargetType } from './generation'
 import { validateProject } from './validate'
 import {
   canContinue,
@@ -845,8 +845,8 @@ function applyInstantiateSpecSkeletonIn(draft: Draft<ProjectState>, cmd: Instant
     // Assign deterministic section id.
     const sectionElementId = `sec-${spec.pageId}-${section.key}` as ElementId
 
-    // Idempotent reconcile: only create if missing. Never reset existing
-    // props or children on a second run.
+    // Layout is blueprint-owned. Instance decisions still override this base
+    // value through the resolver. Leave every other existing property intact.
     let sectionNode = draft.nodes.get(sectionElementId)
     if (!sectionNode) {
       sectionNode = {
@@ -856,13 +856,17 @@ function applyInstantiateSpecSkeletonIn(draft: Draft<ProjectState>, cmd: Instant
         parentId: null,
         childIds: [],
         rev: 0,
-        props: { bgColor: '#ECECE8', padding: { value: 24 } }
+        props: { bgColor: '#ECECE8', padding: { value: 24 }, layout: section.layout ?? 'stack' }
       }
       draft.nodes.set(sectionElementId, sectionNode)
       if (!page.sectionIds.includes(sectionElementId)) {
         page.sectionIds.push(sectionElementId)
       }
       created.push(sectionElementId)
+    } else if (sectionNode.kind !== 'section' || sectionNode.pageId !== page.id) {
+      fail('CANDIDATE_INVALID', 'section-identity', sectionElementId, 'Blueprint frame conflicts with an existing node.')
+    } else if (section.layout !== undefined && sectionNode.props.layout !== section.layout) {
+      sectionNode.props.layout = section.layout
     }
 
     for (const element of section.elements) {
@@ -940,6 +944,11 @@ function applyInstantiateSpecSkeletonIn(draft: Draft<ProjectState>, cmd: Instant
 function applyRecordCandidateIn(draft: Draft<ProjectState>, cmd: RecordCandidateCommand): ElementId[] {
   const existing = draft.candidateTrail.find((r) => r.id === cmd.candidateId)
   if (existing) {
+    if (existing.targetId !== cmd.targetId || existing.componentDefId !== cmd.componentDefId ||
+        !deepEqual(existing.props, cmd.props) ||
+        (existing.outcome !== 'proposed' && existing.outcome !== cmd.outcome)) {
+      fail('CANDIDATE_INVALID', 'candidate-outcome', cmd.candidateId, 'This proposal changed or was already decided.')
+    }
     existing.outcome = cmd.outcome
     if (cmd.outcome === 'approved') existing.deviatesFrom = cmd.deviatesFrom
     return []
@@ -991,9 +1000,13 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   }
 
   // Re-validate against the ComponentDef at apply time: the command is untrusted.
-  const def = targetDefs[cmd.componentDefId]
+  const def = getTargetDef(cmd.componentDefId)
   if (!def) {
     fail('CANDIDATE_INVALID', 'candidate-def', cmd.candidateId, `Unknown component definition '${cmd.componentDefId}'`)
+  }
+  if (generationTarget(draft as unknown as ProjectState, node.id) !== cmd.componentDefId ||
+      new Set(cmd.patches.map(p => p.property)).size !== cmd.patches.length) {
+    fail('CANDIDATE_INVALID', 'candidate-def', cmd.candidateId, 'Mismatched target or duplicate property')
   }
   if (def.kind !== node.kind) {
     fail(
@@ -1009,6 +1022,13 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
     fail('CANDIDATE_INVALID', 'candidate-context', cmd.candidateId, contextResult.error.message)
   }
 
+  const proposal = draft.candidateTrail.find(entry => entry.id === cmd.candidateId)
+  // A standalone color command lacks a recorded preview. Require its full
+  // contrast pair. Reviewed partial patches are checked against resolved colors.
+  if (!proposal && def.kind === 'button' &&
+      cmd.patches.some(p => p.property === 'bgColor') !== cmd.patches.some(p => p.property === 'textColor')) {
+    fail('CANDIDATE_INVALID', 'candidate-colors', cmd.targetId, 'Unrecorded color patches require both button colors.')
+  }
   const validation = validateCandidate(contextResult.context, {
     candidateId: cmd.candidateId,
     componentDefId: cmd.componentDefId,
@@ -1023,8 +1043,9 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   // instance). Section targets stay instance-only.
   const scope: DecisionScope = cmd.scope ?? { kind: 'instance', elementId: cmd.targetId }
   const target = node
-  const proposal = draft.candidateTrail.find((entry) => entry.id === cmd.candidateId)
-  if (proposal && (proposal.targetId !== target.id || proposal.outcome !== 'proposed' ||
+  if (proposal && (proposal.targetId !== target.id || proposal.componentDefId !== cmd.componentDefId ||
+      !deepEqual(proposal.props, Object.fromEntries(cmd.patches.map(p => [p.property, p.value]))) ||
+      proposal.outcome !== 'proposed' ||
       (proposal.targetRev !== undefined && proposal.targetRev !== target.rev))) {
     fail('CANDIDATE_INVALID', 'candidate-target', cmd.targetId, 'Proposal changed. Regenerate before approval.')
   }
@@ -1033,6 +1054,12 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
     fail('CANDIDATE_INVALID', 'candidate-scope', cmd.targetId, 'Scope does not include the target.')
   }
   for (const patch of cmd.patches) {
+    if (patch.property === 'items') {
+      const items = propsSchemas.navigation.shape.items.safeParse(patch.value)
+      if (!items.success || items.data.some(item => !draft.pages.has(item.pageId))) {
+        fail('CANDIDATE_INVALID', 'candidate-link', cmd.targetId, 'Unknown navigation page')
+      }
+    }
     applySetPropertyIn(draft, {
       type: 'set_property',
       commandId: cmd.commandId,

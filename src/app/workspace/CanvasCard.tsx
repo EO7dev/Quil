@@ -18,6 +18,7 @@ import {
   type QuilStore,
 } from '../../engine'
 import { Button } from '../../ui/primitives/Button'
+import { authoredBorder, authoredShadow } from '../../core/authored-style'
 import { boxFor } from '../overlay-box'
 
 const layoutStyle: Record<string, React.CSSProperties> = {
@@ -58,6 +59,7 @@ export function CanvasCard({
   onOpenBlueprint,
   onActivate,
   viewportWidth,
+  preview,
 }: {
   store: QuilStore
   pageId: PageId | null
@@ -72,6 +74,7 @@ export function CanvasCard({
   onActivate?: (id: ElementId) => void
   /** Viewport PREVIEW width (device preset) or null for natural width. */
   viewportWidth?: number | null
+  preview?: import('./controller').ControllerCandidate
 }): React.ReactElement {
   // Narrow slice (TST-028): the document revision is the re-render trigger —
   // every command bumps it once, so a primitive compare replaces the
@@ -116,11 +119,14 @@ export function CanvasCard({
     return () => {
       if (raf !== null) cancelAnimationFrame(raf)
     }
-  }, [selectedId, zoom, state])
+  }, [selectedId, zoom, state, preview])
 
   const resolve = (element: DesignElement): Record<string, unknown> => {
     const result = resolveElement(state, element.id, memo)
-    return result.ok ? result.result.props : element.props
+    if (!result.ok) return element.props
+    if (preview?.targetId !== element.id || preview.baseRev !== element.rev) return result.result.props
+    const patch = Object.entries(preview.props).filter(([key]) => !result.result.provenance.has(key))
+    return { ...result.result.props, ...Object.fromEntries(patch) }
   }
 
 const ROLE_BY_KIND: Record<string, string> = {
@@ -189,6 +195,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
             {...clickProps}
             style={{
               ...(clickProps.style as React.CSSProperties),
+              ...authoredBorder(props),
               ...layoutStyle[(props.layout as string) ?? 'stack'],
               gap: spacingCss(props.gap) ?? 'var(--space-4)',
               padding: spacingCss(props.padding) ?? 'var(--space-6)',
@@ -222,7 +229,9 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
         const level = typeof props.level === 'number' && props.level >= 1 && props.level <= 6 ? props.level : 2
         const Tag = (`h${level}` as unknown) as keyof React.JSX.IntrinsicElements
         return (
-          <Tag key={element.id} {...clickProps} aria-level={level} style={{ ...(clickProps.style as React.CSSProperties), color: colourCss(props.color) ?? 'var(--canvas-paper-ink)', margin: 0, fontSize: fontSizeCss(props.fontSize) ?? HEADING_SCALE[level] }}>
+          <Tag key={element.id} {...clickProps} aria-level={level} style={{ ...(clickProps.style as React.CSSProperties), color: colourCss(props.color) ?? 'var(--canvas-paper-ink)', margin: 0,
+            fontWeight: props.fontWeight as number | undefined, textAlign: props.align as React.CSSProperties['textAlign'],
+            fontSize: fontSizeCss(props.fontSize) ?? HEADING_SCALE[level] }}>
             {typeof props.text === 'string' ? props.text : ''}
           </Tag>
         )
@@ -251,6 +260,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
             {...clickProps}
             style={{
               ...(clickProps.style as React.CSSProperties),
+              ...authoredBorder(props),
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -280,7 +290,8 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               padding: spacingCss(props.padding) ?? 'var(--space-4)',
               background: colourCss(props.bgColor) ?? 'var(--canvas-paper)',
               borderRadius: typeof props.radius === 'number' ? props.radius : 'var(--radius-dialog)',
-              border: '1px solid var(--canvas-paper-ink)',
+              boxShadow: authoredShadow(props.shadow),
+              ...(authoredBorder(props) ?? { border: '1px solid var(--canvas-paper-ink)' }),
             }}
           >
             {element.childIds.map((childId) => {
@@ -368,7 +379,10 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              minHeight: 120,
+              width: typeof props.width === 'number' ? props.width : undefined,
+              maxWidth: '100%',
+              height: typeof props.height === 'number' ? props.height : undefined,
+              minHeight: props.height ? undefined : 120,
               background: 'var(--canvas-paper)',
               border: '1px solid var(--canvas-paper-ink)',
               borderRadius: 'var(--radius-dialog)',

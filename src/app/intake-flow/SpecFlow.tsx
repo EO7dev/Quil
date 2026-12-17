@@ -15,10 +15,11 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import type { ElementId, PageId, ProjectState, DecisionScope } from '../../core'
+import type { PageId, ProjectState } from '../../core'
 import { type PageSpec } from '../../core/specs'
 import { type SlotValue } from '../../core/intake-schema'
 import {
+  approveCandidate, proposeCandidates, type VariantCandidate,
   buildPageSpecFromSuggestion,
   createIntakeSession,
   newCommandId,
@@ -28,7 +29,9 @@ import {
   runIntakeTurn,
   type VariantProvider,
 } from '../../engine'
-import { buildVariantContext } from '../../core/generation'
+import { providerMessage } from '../workspace/provider-message'
+import { describeApplyError } from '../workspace/apply-messages'
+import { generationTarget } from '../../core/generation'
 import { BlueprintEditor } from '../workspace/BlueprintEditor'
 import { DecisionDock } from '../workspace/DecisionDock'
 import { Button } from '../../ui/primitives/Button'
@@ -65,23 +68,20 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   const [pageAnswers, setPageAnswers] = React.useState<Map<string, SlotValue>>(new Map())
   const [pageComplete, setPageComplete] = React.useState(false)
   const [providerError, setProviderError] = React.useState<string | null>(null)
+  const draftRevision = React.useRef<number | null>(null)
   const [suggestedSpec, setSuggestedSpec] = React.useState<PageSpec | null>(null)
   const [specDraft, setSpecDraft] = React.useState<BlueprintEl[]>([])
-  const [variants, setVariants] = React.useState<Array<{ id: string; name: string; props: Record<string, unknown>; explanation: string }>>([])
+  const [variants, setVariants] = React.useState<Array<VariantCandidate & { name: string }>>([])
   const [activeVariant, setActiveVariant] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
-  const [pageIntakeSession, setPageIntakeSession] = React.useState<any>(null)
+  const [pageIntakeSession, setPageIntakeSession] = React.useState<ReturnType<typeof createIntakeSession> | null>(null)
   // Answer input lives at the top level: use inside a conditional render
   // branch would break hook order and unmount the whole app.
   const [pageAnswerInput, setPageAnswerInput] = React.useState('')
   // Honest provider failure (SCR-003): keep the turn text so Retry re-sends it.
   const lastPageTurn = React.useRef<string>('')
-  // The element + ComponentDef the current candidates were generated for, so
-  // approval re-validates against the same definition that produced them.
-  const [generationTarget, setGenerationTarget] = React.useState<{
-    elementId: ElementId
-    componentDefId: string
-  } | null>(null)
+  const request = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => { request.current?.abort() }, [selectedPageId, store])
 
   const intakeProvider = React.useMemo(resolveIntakeProvider, [])
 
@@ -92,6 +92,11 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
   // ── Pick a page ─────────────────────────────────────────────────────────
 
   const handlePickPage = (pageId: PageId): void => {
+    setProviderError(null)
+    setVariants([])
+    setActiveVariant(null)
+    setSuggestedSpec(null)
+    setSpecDraft([])
     setSelectedPageId(pageId)
     setPageAnswers(new Map())
     setPageComplete(false)
@@ -123,69 +128,89 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
     // Keep the turn text so Retry re-sends the exact message that failed.
     lastPageTurn.current = userTurn
 
+    if (saving) return
+    setSaving(true)
     const outcome = await runIntakeTurn({
       session: pageIntakeSession,
       userTurn,
       provider: intakeProvider,
       store,
       scope: { kind: 'page', pageId },
-    })
+    }).catch(() => null).finally(() => { setSaving(false) })
+    if (!outcome) {
+      setProviderError('Could not process the answer. Check your connection and retry.')
+      return
+    }
     if (outcome.kind === 'provider-throw') {
-      setProviderError(outcome.error instanceof Error ? outcome.error.message : 'Page question failed')
+      setProviderError(providerMessage(outcome.error))
       return
     }
     if (outcome.kind === 'provider-failure') {
       // A real provider failed mid-question: surface it, change nothing, let
       // the user Retry — never continue on the fallback question (SCR-003
       // revised).
-      setProviderError(outcome.message)
+      setProviderError('The provider could not complete this question. Check your answers and retry.')
       return
     }
     if (outcome.kind !== 'advanced') return
 
+    if (outcome.commandError) {
+      setProviderError('Could not save this answer. Check editing access and retry.')
+      return
+    }
     setPageIntakeSession(outcome.session)
     setPageAnswers(outcome.session.slots)
     setPageComplete(outcome.session.complete)
 
-    if (outcome.commandError) {
-      // The orchestrator builds project-scoped commands; per-page answers are
-      // re-scoped so they land in pageIntake for this page. A rejected command
-      // must surface, but must NOT swallow the done signal below.
-      setProviderError(outcome.commandError)
-    }
-
     if (outcome.done) {
       setStage('spec')
-      await suggestSpec()
+      await suggestSpec(outcome.session.slots)
     }
   }
 
-  const suggestSpec = async (): Promise<void> => {
+  const suggestSpec = async (slots = pageAnswers): Promise<void> => {
     const pageId = selectedPageId
-    if (!pageId) return
-    const page = state.pages.get(pageId)
-    if (!page || !intakeProvider) return
-
-    const answers: Record<string, string> = {}
-    for (const [k, v] of pageAnswers) {
-      if (v.value !== undefined) answers[k] = String(v.value)
+    const snapshot = store.getState()
+    const page = pageId && snapshot.pages.get(pageId)
+    if (!pageId || !page || !intakeProvider) {
+      setProviderError('Select an existing page and connect a model before retrying.')
+      return
     }
-
+    if (request.current) return
+    const controller = new AbortController()
+    request.current = controller
+    setSaving(true)
+    setProviderError(null)
+    const timer = setTimeout(() => {
+      if (request.current !== controller) return
+      controller.abort()
+      request.current = null
+      setSaving(false)
+      setProviderError('Blueprint generation timed out. Retry the request.')
+    }, 45000)
     try {
+      const answers: Record<string, string> = {}
+      for (const [k, v] of slots) {
+        if (v.value !== undefined) answers[k] = typeof v.value === 'string' ? v.value : JSON.stringify(v.value)
+      }
       const suggested = await intakeProvider.generatePageSpec(
-        { brief: state.brief, answers, pageName: page.name },
-        undefined
-      )
+        { brief: snapshot.brief, answers, pageName: page.name }, controller.signal)
+      if (controller.signal.aborted) return
+      if (store.getState().rev !== snapshot.rev) {
+        setProviderError('Project changed during generation. Retry to use the latest version.')
+        return
+      }
       const built = buildPageSpecFromSuggestion({
         suggested,
         pageId,
         pageName: page.name,
-        intakeRev: state.intakeRev,
+        intakeRev: snapshot.intakeRev,
       })
       if (!built.ok) {
-        setProviderError('Suggested spec failed validation: ' + built.errors.join('; '))
+        setProviderError('The proposed blueprint is invalid. Retry to generate a new one.')
         return
       }
+      draftRevision.current = snapshot.rev
       setSuggestedSpec(built.spec)
       setSpecDraft(
         built.spec.sections.flatMap((section) =>
@@ -199,184 +224,136 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
           }))
         )
       )
-    } catch (err) {
-      setProviderError(err instanceof Error ? err.message : 'Could not suggest page spec')
+    } catch (error) {
+      if (!controller.signal.aborted) setProviderError(providerMessage(error))
+    } finally {
+      clearTimeout(timer)
+      if (request.current === controller) {
+        request.current = null
+        setSaving(false)
+      }
     }
   }
 
   // ── Edit page spec ────────────────────────────────────────────────────
 
-  const handleSpecChange = (elements: BlueprintEl[]): void => {
-    setSpecDraft(elements)
-  }
-
-  const specDraftForEditor = React.useMemo(
-    () => specDraft.map((e) => ({ id: e.id, kind: e.kind, label: e.label } as { id: string; kind: string; label: string })),
-    [specDraft]
-  )
-
-  const handleApproveSpec = async (): Promise<void> => {
-    const pageId = selectedPageId
-    if (!pageId || !suggestedSpec) return
-    setSaving(true)
-    try {
-      // Rebuild the stored spec from the draft, preserving structure.
-      const nextSpec: PageSpec = {
-        ...suggestedSpec,
-        sections: suggestedSpec.sections.map((section) => ({
-          ...section,
-          elements: section.elements.map((el) => {
-            const draftEl = specDraft.find((d) => d.id === el.key && d.sectionKey === section.key)
-            return {
-              ...el,
-              required: draftEl?.required ?? el.required,
-            }
-          }),
-        })),
-      }
-
-      const setCmd = {
-        type: 'set_page_spec',
-        commandId: newCommandId('set-spec') as never,
-        baseRev: store.getState().rev,
-        pageId,
-        spec: nextSpec,
-      }
-      const setApplied = store.dispatch(setCmd)
-      if (!setApplied.ok) throw new Error(setApplied.error.message)
-
-      // approve_page_spec requires the version the spec currently has — it
-      // rejects a stale base with STALE_SPEC.
-      const storedSpec = store.getState().pageSpecs.get(pageId)
-      if (!storedSpec) throw new Error('Page spec was not stored')
-
-      const approveCmd = {
-        type: 'approve_page_spec',
-        commandId: newCommandId('approve-spec') as never,
-        baseRev: store.getState().rev,
-        pageId,
-        baseSpecVersion: storedSpec.version,
-      }
-      const approveApplied = store.dispatch(approveCmd)
-      if (!approveApplied.ok) throw new Error(approveApplied.error.message)
-
-      // Instantiate the skeleton (idempotent: only creates missing nodes).
-      const instCmd = {
-        type: 'instantiate_spec_skeleton',
-        commandId: newCommandId('instantiate') as never,
-        baseRev: store.getState().rev,
-        pageId,
-      }
-      const instApplied = store.dispatch(instCmd)
-      if (!instApplied.ok) throw new Error(instApplied.error.message)
-
-      setStage('variants')
-    } catch (err) {
-      setProviderError(err instanceof Error ? err.message : 'Failed to approve spec')
-    } finally {
-      setSaving(false)
+  const handleApproveSpec = (): void => {
+    if (!selectedPageId || !suggestedSpec || saving) {
+      setProviderError('Wait for a valid blueprint before approving.')
+      return
     }
+    const snapshot = store.getState()
+    if (snapshot.rev !== draftRevision.current) {
+      setProviderError('Project changed since this draft was generated. Retry to refresh the blueprint.')
+      setSuggestedSpec(null)
+      return
+    }
+    const pageId = selectedPageId
+    const sections = suggestedSpec.sections.map(section => ({
+      ...section,
+      elements: specDraft.filter(el => el.sectionKey === section.key).map(el => ({
+        key: el.id, kind: el.kind, purpose: el.label, required: el.required,
+      })),
+    }))
+    // Approval reconciles the skeleton itself. One failed subcommand must roll
+    // back the draft as well as the approval.
+    const applied = store.dispatch({
+      type: 'batch', commandId: newCommandId('blueprint'),
+      commands: [
+        { type: 'set_page_spec', commandId: newCommandId('set-spec'), baseRev: snapshot.rev,
+          pageId, spec: { ...suggestedSpec, sections } },
+        { type: 'approve_page_spec', commandId: newCommandId('approve-spec'), baseRev: snapshot.rev,
+          pageId, baseSpecVersion: (snapshot.pageSpecs.get(pageId)?.version ?? 0) + 1 },
+      ],
+    })
+    if (!applied.ok) {
+      setProviderError(describeApplyError(applied.error))
+      return
+    }
+    setProviderError(null)
+    setStage('variants')
   }
 
   // ── Generation dock (max 3 variants) ──────────────────────────────────
 
   const handleGenerate = async (): Promise<void> => {
     const pageId = selectedPageId
-    if (!pageId) return
-
-    // Generation target: the spec's hero section first element when it is
-    // instantiated, else the page's first section. The chosen element and its
-    // matching ComponentDef are captured so approval re-validates against the
-    // same definition that produced the candidates.
-    let targetId: ElementId | null = null
-    let componentDefId: string | null = null
-    const spec = suggestedSpec
-    if (spec) {
-      const hero = spec.sections.find((s) => s.key === 'hero' || s.role === 'hero')
-      const sectionEl = hero ?? spec.sections[0]
-      const firstEl = sectionEl?.elements[0]
-      if (firstEl?.elementId && state.nodes.has(firstEl.elementId)) {
-        targetId = firstEl.elementId
-        const node = state.nodes.get(firstEl.elementId)!
-        componentDefId = node.kind === 'section' ? 'hero' : node.kind === 'button' ? 'button' : null
-      }
-    }
-    if (!targetId) {
-      const page = state.pages.get(pageId)
-      const firstSection = page?.sectionIds[0]
-      if (firstSection) {
-        const sectionNode = state.nodes.get(firstSection)
-        if (sectionNode) {
-          targetId = sectionNode.id
-          componentDefId = 'hero'
-        }
-      }
-    }
-    if (!targetId) {
-      setProviderError('No element to generate for yet — approve the spec first.')
+    if (!pageId) {
+      setProviderError('Select a page before generating alternatives.')
       return
     }
 
-    const contextResult = buildVariantContext(store.getState(), targetId, (componentDefId ?? 'hero') as never, [])
-    if (!contextResult.ok) {
-      setProviderError(contextResult.error.message)
+    const snapshot = store.getState()
+    const frames = snapshot.pages.get(pageId)?.sectionIds ?? []
+    const id = frames.find(frame => generationTarget(snapshot, frame) === 'hero') ?? frames[0]
+    const node = id && snapshot.nodes.get(id)
+    const targetType = id && generationTarget(snapshot, id)
+    if (!node || !targetType || !variantProvider) {
+      setProviderError('Approve a blueprint and connect a model before generating.')
       return
     }
-
-    if (!variantProvider) {
-      setProviderError('Connect a model in Settings — generation needs a real provider.')
-      return
-    }
-
+    if (request.current) return
+    const controller = new AbortController()
+    request.current = controller
+    setSaving(true)
+    setProviderError(null)
     try {
-      const output = await variantProvider.proposeVariants({ context: contextResult.context, instruction: null })
-      const candidates = output.candidates.map((c, i) => ({
-        id: `var-${i + 1}`,
-        name: `Variant ${i + 1}`,
-        props: c.props,
-        explanation: c.explanation,
-      } as { id: string; name: string; props: Record<string, unknown>; explanation: string }))
-      setVariants(candidates)
-      setActiveVariant(candidates[0]?.id ?? null)
-      setGenerationTarget({ elementId: targetId, componentDefId: componentDefId ?? 'hero' })
-    } catch (err) {
-      setProviderError(err instanceof Error ? err.message : 'Generation failed')
+      const result = await proposeCandidates({ store, provider: variantProvider, instruction: '',
+        target: { id: node.id, targetType, rev: node.rev }, signal: controller.signal })
+      if (controller.signal.aborted) return
+      if (!result.ok) {
+        setProviderError(result.error.code === 'CONTEXT_INVALID' ? result.error.message
+          : result.error.code === 'PROVIDER_ERROR' ? providerMessage(result.error.cause) : 'Generation timed out. Retry.')
+        return
+      }
+      if (!result.candidates.length) setProviderError('No alternatives returned. Retry generation.')
+      setVariants(result.candidates.map((candidate, i) => ({ ...candidate, name: 'Variant ' + (i + 1) })))
+      setActiveVariant(result.candidates[0]?.id ?? null)
+    } catch {
+      if (!controller.signal.aborted) setProviderError('Could not finish generation. Check the target and retry.')
+    } finally {
+      if (request.current === controller) {
+        request.current = null
+        setSaving(false)
+      }
     }
   }
 
-  const handleApproveVariant = async (variantId: string): Promise<void> => {
-    const variant = variants.find((v) => v.id === variantId)
-    const target = generationTarget
-    if (!variant || !target) return
-    setSaving(true)
-    try {
-      // Build patches from variant props.
-      const patches = Object.entries(variant.props).map(([property, value]) => ({ property, value }))
-
-      const targetId = target.elementId
-      const scope: DecisionScope = { kind: 'instance', elementId: targetId }
-      const cmd = {
-        type: 'apply_candidate',
-        commandId: newCommandId('candidate') as never,
-        candidateId: `cand-${variantId}` as never,
-        componentDefId: target.componentDefId,
-        baseRev: store.getState().rev,
-        targetId,
-        patches,
-        scope,
-      }
-      const applied = store.dispatch(cmd)
-      if (!applied.ok) throw new Error(applied.error.message)
-
-      setVariants([])
-      setActiveVariant(null)
-      setGenerationTarget(null)
-      setStage('done')
-    } catch (err) {
-      setProviderError(err instanceof Error ? err.message : 'Failed to apply variant')
-    } finally {
-      setSaving(false)
+  const handleRejectVariant = (id: string): void => {
+    const entry = variants.find(v => v.id === id)
+    if (!entry) {
+      setProviderError('Alternative unavailable. Generate again.')
+      return
     }
+    const outcome = store.dispatch({
+      type: 'record_candidate', commandId: newCommandId('reject'), baseRev: store.getState().rev,
+      candidateId: entry.id, targetId: entry.targetId, targetRev: entry.baseRev, componentDefId: entry.componentDefId,
+      props: entry.props, explanation: entry.explanation, uses: entry.uses, deviatesFrom: entry.deviatesFrom, outcome: 'rejected',
+    })
+    if (!outcome.ok) {
+      setProviderError(describeApplyError(outcome.error))
+      return
+    }
+    setProviderError(null)
+    const remaining = variants.filter(v => v.id !== id)
+    setVariants(remaining)
+    if (id === activeVariant) setActiveVariant(remaining[0]?.id ?? null)
+  }
+
+  const handleApproveVariant = (variantId: string): void => {
+    const candidate = variants.find(v => v.id === variantId)
+    if (!candidate || saving) {
+      setProviderError('Select a current alternative after generation finishes.')
+      return
+    }
+    const result = approveCandidate({ store, candidate, scope: 'instance' })
+    if (!result.ok) {
+      setProviderError(describeApplyError(result.error))
+      return
+    }
+    setVariants([])
+    setActiveVariant(null)
+    setStage('done')
   }
 
   // ── Render ────────────────────────────────────────────────────────────
@@ -448,7 +425,7 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
 
     const handleSubmit = (e: React.FormEvent): void => {
       e.preventDefault()
-      if (!pageAnswerInput.trim()) return
+      if (saving || !pageAnswerInput.trim()) return
       void handlePageTurn(pageAnswerInput)
       setPageAnswerInput('')
     }
@@ -504,17 +481,28 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
         <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>AI rail · Page spec</div>
         <h1 style={{ fontSize: 'var(--type-page-title)', fontWeight: 'var(--weight-title)', margin: 0 }}>Blueprint</h1>
         <p style={{ fontSize: 'var(--type-body)', color: 'var(--text-muted)', margin: '0 0 var(--space-4)' }}>
-          Edit the suggested skeleton. Add, reorder, or change elements — then approve.
+          Reorder, remove or change elements within each section, then approve.
         </p>
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-          <BlueprintEditor
-            elements={specDraftForEditor}
-            onChange={(elements) => handleSpecChange(elements as BlueprintEl[])}
-            onApprove={handleApproveSpec}
-          />
+          {saving && <span role="status">Generating blueprint…</span>}
+          {suggestedSpec?.sections.map(section => (
+            <div key={section.key}>
+              <strong>{section.purpose}</strong>
+              <BlueprintEditor
+                elements={specDraft.filter(el => el.sectionKey === section.key)}
+                onChange={elements => {
+                  const next = elements.map(el => ({ ...el, sectionKey: section.key, sectionPurpose: section.purpose,
+                    required: specDraft.find(old => old.id === el.id)?.required ?? true }))
+                  setSpecDraft([...specDraft.filter(el => el.sectionKey !== section.key), ...next])
+                }}
+              />
+            </div>
+          ))}
+          {suggestedSpec && <Button variant="accent" onClick={handleApproveSpec}>Approve blueprint</Button>}
+          {!suggestedSpec && !saving && <Button onClick={() => { void suggestSpec() }}>Retry blueprint</Button>}
         </div>
         {providerError && (
-          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
+          <div data-testid="spec-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
             {providerError}
           </div>
         )}
@@ -539,17 +527,21 @@ export function SpecFlow({ store }: SpecFlowProps): React.ReactElement {
         >
           {saving ? 'Generating…' : variants.length > 0 ? 'Regenerate' : 'Generate variants'}
         </Button>
+        {variants.filter(v => v.id === activeVariant).map(v => (
+          <div key={v.id} aria-live="polite">{Object.entries(v.props).map(([key, value]) =>
+            <div key={key}>{key} · {JSON.stringify(value).slice(0, 280)}</div>)}</div>
+        ))}
         <DecisionDock
-          variants={variants.map((v) => ({ id: v.id, name: v.name, preview: v.explanation, active: activeVariant === v.id, stale: false }))}
+          variants={variants.map((v) => ({ id: v.id, name: v.name, preview: v.explanation, active: activeVariant === v.id, stale: state.nodes.get(v.targetId)?.rev !== v.baseRev }))}
           activeVariantId={activeVariant}
-          onPreview={() => {}}
+          onPreview={setActiveVariant}
           onApprove={handleApproveVariant}
-          onReject={() => {}}
+          onReject={handleRejectVariant}
           onRegenerate={handleGenerate}
-          onRebase={() => {}}
+          onRebase={handleGenerate}
         />
         {providerError && (
-          <div data-testid="spec-error" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
+          <div data-testid="spec-error" role="alert" style={{ padding: 'var(--space-2) var(--space-3)', background: 'var(--elevated)', border: 'var(--border-width) solid var(--danger)', color: 'var(--text)', borderRadius: 'var(--radius-control)', fontSize: 'var(--type-data)' }}>
             {providerError}
           </div>
         )}

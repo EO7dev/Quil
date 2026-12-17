@@ -1,3 +1,4 @@
+import { authoredBorder, authoredShadow } from '../core/authored-style'
 import {
   ID_PATTERN, propsSchemas, resolveElement, validateProject,
   type ElementId, type PageId, type ProjectState,
@@ -51,14 +52,14 @@ export function exportReact(state: ProjectState): Output {
           const tag = node.kind === 'card' ? 'article' : 'section'
           const columns = p.layout === 'grid-2' ? 2 : p.layout === 'grid-3' ? 3 : 0
           const centered = p.layout === 'centered'
-          const box = { display: columns ? 'grid' : 'flex', background,
+          const box = { ...authoredBorder(p), display: columns ? 'grid' : 'flex', background,
             gridTemplateColumns: columns ? 'repeat(' + columns + ', 1fr)' : undefined,
             flexDirection: columns ? undefined : p.layout === 'split' ? 'row' : 'column',
             textAlign: centered ? 'center' : undefined, alignItems: centered ? 'center' : undefined,
             gap: size(p.gap) ?? (tag === 'article' ? 8 : tokens.gap),
             padding: size(p.padding) ?? (tag === 'article' ? 16 : tokens.padding),
             borderRadius: p.radius ?? (tag === 'article' ? tokens.radius : undefined),
-            boxShadow: p.shadow && ['0 1px 3px #0002', '0 4px 10px #0002', '0 8px 24px #0003'][Number(String(p.shadow).slice(-1)) - 1] }
+            boxShadow: authoredShadow(p.shadow) }
           return element(tag, { ...attr, style: box }, ...children())
         }
         case 'heading':
@@ -70,7 +71,7 @@ export function exportReact(state: ProjectState): Output {
         }
         case 'button':
           return element('button', { ...attr, type: 'button', style: { background, color: p.textColor,
-            borderRadius: p.radius ?? 6, fontWeight: p.fontWeight ?? 500, padding: '8px 16px', border: 0 } },
+            borderRadius: p.radius ?? 6, fontWeight: p.fontWeight ?? 500, padding: '8px 16px', ...(authoredBorder(p) ?? { border: 0 }) } },
             literal(p.label))
         case 'navigation': {
           const links = (p.items as Array<{ pageId: PageId; label: string }>).map(item => {

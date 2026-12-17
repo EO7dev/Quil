@@ -5,7 +5,8 @@
 // is touched.
 
 import { z } from 'zod'
-import { elementKinds } from '../../core/elements'
+import { patternRequest, patterns, patternElements } from '../../core/section-patterns'
+import { elementKinds, layoutSchema } from '../../core/elements'
 import { specKeySchema } from '../../core/specs'
 import { shortTextValue } from '../../core/values'
 
@@ -71,13 +72,29 @@ export const specElementSchema = z.object({
 export const specSectionSchema = z.object({
   key: specKeySchema,
   purpose: shortTextValue,
+  layout: layoutSchema,
   elements: z.array(specElementSchema).min(1).max(20)
 }).strict()
+
+const composite = patternRequest.transform((input, ctx) => {
+  const elements = patternElements(input)
+  if (!elements) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid section slots' })
+    return z.NEVER
+  }
+  return {
+    key: input.key, purpose: input.purpose, layout: input.layout ?? patterns[input.pattern].layout,
+    pattern: input.pattern,
+    elements: elements.map(({ kind, purpose }, i) => ({
+      key: 'slot-' + i, kind, purpose, required: true,
+    })),
+  }
+})
 
 export const pageSpecResponseSchema = z.object({
   name: shortTextValue,
   purpose: shortTextValue,
-  sections: z.array(specSectionSchema).min(1).max(20)
+  sections: z.array(z.union([specSectionSchema, composite])).min(1).max(20)
 }).strict()
 
 export type FollowUpQuestion = z.infer<typeof followUpQuestionSchema>
@@ -87,7 +104,7 @@ export type SlotUpdate = z.infer<typeof slotUpdateSchema>
 export type IntakeTurnOutput = z.infer<typeof intakeTurnOutputSchema>
 
 /** Parse provider output strictly, rejecting anything that doesn't match. */
-export function parseProviderResponse<T>(schema: z.ZodSchema<T>, raw: unknown, target: string): T {
+export function parseProviderResponse<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, raw: unknown, target: string): T {
   const result = schema.safeParse(raw)
   if (!result.success) {
     const issues = result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')

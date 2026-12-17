@@ -1,3 +1,6 @@
+import userEvent from '@testing-library/user-event'
+import { CanvasCol } from '../../src/app/workspace/CanvasCol'
+import { RightDock } from '../../src/app/workspace/RightDock'
 import { describe, expect, it, afterEach, vi } from 'vitest'
 import { act, render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
@@ -19,10 +22,10 @@ vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
     async proposeVariants({ context, signal }) {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
       const candidates =
-        context.target.componentDefId === 'hero'
+        context.target.kind === 'section'
           ? [
-              { componentDefId: 'hero', props: { bgColor: '#101014', padding: { value: 32 } }, explanation: 'A calm, deep-charcoal hero block.', uses: ['tone'], deviatesFrom: [] },
-              { componentDefId: 'hero', props: { bgColor: '#1C1C1A' }, explanation: 'The default ink-on-charcoal hero.', uses: ['tone'], deviatesFrom: [] },
+              { componentDefId: context.target.componentDefId!, props: { bgColor: '#101014', padding: { value: 32 } }, explanation: 'A calm, deep-charcoal hero block.', uses: ['tone'], deviatesFrom: [] },
+              { componentDefId: context.target.componentDefId!, props: { bgColor: '#1C1C1A' }, explanation: 'The default ink-on-charcoal hero.', uses: ['tone'], deviatesFrom: [] },
             ]
           : [
               { componentDefId: 'button', props: { bgColor: '#1C1C1A', textColor: '#F5F3EC' }, explanation: 'Keeps the ink-on-charcoal pairing.', uses: ['tone'], deviatesFrom: [] },
@@ -312,3 +315,58 @@ it('returns to an actionable state after a malformed provider response and retri
   expect(provider).toHaveBeenCalledTimes(2)
   expect(store.getState().candidateTrail).toHaveLength(2)
 })
+
+it('offers three layout-only alternatives for a generic section and approves without recoloring', async () => {
+  const { store, pageId, sectionId } = buildStoreWithButton()
+  const { sectionVariants } = await import('../fixtures/section-variants')
+  vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockImplementationOnce(sectionVariants.proposeVariants)
+  renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={sectionId} onTargetChange={() => {}} />)
+  fireEvent.click(screen.getByLabelText('Vary layout only'))
+  fireEvent.click(screen.getByTestId('generate-run'))
+  await screen.findByText(/3 variants/)
+  expect(store.getState().candidateTrail.map(c => c.props)).toEqual([{ layout: 'split' }, { layout: 'grid-3' }, { layout: 'stack' }])
+  expect(store.getState().decisions.size).toBe(0)
+  fireEvent.click(screen.getAllByRole('button', { name: 'Approve' })[0]!)
+  expect([...store.getState().decisions.values()].map(d => [d.property, d.value])).toEqual([['layout', 'split']])
+})
+
+it('uses keyboard selection, previews a different layout on canvas and commits only that layout', async () => {
+  const user = userEvent.setup()
+  const { store, sectionId } = buildStoreWithButton()
+  const { sectionVariants } = await import('../fixtures/section-variants')
+  vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockImplementationOnce(sectionVariants.proposeVariants)
+  renderGenerate(store, <><CanvasCol store={store} /><RightDock store={store} /></>)
+  const press = async (control: HTMLElement, key = '{Enter}') => {
+    control.focus()
+    expect(document.activeElement).toBe(control)
+    await user.keyboard(key)
+  }
+  await press(await screen.findByTestId('generate-target-' + sectionId))
+  await press(screen.getByLabelText('Vary layout only'), ' ')
+  await press(screen.getByTestId('generate-run'))
+  await screen.findByText(/3 variants/)
+  const canvas = screen.getByTestId('element-' + sectionId)
+  expect(canvas.style.flexDirection).toBe('row')
+  const before = store.getState()
+  await press(screen.getAllByRole('button', { name: 'Preview' })[1]!)
+  expect(canvas.style.gridTemplateColumns).toBe('repeat(3, 1fr)')
+  expect(store.getState()).toBe(before)
+  expect(before.nodes.get(sectionId)?.props.layout).toBeUndefined()
+  expect(before.decisions.size).toBe(0)
+  await press(screen.getAllByRole('button', { name: 'Approve' })[1]!)
+  expect([...store.getState().decisions.values()].map(d => [d.property, d.value])).toEqual([['layout', 'grid-3']])
+  expect(canvas.style.gridTemplateColumns).toBe('repeat(3, 1fr)')
+})
+
+it.each([['AUTH', /key/i], ['RATE_LIMITED', /limit/i], ['INVALID_RESPONSE', /invalid/i]])(
+  'reports %s with a safe remedy and no raw model content', async (code, message) => {
+    const { store, pageId, buttonId } = buildStoreWithButton()
+    const before = store.getState()
+    vi.spyOn(resolveVariantProvider()!, 'proposeVariants').mockRejectedValueOnce({ code, message: 'private provider payload' })
+    renderGenerate(store, <GeneratePanel store={store} pageId={pageId} targetId={buttonId} onTargetChange={() => {}} />)
+    fireEvent.click(screen.getByTestId('generate-run'))
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toMatch(message)
+    expect(alert.textContent).not.toContain('private provider payload')
+    expect(store.getState()).toBe(before)
+  })

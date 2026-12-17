@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 22c4ffd669d7a50c6d1e0911dfa8f3e2cf6f27ea · `engineApiHash` ff28135b6bb7…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` a8df622b28e7520ce40bd51cc8b1419dbb7b34b1 · `engineApiHash` ff28135b6bb7…
 
 ## If you are the UI engineer, start here
 
@@ -23,8 +23,8 @@ This is what the engine can do, how to call it, and what states and errors you m
 | ID | Kind | Name | Status | Consumers | Outcome | Evidence |
 |---|---|---|---|---|---|---|
 | FN-CMD-apply_candidate | command | Dispatch the apply_candidate command | implemented | — | Promote an AI-proposed variant into approved decisions at an explicit scope (instance/page/global) — the only proposal-to-constraint path. | src/core/commands.ts:131-153 |
-| FN-CMD-record_candidate | command | Dispatch the record_candidate command | implemented | UI-workspace-GeneratePanel, UI-workspace-ReviewBoard | Record an AI proposal on the candidate trail without touching the document (preview/reject). | src/core/commands.ts:154-170 |
-| FN-CMD-supersede_decision | command | Dispatch the supersede_decision command | implemented | UI-workspace-DecisionList, UI-workspace-ReviewBoard, UI-workspace-RulesSurface | Explicitly retire an approved rule, keeping history. | src/core/commands.ts:171-179 |
+| FN-CMD-record_candidate | command | Dispatch the record_candidate command | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel, UI-workspace-ReviewBoard | Record an AI proposal on the candidate trail without touching the document (preview/reject). | src/core/commands.ts:154-170 |
+| FN-CMD-supersede_decision | command | Dispatch the supersede_decision command | implemented | UI-workspace-DecisionList, UI-workspace-RulesSurface | Explicitly retire an approved rule, keeping history. | src/core/commands.ts:171-179 |
 
 ## document-editing
 
@@ -32,10 +32,10 @@ This is what the engine can do, how to call it, and what states and errors you m
 |---|---|---|---|---|---|---|
 | FN-CMD-add_element | command | Dispatch the add_element command | implemented | UI-workspace-ToolStrip | Insert a new element into an existing container. | src/core/commands.ts:88-99 |
 | FN-CMD-add_section | command | Dispatch the add_section command | implemented | — | Insert a new section (a top-level container on a page). | src/core/commands.ts:100-110 |
-| FN-CMD-batch | command | Dispatch the batch command | implemented | UI-workspace-Inspector | Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate). | src/core/commands.ts:407-414 |
+| FN-CMD-batch | command | Dispatch the batch command | implemented | UI-intake-flow-SpecFlow, UI-workspace-Inspector | Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate). | src/core/commands.ts:407-414 |
 | FN-CMD-move_element | command | Dispatch the move_element command | implemented | UI-workspace-LayersPanel | Reparent or reorder an element within its page (drag in Layers). | src/core/commands.ts:120-130 |
 | FN-CMD-remove_element | command | Dispatch the remove_element command | implemented | UI-workspace-Inspector | Delete an element; dependent decisions become orphaned but stay in history. | src/core/commands.ts:111-119 |
-| FN-CMD-set_property | command | Dispatch the set_property command | implemented | UI-workspace-DecisionList, UI-workspace-Inspector, UI-workspace-ReviewBoard, UI-workspace-RulesSurface | Change one property of one element — the most common edit (inspector fields, canvas gestures, approved AI values all end here). | src/core/commands.ts:75-87 |
+| FN-CMD-set_property | command | Dispatch the set_property command | implemented | UI-workspace-DecisionList, UI-workspace-Inspector, UI-workspace-RulesSurface | Change one property of one element — the most common edit (inspector fields, canvas gestures, approved AI values all end here). | src/core/commands.ts:75-87 |
 | FN-QRY-defaultPropsFor | query | engine.defaultPropsFor | implemented | UI-workspace-ToolStrip | Default props for an element kind; insert flows pre-fill them. | src/engine/index.ts:18-18 |
 | FN-QRY-insertableKinds | query | engine.insertableKinds | implemented | UI-workspace-ToolStrip | Which element kinds may be inserted; insert affordances enable and disable from this. | src/engine/index.ts:18-18 |
 | FN-QRY-insertParent | query | engine.insertParent | implemented | UI-workspace-ToolStrip | Compute the insert-parent target for a new element (typed factory for tree edits). | src/engine/index.ts:18-18 |
@@ -69,7 +69,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-ERR-STALE_BASE | error-catalog | CommandErrorCode STALE_BASE | implemented | — | The change was built against a version that is no longer current. | src/core/commands.ts:36-64 |
 | FN-ERR-STALE_SPEC | error-catalog | CommandErrorCode STALE_SPEC | implemented | — | The blueprint changed while this edit was being made. | src/core/commands.ts:36-64 |
 | FN-ERR-TARGET_MISSING | error-catalog | CommandErrorCode TARGET_MISSING | implemented | — | The element this action pointed at no longer exists. | src/core/commands.ts:36-64 |
-| FN-EVT-apply-error-surface | event | Apply-result error surfacing (apply-messages table + controller.commandError) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-workspace-ActivityStrip, UI-workspace-EMPTY_PREVIEW, UI-workspace-GeneratePanel, UI-workspace-IDLE_REQUEST, UI-workspace-Inspector, UI-workspace-ReviewBoard, UI-workspace-RulesSurface, UI-workspace-ScopeSheet, UI-workspace-WorkspaceControllerProvider | Every command failure surfaces as a specific, visible message (never silent, never a raw internal string). | src/app/workspace/apply-messages.ts:1-174 |
+| FN-EVT-apply-error-surface | event | Apply-result error surfacing (apply-messages table + controller.commandError) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel, UI-workspace-ActivityStrip, UI-workspace-EMPTY_PREVIEW, UI-workspace-GeneratePanel, UI-workspace-IDLE_REQUEST, UI-workspace-Inspector, UI-workspace-ReviewBoard, UI-workspace-RulesSurface, UI-workspace-ScopeSheet, UI-workspace-WorkspaceControllerProvider | Every command failure surfaces as a specific, visible message (never silent, never a raw internal string). | src/app/workspace/apply-messages.ts:1-174 |
 
 ## history
 
@@ -181,7 +181,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-STATE-startingPageId | state | ProjectState.startingPageId | implemented | — | Which page the workspace opens on. | src/core/state.ts:124-155 |
 | FN-STATE-turnRecords | state | ProjectState.turnRecords | implemented | — | Records of intake turns for context/history. | src/core/state.ts:124-155 |
 | FN-STATE-undoStack | state | ProjectState.undoStack | implemented | — | Bounded history of committed commands (undo). | src/core/state.ts:124-155 |
-| FN-UC-approveCandidate | use-case | engine.approveCandidate | implemented | UI-workspace-GeneratePanel, UI-workspace-ScopeSheet | Approve an AI candidate at an explicit scope and record the decision on the trail. | src/engine/index.ts:60-60 |
+| FN-UC-approveCandidate | use-case | engine.approveCandidate | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel, UI-workspace-ScopeSheet | Approve an AI candidate at an explicit scope and record the decision on the trail. | src/engine/index.ts:60-60 |
 | FN-UC-AuthError | use-case | engine.AuthError | implemented | — | Typed authentication error (code) so the UI can offer the right recovery, e.g. sign-in for UNAUTHENTICATED. | src/engine/index.ts:75-75 |
 | FN-UC-buildPageSpecFromSuggestion | use-case | engine.buildPageSpecFromSuggestion | implemented | UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel | Turn a provider suggestion into a validated page-spec input. | src/engine/index.ts:58-58 |
 | FN-UC-buildProjectFromIntake | use-case | engine.buildProjectFromIntake | implemented | UI-intake-flow-IntakeFlow | Build the initial project state from a confirmed intake session (the only sanctioned second write path). | src/engine/index.ts:54-54 |
@@ -195,7 +195,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-UC-initSession | use-case | engine.initSession | implemented | UI-pages-Auth, UI-pages-RequireAuth | Restore a persisted session at startup (idempotent, single-flight). | src/engine/index.ts:73-73 |
 | FN-UC-isByokConfigured | use-case | engine.isByokConfigured | implemented | UI-pages-Workspace | True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003). | src/engine/index.ts:38-38 |
 | FN-UC-PersistenceError | use-case | engine.PersistenceError | implemented | — | Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence. | src/engine/index.ts:11-11 |
-| FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:60-60 |
+| FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:60-60 |
 | FN-UC-recoverConflict | use-case | engine.recoverConflict | implemented | UI-workspace-CloudStatus | Recover a verified remote version after preserving local history under a fresh project id. | src/engine/index.ts:80-80 |
 | FN-UC-resolveIntakeProvider | use-case | engine.resolveIntakeProvider | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel | Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003). | src/engine/index.ts:38-38 |
 | FN-UC-resolveVariantProvider | use-case | engine.resolveVariantProvider | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Resolve the provider for variant generation; null when unconfigured. | src/engine/index.ts:38-38 |

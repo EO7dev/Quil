@@ -1,6 +1,6 @@
 // Generate tab (Region B) — target chip, prompt box, variant tray.
 //
-// The user picks a target element (the frame or button the blueprint names),
+// The user picks a target element (a section or any blueprint element),
 // optionally types an instruction, and generates. Candidates come from
 // resolveVariantProvider (src/engine/ai/provider-config.ts) — the real BYOK
 // adapter when a key + endpoint are stored, null when not — and are capped at
@@ -21,9 +21,9 @@
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { affectedCount, formatValue } from '../../core'
+import { affectedCount, formatValue, generationTarget } from '../../core'
 import { applicableDecisions } from '../../core/decisions/resolver'
-import type { CandidateId, CandidateOutcome, ElementId, NodeKind, PageId, ProjectState } from '../../core'
+import type { CandidateId, CandidateOutcome, ElementId, PageId, ProjectState } from '../../core'
 import {
   approveCandidate,
   newCommandId,
@@ -34,6 +34,7 @@ import {
 import { Button } from '../../ui/primitives/Button'
 import { DecisionDock } from './DecisionDock'
 import { useWorkspace, useControllerInstance, type ControllerCandidate } from './controller'
+import { providerMessage } from './provider-message'
 import { describeApplyError } from './apply-messages'
 
 // Candidate shape moved to the controller (ControllerCandidate) in Phase 4 —
@@ -50,13 +51,6 @@ function breadcrumbMiddle(state: ProjectState, target: { id: ElementId; parentId
   }
   const self = state.nodes.get(target.id)
   return self && self.kind === 'section' ? self.id : 'page'
-}
-
-/** Element kind → the component definition that can be generated for it. */
-function targetDefFor(kind: NodeKind): 'hero' | 'button' | null {
-  if (kind === 'section') return 'hero'
-  if (kind === 'button') return 'button'
-  return null
 }
 
 export function GeneratePanel({
@@ -87,10 +81,12 @@ export function GeneratePanel({
   }
   // Real cancel: the in-flight provider request is aborted through this ref.
   const abortRef = React.useRef<AbortController | null>(null)
-  const [scope, setScope] = React.useState<ScopeChoice>('instance')
+  const [layoutOnly, setLayoutOnly] = React.useState(false)
+  const [selectedScope, setScope] = React.useState<ScopeChoice>('instance')
   const ws = useWorkspace()
   const controller = useControllerInstance()
-  const { candidates, activeId } = ws.candidatePreview
+  const { activeId } = ws.candidatePreview
+  const candidates = ws.candidatePreview.candidates.filter(c => c.targetId === targetId)
   const busy = ws.requestState.status === 'running'
   const error = ws.requestState.error
   // Preview writes read the LATEST controller state (not the render closure —
@@ -115,24 +111,23 @@ export function GeneratePanel({
   // stays disabled. Never falls back to anything else (SCR-003 revised).
   const providerConfigured = React.useMemo(() => resolveVariantProvider() !== null, [revKey])
 
-  // Generation targets on this screen: sections and buttons (the two component
-  // definitions that exist), newest first.
+  // Include nested children inside cards, in document order.
   const targets = React.useMemo(() => {
-    if (!page) return []
-    const ids: ElementId[] = []
-    for (const sectionId of page.sectionIds) {
-      ids.push(sectionId)
-      const section = store.getState().nodes.get(sectionId)
-      if (section) ids.push(...section.childIds)
-    }
-    return ids.filter((id) => {
+    const ids = new Set<ElementId>()
+    const visit = (id: ElementId) => {
       const node = store.getState().nodes.get(id)
-      return node !== undefined && targetDefFor(node.kind) !== null
-    })
-  }, [page])
+      if (!node || ids.has(id)) return
+      ids.add(id)
+      node.childIds.forEach(visit)
+    }
+    page?.sectionIds.forEach(visit)
+    return [...ids]
+  }, [page, store, revKey])
 
-  const target = targetId ? store.getState().nodes.get(targetId) : undefined
-  const targetDef = target ? targetDefFor(target.kind) : null
+  const target = targetId && targets.includes(targetId) ? store.getState().nodes.get(targetId) : undefined
+  const targetDef = target ? generationTarget(store.getState(), target.id) : null
+  const section = target?.kind === 'section'
+  const scope = section ? 'instance' : selectedScope
   const stale = candidates.filter((c) => {
     const node = store.getState().nodes.get(c.targetId)
     return node === undefined || c.baseRev !== node.rev
@@ -177,7 +172,7 @@ export function GeneratePanel({
     try {
       const result = await proposeCandidates({
         store, target: { id: target.id, targetType: targetDef, rev: target.rev },
-        instruction, provider, signal: request.signal,
+        instruction, layoutOnly: section && layoutOnly, provider, signal: request.signal,
       })
       if (abortRef.current !== request) return
       if (!result.ok) {
@@ -186,7 +181,7 @@ export function GeneratePanel({
             setError(request.signal.aborted ? 'Cancelled. Generate alternatives to retry.' : 'Generation timed out. Generate again to retry.')
             return
           case 'PROVIDER_ERROR':
-            setError('Generation failed. Check your provider in Settings and retry.')
+            setError(providerMessage(result.error.cause))
             return
           case 'CONTEXT_INVALID':
             setError(result.error.message)
@@ -200,6 +195,8 @@ export function GeneratePanel({
       const mapped = result.candidates
       controller.setCandidatePreview({ candidates: mapped, activeId: mapped[0]?.id ?? null })
       ws.setRequestState({ status: mapped.length > 0 ? 'idle' : 'empty', error: null })
+    } catch {
+      if (abortRef.current === request) setError('Could not finish generation. Check the current target and retry.')
     } finally {
       if (abortRef.current === request) abortRef.current = null
     }
@@ -207,7 +204,10 @@ export function GeneratePanel({
 
   const approve = (candidateId: string): void => {
     const candidate = candidates.find((c) => c.id === candidateId)
-    if (!candidate) return
+    if (!candidate) {
+      setError('This alternative is no longer available. Generate again.')
+      return
+    }
     const result = approveCandidate({ store, candidate, scope })
     if (!result.ok) {
       if (result.error.code === 'CONFLICT_NEEDS_CONFIRMATION') {
@@ -328,10 +328,15 @@ export function GeneratePanel({
         />
       </div>
 
+      {section && <label style={{ fontSize: 'var(--type-body)' }}>
+        <input type="checkbox" checked={layoutOnly} disabled={busy}
+          onChange={event => { setLayoutOnly(event.target.checked) }} /> Vary layout only
+      </label>}
+      <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>Approved properties stay locked during generation.</span>
       {/* Scope row — the approval scope, defaulting to this element. */}
       <div style={{ display: 'flex', gap: 'var(--space-1)', alignItems: 'center' }}>
         <span style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>Apply as</span>
-        {(['instance', 'screen', 'global'] as ScopeChoice[]).map((choice) => (
+        {(['instance', 'screen', 'global'] as ScopeChoice[]).filter(choice => !section || choice === 'instance').map((choice) => (
           <button
             key={choice}
             data-testid={`generate-scope-${choice}`}
@@ -403,7 +408,11 @@ export function GeneratePanel({
         onApprove={approve}
         onReject={(id) => {
           const candidate = candidates.find((c) => c.id === id)
-          if (!candidate || !recordOutcome(candidate, 'rejected')) return
+          if (!candidate) {
+            setError('This alternative is no longer available. Generate again.')
+            return
+          }
+          if (!recordOutcome(candidate, 'rejected')) return
           setCandidates((current) => current.filter((c) => c.id !== id))
         }}
         onRegenerate={() => void generate()}
