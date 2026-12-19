@@ -4,7 +4,7 @@
 // sites (with payload keys for the D4 static check), engine barrel usage,
 // navigation. Nothing curated here; judgment lives in annotations/ui.json.
 
-import { sourceNames, readSource } from '../source-files.mjs';
+import { sourceNames, readSource } from '../source-files';
 import { engineBarrel } from './barrel';
 import * as path from 'node:path';
 import ts from 'typescript';

@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import ts from 'typescript';
 import { assertContractDirectory } from './directories';
-import { sourceNames, readSource } from '../source-files.mjs';
+import { sourceNames, readSource } from '../source-files';
 // CONTRACT-EXTRACT-001 — reconcile needs ↔ capabilities, run detectors
 // D1–D11, apply the curated pass, and emit UNRESOLVED + RESOLVED.
 // Deterministic: detector order is fixed, ids are allocated by stable sort.

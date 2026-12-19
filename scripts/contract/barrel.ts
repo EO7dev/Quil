@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { readSource } from '../source-files.mjs';
+import { readSource } from '../source-files';
 
 export function engineBarrel() {
   const file = 'src/engine/index.ts';

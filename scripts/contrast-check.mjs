@@ -13,8 +13,8 @@
 //   - marks >= 3:1: --text-muted (non-text only), --focus ring, accent indicator.
 //   - --text-muted is in NO >=7:1 pair: measured max 6.76:1 (--shell), so any
 //     attempt to use it as text fails this gate.
-// Runtime: node scripts/contrast-check.mjs  — wired as `npm run lint:contrast`.
-import { readSource } from './source-files.mjs'
+// Runtime: node --import tsx scripts/contrast-check.mjs  — wired as `npm run lint:contrast`.
+import { readSource } from './source-files.ts'
 
 // Parse the real token sheet. Returns { '--name': '#RRGGBB', ... }.
 export function loadTokenColours() {

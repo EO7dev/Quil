@@ -4,7 +4,7 @@
 // sites and reads/writes. Nothing here is curated; judgment lives in
 // docs/contract/annotations/*.json.
 
-import { readSource } from '../source-files.mjs';
+import { readSource } from '../source-files';
 import { commandErrorCodes, designCommandSchema } from '../../src/core/commands';
 import * as path from 'node:path';
 import * as crypto from 'node:crypto';

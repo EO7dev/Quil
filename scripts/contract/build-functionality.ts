@@ -2,7 +2,7 @@
 // curated annotations. Every entry gets evidence anchors and symbols that
 // contract:check verifies against the real files (S3).
 
-import { readSource } from '../source-files.mjs';
+import { readSource } from '../source-files';
 import { engineBarrel } from './barrel';
 import type { ContractHeader, FnEntry, FnKind } from './types';
 import type { FunctionalityFacts } from './extract-facts';

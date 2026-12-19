@@ -21,11 +21,11 @@
 // enforced; explicit (file, class) deferrals to named phases are honoured via
 // DEFERRED). `--report` prints findings without failing. The two original
 // checks (undefined tokens, raw hex) are unaffected: fatal in every mode.
-// Runtime: node scripts/token-lint.mjs [--report]
+// Runtime: node --import tsx scripts/token-lint.mjs [--report]
 //          npm run lint:tokens        (fail mode)
 //          npm run lint:tokens:report (report mode)
 import { pathToFileURL } from 'node:url'
-import { sourceNames, readSource } from './source-files.mjs'
+import { sourceNames, readSource } from './source-files.ts'
 
 const tokens = readSource('src/ui/tokens.css')
 const defined = new Set([...tokens.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m => m[1]))

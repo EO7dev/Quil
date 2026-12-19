@@ -81,9 +81,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "lint:tokens": "node scripts/token-lint.mjs",
-    "lint:tokens:report": "node scripts/token-lint.mjs --report",
-    "lint:contrast": "node scripts/contrast-check.mjs",
+    "lint:tokens": "node --import tsx scripts/token-lint.mjs",
+    "lint:tokens:report": "node --import tsx scripts/token-lint.mjs --report",
+    "lint:contrast": "node --import tsx scripts/contrast-check.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

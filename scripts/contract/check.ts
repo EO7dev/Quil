@@ -4,7 +4,7 @@
 // coverage (S2), closed-world reconciliation (S5), actionability (S6).
 // Drift (S4) is checked by regenerating in memory and comparing bytes.
 
-import { findSource } from '../source-files.mjs';
+import { findSource } from '../source-files';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
