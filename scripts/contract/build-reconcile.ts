@@ -4,7 +4,7 @@ import { assertContractDirectory } from './directories';
 import { sourceNames, readSource } from '../source-files';
 // CONTRACT-EXTRACT-001 — reconcile needs ↔ capabilities, run detectors
 // D1–D11, apply the curated pass, and emit UNRESOLVED + RESOLVED.
-// Deterministic: detector order is fixed, ids are allocated by stable sort.
+// Deterministic: detector order is fixed, ids stay tied to their detector.
 // The curated pass (annotations/reconciliation.json) may dismiss an auto
 // issue (moves to RESOLVED as CLOSED with the reason — the world stays
 // closed), mark it verified, or add fully-curated issues.
@@ -15,6 +15,7 @@ import type { UiFacts } from './extract-ui';
 import type { IssueAnnotation } from './annotations';
 
 interface DraftIssue {
+  id: string;
   type: IssueType;
   severity: Severity;
   owner: IssueOwner;
@@ -92,6 +93,7 @@ export function buildReconciliation(
   }
   if (readers.length === 0) {
     drafts.push({
+      id: 'U-011',
       type: 'UNHANDLED-ERROR', severity: 'major', owner: 'ui',
       title: 'D1: commandError is not rendered by any surface',
       detail: 'No UI component reads controller.commandError / describeApplyError. The exhaustive copy table in apply-messages.ts exists but is not wired into any surface, so command failures would be silent.',
@@ -107,6 +109,7 @@ export function buildReconciliation(
     });
   } else if (unwiredCodes.length > 0) {
     drafts.push({
+      id: 'U-007',
       type: 'UNHANDLED-ERROR', severity: 'major', owner: 'ui',
       title: 'D1: error codes whose copy surface is not wired',
       detail: `These codes render on a surface kind that does not read controller.commandError today: ${unwiredCodes.join(', ')}.`,
@@ -127,6 +130,7 @@ export function buildReconciliation(
   const engineOnly = orphanCommands.filter((t) => engineDispatched.has(t));
   if (orphanCommands.length > 0) {
     drafts.push({
+      id: 'U-004',
       type: 'GAP-UI', severity: 'info', owner: 'ui',
       title: 'D2: command types never dispatched from the UI',
       detail: `These schema-union members have no dispatch site in src/app or src/pages: ${orphanCommands.join(', ')}.${engineOnly.length ? ` Of these, engine use cases dispatch (engine-internal): ${engineOnly.join(', ')}.` : ''}`,
@@ -144,6 +148,7 @@ export function buildReconciliation(
   const unmet = ui.entries.flatMap((u) => u.needs.filter((n) => !n.satisfiedBy).map((n) => ({ u: u.id, n })));
   if (unmet.length > 0) {
     drafts.push({
+      id: 'U-012',
       type: 'GAP-LOGIC', severity: 'major', owner: 'logic',
       title: 'D3: UI needs with no matching engine capability',
       detail: `Needs satisfiedBy=null: ${unmet.map((x) => `${x.n.id} (${x.n.kind} ${x.n.key})`).join(', ')}.`,
@@ -161,6 +166,7 @@ export function buildReconciliation(
   const mismatches = ui.entries.flatMap((u) => u.dispatches.filter((d) => d.staticCheck === 'missing-keys' || d.staticCheck === 'unknown-keys').map((d) => ({ u: u.id, d })));
   if (mismatches.length > 0) {
     drafts.push({
+      id: 'U-006',
       type: 'MISMATCH', severity: 'major', owner: 'both',
       title: 'D4: dispatch payload does not match the zod schema',
       detail: mismatches.map((x) => `${x.d.site} (${x.d.type}): ${x.d.staticCheck}${x.d.staticCheck === 'missing-keys' ? ` missing ${(x.d as { missing?: string[] }).missing?.join(',')}` : ''}${x.d.staticCheck === 'unknown-keys' ? ` unknown ${(x.d as { unknown?: string[] }).unknown?.join(',')}` : ''}`).join('; '),
@@ -179,6 +185,7 @@ export function buildReconciliation(
   const castSites = ui.entries.flatMap((u) => u.dispatches.filter((d) => d.staticCheck === 'cast-bypass').map((d) => `${d.site} (${d.type ?? 'unknown'})`));
   if (castSites.length > 0) {
     drafts.push({
+      id: 'U-008',
       type: 'UNTYPED-BOUNDARY', severity: 'major', owner: 'logic',
       title: 'D5: UI→engine boundary is runtime-only (as never casts at dispatch)',
       detail: `QuilStore.dispatch(command: unknown) plus payload casts bypass compile-time checking at ${castSites.length} sites. Recommendation: add typed command builders to the engine barrel (NOT implemented in this task).`,
@@ -201,6 +208,7 @@ export function buildReconciliation(
   const dead = functionality.entries.filter((e) => (e.consumers ?? []).length === 0 && (e.kind === 'use-case' || e.kind === 'query' || e.kind === 'config' || e.kind === 'lifecycle' || e.kind === 'event')).map((e) => e.id);
   if (dead.length > 0) {
     drafts.push({
+      id: 'U-005',
       type: 'GAP-UI', severity: 'info', owner: 'both',
       title: 'D6: engine barrel exports with no UI consumer',
       detail: `Exports (or grouped entries) nothing in src/app / src/pages consumes: ${dead.join(', ')}.`,
@@ -218,6 +226,7 @@ export function buildReconciliation(
   const debtFiles = [...new Set(coreDebt)];
   if (debtFiles.length > 0) {
     drafts.push({
+      id: 'U-001',
       type: 'DEBT', severity: 'minor', owner: 'ui',
       title: 'D7: UI files import from src/core beyond types',
       detail: `Files importing core symbols that are not type-only (lint allows types/schemas/pure reads; this flags the rest): ${debtFiles.join(', ')}.`,
@@ -235,6 +244,7 @@ export function buildReconciliation(
   const noNeedSurfaces = ui.entries.filter((u) => u.needs.length === 0).map((u) => u.id);
   if (unread.length > 0 || noNeedSurfaces.length > 0) {
     drafts.push({
+      id: 'U-003',
       type: 'GAP-UI', severity: 'info', owner: 'ui',
       title: 'D11: capabilities and surfaces with no engine-side link',
       detail: `State slices / bounds constants no selector reads: ${unread.join(', ') || 'none'}. Presentational or wrapper surfaces with no needs: ${noNeedSurfaces.join(', ') || 'none'}.`,
@@ -258,6 +268,7 @@ export function buildReconciliation(
   const missingFromTable = facts.engineExports.filter((e) => e.kind !== 'type' && !tableRows.includes(e.name)).map((e) => e.name);
   if (missingFromTable.length > 0) {
     drafts.push({
+      id: 'U-002',
       type: 'DRIFT', severity: 'minor', owner: 'logic',
       title: 'D10: docs/ARCHITECTURE.md engine API table lags the barrel',
       detail: `Barrel exports not listed in the API table: ${missingFromTable.join(', ')}.`,
@@ -274,19 +285,14 @@ export function buildReconciliation(
   const resolvedEntries: ResolvedEntry[] = [];
   const openIssues: UnresolvedIssue[] = [];
 
-  // Deterministic id allocation for AUTO issues first: stable sort by
-  // (type, title). Curated annotations reference these ids; they must not
-  // shift when curated issues are added or removed.
-  const autoSorted = drafts.slice().sort((a, b) => (a.type + a.title).localeCompare(b.type + b.title));
-  const idByTitle = new Map<string, string>();
+  // Closing a detector must never move another detector into its annotation slot.
   const autoIds = new Set<string>();
-  let uCounter = 1;
+  const autoSorted = drafts.slice().sort((a, b) => a.id.localeCompare(b.id));
   for (const d of autoSorted) {
-    const uId = `U-${String(uCounter).padStart(3, '0')}`;
-    uCounter += 1;
-    idByTitle.set(d.type + d.title, uId);
+    const uId = d.id;
     autoIds.add(uId);
-    const a = annRec[uId];
+    // A past duplication fix cannot excuse a new invalid dispatch.
+    const a = d.type === 'MISMATCH' ? undefined : annRec[uId];
     if (a?.dismiss) {
       resolvedEntries.push({
         id: 'R-TMP',
@@ -333,12 +339,15 @@ export function buildReconciliation(
     });
   }
 
-  // Curated issues that are NOT overrides of an auto issue (key has no title
-  // and no dismiss/verifiedBy → fully new issue) or purely additive entries.
-  for (const [key, v] of Object.entries(annRec)) {
-    if (autoIds.has(key) || !v.title) continue;
-    const uId = `U-${String(uCounter).padStart(3, '0')}`;
-    uCounter += 1;
+  for (const [uId, v] of Object.entries(annRec)) {
+    if (uId === 'U-006' && mismatches.length === 0 && v.verifiedBy?.length) {
+      resolvedEntries.push({
+        id: 'R-TMP', type: 'CLOSED', closes: uId, verifiedBy: v.verifiedBy,
+        resolvedAt: header.sourceCommit, fn: ['FN-CMD-batch'], ui: ['UI-workspace-Inspector'],
+      });
+      continue;
+    }
+    if (autoIds.has(uId) || !v.title) continue;
     openIssues.push({
       id: uId,
       type: (v.type as IssueType) ?? 'AMBIGUOUS',

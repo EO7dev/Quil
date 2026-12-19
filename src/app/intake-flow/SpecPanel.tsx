@@ -68,7 +68,6 @@ const STATUS_COLOR: Record<string, string> = {
 
 /** Insertable element kinds — mirrors the element-kind allowlist in core. */
 
-
 const FRAME_LABEL: Record<string, string> = {
   header: 'Header',
   hero: 'Hero',
@@ -786,18 +785,25 @@ function AddElement({
   sectionKey: string
   onAdd: (element: { key: string; kind: (typeof elementKindsInsert)[number]; purpose: string; required: boolean }) => void
 }): React.ReactElement {
-  const [kind,setKind]=React.useState<typeof elementKindsInsert[number]>('text')
+  const [kind, setKind] = React.useState<(typeof elementKindsInsert)[number]>('text')
   const [key, setKey] = React.useState('')
   const [purpose, setPurpose] = React.useState('')
 
   const valid = /^[a-z][a-z0-9-]{0,31}$/.test(key.trim()) && purpose.trim().length > 0
 
   return (
-    <div style={{ display:'flex',flexWrap:'wrap',gap:'var(--space-1)' }}>
-      <select className="quil-kind" aria-label={`New element type in ${sectionKey}`} value={kind} onChange={e=>{
-        const selected=elementKindsInsert.find(k=>k===e.target.value)
-        if(selected)setKind(selected)
-      }}>{elementKindsInsert.map(k=><option key={k} value={k}>{k}</option>)}</select>
+    <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
+      <select
+        aria-label={`New element type in ${sectionKey}`}
+        value={kind}
+        onChange={(e) => {
+          const selected = elementKindsInsert.find((option) => option === e.target.value)
+          if (selected) setKind(selected)
+        }}
+        style={{ background: 'var(--elevated)', color: 'var(--text)', minHeight: 'var(--hit-area-standard)' }}
+      >
+        {elementKindsInsert.map((option) => <option key={option}>{option}</option>)}
+      </select>
       <input
         value={key}
         onChange={(e) => setKey(e.target.value)}

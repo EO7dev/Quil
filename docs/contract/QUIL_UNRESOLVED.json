@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "88402c14e0c606f6547d607ed03e8e37aa687c0e",
-  "engineApiHash": "e85a8c740370e5d36a2aa0247a37b8f8979c74e7b28ab906600009bbcef389f9",
+  "sourceCommit": "ab22fe75e57fb8e6eea28e71693fa91129154cef",
+  "engineApiHash": "89c2f6126605e6e89128a4935924448834cdc582130bdd1b648f68b66909ccb6",
   "generator": "1.0.0",
   "issues": [
     {
@@ -34,6 +34,7 @@
         "FN-QRY-insertableKinds",
         "FN-QRY-newId",
         "FN-UC-persistNewProject",
+        "FN-UC-readProjectImage",
         "FN-UC-resolveIntakeProvider",
         "FN-UC-resolveVariantProvider",
         "FN-UC-restrictVariation",
@@ -77,7 +78,7 @@
       "acceptance": "contract:check rule D10: table lists every non-type barrel export.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "88402c14e0c606f6547d607ed03e8e37aa687c0e"
+      "raisedAt": "ab22fe75e57fb8e6eea28e71693fa91129154cef"
     },
     {
       "id": "U-003",
@@ -182,7 +183,7 @@
       "acceptance": "contract:check rule D11: every FN-STATE/FN-LIM id and every UI id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "88402c14e0c606f6547d607ed03e8e37aa687c0e"
+      "raisedAt": "ab22fe75e57fb8e6eea28e71693fa91129154cef"
     },
     {
       "id": "U-004",
@@ -190,7 +191,7 @@
       "severity": "info",
       "owner": "ui",
       "title": "D2: command types never dispatched from the UI",
-      "detail": "These schema-union members have no dispatch site in src/app or src/pages: add_element, add_section, apply_candidate, apply_intake_update, confirm_intake, register_image, set_brief, set_intake_answer, set_intake_slot, set_typography. Of these, engine use cases dispatch (engine-internal): add_element, add_section, apply_candidate, confirm_intake, register_image, set_intake_slot.",
+      "detail": "These schema-union members have no dispatch site in src/app or src/pages: add_element, add_section, apply_candidate, apply_intake_update, confirm_intake, edit_intake_fact, register_image, set_brief, set_intake_answer, set_intake_slot, set_typography. Of these, engine use cases dispatch (engine-internal): add_element, add_section, apply_candidate, confirm_intake, register_image, set_intake_slot.",
       "ui": [],
       "fn": [
         "FN-CMD-add_element",
@@ -198,6 +199,7 @@
         "FN-CMD-apply_candidate",
         "FN-CMD-apply_intake_update",
         "FN-CMD-confirm_intake",
+        "FN-CMD-edit_intake_fact",
         "FN-CMD-register_image",
         "FN-CMD-set_brief",
         "FN-CMD-set_intake_answer",
@@ -215,6 +217,7 @@
         "FN-CMD-apply_candidate",
         "FN-CMD-apply_intake_update",
         "FN-CMD-confirm_intake",
+        "FN-CMD-edit_intake_fact",
         "FN-CMD-register_image",
         "FN-CMD-set_brief",
         "FN-CMD-set_intake_answer",
@@ -236,7 +239,7 @@
       "acceptance": "contract:check rule D2: every FN-CMD id has ≥1 consumer or is listed here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "88402c14e0c606f6547d607ed03e8e37aa687c0e"
+      "raisedAt": "ab22fe75e57fb8e6eea28e71693fa91129154cef"
     },
     {
       "id": "U-005",
@@ -244,7 +247,7 @@
       "severity": "info",
       "owner": "both",
       "title": "D6: engine barrel exports with no UI consumer",
-      "detail": "Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-blueprints, FN-UC-designContext, FN-UC-discardGeneration, FN-UC-exportReadiness, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-GenerationFailure, FN-UC-PersistenceError, FN-UC-restrictVariation, FN-UC-retryGeneration, FN-UC-runGeneration, FN-UC-SyncError, FN-UC-variationChoices.",
+      "detail": "Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-blueprints, FN-UC-designContext, FN-UC-discardGeneration, FN-UC-exportPackage, FN-UC-exportReadiness, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-GenerationFailure, FN-UC-importImage, FN-UC-PersistenceError, FN-UC-restrictVariation, FN-UC-retryGeneration, FN-UC-runGeneration, FN-UC-SyncError, FN-UC-templates, FN-UC-typographyConflicts, FN-UC-variationChoices.",
       "ui": [],
       "fn": [
         "FN-QRY-createIntakeStore",
@@ -252,14 +255,18 @@
         "FN-UC-blueprints",
         "FN-UC-designContext",
         "FN-UC-discardGeneration",
+        "FN-UC-exportPackage",
         "FN-UC-exportReadiness",
         "FN-UC-GENERATION_TIMEOUT_MS",
         "FN-UC-GenerationFailure",
+        "FN-UC-importImage",
         "FN-UC-PersistenceError",
         "FN-UC-restrictVariation",
         "FN-UC-retryGeneration",
         "FN-UC-runGeneration",
         "FN-UC-SyncError",
+        "FN-UC-templates",
+        "FN-UC-typographyConflicts",
         "FN-UC-variationChoices"
       ],
       "evidence": {
@@ -282,48 +289,7 @@
       "acceptance": "contract:check rule D6: every FN id has a consumer or appears here.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "88402c14e0c606f6547d607ed03e8e37aa687c0e"
-    },
-    {
-      "id": "U-006",
-      "type": "MISMATCH",
-      "severity": "major",
-      "owner": "ui",
-      "title": "D4: dispatch payload does not match the zod schema",
-      "detail": "The original duplicate batch now supplies baseRev only on leaf commands. The remaining static warning concerns PageCopy. Its conditional spread omits templatePurpose for ordinary duplicates or supplies the single optional schema key for approved templates. The extractor reports this spread as an unknown key. See tests/ui/manual-tools.test.tsx for duplicate and page copy coverage.",
-      "ui": [
-        "UI-workspace-PageCopy"
-      ],
-      "fn": [
-        "FN-CMD-copy_design"
-      ],
-      "evidence": {
-        "ui": [
-          "src/app/workspace/ReuseTools.tsx:31"
-        ],
-        "logic": [
-          "src/core/commands.ts"
-        ]
-      },
-      "sites": [
-        "src/app/workspace/ReuseTools.tsx:31"
-      ],
-      "needs": [],
-      "options": [
-        {
-          "label": "Fix the payload at the site",
-          "tradeoff": "runtime failure today — this is a real bug"
-        },
-        {
-          "label": "Fix the schema",
-          "tradeoff": "if the schema is wrong (both owners decide)"
-        }
-      ],
-      "recommended": "Fix the payload; schemas are the contract.",
-      "acceptance": "The extractor can account for optional templatePurpose without reporting unknown keys. Both page copy paths still pass strict command validation.",
-      "status": "open",
-      "source": "auto",
-      "raisedAt": "88402c14e0c606f6547d607ed03e8e37aa687c0e"
+      "raisedAt": "ab22fe75e57fb8e6eea28e71693fa91129154cef"
     },
     {
       "id": "U-008",
@@ -379,7 +345,7 @@
       "acceptance": "contract:check rule D5: zero cast-bypass dispatch sites, or the issue is agreed with a dated plan.",
       "status": "open",
       "source": "auto",
-      "raisedAt": "88402c14e0c606f6547d607ed03e8e37aa687c0e"
+      "raisedAt": "ab22fe75e57fb8e6eea28e71693fa91129154cef"
     },
     {
       "id": "U-009",
@@ -412,43 +378,44 @@
       "acceptance": "10 consecutive full `npx vitest run` executions pass with zero failures.",
       "status": "open",
       "source": "curated",
-      "raisedAt": "88402c14e0c606f6547d607ed03e8e37aa687c0e"
+      "raisedAt": "ab22fe75e57fb8e6eea28e71693fa91129154cef"
     },
     {
       "id": "U-010",
       "type": "DEBT",
       "severity": "minor",
       "owner": "ui",
-      "title": "Connect resize gestures to the selection overlay",
-      "detail": "CanvasCard attaches the gesture module for editable selections. Pointer release dispatches one resize command. Cancellation restores the original style.",
+      "title": "src/app/gestures.ts is dead code — no module imports it",
+      "detail": "gestures.ts dispatches set_property from pointer handlers and is listed as UI-owned in docs/ARCHITECTURE.md §'Old → new path map', but no file in src/ imports it (grep over src/**/*.{ts,tsx} finds no importer). Its dispatch sites are contract-tracked via the UI-root-gestures-helpers pseudo-surface. Either re-wire it into the canvas interaction path or delete it.",
       "ui": [
-        "UI-workspace-CanvasCard"
+        "UI-root-gestures-helpers"
       ],
-      "fn": [
-        "FN-CMD-set_property"
-      ],
+      "fn": [],
       "evidence": {
         "ui": [
-          "src/app/workspace/CanvasCard.tsx",
-          "tests/ui/manual-tools.test.tsx"
+          "src/app/gestures.ts:64-80"
         ],
-        "logic": [
-          "src/core/commands.ts:75-86"
-        ],
-        "spec": []
+        "logic": [],
+        "spec": [
+          "docs/ARCHITECTURE.md §Old → new path map"
+        ]
       },
       "needs": [],
       "options": [
         {
-          "label": "Use the existing gesture module",
-          "tradeoff": "Only supported ungoverned properties receive handles."
+          "label": "Delete the module",
+          "tradeoff": "smallest; git history keeps it recoverable"
+        },
+        {
+          "label": "Re-wire into CanvasCol gesture handling",
+          "tradeoff": "only if the gesture behaviour is still wanted"
         }
       ],
-      "recommended": "Keep pointer previews ephemeral and use the Inspector for keyboard editing.",
-      "acceptance": "The gesture module has a real canvas importer and a regression test for release and cancellation.",
-      "status": "verified",
+      "recommended": "Confirm with the UI owner whether gesture-driven commit is still the design; if not, delete.",
+      "acceptance": "contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.",
+      "status": "open",
       "source": "curated",
-      "raisedAt": "88402c14e0c606f6547d607ed03e8e37aa687c0e"
+      "raisedAt": "ab22fe75e57fb8e6eea28e71693fa91129154cef"
     }
   ]
 }

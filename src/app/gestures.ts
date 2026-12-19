@@ -1,5 +1,5 @@
 import type { ElementId } from '../core'
-import { elementIdSchema, resolveElement } from '../core'
+import { elementIdSchema } from '../core'
 import {
   newCommandId,
   type QuilStore,
@@ -12,7 +12,6 @@ import { baseResizeValue, clampResize, cssPropertyFor, resizeHandles, resizeValu
  * is dispatched. Escape / pointercancel / lost capture / blur / resize abort and restore.
  */
 interface ResizeGesture {
-  rev:number
   pointerId: number
   elementId: ElementId
   property: ResizeProperty
@@ -39,8 +38,7 @@ function deltaFor(property: ResizeProperty, dx: number, dy: number, sign: 1 | -1
 export function attachGestures(
   root: HTMLElement,
   store: QuilStore,
-  getZoom: () => number = () => 1,
-  report?: (message:string)=>void
+  getZoom: () => number = () => 1
 ): () => void {
   let gesture: ResizeGesture | null = null
   let gestureSeq = 0
@@ -70,16 +68,15 @@ export function attachGestures(
     )
     restore(g)
     if (!commit || value === g.start) return
-    const result=store.dispatch({
+    store.dispatch({
       type: 'set_property',
       commandId: newCommandId('resize'),
-      baseRev: g.rev,
+      baseRev: store.getState().rev,
       targetId: g.elementId,
       property: g.property,
       value: resizeValueFor(g.property, value),
       gestureId: `gesture-${gestureSeq}` as never
     })
-    report?.(result.ok?"":result.error.message)
   }
 
   function preview(g: ResizeGesture, value: number): void {
@@ -98,7 +95,7 @@ export function attachGestures(
   }
 
   function onDown(e: PointerEvent): void {
-    if (gesture || e.button!==0) return // primary wins, secondary pointers ignored
+    if (gesture) return // primary wins, secondary pointers ignored
     const handle = e.target instanceof Element ? e.target.closest('[data-resize-property]') : null
     if (!handle) return
     const holder = handle.closest('[data-resize-element]')
@@ -115,11 +112,8 @@ export function attachGestures(
     const edge = handle.getAttribute('data-handle-edge')
     const spec = resizeHandles(element.kind).find((h) => h.property === property && h.edge === edge)
     if (!spec) return
-    const resolved=resolveElement(store.getState(),element.id)
-    if(!resolved.ok||resolved.result.provenance.has(property))return
-    const start = baseResizeValue(element.props, property) ?? Number.parseFloat(getComputedStyle(target).getPropertyValue(cssPropertyFor(property)))
-    if(!Number.isFinite(start))return
-    report?.('')
+    const start = baseResizeValue(element.props, property)
+    if (start === null) return
 
     try {
       ;(handle as HTMLElement).setPointerCapture(e.pointerId)
@@ -128,7 +122,6 @@ export function attachGestures(
     }
     gestureSeq += 1
     gesture = {
-      rev:store.getState().rev,
       pointerId: e.pointerId,
       elementId: parsedId.data as ElementId,
       property,

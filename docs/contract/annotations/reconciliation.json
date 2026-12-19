@@ -8,9 +8,10 @@
     "detail": "docs/ARCHITECTURE.md §'Engine public API' predates the barrel's final shape: type-only exports are not listed and some value exports (createWorkspaceStore, createIntakeStore, deleteProject, persistNewProject, getPersistedProviderPrefs, getStoredProviderConfig, setStoredProviderConfig, getStoredByokKey, resolveIntakeProviderOrDemo, insertableKinds, defaultPropsFor, newId, GENERATION_TIMEOUT_MS, approveCandidate) are missing from the table. Code is the source of truth; the doc lags."
   },
   "U-006": {
-    "owner": "ui",
-    "detail": "The original duplicate batch now supplies baseRev only on leaf commands. The remaining static warning concerns PageCopy. Its conditional spread omits templatePurpose for ordinary duplicates or supplies the single optional schema key for approved templates. The extractor reports this spread as an unknown key. See tests/ui/manual-tools.test.tsx for duplicate and page copy coverage.",
-    "acceptance": "The extractor can account for optional templatePurpose without reporting unknown keys. Both page copy paths still pass strict command validation."
+    "verifiedBy": [
+      "tests/ui/revert-regressions.test.tsx duplicates twice, checks leaf revision guards and rejects stale replay without modifying the document.",
+      "tests/contract/d4.test.ts verifies that new missing or unknown dispatch keys reopen this issue."
+    ]
   },
   "U-007": {
     "verifiedBy": [
@@ -43,16 +44,18 @@
     "type": "DEBT",
     "severity": "minor",
     "owner": "ui",
-    "title": "Connect resize gestures to the selection overlay",
-    "detail": "CanvasCard attaches the gesture module for editable selections. Pointer release dispatches one resize command. Cancellation restores the original style.",
-    "ui": ["UI-workspace-CanvasCard"],
-    "fn": ["FN-CMD-set_property"],
-    "evidence": { "ui": ["src/app/workspace/CanvasCard.tsx", "tests/ui/manual-tools.test.tsx"], "logic": ["src/core/commands.ts:75-86"], "spec": [] },
-    "verifiedBy": ["tests/ui/manual-tools.test.tsx verifies release, Escape and governed properties through CanvasCard."],
-    "options": [{"label": "Use the existing gesture module", "tradeoff": "Only supported ungoverned properties receive handles."}],
-    "recommended": "Keep pointer previews ephemeral and use the Inspector for keyboard editing.",
-    "acceptance": "The gesture module has a real canvas importer and a regression test for release and cancellation.",
-    "status": "verified",
+    "title": "src/app/gestures.ts is dead code — no module imports it",
+    "detail": "gestures.ts dispatches set_property from pointer handlers and is listed as UI-owned in docs/ARCHITECTURE.md §'Old → new path map', but no file in src/ imports it (grep over src/**/*.{ts,tsx} finds no importer). Its dispatch sites are contract-tracked via the UI-root-gestures-helpers pseudo-surface. Either re-wire it into the canvas interaction path or delete it.",
+    "ui": ["UI-root-gestures-helpers"],
+    "fn": [],
+    "evidence": { "ui": ["src/app/gestures.ts:64-80"], "logic": [], "spec": ["docs/ARCHITECTURE.md §Old → new path map"] },
+    "options": [
+      { "label": "Delete the module", "tradeoff": "smallest; git history keeps it recoverable" },
+      { "label": "Re-wire into CanvasCol gesture handling", "tradeoff": "only if the gesture behaviour is still wanted" }
+    ],
+    "recommended": "Confirm with the UI owner whether gesture-driven commit is still the design; if not, delete.",
+    "acceptance": "contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.",
+    "status": "open",
     "source": "curated"
   }
 }

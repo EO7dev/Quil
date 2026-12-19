@@ -1,6 +1,3 @@
-import {attachGestures} from '../gestures'
-import {resizeHandles} from '../resize'
-import {CanvasImage} from './ImageTools'
 // src/app/workspace/CanvasCard.tsx
 // Region E — Scrollable artboard card (SCR-005).
 // One screen (artboard) at a time, rendered from the document through the
@@ -14,16 +11,140 @@ import {CanvasImage} from './ImageTools'
 // Empty page: with a spec → "Generate from blueprint" (skeleton command);
 // without → "Open Blueprint" (real mode change). No dead ends.
 
-import {CanvasText,InlineEdit} from './CanvasText'
 import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { createResolverMemo, resolveElement, spacingValue, type DesignElement, type ElementId, type PageId, type ProjectState, type ResolverMemo } from '../../core'
 import {
+  getAuthState, readProjectImage, subscribeAuth, typography,
   type QuilStore,
 } from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { authoredBorder, authoredShadow } from '../../core/authored-style'
 import { boxFor } from '../overlay-box'
+
+import type { Asset, AssetId } from '../../core'
+import { projectFont } from '../../core/project-font'
+import { loadFont } from './font-files'
+
+function StoredImage({ store, asset, alt, fit }: {
+  store: QuilStore
+  asset: Asset | undefined
+  alt: string
+  fit: unknown
+}) {
+  const session = useSyncExternalStore(subscribeAuth, getAuthState)
+  const [loadedImage, setLoadedImage] = React.useState<{
+    asset: Asset
+    session: typeof session
+    store: QuilStore
+    url: string
+  }>()
+  React.useEffect(() => {
+    if (!asset?.digest || store.closedSignal.aborted) return
+    const request = new AbortController()
+    let url: string | undefined
+    const release = () => {
+      request.abort()
+      if (url) URL.revokeObjectURL(url)
+      url = undefined
+    }
+    store.closedSignal.addEventListener('abort', release, { once: true })
+    async function load(current: Asset) {
+      try {
+        const blob = await readProjectImage(store, current.id, request.signal)
+        if (request.signal.aborted || session !== getAuthState()) return
+        url = URL.createObjectURL(blob)
+        setLoadedImage({ asset: current, session, store, url })
+      } catch {
+        if (!request.signal.aborted) setLoadedImage(undefined)
+      }
+    }
+    void load(asset)
+    return () => {
+      store.closedSignal.removeEventListener('abort', release)
+      release()
+    }
+  }, [asset, store, session])
+
+  if (!loadedImage || loadedImage.asset !== asset || loadedImage.session !== session ||
+      loadedImage.store !== store || store.closedSignal.aborted) return <span>{alt}</span>
+  const objectFit = fit === 'contain' || fit === 'fill' ? fit : 'cover'
+  return <img src={loadedImage.url} alt={alt} onError={() => { setLoadedImage(undefined) }}
+    style={{ width: '100%', height: '100%', objectFit }} />
+}
+
+function CanvasText({
+  store,
+  node,
+  text,
+  preview,
+}: {
+  store: QuilStore
+  node: DesignElement
+  text: string
+  preview: boolean
+}) {
+  const state = store.getState()
+  const runs = React.useMemo(() => {
+    if (node.kind === 'button') return []
+    try {
+      return typography(store.getState(), node.id).runs
+    } catch {
+      return null
+    }
+  }, [state.decisions, state.facts, node, store])
+  const fallback =
+    preview && typeof runs?.[0]?.values.fontFamily === 'string'
+      ? runs[0].values.fontFamily
+      : projectFont(state)?.name
+  const [failed, setFailed] = React.useState(false)
+  React.useEffect(() => {
+    let active = true
+    const faces = runs?.map((r) => [r.values.fontFamily, r.values.fontWeight]) ?? []
+    if (!faces.length) faces.push([fallback, node.props.fontWeight])
+    void Promise.all(faces.map(([family, weight]) => loadFont(family, weight, node.kind))).then(
+      () => {
+        if (active) setFailed(false)
+      },
+      () => {
+        if (active) setFailed(true)
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [runs, fallback, node])
+  if (!runs || failed)
+    return (
+      <>
+        {text}
+        <small role="alert"> · Font unavailable</small>
+      </>
+    )
+  if (!runs.length || preview)
+    return fallback ? <span style={{ fontFamily: fallback }}>{text}</span> : <>{text}</>
+  return (
+    <>
+      {runs.map(({ start, end, values: v }) => {
+        const size = v.fontSize as { value: number; unit: string } | undefined
+        if (runs.length === 1 && !v.fontFamily) return text
+        return (
+          <span
+            key={start}
+            style={{
+              fontFamily: v.fontFamily as string | undefined,
+              fontWeight: v.fontWeight as number | undefined,
+              fontSize: runs.length > 1 && size ? size.value + size.unit : undefined,
+              lineHeight: v.lineHeight as number | undefined,
+            }}
+          >
+            {text.slice(start, end)}
+          </span>
+        )
+      })}
+    </>
+  )
+}
 
 const layoutStyle: Record<string, React.CSSProperties> = {
   stack: { display: 'flex', flexDirection: 'column' },
@@ -83,7 +204,6 @@ export function CanvasCard({
   // Narrow slice (TST-028): the document revision is the re-render trigger —
   // every command bumps it once, so a primitive compare replaces the
   // full-snapshot identity check (0 full-state subscriptions outside the root).
-  const [edit,setEdit]=React.useState<{id:ElementId;rev:number;initial:string}>()
   const rev = useSyncExternalStore<number>(
     (cb) => store.subscribeSlice((s) => s.rev, cb),
     () => store.getState().rev
@@ -124,23 +244,7 @@ export function CanvasCard({
     return () => {
       if (raf !== null) cancelAnimationFrame(raf)
     }
-  }, [selectedId, zoom, state, preview,edit,viewportWidth])
-
-  const [resizeError,setResizeError]=React.useState('')
-  const editable=!!onActivate&&!preview&&!edit
-  const active=editable&&selectedId?state.nodes.get(selectedId):undefined
-  const current=active?resolveElement(state,active.id):null
-  const handles=active&&current?.ok?resizeHandles(active.kind).filter(h=>{
-    if(current.result.provenance.has(h.property))return false
-    if(h.property!=='fontSize')return true
-    const size=active.props.fontSize
-    return !(size&&typeof size==='object'&&'unit' in size&&size.unit==='rem')&&
-      ![...state.decisions.values()].some(d=>d.range&&d.status==='approved'&&d.scope.kind==='instance'&&d.scope.elementId===active.id&&d.property==='fontSize')
-  }):[]
-  React.useLayoutEffect(()=>{
-    const root=artboardRef.current
-    if(root&&active)return attachGestures(root,store,()=>zoom/100,setResizeError)
-  },[store,zoom,active,pageId])
+  }, [selectedId, zoom, state, preview])
 
   const resolve = (element: DesignElement): Record<string, unknown> => {
     const result = resolveElement(state, element.id, memo)
@@ -164,10 +268,6 @@ const ROLE_BY_KIND: Record<string, string> = {
 const renderElement = (element: DesignElement, depth: number): React.ReactNode => {
   const props = resolve(element)
   const selected = element.id === selectedId
-  const property=element.kind==='button'?'label':'text'
-  if(edit?.id===element.id&&onActivate&&!preview){
-    return <InlineEdit key={element.id} store={store} node={element} initial={edit.initial} rev={edit.rev} close={()=>setEdit(undefined)}/>
-  }
   // Selection outline: 1px solid accent, no glow, no offset — the overlay
   // layer carries the same outline; the on-element outline keeps keyboard
   // focus legible when the overlay has not measured yet.
@@ -196,18 +296,11 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
     onDoubleClick: (e: React.MouseEvent) => {
       e.stopPropagation()
       onSelect(element.id)
-      if(!preview&&onActivate&&['text','heading','button'].includes(element.kind)){
-        const current=resolveElement(state,element.id)
-        const value=props[property]
-        if(current.ok&&!current.result.provenance.has(property)&&typeof value==='string'){
-          setEdit({id:element.id,initial:value,rev})
-          return
-        }
-      }
       onActivate?.(element.id)
     },
     onKeyDown: handleSelect,
     role: ROLE_BY_KIND[element.kind] ?? 'region',
+    ...(element.kind === 'image' ? { 'aria-label': typeof props.alt === 'string' && props.alt ? props.alt : 'Image' } : {}),
     // Container kinds have no content text of their own, so they need an
     // explicit label. Content kinds (heading, text, button, image) take their
     // accessible name from their content — an aria-label here would MASK that
@@ -264,8 +357,10 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
         return (
           <Tag key={element.id} {...clickProps} aria-level={level} style={{ ...(clickProps.style as React.CSSProperties), color: colourCss(props.color) ?? 'var(--canvas-paper-ink)', margin: 0,
             fontWeight: props.fontWeight as number | undefined, textAlign: props.align as React.CSSProperties['textAlign'],
-            lineHeight: props.lineHeight as number|undefined, fontSize: fontSizeCss(props.fontSize) ?? HEADING_SCALE[level] }}>
-            <CanvasText node={element} store={store} text={typeof props.text==='string'?props.text:''} preview={preview?.targetId===element.id}/>
+            lineHeight: props.lineHeight as number | undefined,
+            fontSize: fontSizeCss(props.fontSize) ?? HEADING_SCALE[level] }}>
+            <CanvasText store={store} node={element} text={typeof props.text === 'string' ? props.text : ''}
+              preview={preview?.targetId === element.id && preview.baseRev === element.rev} />
           </Tag>
         )
       }
@@ -279,12 +374,13 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               color: colourCss(props.color) ?? 'var(--canvas-paper-ink)',
               margin: 0,
               fontSize: fontSizeCss(props.fontSize) ?? '15px',
-              fontWeight:props.fontWeight as number|undefined,
+              fontWeight: props.fontWeight as number | undefined,
               lineHeight: typeof props.lineHeight === 'number' ? props.lineHeight : 1.5,
               textAlign: (props.align as React.CSSProperties['textAlign']) ?? undefined,
             }}
           >
-            <CanvasText node={element} store={store} text={typeof props.text==='string'?props.text:''} preview={preview?.targetId===element.id}/>
+            <CanvasText store={store} node={element} text={typeof props.text === 'string' ? props.text : ''}
+              preview={preview?.targetId === element.id && preview.baseRev === element.rev} />
           </p>
         )
       case 'button':
@@ -308,7 +404,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               width: 'fit-content',
             }}
           >
-            <CanvasText node={element} store={store} text={typeof props.label==='string'?props.label:'Button'} preview={false}/>
+            <CanvasText store={store} node={element} text={typeof props.label === 'string' ? props.label : 'Button'} preview={false} />
           </div>
         )
       case 'card':
@@ -424,7 +520,8 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               fontSize: 'var(--type-data)',
             }}
           >
-            <CanvasImage store={store} props={props}/>
+            <StoredImage store={store} asset={state.assets.get(props.assetId as AssetId)}
+              alt={typeof props.alt === 'string' && props.alt ? props.alt : 'Image'} fit={props.fit} />
           </div>
         )
       default:
@@ -449,7 +546,6 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
       }}
       onClick={() => onSelect(null)}
     >
-      {resizeError&&<small role="alert">{resizeError}</small>}
       {page === undefined ? (
         <div style={{ padding: 'var(--space-7)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-4)', minHeight: '100%', justifyContent: 'center' }}>
           <div style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-body)', fontFamily: 'var(--font-sans)' }}>No active screen</div>
@@ -521,8 +617,6 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
             // none, no shadow or glow.
             <div
               data-testid="selection-overlay"
-              data-resize-element={active?.id}
-              onClick={event=>event.stopPropagation()}
               aria-hidden="true"
               style={{
                 position: 'absolute',
@@ -533,14 +627,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
                 outline: '1px solid var(--accent)',
                 pointerEvents: 'none',
               }}
-            >
-              {handles.map(h=>{
-                const horizontal=h.edge==='left'||h.edge==='right'
-                return <span key={h.edge} data-resize-property={h.property} data-handle-edge={h.edge}
-                  title={'Drag to adjust '+(h.property==='fontSize'?'font size':h.property)}
-                  style={{position:'absolute',pointerEvents:'auto',touchAction:'none',cursor:horizontal?'ew-resize':'ns-resize',background:'var(--accent)',border:'var(--border-width) solid var(--panel)',width:'var(--space-3)',height:'var(--space-3)',borderRadius:'var(--radius-control)',left:h.edge==='left'?0:h.edge==='right'?'100%':'50%',top:h.edge==='top'?0:h.edge==='bottom'?'100%':'50%',transform:'translate(-50%, -50%)'}}/>
-              })}
-            </div>
+            />
           )}
         </div>
       )}

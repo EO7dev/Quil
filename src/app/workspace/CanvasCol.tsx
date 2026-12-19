@@ -132,7 +132,7 @@ export function CanvasCol({
           </span>
         </div>
       )}
-      <CanvasCard key={String(activePageId)+String(readOnly)}
+      <CanvasCard
         store={store}
         pageId={activePageId}
         selectedId={selectedId}
@@ -143,7 +143,11 @@ export function CanvasCol({
         viewportWidth={viewportPreset === 'auto' ? null : viewportPreset}
         onGenerate={generateFromSpec}
         onOpenBlueprint={() => ws.setMode('blueprint')}
-        onActivate={readOnly?undefined:()=>{ws.setDockOpen(true);ws.setDockTab('inspect');ws.requestInspectorFocus()}}
+        onActivate={() => {
+          ws.setDockTab('inspect')
+          ws.setDockOpen(true)
+          ws.requestInspectorFocus()
+        }}
       />
       <ToolStrip store={store} pageId={activePageId} />
     </div>

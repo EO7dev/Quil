@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "88402c14e0c606f6547d607ed03e8e37aa687c0e",
-  "engineApiHash": "e85a8c740370e5d36a2aa0247a37b8f8979c74e7b28ab906600009bbcef389f9",
+  "sourceCommit": "ab22fe75e57fb8e6eea28e71693fa91129154cef",
+  "engineApiHash": "89c2f6126605e6e89128a4935924448834cdc582130bdd1b648f68b66909ccb6",
   "generator": "1.0.0",
   "entries": [
     {
@@ -938,7 +938,8 @@
       "tests": [],
       "consumers": [
         "UI-intake-flow-SpecFlow",
-        "UI-workspace-CopyTools"
+        "UI-workspace-Inspector",
+        "UI-workspace-ToolStrip"
       ],
       "evidence": [
         "src/core/commands.ts:435-442"
@@ -1138,7 +1139,7 @@
       ],
       "tests": [],
       "consumers": [
-        "UI-workspace-PageCopy"
+        "UI-workspace-Inspector"
       ],
       "evidence": [
         "src/core/commands.ts:394-399"
@@ -1234,9 +1235,7 @@
       "status": "implemented",
       "unverified": [],
       "tests": [],
-      "consumers": [
-        "UI-workspace-TypeTools"
-      ],
+      "consumers": [],
       "evidence": [
         "src/core/commands.ts:281-291"
       ],
@@ -2578,7 +2577,6 @@
       "tests": [],
       "consumers": [
         "UI-workspace-DecisionList",
-        "UI-workspace-InlineEdit",
         "UI-workspace-Inspector",
         "UI-workspace-RulesSurface"
       ],
@@ -3893,27 +3891,20 @@
       "consumers": [
         "UI-intake-flow-SpecFlow",
         "UI-intake-flow-SpecPanel",
+        "UI-root-gestures-helpers",
         "UI-workspace-ActivityStrip",
         "UI-workspace-CanvasCard",
         "UI-workspace-CanvasCol",
-        "UI-workspace-CanvasImage",
-        "UI-workspace-CanvasText",
         "UI-workspace-CloudStatus",
-        "UI-workspace-CollectionEditor",
         "UI-workspace-CommandPalette",
-        "UI-workspace-CopyTools",
         "UI-workspace-DecisionList",
         "UI-workspace-EMPTY_PREVIEW",
         "UI-workspace-GeneratePanel",
         "UI-workspace-IDLE_REQUEST",
-        "UI-workspace-ImagePicker",
-        "UI-workspace-InlineEdit",
         "UI-workspace-Inspector",
         "UI-workspace-LayersPanel",
         "UI-workspace-LeftNav",
         "UI-workspace-ModeSwitch",
-        "UI-workspace-PackageExport",
-        "UI-workspace-PageCopy",
         "UI-workspace-ProjectMenu",
         "UI-workspace-ReviewBoard",
         "UI-workspace-RightDock",
@@ -3924,7 +3915,6 @@
         "UI-workspace-Shell",
         "UI-workspace-ToolStrip",
         "UI-workspace-TopBar",
-        "UI-workspace-TypeTools",
         "UI-workspace-UndoRedoControls",
         "UI-workspace-WorkspaceControllerProvider"
       ],
@@ -4984,8 +4974,7 @@
       "writes": [],
       "status": "implemented",
       "consumers": [
-        "UI-intake-flow-SpecPanel",
-        "UI-workspace-ToolStrip"
+        "UI-intake-flow-SpecPanel"
       ],
       "evidence": [
         "src/engine/index.ts:18-18"
@@ -5080,26 +5069,21 @@
       "consumers": [
         "UI-intake-flow-SpecFlow",
         "UI-intake-flow-SpecPanel",
+        "UI-root-gestures-helpers",
         "UI-workspace-CanvasCol",
-        "UI-workspace-CanvasText",
-        "UI-workspace-CollectionEditor",
         "UI-workspace-CommandPalette",
-        "UI-workspace-CopyTools",
         "UI-workspace-DecisionList",
         "UI-workspace-GeneratePanel",
-        "UI-workspace-InlineEdit",
         "UI-workspace-Inspector",
         "UI-workspace-LayersPanel",
         "UI-workspace-LeftNav",
         "UI-workspace-ModeSwitch",
-        "UI-workspace-PageCopy",
         "UI-workspace-ProjectMenu",
         "UI-workspace-ReviewBoard",
         "UI-workspace-RulesSurface",
         "UI-workspace-SaveStateChip",
         "UI-workspace-ToolStrip",
         "UI-workspace-TopBar",
-        "UI-workspace-TypeTools",
         "UI-workspace-UndoRedoControls"
       ],
       "evidence": [
@@ -5132,10 +5116,8 @@
       "status": "implemented",
       "consumers": [
         "UI-intake-flow-IntakeFlow",
-        "UI-workspace-CollectionEditor",
-        "UI-workspace-CopyTools",
+        "UI-workspace-Inspector",
         "UI-workspace-LeftNav",
-        "UI-workspace-PageCopy",
         "UI-workspace-ToolStrip"
       ],
       "evidence": [
@@ -6561,9 +6543,7 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [
-        "UI-workspace-PackageExport"
-      ],
+      "consumers": [],
       "evidence": [
         "src/engine/index.ts:97-97"
       ],
@@ -6747,7 +6727,8 @@
       "consumers": [
         "UI-pages-Auth",
         "UI-pages-RequireAuth",
-        "UI-pages-Settings"
+        "UI-pages-Settings",
+        "UI-workspace-CanvasCard"
       ],
       "evidence": [
         "src/engine/index.ts:73-73"
@@ -6816,10 +6797,7 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [
-        "UI-workspace-CanvasImage",
-        "UI-workspace-ImagePicker"
-      ],
+      "consumers": [],
       "evidence": [
         "src/engine/index.ts:97-97"
       ],
@@ -7008,6 +6986,45 @@
       "symbols": [
         "proposeCandidates",
         "ProposeCandidatesArgs"
+      ]
+    },
+    {
+      "id": "FN-UC-readProjectImage",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.readProjectImage",
+      "userOutcome": "View a registered PNG after verifying its owner, project, digest and dimensions.",
+      "entryPoint": {
+        "via": "import { readProjectImage } from 'src/engine' (the only public door)",
+        "type": "readProjectImage"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore, id: string & $brand<\"AssetId\">, signal?: AbortSignal | undefined) => Promise<Blob>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Keep the alternative text visible when the image cannot be verified.",
+        "readOnly": "Allow viewing without granting write access.",
+        "stale": "Discard the preview and revoke its object URL when the asset or account changes."
+      },
+      "status": "implemented",
+      "consumers": [
+        "UI-workspace-CanvasCard"
+      ],
+      "evidence": [
+        "src/engine/index.ts:97-97"
+      ],
+      "symbols": [
+        "readProjectImage"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
       ]
     },
     {
@@ -7442,7 +7459,8 @@
       "status": "implemented",
       "consumers": [
         "UI-pages-Auth",
-        "UI-pages-RequireAuth"
+        "UI-pages-RequireAuth",
+        "UI-workspace-CanvasCard"
       ],
       "evidence": [
         "src/engine/index.ts:73-73"
@@ -7577,11 +7595,7 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [
-        "UI-workspace-CollectionEditor",
-        "UI-workspace-CopyTools",
-        "UI-workspace-PageCopy"
-      ],
+      "consumers": [],
       "evidence": [
         "src/engine/index.ts:92-92"
       ],
@@ -7619,9 +7633,7 @@
       },
       "status": "implemented",
       "consumers": [
-        "UI-workspace-CanvasText",
-        "UI-workspace-InlineEdit",
-        "UI-workspace-TypeTools"
+        "UI-workspace-CanvasCard"
       ],
       "evidence": [
         "src/engine/index.ts:91-91"
@@ -7660,9 +7672,7 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [
-        "UI-workspace-TypeTools"
-      ],
+      "consumers": [],
       "evidence": [
         "src/engine/index.ts:91-91"
       ],

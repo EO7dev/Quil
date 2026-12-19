@@ -1,4 +1,4 @@
-import { resolveElement, propsSchemas, assetIdSchema, ID_PATTERN, type Asset, type ElementId } from '../core'
+import { resolveElement, propsSchemas, assetIdSchema, ID_PATTERN, type Asset, type AssetId, type ElementId } from '../core'
 import { isImageKind } from '../core/validate'
 import { fontFact, projectFont } from '../core/project-font'
 import { typography } from '../core/typography'
@@ -365,6 +365,33 @@ function projectImageReader(store: QuilStore) {
     if (gateway !== remoteGatewayIfActive()) throw Error('Session changed')
     return content === null ? null : decode(content)
   }
+}
+
+// The caller supplies only the registry id. Never trust an asset path or
+// digest from canvas props, and never publish bytes after a session switch.
+export async function readProjectImage(store: QuilStore, id: AssetId, signal?: AbortSignal): Promise<Blob> {
+  const state = store.getState()
+  const asset = state.assets.get(assetIdSchema.parse(id))
+  if (asset?.id !== id || !isImageKind(asset.kind) || typeof asset.digest !== 'string' ||
+      !digestPattern.test(asset.digest)) throw Error('Invalid image reference.')
+  const owner = requireSessionUser().id
+  const gateway = remoteGatewayIfActive()
+  const read = projectImageReader(store)
+  const check = () => {
+    const current = store.getState()
+    if (signal?.aborted === true || store.closedSignal.aborted || current.projectId !== state.projectId ||
+        current.assets.get(id) !== asset || gateway !== remoteGatewayIfActive() ||
+        requireSessionUser().id !== owner) throw Error('Image request expired.')
+  }
+  check()
+  const bytes = await imageOperation(store, signal, () => read(asset))
+  check()
+  if (!bytes) throw Error('Stored image unavailable.')
+  const verified = await imageOperation(store, signal, () => verifyPng(bytes))
+  check()
+  if (asset.digest !== verified.digest || asset.width !== verified.width || asset.height !== verified.height)
+    throw Error('Image verification failed.')
+  return new Blob([bytes.slice()], { type: 'image/png' })
 }
 
 export function exportPackage(store: QuilStore, signal?: AbortSignal) {

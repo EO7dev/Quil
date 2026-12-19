@@ -1,17 +1,15 @@
-import {ImagePicker} from './ImageTools'
 // src/app/workspace/Inspector.tsx
 // Shows only renderer-representable properties per kind:
 // Content / Colour / Type / Space & shape groups.
 // Each control builds a typed command; the value passes the per-property
 // Zod validator before dispatch.
 
-import { TypeTools,type Highlight } from './TypeTools'
-import {CopyTools,CollectionEditor} from './ReuseTools'
 import * as React from 'react'
 import { useSyncExternalStore, useState } from 'react'
 import type { ElementId, NodeKind } from '../../core'
 import {
   newCommandId,
+  newId,
   type QuilStore,
 } from '../../engine'
 import { propsSchemas } from '../../core/elements'
@@ -37,7 +35,7 @@ const fieldSpecs: Record<string, Control> = {
   submitLabel: { control: 'text' },
   level: { control: 'select', options: ['1', '2', '3', '4', '5', '6'] },
   fontSize: { control: 'number', unit: true },
-  fontWeight: { control: 'segmented', options: ['400', '500', '600', '700', '800'] },
+  fontWeight: { control: 'segmented', options: ['400', '600', '700', '800'] },
   lineHeight: { control: 'number' },
   align: { control: 'segmented', options: ['left', 'center', 'right', 'justify'] },
   padding: { control: 'number', unit: true },
@@ -147,9 +145,6 @@ export function Inspector({
   )
   const [error, setError] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
-  const readOnly=useWorkspaceSelector(s=>s.readOnly)
-  const [range,setRange]=useState<Highlight>()
-  const [styleScope,setStyleScope]=useState('local')
   const kind = element?.kind ?? 'text'
   const fields = shapeFor(kind) ?? {}
 
@@ -194,12 +189,9 @@ export function Inspector({
     setCollapsed(next)
   }
 
-  const commit = (property: string, value: unknown, baseRev=rev): boolean => {
+  const commit = (property: string, value: unknown): boolean => {
     setError(null)
-    if(readOnly)return false
-    const styled=!['text','label','items','fields','alt','assetId','submitLabel','level'].includes(property)
-    const scope=styled&&styleScope!=='local'?(styleScope==='global'?{kind:'global',targetType:kind}:styleScope==='page'?{kind:'page',pageId:element.pageId,targetType:kind}:{kind:'instance',elementId}):undefined
-    if(!scope && resolved?.ok && resolved.result.provenance.has(property)) {
+    if (resolved?.ok && resolved.result.provenance.has(property)) {
       setError('An approved rule controls this value. Review it in Rules before editing.')
       return false
     }
@@ -214,11 +206,10 @@ export function Inspector({
       setError(parsed.error?.issues?.[0]?.message ?? 'Invalid value')
       return false
     }
-    if(scope && !window.confirm('Apply '+property+' to '+(styleScope==='instance'?'this element':('all '+kind+' elements '+(styleScope==='page'?'on this page':'across the project')))+'? More specific rules still apply.'))return false
     const result = store.dispatch({
-      type:'set_property',scope,
+      type: 'set_property',
       commandId: newCommandId('inspector'),
-      baseRev,
+      baseRev: rev,
       targetId: elementId,
       property,
       value: parsed.data
@@ -236,8 +227,6 @@ export function Inspector({
     const value = (resolved?.ok ? resolved.result.props : element.props)[property]
     const shown = displayValue(property, value)
 
-    if(property==='assetId')return <ImagePicker key={elementId+String(readOnly)} store={store} current={shown} choose={id=>commit('assetId',id,store.getState().rev)}/>
-    if(property==='items'||property==='fields')return <CollectionEditor key={rev} property={property} value={value} pages={[...state.pages.values()]} commit={commit}/>
     if (spec.control === 'readonly') {
       const count = Array.isArray(value) ? `${value.length} item(s)` : shown || 'not set'
       return (
@@ -300,11 +289,7 @@ export function Inspector({
     return (
       <div key={`${property}-${shown}-${unit}`} style={{ display: 'flex', gap: 'var(--space-1)', alignItems: 'center' }}>
         <input
-          aria-label={property} name={property}
-          onSelect={property==='text'?e=>{
-            const {selectionStart:start,selectionEnd:end,value}=e.currentTarget
-            setRange(start!==null&&end!==null&&end>start&&value===shown?{start,end,id:element.id,rev}:undefined)
-          }:undefined}
+          name={property}
           data-testid={`field-input-${property}`}
           defaultValue={shown}
           inputMode={spec.control === 'number' ? 'decimal' : 'text'}
@@ -312,11 +297,11 @@ export function Inspector({
             const raw = e.currentTarget.value
             if (raw === shown) return
             if (spec.control === 'number' && !raw.trim()) {
-              e.currentTarget.value=shown
+              e.currentTarget.value = shown
               setError('Enter a number. The previous value has been kept.')
               return
             }
-            if(!commit(property, buildValue(property, raw, unit)))e.currentTarget.value=shown
+            if (!commit(property, buildValue(property, raw, unit))) e.currentTarget.value = shown
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur()
@@ -330,7 +315,6 @@ export function Inspector({
 
   const propertiesByGroup = Object.keys(fields).reduce<Record<string, string[]>>((acc, property) => {
     const spec = fieldSpecs[property]
-    if ((kind==='text'||kind==='heading')&&groupOf(property)==='type')return acc
     if (!spec || spec.control === 'colour') return acc
     const group = groupOf(property)
     ;(acc[group] ??= []).push(property)
@@ -420,12 +404,6 @@ export function Inspector({
           </span>
         )}
       </header>
-      <fieldset disabled={readOnly} style={{border:0,padding:0,margin:0,minWidth:0}}>
-      {readOnly&&<small>Read-only workspace</small>}
-      <div className="quil-tools quil-block"><label>Colour &amp; layout scope<select value={styleScope} onChange={e=>setStyleScope(e.target.value)}>
-      <option value="local">Edit directly</option><option value="instance">Instance rule</option><option value="page">Page rule</option><option value="global">Global rule</option>
-      </select></label></div>
-      {(kind==='heading'||kind==='text')&&<TypeTools key={[element.id,range?.start,range?.end,range?.rev===rev].join('-')} store={store} node={element} highlight={range?.id===element.id&&range.rev===rev?range:undefined} clear={()=>setRange(undefined)}/>}
 
       {groups.map((group) => {
         if (group.id === 'colour') {
@@ -445,8 +423,8 @@ export function Inspector({
               {!isCollapsed && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                   {colourTargets(kind).map((target) => {
-                    const current=(resolved?.ok?resolved.result.props:element.props)[target.property]
-                    const shown=typeof current==='string'?current:undefined
+                    const current = (resolved?.ok ? resolved.result.props : element.props)[target.property]
+                    const shown = typeof current === 'string' ? current : undefined
                     const advisory = shown
                       ? contrastForCandidate(state, elementId!, target.property, shown)
                       : null
@@ -462,22 +440,10 @@ export function Inspector({
                           </span>
                         </label>
                         <div style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>
-                          <input
-                            type="color"
-                            aria-label={'Custom '+target.label}
-                            key={shown}
-                            defaultValue={shown && /^#[0-9a-f]{6}$/i.test(shown) ? shown : undefined}
-                            onFocus={e=>{ e.currentTarget.dataset.start=e.currentTarget.value }}
-                            onBlur={e=>{
-                              const start=e.currentTarget.dataset.start
-                              if(start && e.currentTarget.value!==start && !commit(target.property,e.currentTarget.value)) {
-                                e.currentTarget.value=start
-                              }
-                            }}
-                          />
                           {swatches.map((swatch) => (
                             <button
                               key={swatch.value}
+                              aria-pressed={shown === swatch.value}
                               type="button"
                               data-testid={`swatch-${swatch.value}-${target.property}`}
                               title={`${swatch.value}${swatch.approved ? ' (approved)' : ''}`}
@@ -530,7 +496,7 @@ export function Inspector({
                   const source = sourceOf(property)
                   const governed = source !== 'Default'
                   return (
-                    <div key={property} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <label key={property} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                       <span data-testid={`field-label-${property}`} style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)', display: 'flex', gap: 'var(--space-1)', alignItems: 'baseline' }}>
                         {property}
                         <span data-testid={`field-source-${property}`} style={{ fontFamily: 'var(--font-mono)' }}>
@@ -540,10 +506,10 @@ export function Inspector({
                       {renderField(property)}
                       {governed && (
                         <span data-testid={`field-governed-${property}`} style={{ fontSize: 'var(--type-data)', lineHeight: 'var(--type-data-lh)', color: 'var(--text-secondary)' }}>
-                          Governed by a {source.toLowerCase()} decision — use Rules to review it.
+                          Governed by a {source.toLowerCase()} decision — editing here overrides it on this element.
                         </span>
                       )}
-                    </div>
+                    </label>
                   )
                 })}
               </div>
@@ -588,18 +554,61 @@ export function Inspector({
           gap: 'var(--space-1)'
         }}
       >
-        <CopyTools key={element.id} store={store} node={element} />
+        <button
+          data-testid="inspector-duplicate"
+          onClick={() => {
+            setError(null)
+            const result = element.kind === 'section'
+              ? store.dispatch({
+                  type: 'copy_design',
+                  commandId: newCommandId('duplicate-section'),
+                  baseRev: rev,
+                  sourcePageId: element.pageId,
+                  pageId: element.pageId,
+                  sectionId: element.id,
+                })
+              : store.dispatch({
+                  type: 'batch',
+                  commandId: newCommandId('duplicate'),
+                  commands: [{
+                    type: 'add_element',
+                    commandId: newCommandId('duplicate-add'),
+                    baseRev: rev,
+                    elementId: newId('el'),
+                    parentId: element.parentId,
+                    kind: element.kind,
+                    props: element.props,
+                  }],
+                })
+            if (!result.ok) setError(describeApplyError(result.error))
+          }}
+          style={{
+            flex: 1,
+            minHeight: 'var(--hit-area-standard)',
+            background: 'transparent',
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-control)',
+            color: 'var(--text)',
+            fontSize: 'var(--type-data)',
+            fontFamily: 'var(--font-sans)',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 'var(--space-1)'
+          }}
+        >
+          <span>Duplicate</span>
+        </button>
         <button
           data-testid="inspector-delete"
-          aria-label="Delete element"
           onClick={() => {
-            const result=store.dispatch({
+            store.dispatch({
               type: 'remove_element',
               commandId: newCommandId('delete'),
               baseRev: rev,
               elementId
             })
-            if(!result.ok)setError(result.error.message)
           }}
           style={{
             minHeight: 'var(--hit-area-standard)',
@@ -618,7 +627,7 @@ export function Inspector({
         >
           <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
         </button>
-      </footer></fieldset>
+      </footer>
     </div>
   )
 }

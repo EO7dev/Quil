@@ -1,3 +1,4 @@
+import { buildReconciliation } from '../../scripts/contract/build-reconcile';
 // CONTRACT-EXTRACT-001 — D4 dispatch static-check unit tests.
 // Synthetic fixtures: good payload, missing required key, unknown key,
 // dynamic (no literal) and cast-bypass. Exercises the buildUi classification
@@ -72,4 +73,26 @@ describe('D4 dispatch static check', () => {
     const d = run([{ type: 'set_property', site: 'Fixture.tsx:5', keys: ['type', 'commandId', 'targetId', 'property', 'value'], hasCast: true, castKind: 'as never' }]);
     expect(d.staticCheck).toBe('cast-bypass');
   });
+});
+
+it('preserves issue IDs when duplication is fixed and reopens U-006 on a new schema mismatch', () => {
+  function reconcile(keys: string[]) {
+    const input = uiFactsWith([
+      {type:'set_property',site:'Fixture.tsx:5',keys,hasCast:false,castKind:null},
+      {type:'set_property',site:'Fixture.tsx:8',keys,hasCast:true,castKind:'as never'},
+    ]);
+    input.components[0]!.file = 'src/app/workspace/Inspector.tsx';
+    const ui = buildUi(input, FACTS, {}, HEADER);
+    return buildReconciliation(FACTS, input, {entries: []}, ui, {
+      'U-006': {verifiedBy:['Duplicate submits a valid batch']},
+    }, HEADER);
+  }
+  const keys = ['type','commandId','targetId','property','value'];
+  const fixed = reconcile(keys);
+  expect(fixed.resolved.entries.some(e => e.closes === 'U-006')).toBe(true);
+  const regression = reconcile([...keys,'bogus']);
+  expect(regression.unresolved.issues).toContainEqual(expect.objectContaining({id:'U-006',type:'MISMATCH'}));
+  for (const run of [fixed, regression]) {
+    expect(run.unresolved.issues).toContainEqual(expect.objectContaining({id:'U-008',type:'UNTYPED-BOUNDARY'}));
+  }
 });

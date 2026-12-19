@@ -1,4 +1,3 @@
-import {PageCopy} from './ReuseTools'
 // src/app/workspace/LeftNav.tsx
 // Left navigation (CMP-004). 272px project navigation — NOT an AI panel.
 // Two tabs plus a Rules entry row, per the authoritative composition
@@ -383,7 +382,6 @@ export function LeftNav({ store }: { store: QuilStore }): React.ReactElement {
                       >
                         Set as start page
                       </button>
-                      <PageCopy store={store} id={page.id} close={()=>setMenuPageId(null)}/>
                       {confirmDeleteId === page.id ? (
                         <button
                           role="menuitem"

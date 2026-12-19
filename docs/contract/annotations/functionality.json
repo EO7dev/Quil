@@ -109,6 +109,15 @@
       "stale": "Review the current selection before retrying."
     }
   },
+  "FN-UC-readProjectImage": {
+    "refs": ["FEATURE-LAUNCH-LOGIC"],
+    "userOutcome": "View a registered PNG after verifying its owner, project, digest and dimensions.",
+    "uiGuidance": {
+      "error": "Keep the alternative text visible when the image cannot be verified.",
+      "readOnly": "Allow viewing without granting write access.",
+      "stale": "Discard the preview and revoke its object URL when the asset or account changes."
+    }
+  },
   "FN-UC-restrictVariation": {
     "refs": [
       "FEATURE-LAUNCH-LOGIC"
