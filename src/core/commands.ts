@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { elementKinds, nodeKindSchema } from './elements'
-import { candidateIdSchema, commandIdSchema, decisionIdSchema, elementIdSchema, factIdSchema, pageIdSchema } from './ids'
+import { assetIdSchema, projectIdSchema, candidateIdSchema, commandIdSchema, decisionIdSchema, elementIdSchema, factIdSchema, pageIdSchema } from './ids'
 import { pageSpecSchema } from './specs'
 import { specOpSchema } from './spec-ops'
 import { briefValue, shortTextValue } from './values'
@@ -377,7 +377,35 @@ export const instantiateSpecSkeletonCommandSchema = z
   })
   .strict()
 
+const editIdentity = {commandId: commandIdSchema, baseRev: z.number().int().nonnegative()}
+export const rangeSchema = z.object({
+  start: z.number().int().min(0).max(10000),
+  end: z.number().int().positive().max(10000)
+}).strict().refine(r => r.start < r.end)
+
+export const setTypographyCommandSchema = z.object({
+  ...editIdentity, type: z.literal('set_typography'), targetId: elementIdSchema,
+  targetRev: z.number().int().nonnegative(), scope: z.enum(['instance','page','global']),
+  range: rangeSchema.optional(), property: z.enum(['fontFamily','fontSize','fontWeight','lineHeight','align']),
+  value: z.union([z.string().max(64), z.number().finite(), z.object({value:z.number().finite(),unit:z.enum(['px','rem'])}).strict(),z.null()]),
+  confirmed: z.boolean().optional(),
+}).strict()
+
+export const copyDesignCommandSchema = z.object({
+  ...editIdentity, type: z.literal('copy_design'), sourcePageId: pageIdSchema, pageId: pageIdSchema,
+  sectionId: elementIdSchema.optional(), name: shortTextValue.optional(),
+  templatePurpose: shortTextValue.optional(), confirmed: z.boolean().optional(),
+}).strict()
+
+export const registerImageCommandSchema = z.object({
+  ...editIdentity, type: z.literal('register_image'), projectId: projectIdSchema,
+  assetId: assetIdSchema, digest: z.string().regex(/^[a-f0-9]{64}$/),
+  width: z.number().int().min(1).max(8192), height: z.number().int().min(1).max(8192),
+  alt: z.string().max(1000),
+}).strict()
+
 export const leafCommandSchema = z.discriminatedUnion('type', [
+  setTypographyCommandSchema, copyDesignCommandSchema, registerImageCommandSchema,
   setPropertyCommandSchema,
   recordCandidateCommandSchema,
   supersedeDecisionCommandSchema,
@@ -413,6 +441,7 @@ export const batchCommandSchema = z
   .strict()
 
 export const designCommandSchema = z.discriminatedUnion('type', [
+  setTypographyCommandSchema, copyDesignCommandSchema, registerImageCommandSchema,
   setPropertyCommandSchema,
   addElementCommandSchema,
   addSectionCommandSchema,
