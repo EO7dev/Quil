@@ -36,6 +36,15 @@ export function applySetIntakeAnswerIn(draft: Draft<ProjectState>, cmd: SetIntak
   return []
 }
 
+function requireSlot(scope: IntakeScope, key: string) {
+  const defs = slotDefsFor(scope)
+  const def = Object.prototype.hasOwnProperty.call(defs, key) ? defs[key] : undefined
+  if (!def) {
+    fail('PROPERTY_UNKNOWN', 'slot-allowlist', key, `Unknown intake slot '${key}' for scope ${scope.kind}`)
+  }
+  return def
+}
+
 export function applyApplyIntakeUpdateIn(draft: Draft<ProjectState>, cmd: ApplyIntakeUpdateCommand): ElementId[] {
   // Idempotent on turnId: replaying the same turn leaves state unchanged.
   if (draft.seenTurnIds.includes(cmd.turnId)) {
@@ -46,7 +55,6 @@ export function applyApplyIntakeUpdateIn(draft: Draft<ProjectState>, cmd: ApplyI
   if (scope.kind === 'page' && !draft.pages.has(scope.pageId)) {
     fail('TARGET_MISSING', 'page-exists', scope.pageId, 'This page is no longer available.')
   }
-  const defs = slotDefsFor(scope)
 
   // Helper: resolve the slot store for the given scope, creating a page
   // intake entry lazily when needed.
@@ -77,16 +85,7 @@ export function applyApplyIntakeUpdateIn(draft: Draft<ProjectState>, cmd: ApplyI
 
   // Validate and apply slot updates.
   for (const update of cmd.updates) {
-    const def = defs[update.slot]
-    if (!def) {
-      fail(
-        'PROPERTY_UNKNOWN',
-        'slot-allowlist',
-        update.slot,
-        `Unknown intake slot '${update.slot}' for scope ${scope.kind}`
-      )
-    }
-
+    const def = requireSlot(scope, update.slot)
     const parsed = validateSlotValue(def, update.value)
     if (!parsed.ok) {
       fail('PROPERTY_INVALID', 'slot-value', update.slot, parsed.message)
@@ -165,6 +164,7 @@ export function applyApplyIntakeUpdateIn(draft: Draft<ProjectState>, cmd: ApplyI
   // Increment asked counts for slots the orchestrator just asked about.
   const slots = slotStore()
   for (const slotKey of cmd.askedSlots) {
+    requireSlot(scope, slotKey)
     const slot = slots.get(slotKey)
     if (slot) {
       slot.asked = Math.min(slot.asked + 1, 2)
@@ -204,12 +204,7 @@ export function applySetIntakeSlotIn(draft: Draft<ProjectState>, cmd: SetIntakeS
   if (scope.kind === 'page' && !draft.pages.has(scope.pageId)) {
     fail('TARGET_MISSING', 'page-exists', scope.pageId, 'This page is no longer available.')
   }
-  const defs = slotDefsFor(scope)
-  const def = defs[cmd.slot]
-  if (!def) {
-    fail('PROPERTY_UNKNOWN', 'slot-allowlist', cmd.slot, `Unknown intake slot '${cmd.slot}' for scope ${scope.kind}`)
-  }
-
+  const def = requireSlot(scope, cmd.slot)
   const parsed = validateSlotValue(def, cmd.value)
   if (!parsed.ok) {
     fail('PROPERTY_INVALID', 'slot-value', cmd.slot, parsed.message)

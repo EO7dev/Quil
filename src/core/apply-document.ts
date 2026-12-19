@@ -1,4 +1,5 @@
 import type { Draft } from 'immer'
+import type { ZodType } from 'zod'
 import type {
   AddElementCommand,
   AddPageCommand,
@@ -31,14 +32,10 @@ export function applySetPropertyIn(draft: Draft<ProjectState>, cmd: SetPropertyC
     fail('PROPERTY_UNKNOWN', 'property-allowlist', `${cmd.targetId}.${cmd.property}`, `Kind ${node.kind} has no schema`)
   }
 
-  const shape = (schema as { shape: Record<string, { safeParse: (v: unknown) => { success: boolean; data?: unknown; error?: { issues: { message: string }[] } } }> }).shape
-  if (!Object.prototype.hasOwnProperty.call(shape, cmd.property)) {
-    fail('PROPERTY_UNKNOWN', 'property-allowlist', `${cmd.targetId}.${cmd.property}`, `Property ${cmd.property} is not allowed for ${node.kind}`)
-  }
-
-  const fieldSchema = shape[cmd.property]
+  const shape: Partial<Record<string, ZodType<unknown>>> = schema.shape
+  const fieldSchema = Object.prototype.hasOwnProperty.call(shape, cmd.property) ? shape[cmd.property] : undefined
   if (!fieldSchema) {
-    fail('PROPERTY_UNKNOWN', 'property-allowlist', `${cmd.targetId}.${cmd.property}`, `Property ${cmd.property} schema not found`)
+    fail('PROPERTY_UNKNOWN', 'property-allowlist', `${cmd.targetId}.${cmd.property}`, `Property ${cmd.property} is not allowed for ${node.kind}`)
   }
 
   const parsed = fieldSchema.safeParse(cmd.value)
@@ -47,7 +44,7 @@ export function applySetPropertyIn(draft: Draft<ProjectState>, cmd: SetPropertyC
       'PROPERTY_INVALID',
       'property-value',
       `${cmd.targetId}.${cmd.property}`,
-      parsed.error?.issues[0]?.message ?? `Invalid value for ${cmd.property}`
+      parsed.error.issues[0]?.message ?? `Invalid value for ${cmd.property}`
     )
   }
 

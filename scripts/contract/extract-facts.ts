@@ -182,8 +182,13 @@ export async function extractCommands(): Promise<CommandFact[]> {
   const cmdsSrc = fs.readFileSync(path.join(ROOT, 'src/core/commands.ts'), 'utf8');
   // Scan the dispatcher and its leaf handlers together. Helpers do not
   // introduce commands. A missing handler module must fail generation.
-  const applyLines = ['apply-document', 'apply-intake', 'apply-spec', 'apply']
-    .flatMap(name => fs.readFileSync(path.join(ROOT, 'src/core', name + '.ts'), 'utf8').split('\n'));
+  const sourceUrl = import.meta.url;
+  const applyLines = [
+    fs.readFileSync(new URL('../../src/core/apply-document.ts', sourceUrl), 'utf8'),
+    fs.readFileSync(new URL('../../src/core/apply-intake.ts', sourceUrl), 'utf8'),
+    fs.readFileSync(new URL('../../src/core/apply-spec.ts', sourceUrl), 'utf8'),
+    fs.readFileSync(new URL('../../src/core/apply.ts', sourceUrl), 'utf8'),
+  ].join('\n').split('\n');
   const fnStarts: { name: string; line: number }[] = [];
   applyLines.forEach((l, i) => {
     const m = /^(?:export )?function (apply[A-Za-z]+)\(/.exec(l);

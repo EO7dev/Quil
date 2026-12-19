@@ -114,13 +114,17 @@ function buildModelInput(session: IntakeSession, userTurn: string, defs: Record<
 
 // ── Application-side validation (Part 3.5) ──────────────────────────────────
 
+function questionDef(defs: Record<string, SlotDef>, key: string): SlotDef | undefined {
+  return Object.prototype.hasOwnProperty.call(defs, key) ? defs[key] : undefined
+}
+
 function fallbackQuestion(
   slots: Map<string, SlotValue>,
   defs: Record<string, SlotDef>,
   gaps = coverage(slots, defs)
 ): (TurnQuestion & { kind: 'ask' }) | undefined {
   for (const key of [...gaps.missing, ...gaps.inferred]) {
-    const def = defs[key]
+    const def = questionDef(defs, key)
     if (!def || (slots.get(key)?.asked ?? 0) >= MAX_ASKS_PER_SLOT) continue
     return {
       kind: 'ask',
@@ -164,7 +168,7 @@ function validateTurn(
   const updates: IntakeTurnOutput['updates'] = []
   const seenSlots = new Set<string>()
   for (const u of data.updates) {
-    const def = Object.prototype.hasOwnProperty.call(defs, u.slot) ? defs[u.slot] : undefined
+    const def = questionDef(defs, u.slot)
     if (!def) {
       return { ok: false, error: `Unknown intake slot '${u.slot}'` }
     }
@@ -191,7 +195,7 @@ function validateTurn(
   const topics = data.next.kind === 'done' ? [] : data.next.slots
   const seenTopics = new Set<string>()
   for (const s of topics) {
-    const def = Object.prototype.hasOwnProperty.call(defs, s) ? defs[s] : undefined
+    const def = questionDef(defs, s)
     if (!def) return { ok: false, error: 'Unknown question topic' }
     if (seenTopics.has(s)) return { ok: false, error: 'Duplicate question topic' }
     seenTopics.add(s)
