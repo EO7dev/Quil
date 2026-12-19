@@ -24,6 +24,13 @@ export function applySetBriefIn(draft: Draft<ProjectState>, cmd: SetBriefCommand
   if (cmd.brief.length > bounds.maxBriefLength) {
     fail('BOUNDS_EXCEEDED', 'brief-length', 'brief', `Brief exceeds ${bounds.maxBriefLength} characters`)
   }
+  if(draft.brief!==cmd.brief && draft.pageIntake.size){
+    for(const [id,page] of draft.pageIntake){
+      for(const slot of page.slots.values())slot.stale=true
+      draft.intakeStatus.pages.set(id,'open')
+    }
+    draft.intakeRev++
+  }
   draft.brief = cmd.brief
   return []
 }

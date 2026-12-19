@@ -1,4 +1,191 @@
 {
+  "FN-CMD-copy_design": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Duplicate a page or section with independent nodes and scoped exceptions.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-CMD-register_image": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Reference verified image bytes in this project.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-CMD-set_typography": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Style selected text or clear an override while retaining broader rules.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-blueprints": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Review, retry and cancel individual page drafts without applying them.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-designContext": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Review confirmed page context, rule provenance and unanswered questions.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-discardGeneration": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Cancel generation and forget retry inputs.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-exportPackage": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Prepare static React source, referenced PNGs and a dependency manifest.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-exportReadiness": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Review export blockers and static interaction warnings before download.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-GenerationFailure": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Choose a safe recovery action using a local message and retry classification.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-importImage": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Verify and save a PNG to the active project.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-restrictVariation": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Reject a batch that changes unrelated properties.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-retryGeneration": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Retry the failed request only while the originating workspace is current.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-runGeneration": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Request an intake turn or variations with session-only recovery.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-templates": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Find approved pages available as templates.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-typography": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Inspect font choices, supported weights and mixed selections.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-typographyConflicts": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Review the inherited rule before confirming an exception.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
+  "FN-UC-variationChoices": {
+    "refs": [
+      "FEATURE-LAUNCH-LOGIC"
+    ],
+    "userOutcome": "Offer variation modes with unlocked properties only.",
+    "uiGuidance": {
+      "error": "Show the failure and its remedy without exposing private content.",
+      "readOnly": "Open an editable workspace before making changes.",
+      "stale": "Review the current selection before retrying."
+    }
+  },
   "FN-CFG-DEFAULT_BASE_URLS": {
     "refs": [
       "SCR-003 (no silent mock fallback)",

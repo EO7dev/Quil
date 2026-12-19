@@ -85,6 +85,8 @@ export interface RemoteAppendResult {
 }
 
 export interface SupabaseRemoteGateway {
+  readImage?(owner:string,project:string,digest:string):Promise<string|null>
+  storeImage?(owner:string,project:string,digest:string,content:string):Promise<void>
   isConfigured(): boolean
   hasSession(): Promise<boolean>
   create(projectId: string, state: ProjectState): Promise<void>
@@ -256,6 +258,21 @@ export class SupabaseRemote implements SupabaseRemoteGateway {
       `delete:${projectId}`,
     )
     if (error) throw this.mapError(error.message, projectId)
+  }
+
+  async readImage(owner:string,project:string,digest:string){
+    const {data,error}=await this.withTimeout(signal=>this.client.from('project_images')
+      .select('content').eq('owner_id',owner).eq('project_id',project).eq('digest',digest)
+      .abortSignal(signal).maybeSingle(),project)
+    if(error)throw new SupabaseRemoteError('REMOTE_FAILURE','Image unavailable.',project)
+    return data===null?null:z.string().min(60).max(5592408).parse(data.content)
+  }
+
+  async storeImage(owner:string,project:string,digest:string,content:string){
+    const {error}=await this.withTimeout(signal=>this.client.from('project_images')
+      .upsert({owner_id:owner,project_id:project,digest,content},{ignoreDuplicates:true})
+      .abortSignal(signal),project)
+    if(error)throw new SupabaseRemoteError('REMOTE_FAILURE','Image upload failed. Check project sync.',project)
   }
 
   private async withTimeout<T>(operation: (signal: AbortSignal) => PromiseLike<T>, target: string): Promise<T> {

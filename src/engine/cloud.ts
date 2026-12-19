@@ -69,7 +69,14 @@ export async function loadRemoteProjectState(projectId: string): Promise<Project
   const remote = remoteGatewayIfActive()
   if (!remote) return null
   const row = await remote.load(projectId)
+  const check = () => {
+    if (sync !== cloudSyncCoordinator || !sync.isActive()) throw new SyncError('STALE_BASE', 'Session changed', projectId)
+  }
+  check()
   if (!row) return null
+  if (!Number.isSafeInteger(row.rev) || row.rev < 0 || !Number.isSafeInteger(row.schemaVersion)) {
+    throw new PersistenceError('CORRUPT_SNAPSHOT', 'Invalid cloud revision', 'remote-load', projectId)
+  }
   if (row.schemaVersion > SCHEMA_VERSION) {
     throw new PersistenceError(
       'FUTURE_SCHEMA',
@@ -86,7 +93,8 @@ export async function loadRemoteProjectState(projectId: string): Promise<Project
     state.projectId !== projectId || validateProject(state).length) {
     throw new PersistenceError('CORRUPT_SNAPSHOT', 'Invalid remote copy or changed session', 'remote-load', projectId)
   }
-  await repo.writeSnapshot(projectId, state, row.rev)
+  await repo.restoreMissing(projectId,state,row.rev,check)
+  check()
   sync.seed(projectId, row.rev)
   return state
 }

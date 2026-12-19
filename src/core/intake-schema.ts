@@ -21,6 +21,7 @@ export interface PageChoice {
 }
 
 export interface SlotValue {
+  stale?: boolean
   value: unknown
   basis: SlotBasis
   confidence: number
@@ -493,7 +494,7 @@ export function coverage(
     if (!def.required) continue
     totalWeight += def.weight
     const slot = slots.get(key)
-    if (!slot) {
+    if (!slot || slot.stale) {
       missing.push(key)
     } else if (slot.basis === 'stated') {
       statedWeight += def.weight
@@ -531,7 +532,7 @@ export function renderBrief(state: SlotState): string {
   lines.push('Project brief (slot state):')
   for (const [key, def] of Object.entries(slotDefs)) {
     const slot = state.slots.get(key)
-    if (!slot || slot.value === undefined) continue
+    if (!slot || slot.stale || slot.value === undefined) continue
     const marker = slot.basis === 'stated' ? '' : ' (unconfirmed, do not rely on it)'
     lines.push(`- ${def.label} (${key}): ${fmtValue(slot.value)}${marker}`)
   }

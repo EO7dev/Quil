@@ -1,3 +1,5 @@
+import {variationChoices} from './variation'
+import {catalogue} from '../../core/project-font'
 import { projectFont } from '../../core/project-font'
 // src/engine/usecases/variants.ts (ENG-EXTRACT-001 Phase 4d)
 //
@@ -6,12 +8,8 @@ import { projectFont } from '../../core/project-font'
 // mapping with ids and baseRev, trail recording) and approve a candidate
 // (scope mapping, apply_candidate, record_candidate 'approved').
 //
-// The provider is injected (DI): the component keeps calling
-// resolveVariantProvider() at its call site, including the null guard and its
-// user-facing copy. All user-facing strings stay in the component — provider
-// failures are returned raw ({ code: 'PROVIDER_ERROR', cause }) so the UI
-// formats them exactly as before.
-
+import { request, failure } from './request'
+import { fitsPrompt } from '../../core/prompt-budget'
 import { deepEqual, resolveElement, type ProjectState } from '../../core'
 import { propsSchemas } from '../../core/elements'
 import { buildGenerationContext, buildVariantContext, generationTarget, getTargetDef, validateCandidate, type Candidate, type TargetType } from '../../core/generation'
@@ -43,7 +41,7 @@ export type ProposeVariantsResult =
       error:
         | { code: 'ABORTED' }
         | { code: 'PROVIDER_ERROR'; cause: unknown }
-        | { code: 'CONTEXT_INVALID'; message: string }
+        | { code: 'CONTEXT_INVALID'; message: string; reason?:import('./request').FailureCode }
     }
 
 export interface ProposeCandidatesArgs {
@@ -51,6 +49,7 @@ export interface ProposeCandidatesArgs {
   /** The render-time target element snapshot (id, kind and element rev). */
   target: { id: ElementId; targetType: TargetType; rev: number }
   instruction: string
+  variation?: 'Words'|'Colour'|'Typography'|'Spacing'|'Shape'|'Image fit'|'Layout'
   layoutOnly?: boolean
   provider: VariantProvider
   /** Caller-owned cancel signal; the timeout AbortController is engine-owned. */
@@ -97,43 +96,42 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
   const intakeRev = store.getState().intakeRev
   const specVersion = context.revisions.specVersion
   if (!definition || !def || target.rev !== context.revisions.targetRev || (args.layoutOnly && context.target.kind !== 'section')) {
-    return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'Select a matching target and retry.' } }
+    return { ok: false, error: { code: 'CONTEXT_INVALID',reason:'STALE', message: 'Select a matching target and retry.' } }
   }
   const locked = new Set(context.houseRules.map(rule => rule.property))
+  if(context.textRules?.length)locked.add('text')
+  const selected=args.variation===undefined?undefined:variationChoices(definition,locked).find(choice=>choice.label===args.variation)?.keys??[]
   const known = def.props.map(p => p.property)
-  const allowed = known.filter(key => !locked.has(key) && (!args.layoutOnly || key === 'layout'))
-  const noChanges = { ok: false, error: { code: 'CONTEXT_INVALID',
+  const allowed = known.filter(key => (!selected||selected.includes(key)) && !locked.has(key) && (!args.layoutOnly || key === 'layout'))
+  const noChanges = { ok: false, error: { code: 'CONTEXT_INVALID',reason:'NO_CHANGES',
     message: 'No unlocked changes. Review approved rules or change the instruction and retry.' } } as const
   if (!allowed.length) return noChanges
   context.allowedProperties = [...allowed]
 
   if (signal?.aborted) return { ok: false, error: { code: 'ABORTED' } }
-  const controller = new AbortController()
-  const cancel = () => { controller.abort() }
-  signal?.addEventListener('abort', cancel)
-  const timer = setTimeout(cancel, GENERATION_TIMEOUT_MS)
+  const snapshot = store.getState()
   let output: Awaited<ReturnType<VariantProvider['proposeVariants']>>
   try {
-    // A provider can ignore cancellation. Settle the caller independently.
-    const aborted = new Promise<never>((_, reject) => {
-      controller.signal.addEventListener('abort', () => { reject(new Error('Generation aborted')) }, { once: true })
-    })
-    output = await Promise.race([provider.proposeVariants({
-      context: contextResult.context, instruction: instruction.trim() || null, signal: controller.signal,
-    }), aborted])
-    controller.signal.throwIfAborted()
+    if (typeof instruction !== 'string' || instruction.length > 8192) {
+      return {ok:false,error:{code:'CONTEXT_INVALID',message:'Shorten the instruction and retry.'}}
+    }
+    const input = { context: structuredClone(context), instruction: instruction.trim() || null }
+    while (!fitsPrompt(input) && input.context.history.length) input.context.history.shift()
+    if (!fitsPrompt(input)) return {ok:false,error:{code:'CONTEXT_INVALID',reason:'CONTEXT_LIMIT',message:'Required context exceeds the model input budget.'}}
+    output = await request(store,'variants',signal,
+      signal => provider.proposeVariants({...input,signal}), GENERATION_TIMEOUT_MS)
+    if (snapshot !== store.getState() || signal?.aborted || store.closedSignal.aborted) {
+      return {ok:false,error:{code:'CONTEXT_INVALID',message:'Design changed. Generate again.'}}
+    }
     // Only the explicit empty result is valid without a candidate.
     if (!(Array.isArray(output.candidates) && output.candidates.length === 0 && Object.keys(output).length === 1)) {
       output = variantOutputSchema.parse(output)
     }
   } catch (err) {
-    if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
-      return { ok: false, error: { code: 'ABORTED' } }
-    }
-    return { ok: false, error: { code: 'PROVIDER_ERROR', cause: err } }
-  } finally {
-    clearTimeout(timer)
-    signal?.removeEventListener('abort', cancel)
+    const cause = failure(err,targetId)
+    if (cause.code === 'ABORTED') return {ok:false,error:{code:'ABORTED'}}
+    if (cause.code === 'STALE') return {ok:false,error:{code:'CONTEXT_INVALID',reason:'STALE',message:cause.message}}
+    return { ok: false, error: { code: 'PROVIDER_ERROR', cause } }
   }
 
   const state = store.getState()
@@ -152,13 +150,15 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
     message: 'Invalid or duplicate alternatives. Generate again.' } } as const
   for (const [index, candidate] of output.candidates.entries()) {
     if (candidate.componentDefId !== definition ||
-        Object.keys(candidate.props).some(key => !known.includes(key))) return invalid
+        Object.keys(candidate.props).some(key => !known.includes(key)||(selected&&!allowed.includes(key)))) return invalid
     const props = Object.fromEntries(Object.entries(candidate.props).filter(([key]) => allowed.includes(key)))
     if (!Object.keys(props).length) return noChanges
-    const family = projectFont(state)
+    const family = catalogue.find(f=>f.name===context.target.props.fontFamily)??projectFont(state)
     if (family && typeof props.fontWeight === 'number' && !family.weights.includes(props.fontWeight)) {
       return { ok:false, error:{ code:'CONTEXT_INVALID', message:'This weight is unavailable for ' + family.name + '. Try another variation.' } }
     }
+    if(typeof props.fontWeight==='number'&&context.textRules?.some(rule=>rule.property==='fontFamily'&&
+      !catalogue.find(font=>font.name===rule.value)?.weights.includes(Number(props.fontWeight))))return invalid
     const id = (prefix.length < 64 ? prefix + index : newId('cand')) as CandidateId
     const patch = { candidateId: id, componentDefId: definition, targetId, props }
     if (!validateCandidate(current.context, patch, checked).ok) return invalid
@@ -226,7 +226,7 @@ export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateRe
   const state = store.getState()
   const target = state.nodes.get(candidate.targetId)
   const record = state.candidateTrail.find((item) => item.id === candidate.id)
-  if (!target || candidate.baseRev !== target.rev || (record && (record.targetRev !== target.rev ||
+  if (!['instance','screen','global'].includes(scope) || !target || candidate.baseRev !== target.rev || (record && (record.baseRev+1!==state.rev || record.targetRev !== target.rev ||
     record.targetId !== target.id || record.outcome !== 'proposed' || record.componentDefId !== candidate.componentDefId ||
     !deepEqual(record.props, candidate.props)))) {
     return { ok: false, error: { code: 'CANDIDATE_INVALID', rule: 'candidate-target', target: candidate.targetId,

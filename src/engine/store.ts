@@ -46,6 +46,14 @@ export class QuilStore {
   private initError: unknown = null
   /** Set by dispose(): the store must never write again after that. */
   private disposed = false
+  private readonly lifetime = new AbortController()
+
+  /** Requests cannot outlive the workspace that initiated them. */
+  get closedSignal() { return this.lifetime.signal }
+
+  private checkOpen() {
+    if (this.disposed || this.sync !== cloudSyncCoordinator) throw new Error('Workspace closed during initialization')
+  }
 
   constructor(initialState: ProjectState) {
     this.repository = projectRepository
@@ -55,8 +63,13 @@ export class QuilStore {
 
   /** Start initialization. Concurrent and repeat calls share one in-flight run. */
   init(): Promise<void> {
+    if (this.disposed || this.sync !== cloudSyncCoordinator) return Promise.reject(new Error("Workspace closed"))
     if (!this.initPromise) {
-      this.initPromise = this.doInit()
+      this.initError = null
+      this.initPromise = this.doInit().catch((error: unknown) => {
+        this.initPromise = null
+        throw error
+      })
     }
     return this.initPromise
   }
@@ -65,8 +78,10 @@ export class QuilStore {
     this.lifecycle = 'initializing'
     try {
       await withTimeout(this.repository.init())
+      this.checkOpen()
       // Try to become the write leader for this project (multi-tab safety).
       await withTimeout(this.repository.ensureLeader(this.state.projectId))
+      this.checkOpen()
       // Restore saved work. A valid id with no persisted project is reported
       // as not-found: creation is the intake flow's explicit job
       // (IntakeFlow writes the snapshot before navigating to /p/:id).
@@ -85,6 +100,7 @@ export class QuilStore {
         let remote: ProjectState | null = null
         try {
           remote = await loadRemoteProjectState(this.state.projectId)
+          this.checkOpen()
         } catch (remoteErr) {
           // A cloud timeout or incompatible payload must not be reported as
           // 'not-found' (that would lie); it is a typed load error.
@@ -256,6 +272,7 @@ export class QuilStore {
   dispose(): void {
     if (this.disposed) return
     this.disposed = true
+    this.lifetime.abort()
     unregisterStore(this)
     this.listeners.clear()
     const close = () => this.repository.drainAndClose(this.state.projectId)

@@ -1,3 +1,4 @@
+import {applyCopyDesignIn, applySetTypographyIn, applyRegisterImageIn} from './apply-design'
 import {
   applyPatches,
   enableMapSet,
@@ -212,7 +213,7 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   // instance). Section targets stay instance-only.
   const scope: DecisionScope = cmd.scope ?? { kind: 'instance', elementId: cmd.targetId }
   const target = node
-  if (proposal && (proposal.targetId !== target.id || proposal.componentDefId !== cmd.componentDefId ||
+  if (proposal && (proposal.baseRev+1!==draft.rev || proposal.targetId !== target.id || proposal.componentDefId !== cmd.componentDefId ||
       !deepEqual(proposal.props, Object.fromEntries(cmd.patches.map(p => [p.property, p.value]))) ||
       proposal.outcome !== 'proposed' ||
       (proposal.targetRev !== undefined && proposal.targetRev !== target.rev))) {
@@ -246,6 +247,9 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
 
 function applyLeaf(draft: Draft<ProjectState>, cmd: LeafCommand): ElementId[] {
   switch (cmd.type) {
+    case 'copy_design': return applyCopyDesignIn(draft,cmd)
+    case 'set_typography': return applySetTypographyIn(draft,cmd)
+    case 'register_image': return applyRegisterImageIn(draft,cmd)
     case 'set_property':
       return applySetPropertyIn(draft, cmd)
     case 'add_element':

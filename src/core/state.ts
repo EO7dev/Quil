@@ -72,6 +72,8 @@ export interface IntakeStatus {
 }
 
 export interface DesignDecision {
+  range?: {start:number;end:number}
+  intentional?: boolean
   id: DecisionId
   property: string
   value: unknown
@@ -108,6 +110,7 @@ export interface CandidateRecord {
 }
 
 export interface Asset {
+  digest?: string
   id: AssetId
   kind: 'image'
   width: number

@@ -419,3 +419,10 @@ it.each([0, -1, 1.25, Infinity, NaN])('rejects invalid output limit %s before se
   await expect(send(ANTHROPIC, { ...REQ, maxTokens })).rejects.toMatchObject({ code: 'CONFIG' })
   expect(fetchImpl).not.toHaveBeenCalled()
 })
+
+it('counts the response stream against the deadline and does not expose private error bodies',async()=>{
+  const fetchImpl=async()=>new Response(new ReadableStream<Uint8Array>({start(){ /* Deliberately never completes. */ }}))
+  await expect(createComplete({fetchImpl,deadlineMs:15})(OPENAI,REQ)).rejects.toMatchObject({code:'TIMEOUT'})
+  const denied=createComplete({fetchImpl:async()=>new Response('PRIVATE PROMPT',{status:403})})
+  expect((await errOf(denied(OPENAI,REQ))).message).not.toContain('PRIVATE PROMPT')
+})
