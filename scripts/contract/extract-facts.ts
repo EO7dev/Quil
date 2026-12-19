@@ -182,12 +182,16 @@ export async function extractCommands(): Promise<CommandFact[]> {
   const cmdsSrc = fs.readFileSync(path.join(ROOT, 'src/core/commands.ts'), 'utf8');
   // Scan the dispatcher and its leaf handlers together. Helpers do not
   // introduce commands. A missing handler module must fail generation.
-  const sourceUrl = import.meta.url;
+  // npm runs scripts from the package root. Never read relative paths
+  // from a caller's unrelated working directory.
+  if (path.relative(ROOT, process.cwd()) !== '') {
+    throw new Error('Run the contract generator from the Quil repository root.');
+  }
   const applyLines = [
-    fs.readFileSync(new URL('../../src/core/apply-document.ts', sourceUrl), 'utf8'),
-    fs.readFileSync(new URL('../../src/core/apply-intake.ts', sourceUrl), 'utf8'),
-    fs.readFileSync(new URL('../../src/core/apply-spec.ts', sourceUrl), 'utf8'),
-    fs.readFileSync(new URL('../../src/core/apply.ts', sourceUrl), 'utf8'),
+    fs.readFileSync('src/core/apply-document.ts', 'utf8'),
+    fs.readFileSync('src/core/apply-intake.ts', 'utf8'),
+    fs.readFileSync('src/core/apply-spec.ts', 'utf8'),
+    fs.readFileSync('src/core/apply.ts', 'utf8'),
   ].join('\n').split('\n');
   const fnStarts: { name: string; line: number }[] = [];
   applyLines.forEach((l, i) => {
