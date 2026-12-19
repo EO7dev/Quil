@@ -9,8 +9,7 @@ import { discoveryDefs, type SlotDef } from '../../core/intake-schema'
 /** Build the <schema> block from the authoritative slot definitions. */
 export function buildSchemaBlock(defs: Record<string, SlotDef> = discoveryDefs): string {
   const lines: string[] = []
-  for (const key of Object.keys(defs)) {
-    const def = defs[key]!
+  for (const def of Object.values(defs)) {
     lines.push(`- ${def.key} (${def.type}): ${def.description}`)
     lines.push(`  required: ${def.required}, weight: ${def.weight}`)
     if (def.options && def.options.length > 0) {

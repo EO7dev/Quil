@@ -14,7 +14,7 @@ export function pagePurpose(state: ProjectState, id: PageId): string {
   if (answer?.basis === 'stated' && typeof answer.value === 'string') return answer.value
   const planned = state.intake.get('pages')?.value
   const row = Array.isArray(planned) && planned.find((p, i) => typeof p?.name === 'string' && plannedId(p.name, i) === id)
-  return state.pageSpecs.get(id)?.purpose || (typeof row?.purpose === 'string' && row.purpose !== row.name ? row.purpose : '')
+  return state.pageSpecs.get(id)?.purpose ?? (typeof row?.purpose === 'string' && row.purpose !== row.name ? row.purpose : '')
 }
 
 export function pageContext(state: ProjectState, id: PageId) {
@@ -55,5 +55,6 @@ export function pageContext(state: ProjectState, id: PageId) {
   answers.approvedStyles = JSON.stringify(approved.filter(d =>
     d.scope.kind === 'global' || (d.scope.kind === 'page' && d.scope.pageId === id))
     .slice(-32).map(({ scope, property, value }) => ({ scope, property, value })))
-  return { pageName: state.pages.get(id)?.name ?? '', brief: state.brief || state.turnRecords[0]?.userText || '', answers }
+  const brief = state.brief.length > 0 ? state.brief : state.turnRecords[0]?.userText ?? ''
+  return { pageName: state.pages.get(id)?.name ?? '', brief, answers }
 }

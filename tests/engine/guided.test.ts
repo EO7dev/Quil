@@ -4,7 +4,7 @@ import { exportReact } from '../../src/engine/export-react'
 import { projectFont, fontFact } from '../../src/core/project-font'
 import { createProjectState, applyCommand, renderBrief, type PageId } from '../../src/core'
 import { buildProjectFromIntake } from '../../src/engine/usecases/create-project'
-import { pageContext } from '../../src/core/page-context'
+import { pageContext, pagePurpose } from '../../src/core/page-context'
 
 it('retains page purposes after a rename without leaking object strings into a brief', () => {
   const initial = createProjectState('proj-start' as never, 'Start')
@@ -70,4 +70,15 @@ it('rejects edits for a missing page and keeps answers separate across the sitem
   if (!saved.ok) throw Error(saved.error.message)
   expect(pageContext(saved.state, shop).answers['page.visitorIntent']).toBe('Compare fabrics')
   expect(pageContext(saved.state, home).answers['page.visitorIntent']).toBeUndefined()
+})
+
+it('uses the sitemap only when a page spec purpose is absent', () => {
+  const state = createProjectState('proj-brief' as never, 'Linen')
+  const pageId = 'page-shop-1' as PageId
+  state.intake.set('pages', { ...emptySlotValue(), basis: 'stated', value: [{ name: 'Shop', purpose: 'Browse' }] })
+  expect(pagePurpose(state, pageId)).toBe('Browse')
+  state.pageSpecs.set(pageId, {
+    pageId, name: 'Shop', purpose: '', version: 1, basedOnIntakeRev: 0, status: 'draft', sections: [],
+  })
+  expect(pagePurpose(state, pageId)).toBe('')
 })

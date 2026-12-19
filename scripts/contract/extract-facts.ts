@@ -180,11 +180,10 @@ export async function extractCommands(): Promise<CommandFact[]> {
   const union = (mod as unknown as Record<string, any>).designCommandSchema;
   const opts: any[] = Array.isArray(union._def.options) ? union._def.options : [...union.options.values()];
   const cmdsSrc = fs.readFileSync(path.join(ROOT, 'src/core/commands.ts'), 'utf8');
-  const applySrc = fs.readFileSync(path.join(ROOT, 'src/core/apply.ts'), 'utf8');
-
-  // split apply.ts into per-command handler function bodies.
-  // Handlers are named apply<Name>In (leaf ops) or applyUndo/applyRedo/applyBatch.
-  const applyLines = applySrc.split('\n');
+  // Scan the dispatcher and its leaf handlers together. Helpers do not
+  // introduce commands. A missing handler module must fail generation.
+  const applyLines = ['apply-document', 'apply-intake', 'apply-spec', 'apply']
+    .flatMap(name => fs.readFileSync(path.join(ROOT, 'src/core', name + '.ts'), 'utf8').split('\n'));
   const fnStarts: { name: string; line: number }[] = [];
   applyLines.forEach((l, i) => {
     const m = /^(?:export )?function (apply[A-Za-z]+)\(/.exec(l);
