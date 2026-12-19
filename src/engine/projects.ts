@@ -22,7 +22,23 @@ function requireUser(): AuthUser {
 }
 
 export async function listProjects(): Promise<ProjectSummary[]> {
-  requireUser()
+  const user = requireUser()
+  const sync = cloudSyncCoordinator
+  const existing = reads.get(sync)
+  const pending = existing ?? readProjects()
+  reads.set(sync, pending)
+  try {
+    const rows = await pending
+    if (sync !== cloudSyncCoordinator || user.id !== requireUser().id) throw new Error('Session changed')
+    return structuredClone(rows)
+  } finally {
+    if (reads.get(sync) === pending) reads.delete(sync)
+  }
+}
+
+const reads = new WeakMap<typeof cloudSyncCoordinator, Promise<ProjectSummary[]>>()
+
+async function readProjects(): Promise<ProjectSummary[]> {
   const repo = projectRepository
   const sync = cloudSyncCoordinator
   const check = () => {
@@ -47,7 +63,8 @@ export async function listProjects(): Promise<ProjectSummary[]> {
       check()
       return [...merged.values()].sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt))
     } catch {
-      // fall through to the local cache
+      check()
+      console.warn('Cloud project list unavailable. Showing cached projects only.')
     }
   }
   // A fresh tab reaches this page without any prior init: open the database
@@ -77,6 +94,8 @@ export async function deleteProject(projectId: string): Promise<void> {
   check()
   sync.forget(projectId)
   await repo.delete(projectId)
+  reads.delete(sync)
+  check()
 }
 
 export async function persistNewProject(state: ProjectState): Promise<void> {
@@ -90,6 +109,7 @@ export async function persistNewProject(state: ProjectState): Promise<void> {
   await repo.init()
   check()
   await repo.writeSnapshot(state.projectId, state, null)
+  reads.delete(sync)
   check()
   // The local snapshot is durable; the cloud create is queued (not awaited).
   // A failure lands in sync status ('error'/'paused') and the create is

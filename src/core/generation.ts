@@ -1,3 +1,5 @@
+import {rangesFor} from './typography'
+import {fitsPrompt} from './prompt-budget'
 // Module E (Phase 6): Targeted generation — "valid by design" component
 // definitions.
 //
@@ -12,6 +14,7 @@
 import { z } from 'zod'
 import { candidateIdSchema, elementIdSchema, type ElementId } from './ids'
 import { shortTextValue } from './values'
+import { nearby } from './nearby'
 import { pageContext, pagePurpose as purposeFor } from './page-context'
 import { generationTarget, getTargetDef, validatePropertyValue, type TargetType } from './generation-definitions'
 import type { PageSpec } from './specs'
@@ -175,6 +178,8 @@ export interface VariantRevisions {
 }
 
 export interface VariantContext {
+  nearby?: ReturnType<typeof nearby>
+  textRules?: Array<{id:string;range?:{start:number;end:number};property:string;value:unknown}>
   allowedProperties?: string[]
   navigationPages?: Array<{ pageId: string; name: string }>
   project: VariantProject
@@ -313,8 +318,12 @@ export function buildVariantContext(
 
   const specVersion = pageSpec?.version ?? 0
 
+  const answers=pageContext(state,page.id).answers
+  const prefix=renderBrief({slots:new Map([...state.intake].filter(([k])=>k!=='pages')),pages:[]})+'\n'
   const context: VariantContext = {
-    project: { brief: renderBrief({ slots: new Map([...state.intake].filter(([k]) => k !== 'pages')), pages: [] }) + '\n' + JSON.stringify(pageContext(state, page.id).answers) },
+    textRules:rangesFor(state,element.id).map(({id,range,property,value})=>({id,range,property,value})),
+    nearby: nearby(state,element.id),
+    project: { brief: prefix+JSON.stringify(answers) },
     page: { name: page.name, purpose: pagePurpose, position, otherPages },
     section: { key: sectionKey, purpose: sectionPurpose, position: sectionPosition, elements: sectionElements },
     target: {
@@ -336,6 +345,10 @@ export function buildVariantContext(
     }
   }
 
+  if(!fitsPrompt(context,24000)){
+    delete answers.references
+    context.project.brief=prefix+JSON.stringify(answers)
+  }
   return { ok: true, context }
 }
 

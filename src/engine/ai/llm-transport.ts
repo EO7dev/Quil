@@ -246,67 +246,68 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
     if (req.signal?.aborted) {
       throw new TransportError('CANCELLED', 'Request cancelled', true)
     }
-    const controller = new AbortController()
-    const deadline = setTimeout(() => controller.abort(), deadlineMs)
+    const wire = JSON.stringify(body)
+    if (new TextEncoder().encode(wire).length > 65536) throw new TransportError('TOO_LARGE','Shorten the model request.',false)
     const combined = new AbortController()
-    if (req.signal?.aborted) combined.abort()
-    req.signal?.addEventListener('abort', () => combined.abort(), { once: true })
-    controller.signal.addEventListener('abort', () => combined.abort(), { once: true })
-
-    let res: Response
+    const abort = () => { combined.abort() }
+    const deadline = setTimeout(abort,deadlineMs)
+    req.signal?.addEventListener('abort',abort)
+    const stopped = new Promise<never>((_,reject)=>{
+      combined.signal.addEventListener('abort',() => { reject(new Error('Stopped')) },{once:true})
+    })
+    let text = ''
     try {
-      res = await fetchImpl(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body),
-        signal: combined.signal,
-      })
-    } catch {
-      clearTimeout(deadline)
+      const res = await Promise.race([fetchImpl(url, {
+        method:'POST',headers,body:wire,signal:combined.signal,
+      }),stopped])
+      const reader = res.body?.getReader()
+      try {
+        if (Number(res.headers.get('content-length')) > maxResponseBytes) {
+          throw new TransportError('TOO_LARGE','Response exceeds size cap',false)
+        }
+        if (reader) {
+          const decoder = new TextDecoder('utf-8',{fatal:true})
+          let bytes = 0
+          for (;;) {
+            const chunk = await Promise.race([reader.read(),stopped])
+            if (chunk.done) break
+            bytes += chunk.value.byteLength
+            if (bytes > maxResponseBytes) throw new TransportError('TOO_LARGE','Response body exceeds size cap',false)
+            text += decoder.decode(chunk.value,{stream:true})
+          }
+          text += decoder.decode()
+        }
+      } finally {
+        void reader?.cancel().catch(()=>undefined)
+      }
+      if (!res.ok) {
+        const detail = redactKey(text,key) !== text ? '[REDACTED KEY]' : ''
+        if (res.status === 401 || res.status === 403) {
+          throw new TransportError('AUTH', `API key rejected by the provider (${res.status})${detail ? `: ${detail}` : ''}`, false)
+        }
+        if (res.status === 404) {
+          throw new TransportError('NOT_FOUND', `Model or endpoint not found: check the model name (${res.status})${detail ? `: ${detail}` : ''}`, false)
+        }
+        if (res.status === 429) {
+          throw new TransportError('RATE_LIMITED', `Provider rate limited the request (${res.status})${detail ? `: ${detail}` : ''}`, true)
+        }
+        if (res.status >= 500 && res.status < 600) {
+          throw new TransportError('PROVIDER', `Provider error (${res.status})${detail ? `: ${detail}` : ''}`, true)
+        }
+        throw new TransportError('INVALID_RESPONSE', `Provider returned ${res.status}${detail ? `: ${detail}` : ''}`, true)
+      }
+
+    } catch (error) {
       if (combined.signal.aborted) {
-        throw req.signal?.aborted
-          ? new TransportError('CANCELLED', 'Request cancelled', true)
-          : new TransportError('TIMEOUT', `Request timed out after ${Math.round(deadlineMs / 1000)}s`, true)
+        throw req.signal?.aborted ? new TransportError('CANCELLED','Request cancelled',true)
+          : new TransportError('TIMEOUT','Model request timed out',true)
       }
-      // fetch rejects with TypeError on network failure, DNS failure and
-      // CORS blocks alike — never surface the raw error.
-      throw new TransportError(
-        'NETWORK',
-        `Could not reach the provider at ${baseUrl} — check the endpoint, the network, and that the provider allows browser requests`,
-        true
-      )
+      if (error instanceof TransportError) throw error
+      throw new TransportError('NETWORK','Could not reach the provider. Check the connection and endpoint.',true)
+    } finally {
+      clearTimeout(deadline)
+      req.signal?.removeEventListener('abort',abort)
     }
-
-    clearTimeout(deadline)
-
-    if (!res.ok) {
-      const bodyText = await res.text().catch(() => '')
-      const detail = redactKey(bodyText.slice(0, 500), key)
-      if (res.status === 401 || res.status === 403) {
-        throw new TransportError('AUTH', `API key rejected by the provider (${res.status})${detail ? `: ${detail}` : ''}`, false)
-      }
-      if (res.status === 404) {
-        throw new TransportError('NOT_FOUND', `Model or endpoint not found: check the model name (${res.status})${detail ? `: ${detail}` : ''}`, false)
-      }
-      if (res.status === 429) {
-        throw new TransportError('RATE_LIMITED', `Provider rate limited the request (${res.status})${detail ? `: ${detail}` : ''}`, true)
-      }
-      if (res.status >= 500 && res.status < 600) {
-        throw new TransportError('PROVIDER', `Provider error (${res.status})${detail ? `: ${detail}` : ''}`, true)
-      }
-      throw new TransportError('INVALID_RESPONSE', `Provider returned ${res.status}${detail ? `: ${detail}` : ''}`, true)
-    }
-
-    // Size caps: content-length when declared, then the actual body.
-    const contentLength = Number(res.headers.get('content-length') ?? '0')
-    if (contentLength > 0 && contentLength > maxResponseBytes) {
-      throw new TransportError('TOO_LARGE', `Response ${contentLength} bytes exceeds cap`, false)
-    }
-    const text = await res.text()
-    if (new TextEncoder().encode(text).length > maxResponseBytes) {
-      throw new TransportError('TOO_LARGE', 'Response body exceeds size cap', false)
-    }
-
     let json: unknown
     try {
       json = JSON.parse(text)

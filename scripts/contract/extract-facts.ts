@@ -148,6 +148,7 @@ export async function extractCommands(): Promise<CommandFact[]> {
   const cmdsSrc = readSource('src/core/commands.ts');
   // Require every handler module from the verified source inventory.
   const applyLines = [
+    readSource('src/core/apply-design.ts'),
     readSource('src/core/apply-document.ts'),
     readSource('src/core/apply-intake.ts'),
     readSource('src/core/apply-spec.ts'),

@@ -24,7 +24,7 @@ begin
   end loop;
 end;
 $test_grants$;
-select extensions.plan(30);
+select extensions.plan(35);
 
 -- Anonymous sessions cannot read any cloud table and cannot call either RPC.
 set local role anon;
@@ -48,6 +48,13 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"user-a","role":"authenticated"}';
 select public.create_project('rls-project-a', 'Owner A project', 4, '{"owner_id":"user-b"}'::jsonb);
+insert into public.project_images(owner_id,project_id,digest,content)
+select 'user-a','rls-project-a',encode(sha256(decode(bytes,'base64')),'hex'),bytes
+from (values ('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')) as png(bytes);
+select extensions.is((select count(*) from public.project_images where project_id='rls-project-a'),1::bigint,'owner sees uploaded image');
+select extensions.throws_ok('delete from public.project_images','42501',null,'a shared image cannot be removed directly');
+select extensions.throws_ok('update public.project_images set content=content','42501',null,'images are immutable');
+
 select public.append_project_ops(
   'rls-project-a', 0,
   '[{"command_id":"op-a-1","base_rev":0,"command":{"type":"set_brief","commandId":"op-a-1","baseRev":0,"brief":"owner A"}}]'::jsonb,
@@ -70,6 +77,8 @@ reset role;
 -- owned by B. This checks all table policies and both write RPCs across users.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"user-b","role":"authenticated"}';
+select extensions.is((select count(*) from public.project_images where project_id='rls-project-a'),0::bigint,'another owner cannot read image bytes');
+
 select extensions.is((select count(*) from public.projects where id = 'rls-project-a'), 0::bigint, 'cross-user project read is hidden');
 select extensions.is((select count(*) from public.project_ops where project_id = 'rls-project-a'), 0::bigint, 'cross-user operation read is hidden');
 select extensions.is((select count(*) from public.project_snapshots where project_id = 'rls-project-a'), 0::bigint, 'cross-user snapshot read is hidden');
@@ -141,5 +150,6 @@ reset role;
 select extensions.is((select count(*) from public.project_ops where project_id = 'rls-project-a'), 0::bigint, 'owner delete cascades to operations');
 select extensions.is((select count(*) from public.project_snapshots where project_id = 'rls-project-a'), 0::bigint, 'owner delete cascades to snapshots');
 
+select extensions.is((select count(*) from public.project_images where project_id='rls-project-a'),0::bigint,'project deletion cleans up images');
 select * from extensions.finish();
 rollback;

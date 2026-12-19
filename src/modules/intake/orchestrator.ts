@@ -72,6 +72,7 @@ export interface IntakeTurnResult {
   command?: ApplyIntakeUpdateCommand
   question?: TurnQuestion
   done: boolean
+  failureCode?:string
   error?: string
 }
 
@@ -278,21 +279,17 @@ export async function step(
   const input = buildModelInput(session, userTurn, defs)
 
   // One provider call with deadline + AbortController (Part 3.3).
-  let output: IntakeTurnOutput | undefined = undefined
-  let lastError: string | null = null
-  for (let attempts = 0; attempts < 2; attempts++) {
-    try {
-      signal?.throwIfAborted()
-      output = await provider.planIntakeTurn(input, signal)
-      break
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err)
-      // Retry once with only an error code (3.3): on the second attempt we
-      // fall through to the fallback path below.
-    }
+  let output: unknown
+  try {
+    signal?.throwIfAborted()
+    output = await provider.planIntakeTurn(input, signal)
+    signal?.throwIfAborted()
+  } catch (err) {
+    const code=typeof err==='object' && err!==null && 'code' in err ? err.code : undefined
+    const safe=typeof code==='string' && ['TIMEOUT','AUTH','CONFIG','CANCELLED','NETWORK','INVALID_RESPONSE','RATE_LIMITED','CONTEXT_LIMIT'].includes(code)?code:'NETWORK'
+    return {...failedTurn(session,defs,'Provider unavailable. Check the connection and retry.'),failureCode:safe}
   }
-
-  if (!output) return failedTurn(session, defs, lastError ?? 'Provider unavailable')
+  if (!output) return failedTurn(session,defs,'Invalid model response.')
 
   // Validate (3.5).
   const validation = validateTurn(output, userTurn, session, defs)
@@ -394,5 +391,5 @@ export async function step(
     return result
   }
 
-  return failedTurn(session, defs, validation.error)
+  return {...failedTurn(session, defs, 'Invalid model response. Review the answer and retry.'),failureCode:'INVALID_RESPONSE'}
 }

@@ -113,7 +113,7 @@ export function affectedCount(state: ProjectState, scope: DecisionScope): number
  */
 export function detectContradictions(state: ProjectState): Contradiction[] {
   const out: Contradiction[] = []
-  const approved = [...state.decisions.values()].filter((d) => d.status === 'approved')
+  const approved = [...state.decisions.values()].filter((d) => !d.range && d.status === 'approved')
 
   // Index elements by kind so global rules do not scan the whole document.
   const byKind = new Map<NodeKind, DesignElement[]>()
@@ -161,6 +161,7 @@ export function detectContradictions(state: ProjectState): Contradiction[] {
       })
       const winner = sorted[0]!
       for (const loser of sorted.slice(1)) {
+        if (winner.intentional) continue
         // Only report when the two rules actually disagree — two rules with the
         // same value are not a contradiction, just a duplicate.
         if (JSON.stringify(loser.value) === JSON.stringify(winner.value)) continue
@@ -185,6 +186,7 @@ export function detectContradictions(state: ProjectState): Contradiction[] {
     // governs that property, so the element's own value never renders.
     const governing = group.decisions[0]!
     if (group.decisions.length > 0) {
+      if (governing.intentional) continue
       const own = group.node.props[group.property]
       if (own !== undefined && JSON.stringify(own) !== JSON.stringify(governing.value)) {
         out.push({

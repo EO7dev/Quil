@@ -113,3 +113,105 @@ it('rechecks a third revision and preserves the local decisions before recovery'
   expect((await projectRepository.load(id))?.name).toBe('Remote history')
   await signOut()
 })
+
+it('coalesces concurrent reads within one session and never reuses a settled project list', async () => {
+  const list = vi.fn(async () => [])
+  await sign('reads@example.org', gateway({ listProjects: list }))
+  const [a,b] = await Promise.all([listProjects(), listProjects()])
+  expect(list).toHaveBeenCalledTimes(1)
+  expect(a).not.toBe(b)
+  await listProjects()
+  expect(list).toHaveBeenCalledTimes(2)
+  await signOut()
+})
+
+it('does not publish another session’s delayed list', async () => {
+  let release = () => {}
+  const blocked = new Promise<void>(resolve => { release = resolve })
+  const read = vi.fn(async () => { await blocked; return [] })
+  await sign('old-list@example.org', gateway({ listProjects: read }))
+  const old = listProjects()
+  await vi.waitFor(() => expect(read).toHaveBeenCalled())
+  await signOut()
+  await sign('new-list@example.org', gateway())
+  expect(await listProjects()).toEqual([])
+  release()
+  await expect(old).rejects.toThrow()
+  await signOut()
+})
+
+it('can retry a failed hydration without sharing a rejected promise forever', async () => {
+  await sign('failed-open@example.org')
+  const state = demoProject()
+  await persistNewProject(state)
+  const load = vi.spyOn(projectRepository, 'load').mockRejectedValueOnce(new Error('disk unavailable'))
+  const store = createWorkspaceStore(state.projectId)
+  try {
+    await expect(store.init()).rejects.toThrow('disk unavailable')
+    await Promise.all([store.init(), store.init()])
+    expect(store.getLifecycle()).toBe('ready')
+    expect(load).toHaveBeenCalledTimes(2)
+  } finally {
+    load.mockRestore()
+    store.dispose()
+    await signOut()
+  }
+})
+
+it('reads only index keys when listing large cached documents and pending uploads',async()=>{
+  const repo=new DexieProjectRepository(50,'indexed-list-fixture')
+  await repo.init()
+  const state=demoProject()
+  await repo.writeSnapshot(state.projectId,state,null)
+  const table=Reflect.get(repo,'db').projects
+  const read=vi.spyOn(table,'toArray')
+  expect(await repo.pendingIds()).toEqual([state.projectId])
+  expect(await repo.listProjects()).toMatchObject([{id:state.projectId,name:state.name}])
+  expect(read).not.toHaveBeenCalled()
+  await repo.delete(state.projectId)
+})
+
+it('keeps image metadata out of the document until private bytes round-trip, then survives reopen',async()=>{
+  const { importImage } = await import('../../src/engine/package')
+  const { webcrypto } = await import('node:crypto')
+  const bytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='),c=>c.charCodeAt(0))
+  const file = new Blob([bytes],{type:'image/png'})
+  Object.defineProperty(file,'arrayBuffer',{value:async()=>bytes.slice().buffer})
+  const blobs = new Map<string,string>()
+  const key = (owner:string,project:string,digest:string)=>JSON.stringify([owner,project,digest])
+  const write = vi.fn(async (owner:string,project:string,digest:string,value:string)=>{
+    blobs.set(key(owner,project,digest),value)
+  }).mockRejectedValueOnce(Error('interrupted'))
+  const read = vi.fn(async (owner:string,project:string,digest:string)=>blobs.get(key(owner,project,digest))??null)
+    .mockResolvedValueOnce('incomplete')
+  await sign('images@example.org',gateway({storeImage:write,readImage:read}))
+  const state = demoProject()
+  await persistNewProject(state)
+  const store = createWorkspaceStore(state.projectId)
+  await store.init()
+  vi.stubGlobal('crypto',webcrypto)
+  vi.stubGlobal('createImageBitmap',async()=>({width:1,height:1,close:vi.fn()}))
+  try {
+    const previous = store.getState()
+    for(let i=0;i<2;i++){
+      expect((await importImage(store,file,'Logo')).ok).toBe(false)
+      expect(store.getState()).toBe(previous)
+    }
+    const saved = await importImage(store,file,'Logo')
+    if(!saved.ok)throw Error(saved.error)
+    expect((await importImage(store,file,'Repeated')).ok).toBe(true)
+    expect(blobs.size).toBe(1)
+    await projectRepository.flush(state.projectId)
+    store.dispose()
+    const reopened = createWorkspaceStore(state.projectId)
+    try {
+      await reopened.init()
+      const asset = reopened.getState().assets.get(saved.assetId)
+      expect(asset).toMatchObject({alt:'Logo',width:1,height:1,digest:expect.stringMatching(/^[a-f0-9]{64}$/)})
+      expect(await read('other',state.projectId,asset!.digest!)).toBeNull()
+    }finally{reopened.dispose()}
+  }finally{
+    vi.unstubAllGlobals()
+    if(!store.closedSignal.aborted)store.dispose()
+  }
+})

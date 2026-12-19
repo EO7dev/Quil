@@ -83,3 +83,25 @@ Measurement method: `tests/intake/` — candidate generation and validation.
 No long tasks during generation — all validation is synchronous and bounded by the number of patches (max 20).
 
 
+
+## Launch workflow
+
+After a production build and Playwright Chromium installation, run
+`node e2e/launch-logic.mjs`. The deterministic journey also runs this check.
+The fixture uses real browser IndexedDB, locally served engine modules, a fresh
+browser profile, no external provider and no CPU throttling. Cold means the first
+workspace open after writing the fixture. Warm reopens it after an edit and flush.
+The browser measures the engine becoming editable, separately from network and
+React paint. It checks a single load for two concurrent init calls, hydration
+under 1 s, one full-validation edit under 100 ms and entry plus preload scripts
+under 1 MiB gzip. The production command p95 gate remains separate.
+
+Initial local Chromium run (milliseconds, one sample per fixture and phase).
+Entry plus JS preloads measured 422,615 bytes gzip.
+
+| Nodes | Pages | Open | Reads | Hydration | First context | Mean of 50 cached reads | First edit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | 1 | Cold | 1 | 16.3 | 0.6 | 0.026 | 26.4 |
+| 20 | 1 | Warm | 1 | 13.2 | 0.2 | 0.012 | 2.0 |
+| 2,000 | 12 | Cold | 1 | 17.9 | 0.3 | 0.008 | 75.4 |
+| 2,000 | 12 | Warm | 1 | 18.9 | 0.1 | 0.010 | 13.3 |

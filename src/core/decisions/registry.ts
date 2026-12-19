@@ -38,7 +38,7 @@ export function upsertDecision(
 ): DecisionId | null {
   let existing: DesignDecision | undefined
   for (const dec of draft.decisions.values()) {
-    if (dec.property === property && scopesMatch(dec.scope, scope) && dec.status === 'approved') {
+    if (!dec.range && dec.property === property && scopesMatch(dec.scope, scope) && dec.status === 'approved') {
       existing = dec
       break
     }
@@ -49,7 +49,7 @@ export function upsertDecision(
   }
 
   for (const dec of draft.decisions.values()) {
-    if (dec.property === property && scopesMatch(dec.scope, scope) && dec.status === 'approved') {
+    if (!dec.range && dec.property === property && scopesMatch(dec.scope, scope) && dec.status === 'approved') {
       dec.status = 'superseded'
     }
   }

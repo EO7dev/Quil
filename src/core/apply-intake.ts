@@ -1,3 +1,6 @@
+import {current} from 'immer'
+import {typography} from './typography'
+import {resolveElement} from './decisions'
 import { catalogue, fontFact } from './project-font'
 import type { Draft } from 'immer'
 import type {
@@ -23,6 +26,13 @@ import { fail, pushBounded } from './apply-helpers'
 export function applySetBriefIn(draft: Draft<ProjectState>, cmd: SetBriefCommand): ElementId[] {
   if (cmd.brief.length > bounds.maxBriefLength) {
     fail('BOUNDS_EXCEEDED', 'brief-length', 'brief', `Brief exceeds ${bounds.maxBriefLength} characters`)
+  }
+  if(draft.brief!==cmd.brief && draft.pageIntake.size){
+    for(const [id,page] of draft.pageIntake){
+      for(const slot of page.slots.values())slot.stale=true
+      draft.intakeStatus.pages.set(id,'open')
+    }
+    draft.intakeRev++
   }
   draft.brief = cmd.brief
   return []
@@ -306,6 +316,19 @@ export function applyEditIntakeFactIn(draft: Draft<ProjectState>, cmd: EditIntak
   }
 
   facts.set(cmd.factId, next)
+  if (cmd.factId === fontFact) {
+    const state=current(draft)
+    const selected=catalogue.find(font=>font.name===cmd.answer)
+    for(const node of state.nodes.values()){
+      if(node.kind==='text'||node.kind==='heading') typography(state,node.id)
+      if(node.kind==='button' && selected){
+        const resolved=resolveElement(state,node.id)
+        const weight=resolved.ok?resolved.result.props.fontWeight:undefined
+        if(typeof weight==='number'&&!selected.weights.includes(weight))
+          fail('PROPERTY_INVALID','font-weight',node.id,'Choose a family that supports existing button weights.')
+      }
+    }
+  }
   draft.intakeRev = draft.intakeRev + 1
   return []
 }

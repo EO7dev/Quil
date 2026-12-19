@@ -110,13 +110,14 @@ describe('orchestrator: turn loop', () => {
     const result = await step(
       session,
       'a barber booking site',
-      scriptedProvider([{ throws: 'network down' }]),
+      scriptedProvider([{ throws: 'network down PRIVATE' }]),
       0
     )
     // The orchestrator retries once, then returns the fallback question WITH
     // the error attached — the engine usecase surfaces it with Retry instead
     // of silently continuing.
-    expect(result.error).toContain('network down')
+    expect(result.failureCode).toBe('NETWORK')
+    expect(result.error).not.toContain('PRIVATE')
     expect(result.done).toBe(false)
     expect(result.question?.kind).toBe('ask')
     // The fallback targets the best remaining required gap, not a fake answer.
@@ -270,8 +271,9 @@ describe('scoped intake questions', () => {
     session.slots.set('purpose', { ...emptySlotValue(), asked: MAX_ASKS_PER_SLOT })
     session.slots.set('visitorIntent', { ...emptySlotValue(), asked: 1 })
     session.slots.set('primaryAction', { ...emptySlotValue(), asked: 1 })
-    const result = await step(session, 'Help', scriptedProvider([{ throws: 'offline' }]), 0, undefined, page)
-    expect(result.error).toBe('offline')
+    const result = await step(session, 'Help', scriptedProvider([{ throws: 'offline PRIVATE' }]), 0, undefined, page)
+    expect(result.failureCode).toBe('NETWORK')
+    expect(result.error).not.toContain('PRIVATE')
     expect(result.question?.slots).toEqual(['visitorIntent'])
     expect(result.command).toBeUndefined()
   })

@@ -72,6 +72,8 @@ export interface IntakeStatus {
 }
 
 export interface DesignDecision {
+  range?: {start:number;end:number}
+  intentional?: boolean
   id: DecisionId
   property: string
   value: unknown
@@ -103,11 +105,14 @@ export interface CandidateRecord {
   targetRev?: number
   /** The document revision the proposal was computed from. */
   baseRev: number
+  /** Last revision containing only sibling review actions since proposal. */
+  reviewRev?: number
   outcome: CandidateOutcome
   createdAt: number
 }
 
 export interface Asset {
+  digest?: string
   id: AssetId
   kind: 'image'
   width: number

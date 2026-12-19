@@ -49,7 +49,7 @@ export function generationTarget(state: ProjectState, id: ElementId): string | n
 
 export const targetDefs: Record<string, ComponentDef> = {
   heading: definition('heading', { text: 'text', level: 'level', color: 'color', fontSize: 'fontSize', fontWeight: 'fontWeight', align: 'align' }),
-  text: definition('text', { text: 'text', color: 'color', fontSize: 'fontSize', lineHeight: 'lineHeight', align: 'align' }),
+  text: definition('text', { text: 'text', color: 'color', fontSize: 'fontSize', fontWeight: 'fontWeight', lineHeight: 'lineHeight', align: 'align' }),
   image: definition('image', { alt: 'text', width: 'dimension', height: 'dimension', fit: 'fit' }),
   card: definition('card', { borderWidth: 'borderWidth', borderColor: 'color', bgColor: 'color', radius: 'radius', padding: 'spacing', gap: 'spacing', shadow: 'shadow' }),
   navigation: definition('navigation', { bgColor: 'color', items: 'items' }),

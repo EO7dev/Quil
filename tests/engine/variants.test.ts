@@ -241,3 +241,72 @@ it('keeps a words-only comparison from changing colours, even in one member of a
   expect(vi.mocked(provider.proposeVariants).mock.calls[0]?.[0].context.allowedProperties).toEqual(['label'])
   expect(store.getState().candidateTrail).toHaveLength(0)
 })
+
+it('blocks a provider from rewriting the target through the supplied context', async () => {
+  const {store} = storeWithElement()
+  const before = store.getState()
+  const provider: VariantProvider = { async proposeVariants({context}) {
+    context.target.props.label = 'untrusted'
+    context.houseRules.push({ id:'bad', property:'label', value:'x', scope:{} })
+    return { candidates: [] }
+  }}
+  await proposeCandidates({store, target:TARGET, instruction:'', provider})
+  expect(store.getState()).toBe(before)
+  expect(store.getState().nodes.get(TARGET.id)?.props.label).toBe('Go')
+})
+
+it('stops when an unrelated edit changes the surrounding design during a request', async () => {
+  const {store} = storeWithElement()
+  const provider: VariantProvider = { async proposeVariants() {
+    const result = store.dispatch({type:'rename_page',pageId:'page-home-1',name:'Renamed',commandId:'cmd-change',baseRev:store.getState().rev})
+    if (!result.ok) throw Error(result.error.message)
+    return { candidates: [] }
+  }}
+  expect(await proposeCandidates({store,target:TARGET,instruction:'',provider})).toMatchObject({ok:false,error:{code:'CONTEXT_INVALID'}})
+  expect(store.getState().candidateTrail).toHaveLength(0)
+})
+
+it('refuses an oversized instruction before contacting a model', async () => {
+  const {store} = storeWithElement()
+  const provider = providerWith([])
+  expect(await proposeCandidates({store,target:TARGET,instruction:'🙂'.repeat(30000),provider})).toMatchObject({ok:false})
+  expect(provider.proposeVariants).not.toHaveBeenCalled()
+})
+
+it('sends only resolved visual hints for neighbours and isolates a constrained batch',async()=>{
+  const {store}=storeWithElement()
+  const send=(command:object)=>{
+    const result=store.dispatch({...command,commandId:'cmd-'+store.getState().rev,baseRev:store.getState().rev})
+    if (!result.ok) throw Error(result.error.message)
+  }
+  send({type:'add_element',elementId:'el-private',parentId:'sec-page-home-1-hero',kind:'text',props:{text:'PRIVATE',color:'#112233'}})
+  const provider=providerWith([])
+  await proposeCandidates({store,target:TARGET,instruction:'',provider})
+  const context=vi.mocked(provider.proposeVariants).mock.calls[0]?.[0].context
+  expect(context).toMatchObject({nearby:[{relation:'next',kind:'text',style:{color:'#112233'}}]})
+  expect(JSON.stringify(context)).not.toContain('PRIVATE')
+})
+
+it('retries a bounded, scoped request once and drops private inputs on workspace change',async()=>{
+  const {store}=storeWithElement()
+  const {runGeneration,retryGeneration}=await import('../../src/engine/usecases/recovery')
+  const initial=await runGeneration(store,{kind:'variants',target:TARGET,instruction:'Keep this private',variation:'Words'},null)
+  expect(initial).toMatchObject({ok:false,error:{code:'CONFIGURATION'}})
+  expect(JSON.stringify(initial)).not.toContain('Keep this private')
+  const provider=providerWith([{componentDefId:'button',props:{label:'Buy'},explanation:'Action',uses:[],deviatesFrom:[]}])
+  const a=retryGeneration(store,provider)
+  const b=retryGeneration(store,provider)
+  expect(await a).toMatchObject({ok:true})
+  expect(await b).toMatchObject({ok:true})
+  expect(provider.proposeVariants).toHaveBeenCalledTimes(1)
+  expect(provider.proposeVariants).toHaveBeenCalledWith(expect.objectContaining({instruction:'Keep this private',context:expect.objectContaining({allowedProperties:['label']})}))
+  await runGeneration(store,{kind:'variants',target:TARGET,instruction:'PRIVATE'},null)
+  store.dispose()
+  expect(await retryGeneration(store,provider)).toMatchObject({ok:false,error:{code:'STALE'}})
+})
+it('enforces the chosen mode across every returned candidate',async()=>{
+  const {store}=storeWithElement()
+  const provider=providerWith(['A','B'].map((label,i)=>({componentDefId:'button',props:i?{label,radius:4}:{label},explanation:'Action',uses:[],deviatesFrom:[]})))
+  expect(await proposeCandidates({store,provider,target:TARGET,instruction:'',variation:'Words'})).toMatchObject({ok:false})
+  expect(store.getState().candidateTrail).toHaveLength(0)
+})

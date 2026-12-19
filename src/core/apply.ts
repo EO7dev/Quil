@@ -1,3 +1,5 @@
+import { applyRecordCandidateIn } from './apply-trail'
+import {applyCopyDesignIn, applySetTypographyIn, applyRegisterImageIn} from './apply-design'
 import {
   applyPatches,
   enableMapSet,
@@ -12,7 +14,6 @@ import type {
   BatchCommand,
   CommandError,
   LeafCommand,
-  RecordCandidateCommand,
   SupersedeDecisionCommand,
   UndoCommand
 } from './commands'
@@ -85,64 +86,6 @@ function idsFromPatches(patches: Patch[]): ElementId[] {
 }
 
 /**
- * Record a variant proposal in the candidate trail.
- *
- * The trail is what makes "what did the model propose, and what did the user do
- * with it" durable across reloads. It never touches base props and never
- * creates a decision: `apply_candidate` remains the only approval path.
- *
- * Idempotent by CandidateId: replaying the same record updates its outcome
- * (proposed → approved/rejected/stale) instead of appending a duplicate, so a
- * retried or replayed record command is a no-op on the document.
- */
-function applyRecordCandidateIn(draft: Draft<ProjectState>, cmd: RecordCandidateCommand): ElementId[] {
-  const existing = draft.candidateTrail.find((r) => r.id === cmd.candidateId)
-  if (existing) {
-    if (existing.targetId !== cmd.targetId || existing.componentDefId !== cmd.componentDefId ||
-        !deepEqual(existing.props, cmd.props) ||
-        (existing.outcome !== 'proposed' && existing.outcome !== cmd.outcome)) {
-      fail('CANDIDATE_INVALID', 'candidate-outcome', cmd.candidateId, 'This proposal changed or was already decided.')
-    }
-    existing.outcome = cmd.outcome
-    if (cmd.outcome === 'rejected' || cmd.outcome === 'stale') {
-      const pageId = draft.nodes.get(cmd.targetId)?.pageId
-      const spec = pageId && draft.pageSpecs.get(pageId)
-      const frame = spec?.sections.find(s => 'sec-' + pageId + '-' + s.key === cmd.targetId ||
-        s.elements.some(el => el.elementId === cmd.targetId))
-      if (spec && frame?.status === 'needs-approval') {
-        const ids = new Set<string | undefined>(frame.elements.map(el => el.elementId))
-        ids.add('sec-' + pageId + '-' + frame.key)
-        const related = draft.candidateTrail.filter(c => ids.has(c.targetId))
-        if (!related.some(c => c.outcome === 'proposed')) {
-          frame.status = related.some(c => c.outcome === 'approved') ? 'approved' : 'pending'
-          spec.version++
-        }
-      }
-    }
-    if (cmd.outcome === 'approved') existing.deviatesFrom = cmd.deviatesFrom
-    return []
-  }
-
-  draft.candidateTrail.push({
-    id: cmd.candidateId,
-    targetId: cmd.targetId,
-    componentDefId: cmd.componentDefId,
-    props: cmd.props,
-    explanation: cmd.explanation,
-    uses: cmd.uses,
-    deviatesFrom: cmd.deviatesFrom,
-    targetRev: cmd.targetRev,
-    baseRev: cmd.baseRev,
-    outcome: cmd.outcome,
-    createdAt: Date.now(),
-  })
-  if (draft.candidateTrail.length > bounds.maxCandidateTrail) {
-    draft.candidateTrail.splice(0, draft.candidateTrail.length - bounds.maxCandidateTrail)
-  }
-  return []
-}
-
-/**
  * Supersede a decision: the rule stops applying, and the elements it governed
  * fall back to the next scope down (the resolver decides, deterministically).
  *
@@ -212,7 +155,7 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   // instance). Section targets stay instance-only.
   const scope: DecisionScope = cmd.scope ?? { kind: 'instance', elementId: cmd.targetId }
   const target = node
-  if (proposal && (proposal.targetId !== target.id || proposal.componentDefId !== cmd.componentDefId ||
+  if (proposal && ((proposal.reviewRev ?? proposal.baseRev + 1) !== draft.rev || proposal.targetId !== target.id || proposal.componentDefId !== cmd.componentDefId ||
       !deepEqual(proposal.props, Object.fromEntries(cmd.patches.map(p => [p.property, p.value]))) ||
       proposal.outcome !== 'proposed' ||
       (proposal.targetRev !== undefined && proposal.targetRev !== target.rev))) {
@@ -246,6 +189,9 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
 
 function applyLeaf(draft: Draft<ProjectState>, cmd: LeafCommand): ElementId[] {
   switch (cmd.type) {
+    case 'copy_design': return applyCopyDesignIn(draft,cmd)
+    case 'set_typography': return applySetTypographyIn(draft,cmd)
+    case 'register_image': return applyRegisterImageIn(draft,cmd)
     case 'set_property':
       return applySetPropertyIn(draft, cmd)
     case 'add_element':
@@ -353,6 +299,19 @@ export function applyCommand(state: ProjectState, command: unknown): ApplyResult
   try {
     const [nextDoc, patches, inversePatches] = produceWithPatches(state, (draft) => {
       applyLeaf(draft, cmd)
+      // A standalone rejection changes the review trail only. Never extend
+      // proposal validity across a batch that could also edit the design.
+      if (cmd.type === 'record_candidate' && cmd.outcome === 'rejected') {
+        const before = state.candidateTrail.find(item => item.id === cmd.candidateId)
+        if (before?.outcome === 'proposed') {
+          for (const peer of draft.candidateTrail) {
+            if (peer.outcome === 'proposed' && peer.targetId === before.targetId &&
+                peer.baseRev === before.baseRev && (peer.reviewRev ?? peer.baseRev + 1) === state.rev) {
+              peer.reviewRev = state.rev + 1
+            }
+          }
+        }
+      }
     })
 
     if (invariantCheckingEnabled) {

@@ -1,6 +1,6 @@
 # QUIL_UNRESOLVED
 
-> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 01405d90811e91a2811eec71e7d4e9e1e7f36dc6
+> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 1fe308c22b8d4edd05c525ffd73116c2b78c4c5d
 
 | ID | Type | Severity | Owner | Status | Title | Acceptance |
 |---|---|---|---|---|---|---|
@@ -43,7 +43,7 @@ Status: `open` · Source: `auto`
 
 ### U-004 — D2: command types never dispatched from the UI
 
-These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_candidate, apply_intake_update, confirm_intake, edit_intake_fact, set_brief, set_intake_answer, set_intake_slot. Of these, engine use cases dispatch (engine-internal): add_section, apply_candidate, confirm_intake, set_intake_slot.
+These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_candidate, apply_intake_update, confirm_intake, copy_design, edit_intake_fact, register_image, set_brief, set_intake_answer, set_intake_slot, set_typography. Of these, engine use cases dispatch (engine-internal): add_section, apply_candidate, confirm_intake, register_image, set_intake_slot.
 
 Options:
 - Keep as engine-internal / reserved — no UI work now, dead schema surface remains
@@ -57,7 +57,7 @@ Status: `open` · Source: `auto`
 
 ### U-005 — D6: engine barrel exports with no UI consumer
 
-Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-PersistenceError, FN-UC-SyncError.
+Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-blueprints, FN-UC-designContext, FN-UC-discardGeneration, FN-UC-exportPackage, FN-UC-exportReadiness, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-GenerationFailure, FN-UC-importImage, FN-UC-PersistenceError, FN-UC-restrictVariation, FN-UC-retryGeneration, FN-UC-runGeneration, FN-UC-SyncError, FN-UC-templates, FN-UC-typography, FN-UC-typographyConflicts, FN-UC-variationChoices.
 
 Options:
 - Remove from the barrel — smaller public API; breaks future planned use

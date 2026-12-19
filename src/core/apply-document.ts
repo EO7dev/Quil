@@ -27,7 +27,24 @@ export function applySetPropertyIn(draft: Draft<ProjectState>, cmd: SetPropertyC
     fail('TARGET_MISSING', 'element-exists', cmd.targetId, `Target element ${cmd.targetId} not found`)
   }
 
-  const schema = schemaFor(node.kind)
+  const scope=cmd.scope
+  if ((scope?.kind==='instance' && scope.elementId!==node.id) ||
+      (scope?.kind==='page' && !draft.pages.has(scope.pageId))) {
+    fail('PROPERTY_INVALID','scope',cmd.targetId,'Scope does not match the selected element.')
+  }
+  if(cmd.property==='fontFamily')fail('PROPERTY_INVALID','font',node.id,'Use the typography command to choose fonts.')
+  if(cmd.property==='text'){
+    for(const decision of draft.decisions.values()){
+      if(!decision.range || decision.status!=='approved' || decision.scope.kind!=='instance')continue
+      const other=draft.nodes.get(decision.scope.elementId)
+      if(other && (other.id===node.id || (scope && scope.kind!=='instance' && other.kind===scope.targetType &&
+         (scope.kind==='global'||scope.pageId===other.pageId))))
+        fail('CONFLICT_NEEDS_CONFIRMATION','selection',node.id,'Clear highlighted overrides before replacing text.')
+    }
+  }
+  // A rule may deliberately precede its first matching node.
+  const kind=node.kind
+  const schema = schemaFor(kind)
   if (!schema || !('shape' in schema)) {
     fail('PROPERTY_UNKNOWN', 'property-allowlist', `${cmd.targetId}.${cmd.property}`, `Kind ${node.kind} has no schema`)
   }

@@ -1,3 +1,4 @@
+import { catalogue } from './project-font'
 import { z } from 'zod'
 import { assetIdSchema, pageIdSchema } from './ids'
 import {
@@ -41,6 +42,8 @@ export const sectionPropsSchema = z
 export const headingPropsSchema = z
   .object({
     text: textValue,
+    fontFamily: z.string().refine(name=>catalogue.some(f=>f.name===name)).optional(),
+    lineHeight: z.number().finite().min(1).max(3).optional(),
     level: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]),
     color: colorValue.optional(),
     fontSize: fontSizeValue.optional(),
@@ -52,7 +55,9 @@ export const headingPropsSchema = z
 export const textPropsSchema = z
   .object({
     text: textValue,
+    fontFamily: z.string().refine(name=>catalogue.some(f=>f.name===name)).optional(),
     fontSize: fontSizeValue.optional(),
+    fontWeight: fontWeightValue.optional(),
     color: colorValue.optional(),
     lineHeight: z.number().finite().min(1).max(3).optional(),
     align: alignValue.optional()
