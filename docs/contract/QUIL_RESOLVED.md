@@ -1,6 +1,6 @@
 # QUIL_RESOLVED
 
-> Generated. Verified need↔capability matches and closed issues. `contractVersion` 1.0.0 · `sourceCommit` e71721c5a387640636cd334b0be8d9e40ec3959e
+> Generated. Verified need↔capability matches and closed issues. `contractVersion` 1.0.0 · `sourceCommit` ab22fe75e57fb8e6eea28e71693fa91129154cef
 
 | ID | Type | UI | FN | Closes | Verified by |
 |---|---|---|---|---|---|
