@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 01405d90811e91a2811eec71e7d4e9e1e7f36dc6 · `engineApiHash` 123aecd8777a…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 1fe308c22b8d4edd05c525ffd73116c2b78c4c5d · `engineApiHash` e85a8c740370…
 
 ## If you are the UI engineer, start here
 
@@ -32,10 +32,13 @@ This is what the engine can do, how to call it, and what states and errors you m
 |---|---|---|---|---|---|---|
 | FN-CMD-add_element | command | Dispatch the add_element command | implemented | UI-workspace-ToolStrip | Insert a new element into an existing container. | src/core/commands.ts:88-99 |
 | FN-CMD-add_section | command | Dispatch the add_section command | implemented | — | Insert a new section (a top-level container on a page). | src/core/commands.ts:100-110 |
-| FN-CMD-batch | command | Dispatch the batch command | implemented | UI-intake-flow-SpecFlow, UI-workspace-Inspector | Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate). | src/core/commands.ts:407-414 |
+| FN-CMD-batch | command | Dispatch the batch command | implemented | UI-intake-flow-SpecFlow, UI-workspace-Inspector | Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate). | src/core/commands.ts:435-442 |
+| FN-CMD-copy_design | command | Dispatch the copy_design command | implemented | — | Duplicate a page or section with independent nodes and scoped exceptions. | src/core/commands.ts:394-399 |
 | FN-CMD-move_element | command | Dispatch the move_element command | implemented | UI-workspace-LayersPanel | Reparent or reorder an element within its page (drag in Layers). | src/core/commands.ts:120-130 |
+| FN-CMD-register_image | command | Dispatch the register_image command | implemented | — | Reference verified image bytes in this project. | src/core/commands.ts:400-406 |
 | FN-CMD-remove_element | command | Dispatch the remove_element command | implemented | UI-workspace-Inspector | Delete an element; dependent decisions become orphaned but stay in history. | src/core/commands.ts:111-119 |
 | FN-CMD-set_property | command | Dispatch the set_property command | implemented | UI-workspace-DecisionList, UI-workspace-Inspector, UI-workspace-RulesSurface | Change one property of one element — the most common edit (inspector fields, canvas gestures, approved AI values all end here). | src/core/commands.ts:75-87 |
+| FN-CMD-set_typography | command | Dispatch the set_typography command | implemented | — | Style selected text or clear an override while retaining broader rules. | src/core/commands.ts:386-393 |
 | FN-QRY-defaultPropsFor | query | engine.defaultPropsFor | implemented | UI-workspace-ToolStrip | Default props for an element kind; insert flows pre-fill them. | src/engine/index.ts:18-18 |
 | FN-QRY-insertableKinds | query | engine.insertableKinds | implemented | UI-workspace-ToolStrip | Which element kinds may be inserted; insert affordances enable and disable from this. | src/engine/index.ts:18-18 |
 | FN-QRY-insertParent | query | engine.insertParent | implemented | UI-workspace-ToolStrip | Compute the insert-parent target for a new element (typed factory for tree edits). | src/engine/index.ts:18-18 |
@@ -93,30 +96,30 @@ This is what the engine can do, how to call it, and what states and errors you m
 
 | ID | Kind | Name | Status | Consumers | Outcome | Evidence |
 |---|---|---|---|---|---|---|
-| FN-LIM-maxBatchSize | limit | bounds.maxBatchSize | implemented | — | Hard cap the UI honours in validation and counters: maxBatchSize = 100. | src/core/state.ts:157-182 |
-| FN-LIM-maxBriefLength | limit | bounds.maxBriefLength | implemented | — | Hard cap the UI honours in validation and counters: maxBriefLength = 5000. | src/core/state.ts:157-182 |
-| FN-LIM-maxCandidatePatches | limit | bounds.maxCandidatePatches | implemented | — | Hard cap the UI honours in validation and counters: maxCandidatePatches = 20. | src/core/state.ts:157-182 |
-| FN-LIM-maxCandidateTrail | limit | bounds.maxCandidateTrail | implemented | — | Hard cap the UI honours in validation and counters: maxCandidateTrail = 200. | src/core/state.ts:157-182 |
-| FN-LIM-maxDecisions | limit | bounds.maxDecisions | implemented | — | Hard cap the UI honours in validation and counters: maxDecisions = 10000. | src/core/state.ts:157-182 |
-| FN-LIM-maxDepth | limit | bounds.maxDepth | implemented | — | Hard cap the UI honours in validation and counters: maxDepth = 32. | src/core/state.ts:157-182 |
-| FN-LIM-maxFactAnswer | limit | bounds.maxFactAnswer | implemented | — | Hard cap the UI honours in validation and counters: maxFactAnswer = 500. | src/core/state.ts:157-182 |
-| FN-LIM-maxFacts | limit | bounds.maxFacts | implemented | — | Hard cap the UI honours in validation and counters: maxFacts = 40. | src/core/state.ts:157-182 |
-| FN-LIM-maxFactsPerTurn | limit | bounds.maxFactsPerTurn | implemented | — | Hard cap the UI honours in validation and counters: maxFactsPerTurn = 6. | src/core/state.ts:157-182 |
-| FN-LIM-maxHistory | limit | bounds.maxHistory | implemented | — | Hard cap the UI honours in validation and counters: maxHistory = 200. | src/core/state.ts:157-182 |
-| FN-LIM-maxIntakeAnswers | limit | bounds.maxIntakeAnswers | implemented | — | Hard cap the UI honours in validation and counters: maxIntakeAnswers = 50. | src/core/state.ts:157-182 |
-| FN-LIM-maxNameLength | limit | bounds.maxNameLength | implemented | — | Hard cap the UI honours in validation and counters: maxNameLength = 100. | src/core/state.ts:157-182 |
-| FN-LIM-maxNodesPerPage | limit | bounds.maxNodesPerPage | implemented | — | Hard cap the UI honours in validation and counters: maxNodesPerPage = 5000. | src/core/state.ts:157-182 |
-| FN-LIM-maxPages | limit | bounds.maxPages | implemented | — | Hard cap the UI honours in validation and counters: maxPages = 50. | src/core/state.ts:157-182 |
-| FN-LIM-maxPageTurns | limit | bounds.maxPageTurns | implemented | — | Hard cap the UI honours in validation and counters: maxPageTurns = 8. | src/core/state.ts:157-182 |
-| FN-LIM-maxProjectTurns | limit | bounds.maxProjectTurns | implemented | — | Hard cap the UI honours in validation and counters: maxProjectTurns = 15. | src/core/state.ts:157-182 |
-| FN-LIM-maxSeenIds | limit | bounds.maxSeenIds | implemented | — | Hard cap the UI honours in validation and counters: maxSeenIds = 1024. | src/core/state.ts:157-182 |
-| FN-LIM-maxSeenTurnIds | limit | bounds.maxSeenTurnIds | implemented | — | Hard cap the UI honours in validation and counters: maxSeenTurnIds = 1024. | src/core/state.ts:157-182 |
-| FN-LIM-maxSpecElementsPerSection | limit | bounds.maxSpecElementsPerSection | implemented | — | Hard cap the UI honours in validation and counters: maxSpecElementsPerSection = 20. | src/core/state.ts:157-182 |
-| FN-LIM-maxSpecOpsPerCommand | limit | bounds.maxSpecOpsPerCommand | implemented | — | Hard cap the UI honours in validation and counters: maxSpecOpsPerCommand = 20. | src/core/state.ts:157-182 |
-| FN-LIM-maxSpecSections | limit | bounds.maxSpecSections | implemented | — | Hard cap the UI honours in validation and counters: maxSpecSections = 20. | src/core/state.ts:157-182 |
-| FN-LIM-maxTextLength | limit | bounds.maxTextLength | implemented | — | Hard cap the UI honours in validation and counters: maxTextLength = 10000. | src/core/state.ts:157-182 |
-| FN-LIM-maxTurnRecords | limit | bounds.maxTurnRecords | implemented | — | Hard cap the UI honours in validation and counters: maxTurnRecords = 50. | src/core/state.ts:157-182 |
-| FN-LIM-maxTurnText | limit | bounds.maxTurnText | implemented | — | Hard cap the UI honours in validation and counters: maxTurnText = 2000. | src/core/state.ts:157-182 |
+| FN-LIM-maxBatchSize | limit | bounds.maxBatchSize | implemented | — | Hard cap the UI honours in validation and counters: maxBatchSize = 100. | src/core/state.ts:162-187 |
+| FN-LIM-maxBriefLength | limit | bounds.maxBriefLength | implemented | — | Hard cap the UI honours in validation and counters: maxBriefLength = 5000. | src/core/state.ts:162-187 |
+| FN-LIM-maxCandidatePatches | limit | bounds.maxCandidatePatches | implemented | — | Hard cap the UI honours in validation and counters: maxCandidatePatches = 20. | src/core/state.ts:162-187 |
+| FN-LIM-maxCandidateTrail | limit | bounds.maxCandidateTrail | implemented | — | Hard cap the UI honours in validation and counters: maxCandidateTrail = 200. | src/core/state.ts:162-187 |
+| FN-LIM-maxDecisions | limit | bounds.maxDecisions | implemented | — | Hard cap the UI honours in validation and counters: maxDecisions = 10000. | src/core/state.ts:162-187 |
+| FN-LIM-maxDepth | limit | bounds.maxDepth | implemented | — | Hard cap the UI honours in validation and counters: maxDepth = 32. | src/core/state.ts:162-187 |
+| FN-LIM-maxFactAnswer | limit | bounds.maxFactAnswer | implemented | — | Hard cap the UI honours in validation and counters: maxFactAnswer = 500. | src/core/state.ts:162-187 |
+| FN-LIM-maxFacts | limit | bounds.maxFacts | implemented | — | Hard cap the UI honours in validation and counters: maxFacts = 40. | src/core/state.ts:162-187 |
+| FN-LIM-maxFactsPerTurn | limit | bounds.maxFactsPerTurn | implemented | — | Hard cap the UI honours in validation and counters: maxFactsPerTurn = 6. | src/core/state.ts:162-187 |
+| FN-LIM-maxHistory | limit | bounds.maxHistory | implemented | — | Hard cap the UI honours in validation and counters: maxHistory = 200. | src/core/state.ts:162-187 |
+| FN-LIM-maxIntakeAnswers | limit | bounds.maxIntakeAnswers | implemented | — | Hard cap the UI honours in validation and counters: maxIntakeAnswers = 50. | src/core/state.ts:162-187 |
+| FN-LIM-maxNameLength | limit | bounds.maxNameLength | implemented | — | Hard cap the UI honours in validation and counters: maxNameLength = 100. | src/core/state.ts:162-187 |
+| FN-LIM-maxNodesPerPage | limit | bounds.maxNodesPerPage | implemented | — | Hard cap the UI honours in validation and counters: maxNodesPerPage = 5000. | src/core/state.ts:162-187 |
+| FN-LIM-maxPages | limit | bounds.maxPages | implemented | — | Hard cap the UI honours in validation and counters: maxPages = 50. | src/core/state.ts:162-187 |
+| FN-LIM-maxPageTurns | limit | bounds.maxPageTurns | implemented | — | Hard cap the UI honours in validation and counters: maxPageTurns = 8. | src/core/state.ts:162-187 |
+| FN-LIM-maxProjectTurns | limit | bounds.maxProjectTurns | implemented | — | Hard cap the UI honours in validation and counters: maxProjectTurns = 15. | src/core/state.ts:162-187 |
+| FN-LIM-maxSeenIds | limit | bounds.maxSeenIds | implemented | — | Hard cap the UI honours in validation and counters: maxSeenIds = 1024. | src/core/state.ts:162-187 |
+| FN-LIM-maxSeenTurnIds | limit | bounds.maxSeenTurnIds | implemented | — | Hard cap the UI honours in validation and counters: maxSeenTurnIds = 1024. | src/core/state.ts:162-187 |
+| FN-LIM-maxSpecElementsPerSection | limit | bounds.maxSpecElementsPerSection | implemented | — | Hard cap the UI honours in validation and counters: maxSpecElementsPerSection = 20. | src/core/state.ts:162-187 |
+| FN-LIM-maxSpecOpsPerCommand | limit | bounds.maxSpecOpsPerCommand | implemented | — | Hard cap the UI honours in validation and counters: maxSpecOpsPerCommand = 20. | src/core/state.ts:162-187 |
+| FN-LIM-maxSpecSections | limit | bounds.maxSpecSections | implemented | — | Hard cap the UI honours in validation and counters: maxSpecSections = 20. | src/core/state.ts:162-187 |
+| FN-LIM-maxTextLength | limit | bounds.maxTextLength | implemented | — | Hard cap the UI honours in validation and counters: maxTextLength = 10000. | src/core/state.ts:162-187 |
+| FN-LIM-maxTurnRecords | limit | bounds.maxTurnRecords | implemented | — | Hard cap the UI honours in validation and counters: maxTurnRecords = 50. | src/core/state.ts:162-187 |
+| FN-LIM-maxTurnText | limit | bounds.maxTurnText | implemented | — | Hard cap the UI honours in validation and counters: maxTurnText = 2000. | src/core/state.ts:162-187 |
 
 ## page-specs
 
@@ -125,7 +128,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-CMD-add_page | command | Dispatch the add_page command | implemented | UI-workspace-LeftNav | Create a new page in the project. | src/core/commands.ts:323-332 |
 | FN-CMD-approve_page_spec | command | Dispatch the approve_page_spec command | implemented | UI-intake-flow-SpecPanel | Approve a page-spec revision, enabling skeleton instantiation. | src/core/commands.ts:313-322 |
 | FN-CMD-edit_page_spec | command | Dispatch the edit_page_spec command | implemented | UI-intake-flow-SpecPanel | Apply a bounded op list to an existing page spec (at most 20 ops, baseSpecVersion guard, explicit orphan confirmation). | src/core/commands.ts:301-312 |
-| FN-CMD-instantiate_spec_skeleton | command | Dispatch the instantiate_spec_skeleton command | implemented | UI-intake-flow-SpecPanel, UI-workspace-CanvasCol | Create the document skeleton (sections/frames) demanded by an approved page spec. | src/core/commands.ts:371-379 |
+| FN-CMD-instantiate_spec_skeleton | command | Dispatch the instantiate_spec_skeleton command | implemented | UI-intake-flow-SpecPanel, UI-workspace-CanvasCol | Create the document skeleton (sections/frames) demanded by an approved page spec. | src/core/commands.ts:371-380 |
 | FN-CMD-remove_page | command | Dispatch the remove_page command | implemented | UI-workspace-LeftNav | Delete a page; orphaned approved decisions require explicit confirmation. | src/core/commands.ts:333-341 |
 | FN-CMD-rename_page | command | Dispatch the rename_page command | implemented | UI-workspace-LeftNav | Rename a page. | src/core/commands.ts:342-351 |
 | FN-CMD-set_page_spec | command | Dispatch the set_page_spec command | implemented | UI-intake-flow-SpecPanel | Replace the page spec (what a page must contain) for one page. | src/core/commands.ts:361-370 |
@@ -183,15 +186,22 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-STATE-undoStack | state | ProjectState.undoStack | implemented | — | Bounded history of committed commands (undo). | src/core/state.ts:124-155 |
 | FN-UC-approveCandidate | use-case | engine.approveCandidate | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel, UI-workspace-ScopeSheet | Approve an AI candidate at an explicit scope and record the decision on the trail. | src/engine/index.ts:60-60 |
 | FN-UC-AuthError | use-case | engine.AuthError | implemented | — | Typed authentication error (code) so the UI can offer the right recovery, e.g. sign-in for UNAUTHENTICATED. | src/engine/index.ts:75-75 |
+| FN-UC-blueprints | use-case | engine.blueprints | implemented | — | Review, retry and cancel individual page drafts without applying them. | src/engine/index.ts:93-93 |
 | FN-UC-buildPageSpecFromSuggestion | use-case | engine.buildPageSpecFromSuggestion | implemented | UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel | Turn a provider suggestion into a validated page-spec input. | src/engine/index.ts:58-58 |
 | FN-UC-buildProjectFromIntake | use-case | engine.buildProjectFromIntake | implemented | UI-intake-flow-IntakeFlow | Build the initial project state from a confirmed intake session (the only sanctioned second write path). | src/engine/index.ts:54-54 |
 | FN-UC-complete | use-case | engine.complete | implemented | UI-pages-Settings | Call the configured LLM provider with a timeout and abort (transport for intake and variants). | src/engine/index.ts:20-20 |
 | FN-UC-createIntakeSession | use-case | engine.createIntakeSession | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Create a typed intake session (questions, turns, variants). | src/engine/index.ts:87-87 |
+| FN-UC-designContext | use-case | engine.designContext | implemented | — | Review confirmed page context, rule provenance and unanswered questions. | src/engine/index.ts:94-94 |
+| FN-UC-discardGeneration | use-case | engine.discardGeneration | implemented | — | Cancel generation and forget retry inputs. | src/engine/index.ts:98-98 |
 | FN-UC-engine-types | use-case | engine type exports (no function owner) | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-pages-Auth, UI-pages-Projects, UI-pages-RequireAuth, UI-pages-Settings, UI-settings-ModelCombobox, UI-workspace-EMPTY_PREVIEW, UI-workspace-IDLE_REQUEST, UI-workspace-WorkspaceControllerProvider | Typed shapes the UI keeps typed across the barrel boundary. | src/engine/index.ts:67-67 |
+| FN-UC-exportPackage | use-case | engine.exportPackage | implemented | — | Prepare static React source, referenced PNGs and a dependency manifest. | src/engine/index.ts:97-97 |
 | FN-UC-exportReact | use-case | engine.exportReact | implemented | UI-workspace-ModeSwitch, UI-workspace-ProjectMenu, UI-workspace-SaveStateChip, UI-workspace-TopBar, UI-workspace-UndoRedoControls | Download a portable static TSX module for approved pages or show a repair diagnostic. | src/engine/index.ts:14-14 |
+| FN-UC-exportReadiness | use-case | engine.exportReadiness | implemented | — | Review export blockers and static interaction warnings before download. | src/engine/index.ts:97-97 |
 | FN-UC-GENERATION_TIMEOUT_MS | use-case | engine.GENERATION_TIMEOUT_MS | implemented | — | Hard timeout for provider calls; the UI must not exceed or wrap it. | src/engine/index.ts:60-60 |
+| FN-UC-GenerationFailure | use-case | engine.GenerationFailure | implemented | — | Choose a safe recovery action using a local message and retry classification. | src/engine/index.ts:96-96 |
 | FN-UC-getAuthState | use-case | engine.getAuthState | implemented | UI-pages-Auth, UI-pages-RequireAuth, UI-pages-Settings | Read the current authentication state (status, user, provider) synchronously. | src/engine/index.ts:73-73 |
 | FN-UC-getSyncStatus | use-case | engine.getSyncStatus | implemented | UI-workspace-CloudStatus | Read a project's cloud sync snapshot (status, pending ops, acked revision, conflict, error). | src/engine/index.ts:80-80 |
+| FN-UC-importImage | use-case | engine.importImage | implemented | — | Verify and save a PNG to the active project. | src/engine/index.ts:97-97 |
 | FN-UC-initSession | use-case | engine.initSession | implemented | UI-pages-Auth, UI-pages-RequireAuth | Restore a persisted session at startup (idempotent, single-flight). | src/engine/index.ts:73-73 |
 | FN-UC-isByokConfigured | use-case | engine.isByokConfigured | implemented | UI-pages-Workspace | True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003). | src/engine/index.ts:38-38 |
 | FN-UC-PersistenceError | use-case | engine.PersistenceError | implemented | — | Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence. | src/engine/index.ts:11-11 |
@@ -199,7 +209,10 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-UC-recoverConflict | use-case | engine.recoverConflict | implemented | UI-workspace-CloudStatus | Recover a verified remote version after preserving local history under a fresh project id. | src/engine/index.ts:80-80 |
 | FN-UC-resolveIntakeProvider | use-case | engine.resolveIntakeProvider | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel | Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003). | src/engine/index.ts:38-38 |
 | FN-UC-resolveVariantProvider | use-case | engine.resolveVariantProvider | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Resolve the provider for variant generation; null when unconfigured. | src/engine/index.ts:38-38 |
+| FN-UC-restrictVariation | use-case | engine.restrictVariation | implemented | — | Reject a batch that changes unrelated properties. | src/engine/index.ts:95-95 |
+| FN-UC-retryGeneration | use-case | engine.retryGeneration | implemented | — | Retry the failed request only while the originating workspace is current. | src/engine/index.ts:98-98 |
 | FN-UC-retryProjectSync | use-case | engine.retryProjectSync | implemented | UI-workspace-CloudStatus | Retry a failed or conflicting cloud upload for one project; the outbox is never dropped on failure. | src/engine/index.ts:80-80 |
+| FN-UC-runGeneration | use-case | engine.runGeneration | implemented | — | Request an intake turn or variations with session-only recovery. | src/engine/index.ts:98-98 |
 | FN-UC-runIntakeTurn | use-case | engine.runIntakeTurn | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow | Run one intake turn (question/answer/extraction cycle) with the provider injected. | src/engine/index.ts:56-56 |
 | FN-UC-signIn | use-case | engine.signIn | implemented | UI-pages-Auth | Sign in with email and password; typed result, no throws across the UI boundary. | src/engine/index.ts:73-73 |
 | FN-UC-signOut | use-case | engine.signOut | implemented | UI-pages-Auth, UI-pages-Settings | Sign out: remote writes stop, in-memory project state and the BYOK key are cleared, cloud projects remain recoverable. | src/engine/index.ts:73-73 |
@@ -208,6 +221,10 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-UC-subscribeSyncStatus | use-case | engine.subscribeSyncStatus | implemented | UI-workspace-CloudStatus | Subscribe to a project's cloud sync status changes. | src/engine/index.ts:80-80 |
 | FN-UC-syncClerkSession | use-case | engine.syncClerkSession | implemented | UI-root-ClerkSessionBridge | Keep the engine auth state and Supabase JWT access token synchronized with Clerk's live React session. | src/engine/index.ts:73-73 |
 | FN-UC-SyncError | use-case | engine.SyncError | implemented | — | Typed cloud sync error (code, target) so the UI can offer retry, export or conflict recovery. | src/engine/index.ts:82-82 |
+| FN-UC-templates | use-case | engine.templates | implemented | — | Find approved pages available as templates. | src/engine/index.ts:92-92 |
+| FN-UC-typography | use-case | engine.typography | implemented | — | Inspect font choices, supported weights and mixed selections. | src/engine/index.ts:91-91 |
+| FN-UC-typographyConflicts | use-case | engine.typographyConflicts | implemented | — | Review the inherited rule before confirming an exception. | src/engine/index.ts:91-91 |
+| FN-UC-variationChoices | use-case | engine.variationChoices | implemented | — | Offer variation modes with unlocked properties only. | src/engine/index.ts:95-95 |
 
 ## PLANNED — specified but not built (never treat as existing)
 

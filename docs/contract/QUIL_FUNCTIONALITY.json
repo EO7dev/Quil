@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "01405d90811e91a2811eec71e7d4e9e1e7f36dc6",
-  "engineApiHash": "123aecd8777a0cac492fbc99f6f7116a31f73859993f5233d910a0904cc1337a",
+  "sourceCommit": "1fe308c22b8d4edd05c525ffd73116c2b78c4c5d",
+  "engineApiHash": "e85a8c740370e5d36a2aa0247a37b8f8979c74e7b28ab906600009bbcef389f9",
   "generator": "1.0.0",
   "entries": [
     {
@@ -622,6 +622,7 @@
         "candidateTrail",
         "nodes",
         "pages",
+        "rev",
         "seenCandidateIds"
       ],
       "writes": [],
@@ -892,7 +893,7 @@
           },
           {
             "name": "commands",
-            "type": "array<object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object>",
+            "type": "array<object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object|object>",
             "required": true,
             "bounds": "min:1 max:100",
             "unverified": true
@@ -942,7 +943,7 @@
         "UI-workspace-Inspector"
       ],
       "evidence": [
-        "src/core/commands.ts:407-414"
+        "src/core/commands.ts:435-442"
       ],
       "symbols": [
         "batchCommandSchema",
@@ -1037,6 +1038,120 @@
       ]
     },
     {
+      "id": "FN-CMD-copy_design",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the copy_design command",
+      "userOutcome": "Duplicate a page or section with independent nodes and scoped exceptions.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "copy_design",
+        "schemaRef": "src/core/commands.ts#copyDesignCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "confirmed",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "name",
+            "type": "effects<string>",
+            "required": false,
+            "unverified": true
+          },
+          {
+            "name": "pageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "sectionId",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "sourcePageId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "templatePurpose",
+            "type": "effects<string>",
+            "required": false,
+            "unverified": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "copy_design"
+            ]
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "decisions",
+        "intakeRev",
+        "pages"
+      ],
+      "writes": [
+        "nodes",
+        "pageSpecs",
+        "pages"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "unverified": [
+        "input.name: shape unverified by the zod walker",
+        "input.templatePurpose: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:394-399"
+      ],
+      "symbols": [
+        "copyDesignCommandSchema",
+        "'copy_design'"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
       "id": "FN-CMD-edit_intake_fact",
       "area": "intake",
       "kind": "command",
@@ -1102,6 +1217,7 @@
       "reads": [
         "facts",
         "intakeRev",
+        "nodes",
         "pages"
       ],
       "writes": [
@@ -1310,7 +1426,7 @@
         "UI-workspace-CanvasCol"
       ],
       "evidence": [
-        "src/core/commands.ts:371-379"
+        "src/core/commands.ts:371-380"
       ],
       "symbols": [
         "instantiateSpecSkeletonCommandSchema",
@@ -1634,6 +1750,114 @@
       ]
     },
     {
+      "id": "FN-CMD-register_image",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the register_image command",
+      "userOutcome": "Reference verified image bytes in this project.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "register_image",
+        "schemaRef": "src/core/commands.ts#registerImageCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "bounds": "max:1000"
+          },
+          {
+            "name": "assetId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "digest",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:1 max:8192"
+          },
+          {
+            "name": "projectId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "register_image"
+            ]
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:1 max:8192"
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "projectId"
+      ],
+      "writes": [
+        "assets"
+      ],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "unverified": [],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:400-406"
+      ],
+      "symbols": [
+        "registerImageCommandSchema",
+        "'register_image'"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
       "id": "FN-CMD-remove_element",
       "area": "document-editing",
       "kind": "command",
@@ -1950,7 +2174,10 @@
         "commandId unseen (replays are idempotent no-ops)"
       ],
       "reads": [
-        "brief"
+        "brief",
+        "intakeRev",
+        "intakeStatus",
+        "pageIntake"
       ],
       "writes": [],
       "sideEffects": [
@@ -2333,7 +2560,9 @@
         "commandId unseen (replays are idempotent no-ops)"
       ],
       "reads": [
-        "nodes"
+        "decisions",
+        "nodes",
+        "pages"
       ],
       "writes": [],
       "sideEffects": [
@@ -2449,6 +2678,136 @@
       "refs": [
         "AGENTS#2 (one command bus)",
         "WORKSPACE_STATE_CONTRACT §8.2"
+      ]
+    },
+    {
+      "id": "FN-CMD-set_typography",
+      "area": "document-editing",
+      "kind": "command",
+      "name": "Dispatch the set_typography command",
+      "userOutcome": "Style selected text or clear an override while retaining broader rules.",
+      "entryPoint": {
+        "via": "store.dispatch",
+        "type": "set_typography",
+        "schemaRef": "src/core/commands.ts#setTypographyCommandSchema"
+      },
+      "input": {
+        "shape": [
+          {
+            "name": "baseRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "commandId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "confirmed",
+            "type": "boolean",
+            "required": false
+          },
+          {
+            "name": "property",
+            "type": "enum",
+            "required": true,
+            "enumValues": [
+              "fontFamily",
+              "fontSize",
+              "fontWeight",
+              "lineHeight",
+              "align"
+            ]
+          },
+          {
+            "name": "range",
+            "type": "effects<object>",
+            "required": false,
+            "unverified": true
+          },
+          {
+            "name": "scope",
+            "type": "enum",
+            "required": true,
+            "enumValues": [
+              "instance",
+              "page",
+              "global"
+            ]
+          },
+          {
+            "name": "targetId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "targetRev",
+            "type": "number",
+            "required": true,
+            "bounds": "int min:0"
+          },
+          {
+            "name": "type",
+            "type": "literal",
+            "required": true,
+            "enumValues": [
+              "set_typography"
+            ]
+          },
+          {
+            "name": "value",
+            "type": "string|number|object|null",
+            "required": true,
+            "unverified": false
+          }
+        ]
+      },
+      "result": {
+        "ok": "ApplyResult { ok: true, patches, inversePatches, changedIds } — state updated, rev incremented",
+        "errors": [
+          "INVALID_COMMAND",
+          "STALE_BASE"
+        ]
+      },
+      "preconditions": [
+        "cmd.baseRev === state.rev (stale otherwise: STALE_BASE)",
+        "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
+        "commandId unseen (replays are idempotent no-ops)"
+      ],
+      "reads": [
+        "decisions",
+        "nodes",
+        "pageSpecs",
+        "pages",
+        "rev"
+      ],
+      "writes": [],
+      "sideEffects": [
+        "write-behind persistence (300 ms debounce, off the interaction path)"
+      ],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "unverified": [
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)",
+        "input.range: shape unverified by the zod walker"
+      ],
+      "tests": [],
+      "consumers": [],
+      "evidence": [
+        "src/core/commands.ts:386-393"
+      ],
+      "symbols": [
+        "setTypographyCommandSchema",
+        "'set_typography'"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
       ]
     },
     {
@@ -2619,7 +2978,7 @@
         "type": "BATCH_FAILED"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:477",
+        "ok": "Raised by: src/core/apply.ts:494",
         "errors": []
       },
       "preconditions": [],
@@ -2652,7 +3011,7 @@
         "type": "BLOCKED"
       },
       "result": {
-        "ok": "Raised by: src/engine/store.ts:187, src/engine/store.ts:198",
+        "ok": "Raised by: src/engine/store.ts:206, src/engine/store.ts:217",
         "errors": []
       },
       "preconditions": [],
@@ -3035,7 +3394,7 @@
         "type": "EMPTY_HISTORY"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:493",
+        "ok": "Raised by: src/core/apply.ts:510",
         "errors": []
       },
       "preconditions": [],
@@ -3068,7 +3427,7 @@
         "type": "EMPTY_REDO"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:538",
+        "ok": "Raised by: src/core/apply.ts:555",
         "errors": []
       },
       "preconditions": [],
@@ -3101,7 +3460,7 @@
         "type": "INVALID_COMMAND"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:312",
+        "ok": "Raised by: src/core/apply.ts:316",
         "errors": []
       },
       "preconditions": [],
@@ -3134,7 +3493,7 @@
         "type": "INVARIANT_VIOLATION"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:365, src/core/apply.ts:444, src/core/apply.ts:506, src/core/apply.ts:551",
+        "ok": "Raised by: src/core/apply.ts:382, src/core/apply.ts:461, src/core/apply.ts:523, src/core/apply.ts:568",
         "errors": []
       },
       "preconditions": [],
@@ -3307,7 +3666,7 @@
         "type": "READ_ONLY"
       },
       "result": {
-        "ok": "Raised by: src/engine/store.ts:212",
+        "ok": "Raised by: src/engine/store.ts:231",
         "errors": []
       },
       "preconditions": [],
@@ -3375,7 +3734,7 @@
         "type": "STALE_BASE"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:345",
+        "ok": "Raised by: src/core/apply.ts:349",
         "errors": []
       },
       "preconditions": [],
@@ -3443,7 +3802,7 @@
         "type": "TARGET_MISSING"
       },
       "result": {
-        "ok": "Raised by: src/core/generation.ts:86, src/core/generation.ts:198, src/core/generation.ts:203",
+        "ok": "Raised by: src/core/generation.ts:89, src/core/generation.ts:203, src/core/generation.ts:208",
         "errors": []
       },
       "preconditions": [],
@@ -3602,7 +3961,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3641,7 +4000,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3680,7 +4039,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3719,7 +4078,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3758,7 +4117,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3797,7 +4156,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3836,7 +4195,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3875,7 +4234,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3914,7 +4273,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3953,7 +4312,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -3992,7 +4351,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4031,7 +4390,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4070,7 +4429,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4109,7 +4468,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4148,7 +4507,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4187,7 +4546,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4226,7 +4585,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4265,7 +4624,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4304,7 +4663,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4343,7 +4702,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4382,7 +4741,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4421,7 +4780,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4460,7 +4819,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4499,7 +4858,7 @@
       "status": "implemented",
       "consumers": [],
       "evidence": [
-        "src/core/state.ts:157-182"
+        "src/core/state.ts:162-187"
       ],
       "symbols": [
         "bounds",
@@ -4792,7 +5151,7 @@
         ]
       },
       "result": {
-        "ok": "written by: FN-CMD-instantiate_spec_skeleton",
+        "ok": "written by: FN-CMD-instantiate_spec_skeleton, FN-CMD-register_image",
         "errors": []
       },
       "preconditions": [],
@@ -5236,7 +5595,7 @@
         ]
       },
       "result": {
-        "ok": "written by: FN-CMD-add_element, FN-CMD-add_section, FN-CMD-instantiate_spec_skeleton, FN-CMD-remove_element, FN-CMD-remove_page",
+        "ok": "written by: FN-CMD-add_element, FN-CMD-add_section, FN-CMD-copy_design, FN-CMD-instantiate_spec_skeleton, FN-CMD-remove_element, FN-CMD-remove_page",
         "errors": []
       },
       "preconditions": [],
@@ -5310,7 +5669,7 @@
         ]
       },
       "result": {
-        "ok": "written by: FN-CMD-add_page, FN-CMD-remove_page",
+        "ok": "written by: FN-CMD-add_page, FN-CMD-copy_design, FN-CMD-remove_page",
         "errors": []
       },
       "preconditions": [],
@@ -5347,7 +5706,7 @@
         ]
       },
       "result": {
-        "ok": "written by: FN-CMD-approve_page_spec, FN-CMD-edit_page_spec, FN-CMD-remove_page, FN-CMD-set_page_spec",
+        "ok": "written by: FN-CMD-approve_page_spec, FN-CMD-copy_design, FN-CMD-edit_page_spec, FN-CMD-remove_page, FN-CMD-set_page_spec",
         "errors": []
       },
       "preconditions": [],
@@ -5805,6 +6164,43 @@
       ]
     },
     {
+      "id": "FN-UC-blueprints",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.blueprints",
+      "userOutcome": "Review, retry and cancel individual page drafts without applying them.",
+      "entryPoint": {
+        "via": "import { blueprints } from 'src/engine' (the only public door)",
+        "type": "blueprints"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore, selected: (string & $brand<\"PageId\">)[], model: Model | null, signal?: AbortSignal | undefined) => { cancel: (id?: (strin",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:93-93"
+      ],
+      "symbols": [
+        "blueprints"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
       "id": "FN-UC-buildPageSpecFromSuggestion",
       "area": "store-lifecycle",
       "kind": "use-case",
@@ -5982,6 +6378,80 @@
       ]
     },
     {
+      "id": "FN-UC-designContext",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.designContext",
+      "userOutcome": "Review confirmed page context, rule provenance and unanswered questions.",
+      "entryPoint": {
+        "via": "import { designContext } from 'src/engine' (the only public door)",
+        "type": "designContext"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore, id: string & $brand<\"PageId\">) => { id: string & $brand<\"PageId\">; revision: number; intakeRev: number; specVersion: numb",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:94-94"
+      ],
+      "symbols": [
+        "designContext"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
+      "id": "FN-UC-discardGeneration",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.discardGeneration",
+      "userOutcome": "Cancel generation and forget retry inputs.",
+      "entryPoint": {
+        "via": "import { discardGeneration } from 'src/engine' (the only public door)",
+        "type": "discardGeneration"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore) => void",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:98-98"
+      ],
+      "symbols": [
+        "discardGeneration"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
       "id": "FN-UC-engine-types",
       "area": "store-lifecycle",
       "kind": "use-case",
@@ -5991,7 +6461,7 @@
         "via": "import type { … } from src/engine"
       },
       "result": {
-        "ok": "ApproveScope, AuthErrorCode, AuthProviderKind, AuthResult, AuthState, AuthStatus, AuthUser, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, IntakePageInput, IntakeSession, IntakeTurnOutcome, LlmConfig, LlmProtocol, ProjectSummary, ProposeVariantsResult, ProviderCapabilities, ProviderIdentity, ProviderKind, RetrySyncResult, StoreLifecycle, SyncConflict, SyncSnapshot, SyncStatus, TokenLimitField, TransportRoute, TurnQuestion, VariantCandidate, VariantProvider",
+        "ok": "ApproveScope, AuthErrorCode, AuthProviderKind, AuthResult, AuthState, AuthStatus, AuthUser, BuildPageSpecArgs, BuildPageSpecResult, CreateProjectResult, ExportFinding, FailureCode, GenerationInput, IntakePageInput, IntakeSession, IntakeTurnOutcome, LlmConfig, LlmProtocol, ProjectSummary, ProposeVariantsResult, ProviderCapabilities, ProviderIdentity, ProviderKind, RetrySyncResult, StoreLifecycle, SyncConflict, SyncSnapshot, SyncStatus, TokenLimitField, TransportRoute, TurnQuestion, VariantCandidate, VariantProvider",
         "errors": []
       },
       "uiGuidance": {
@@ -6025,6 +6495,9 @@
         "BuildPageSpecArgs",
         "BuildPageSpecResult",
         "CreateProjectResult",
+        "ExportFinding",
+        "FailureCode",
+        "GenerationInput",
         "IntakePageInput",
         "IntakeSession",
         "IntakeTurnOutcome",
@@ -6045,6 +6518,43 @@
         "TurnQuestion",
         "VariantCandidate",
         "VariantProvider"
+      ]
+    },
+    {
+      "id": "FN-UC-exportPackage",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.exportPackage",
+      "userOutcome": "Prepare static React source, referenced PNGs and a dependency manifest.",
+      "entryPoint": {
+        "via": "import { exportPackage } from 'src/engine' (the only public door)",
+        "type": "exportPackage"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore, signal?: AbortSignal | undefined) => Promise<Report>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:97-97"
+      ],
+      "symbols": [
+        "exportPackage"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
       ]
     },
     {
@@ -6087,6 +6597,43 @@
       ]
     },
     {
+      "id": "FN-UC-exportReadiness",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.exportReadiness",
+      "userOutcome": "Review export blockers and static interaction warnings before download.",
+      "entryPoint": {
+        "via": "import { exportReadiness } from 'src/engine' (the only public door)",
+        "type": "exportReadiness"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore, signal?: AbortSignal | undefined) => Promise<{ revision: number; findings: ExportFinding[]; ready: boolean; }>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:97-97"
+      ],
+      "symbols": [
+        "exportReadiness"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
       "id": "FN-UC-GENERATION_TIMEOUT_MS",
       "area": "store-lifecycle",
       "kind": "use-case",
@@ -6117,6 +6664,43 @@
       ],
       "symbols": [
         "GENERATION_TIMEOUT_MS"
+      ]
+    },
+    {
+      "id": "FN-UC-GenerationFailure",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.GenerationFailure",
+      "userOutcome": "Choose a safe recovery action using a local message and retry classification.",
+      "entryPoint": {
+        "via": "import { GenerationFailure } from 'src/engine' (the only public door)",
+        "type": "GenerationFailure"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "typeof GenerationFailure",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:96-96"
+      ],
+      "symbols": [
+        "GenerationFailure"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
       ]
     },
     {
@@ -6187,6 +6771,43 @@
       ],
       "symbols": [
         "getSyncStatus"
+      ]
+    },
+    {
+      "id": "FN-UC-importImage",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.importImage",
+      "userOutcome": "Verify and save a PNG to the active project.",
+      "entryPoint": {
+        "via": "import { importImage } from 'src/engine' (the only public door)",
+        "type": "importImage"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore, file: Blob, alt: string, signal?: AbortSignal | undefined) => Promise<{ ok: false; error: string; assetId?: undefined; } ",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:97-97"
+      ],
+      "symbols": [
+        "importImage"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
       ]
     },
     {
@@ -6486,6 +7107,80 @@
       ]
     },
     {
+      "id": "FN-UC-restrictVariation",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.restrictVariation",
+      "userOutcome": "Reject a batch that changes unrelated properties.",
+      "entryPoint": {
+        "via": "import { restrictVariation } from 'src/engine' (the only public door)",
+        "type": "restrictVariation"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(provider: VariantProvider, keys: string[]) => VariantProvider",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:95-95"
+      ],
+      "symbols": [
+        "restrictVariation"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
+      "id": "FN-UC-retryGeneration",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.retryGeneration",
+      "userOutcome": "Retry the failed request only while the originating workspace is current.",
+      "entryPoint": {
+        "via": "import { retryGeneration } from 'src/engine' (the only public door)",
+        "type": "retryGeneration"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore, model: Model) => Promise<Result>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:98-98"
+      ],
+      "symbols": [
+        "retryGeneration"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
       "id": "FN-UC-retryProjectSync",
       "area": "store-lifecycle",
       "kind": "use-case",
@@ -6518,6 +7213,43 @@
       ],
       "symbols": [
         "retryProjectSync"
+      ]
+    },
+    {
+      "id": "FN-UC-runGeneration",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.runGeneration",
+      "userOutcome": "Request an intake turn or variations with session-only recovery.",
+      "entryPoint": {
+        "via": "import { runGeneration } from 'src/engine' (the only public door)",
+        "type": "runGeneration"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(store: QuilStore, input: GenerationInput, model: Model) => Promise<Result>",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:98-98"
+      ],
+      "symbols": [
+        "runGeneration"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
       ]
     },
     {
@@ -6797,6 +7529,155 @@
       ],
       "symbols": [
         "SyncError"
+      ]
+    },
+    {
+      "id": "FN-UC-templates",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.templates",
+      "userOutcome": "Find approved pages available as templates.",
+      "entryPoint": {
+        "via": "import { templates } from 'src/engine' (the only public door)",
+        "type": "templates"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(state: ProjectState) => { id: string & $brand<\"PageId\">; name: string; revision: number; }[]",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:92-92"
+      ],
+      "symbols": [
+        "templates"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
+      "id": "FN-UC-typography",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.typography",
+      "userOutcome": "Inspect font choices, supported weights and mixed selections.",
+      "entryPoint": {
+        "via": "import { typography } from 'src/engine' (the only public door)",
+        "type": "typography"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(state: ProjectState, id: string & $brand<\"ElementId\">, selection?: { start: number; end: number; } | undefined) => { catalogue: { name: str",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:91-91"
+      ],
+      "symbols": [
+        "typography",
+        "TypographyEdit"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
+      "id": "FN-UC-typographyConflicts",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.typographyConflicts",
+      "userOutcome": "Review the inherited rule before confirming an exception.",
+      "entryPoint": {
+        "via": "import { typographyConflicts } from 'src/engine' (the only public door)",
+        "type": "typographyConflicts"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(state: ProjectState, cmd: { type: \"set_typography\"; targetId: string & $brand<\"ElementId\">; targetRev: number; scope: \"global\" | \"instance\"",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:91-91"
+      ],
+      "symbols": [
+        "typographyConflicts"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
+      ]
+    },
+    {
+      "id": "FN-UC-variationChoices",
+      "area": "store-lifecycle",
+      "kind": "use-case",
+      "name": "engine.variationChoices",
+      "userOutcome": "Offer variation modes with unlocked properties only.",
+      "entryPoint": {
+        "via": "import { variationChoices } from 'src/engine' (the only public door)",
+        "type": "variationChoices"
+      },
+      "input": {
+        "shape": []
+      },
+      "result": {
+        "ok": "(definition: string, locked: Set<string>) => { label: string; keys: string[]; }[]",
+        "errors": []
+      },
+      "preconditions": [],
+      "reads": [],
+      "writes": [],
+      "uiGuidance": {
+        "error": "Show the failure and its remedy without exposing private content.",
+        "readOnly": "Open an editable workspace before making changes.",
+        "stale": "Review the current selection before retrying."
+      },
+      "status": "implemented",
+      "consumers": [],
+      "evidence": [
+        "src/engine/index.ts:95-95"
+      ],
+      "symbols": [
+        "variationChoices"
+      ],
+      "refs": [
+        "FEATURE-LAUNCH-LOGIC"
       ]
     }
   ]
