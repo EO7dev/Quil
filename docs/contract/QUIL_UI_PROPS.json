@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "1fe308c22b8d4edd05c525ffd73116c2b78c4c5d",
+  "sourceCommit": "88402c14e0c606f6547d607ed03e8e37aa687c0e",
   "engineApiHash": "e85a8c740370e5d36a2aa0247a37b8f8979c74e7b28ab906600009bbcef389f9",
   "generator": "1.0.0",
   "entries": [
@@ -456,7 +456,7 @@
       "dispatches": [
         {
           "type": "edit_page_spec",
-          "site": "src/app/intake-flow/SpecPanel.tsx:162",
+          "site": "src/app/intake-flow/SpecPanel.tsx:163",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -471,7 +471,7 @@
         },
         {
           "type": "set_page_spec",
-          "site": "src/app/intake-flow/SpecPanel.tsx:208",
+          "site": "src/app/intake-flow/SpecPanel.tsx:209",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -485,7 +485,7 @@
         },
         {
           "type": "instantiate_spec_skeleton",
-          "site": "src/app/intake-flow/SpecPanel.tsx:241",
+          "site": "src/app/intake-flow/SpecPanel.tsx:242",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -498,7 +498,7 @@
         },
         {
           "type": "approve_page_spec",
-          "site": "src/app/intake-flow/SpecPanel.tsx:253",
+          "site": "src/app/intake-flow/SpecPanel.tsx:254",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -514,6 +514,7 @@
       "engineCalls": [
         "QuilStore",
         "buildPageSpecFromSuggestion",
+        "insertableKinds",
         "newCommandId",
         "resolveIntakeProvider"
       ],
@@ -523,7 +524,7 @@
           "id": "UI-intake-flow-SpecPanel.N1",
           "kind": "command",
           "key": "edit_page_spec",
-          "purpose": "Dispatches edit_page_spec at src/app/intake-flow/SpecPanel.tsx:162",
+          "purpose": "Dispatches edit_page_spec at src/app/intake-flow/SpecPanel.tsx:163",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -535,7 +536,7 @@
           "id": "UI-intake-flow-SpecPanel.N2",
           "kind": "command",
           "key": "set_page_spec",
-          "purpose": "Dispatches set_page_spec at src/app/intake-flow/SpecPanel.tsx:208",
+          "purpose": "Dispatches set_page_spec at src/app/intake-flow/SpecPanel.tsx:209",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -547,7 +548,7 @@
           "id": "UI-intake-flow-SpecPanel.N3",
           "kind": "command",
           "key": "instantiate_spec_skeleton",
-          "purpose": "Dispatches instantiate_spec_skeleton at src/app/intake-flow/SpecPanel.tsx:241",
+          "purpose": "Dispatches instantiate_spec_skeleton at src/app/intake-flow/SpecPanel.tsx:242",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -559,7 +560,7 @@
           "id": "UI-intake-flow-SpecPanel.N4",
           "kind": "command",
           "key": "approve_page_spec",
-          "purpose": "Dispatches approve_page_spec at src/app/intake-flow/SpecPanel.tsx:253",
+          "purpose": "Dispatches approve_page_spec at src/app/intake-flow/SpecPanel.tsx:254",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -590,6 +591,16 @@
         {
           "id": "UI-intake-flow-SpecPanel.N7",
           "kind": "engine-call",
+          "key": "insertableKinds",
+          "purpose": "Calls engine.insertableKinds through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-insertableKinds"
+        },
+        {
+          "id": "UI-intake-flow-SpecPanel.N8",
+          "kind": "engine-call",
           "key": "newCommandId",
           "purpose": "Calls engine.newCommandId through the barrel",
           "expects": {
@@ -598,7 +609,7 @@
           "satisfiedBy": "FN-QRY-newCommandId"
         },
         {
-          "id": "UI-intake-flow-SpecPanel.N8",
+          "id": "UI-intake-flow-SpecPanel.N9",
           "kind": "engine-call",
           "key": "resolveIntakeProvider",
           "purpose": "Calls engine.resolveIntakeProvider through the barrel",
@@ -608,7 +619,7 @@
           "satisfiedBy": "FN-UC-resolveIntakeProvider"
         },
         {
-          "id": "UI-intake-flow-SpecPanel.N9",
+          "id": "UI-intake-flow-SpecPanel.N10",
           "kind": "error",
           "key": "commandError",
           "purpose": "Renders controller.commandError via the apply-messages table",
@@ -634,7 +645,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/intake-flow/SpecPanel.tsx:111-510"
+        "src/app/intake-flow/SpecPanel.tsx:112-511"
       ],
       "symbols": [
         "SpecPanel"
@@ -1200,71 +1211,6 @@
       ]
     },
     {
-      "id": "UI-root-gestures-helpers",
-      "file": "src/app/gestures.ts",
-      "symbol": "gestures (module handlers)",
-      "kind": "surface",
-      "mountedIn": [
-        "CanvasCol › drag/resize overlays"
-      ],
-      "props": [],
-      "ambient": {
-        "controller": [],
-        "slices": [],
-        "route": [],
-        "hooks": []
-      },
-      "dispatches": [
-        {
-          "type": "unknown",
-          "site": "src/app/gestures.ts:71",
-          "staticCheck": "dynamic",
-          "keys": null
-        }
-      ],
-      "engineCalls": [
-        "QuilStore",
-        "newCommandId"
-      ],
-      "navigates": [],
-      "needs": [
-        {
-          "id": "UI-root-gestures-helpers.N1",
-          "kind": "engine-call",
-          "key": "QuilStore",
-          "purpose": "Calls engine.QuilStore through the barrel",
-          "expects": {
-            "errorShape": "discriminated union { ok } | { ok: false, error }"
-          },
-          "satisfiedBy": "FN-LC-QuilStore"
-        },
-        {
-          "id": "UI-root-gestures-helpers.N2",
-          "kind": "engine-call",
-          "key": "newCommandId",
-          "purpose": "Calls engine.newCommandId through the barrel",
-          "expects": {
-            "errorShape": "discriminated union { ok } | { ok: false, error }"
-          },
-          "satisfiedBy": "FN-QRY-newCommandId"
-        }
-      ],
-      "errorsHandled": [],
-      "states": [
-        "error"
-      ],
-      "hotPath": true,
-      "purpose": "Pointer gesture handlers that commit drag/resize as ONE coalesced set_property command on release (module-level handlers, no React component).",
-      "status": "implemented",
-      "plannedSource": null,
-      "evidence": [
-        "src/app/gestures.ts:1-194"
-      ],
-      "symbols": [
-        "attachGestures"
-      ]
-    },
-    {
       "id": "UI-settings-ModelCombobox",
       "file": "src/app/settings/ModelCombobox.tsx",
       "symbol": "ModelCombobox",
@@ -1591,7 +1537,14 @@
         "route": [],
         "hooks": []
       },
-      "dispatches": [],
+      "dispatches": [
+        {
+          "type": "unknown",
+          "site": "src/app/gestures.ts:73",
+          "staticCheck": "dynamic",
+          "keys": null
+        }
+      ],
       "engineCalls": [
         "QuilStore"
       ],
@@ -1619,7 +1572,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/CanvasCard.tsx:52-505"
+        "src/app/workspace/CanvasCard.tsx:56-549"
       ],
       "symbols": [
         "CanvasCard"
@@ -1725,6 +1678,179 @@
       ],
       "symbols": [
         "CanvasCol"
+      ]
+    },
+    {
+      "id": "UI-workspace-CanvasImage",
+      "file": "src/app/workspace/ImageTools.tsx",
+      "symbol": "CanvasImage",
+      "kind": "surface",
+      "mountedIn": [
+        "CanvasCard"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "props",
+          "type": "Record<string, unknown>",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "importImage"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-CanvasImage.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-CanvasImage.N2",
+          "kind": "engine-call",
+          "key": "importImage",
+          "purpose": "Calls engine.importImage through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-importImage"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error"
+      ],
+      "hotPath": true,
+      "purpose": "Show a verified project image or explain why the preview is unavailable.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ImageTools.tsx:27-67"
+      ],
+      "symbols": [
+        "CanvasImage"
+      ]
+    },
+    {
+      "id": "UI-workspace-CanvasText",
+      "file": "src/app/workspace/CanvasText.tsx",
+      "symbol": "CanvasText",
+      "kind": "surface",
+      "mountedIn": [
+        "CanvasCard"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "node",
+          "type": "DesignElement",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "preview",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId",
+        "typography"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-CanvasText.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-CanvasText.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-CanvasText.N3",
+          "kind": "engine-call",
+          "key": "typography",
+          "purpose": "Calls engine.typography through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-typography"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading",
+        "error"
+      ],
+      "hotPath": true,
+      "purpose": "Render the project font and per-range typography while preserving preview text.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/CanvasText.tsx:7-78"
+      ],
+      "symbols": [
+        "CanvasText"
       ]
     },
     {
@@ -1836,6 +1962,117 @@
       ]
     },
     {
+      "id": "UI-workspace-CollectionEditor",
+      "file": "src/app/workspace/ReuseTools.tsx",
+      "symbol": "CollectionEditor",
+      "kind": "surface",
+      "mountedIn": [
+        "Inspector"
+      ],
+      "props": [
+        {
+          "name": "property",
+          "type": "\"items\" | \"fields\"",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "value",
+          "type": "unknown",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "pages",
+          "type": "Page[]",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "commit",
+          "type": "(p: string, v: unknown) => boolean",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId",
+        "newId",
+        "templates"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-CollectionEditor.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-CollectionEditor.N2",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-CollectionEditor.N3",
+          "kind": "engine-call",
+          "key": "newId",
+          "purpose": "Calls engine.newId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newId"
+        },
+        {
+          "id": "UI-workspace-CollectionEditor.N4",
+          "kind": "engine-call",
+          "key": "templates",
+          "purpose": "Calls engine.templates through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-templates"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Edit form fields and navigation destinations using validated properties.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ReuseTools.tsx:165-243"
+      ],
+      "symbols": [
+        "CollectionEditor"
+      ]
+    },
+    {
       "id": "UI-workspace-CommandPalette",
       "file": "src/app/workspace/CommandPalette.tsx",
       "symbol": "CommandPalette",
@@ -1911,6 +2148,142 @@
       ],
       "symbols": [
         "CommandPalette"
+      ]
+    },
+    {
+      "id": "UI-workspace-CopyTools",
+      "file": "src/app/workspace/ReuseTools.tsx",
+      "symbol": "CopyTools",
+      "kind": "surface",
+      "mountedIn": [
+        "Inspector"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "node",
+          "type": "DesignElement",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/ReuseTools.tsx:106",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/ReuseTools.tsx:109",
+          "staticCheck": "dynamic",
+          "keys": [
+            "?",
+            "confirmed"
+          ]
+        },
+        {
+          "type": "batch",
+          "site": "src/app/workspace/ReuseTools.tsx:140",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "commands"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId",
+        "newId",
+        "templates"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-CopyTools.N1",
+          "kind": "command",
+          "key": "batch",
+          "purpose": "Dispatches batch at src/app/workspace/ReuseTools.tsx:140",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-batch"
+        },
+        {
+          "id": "UI-workspace-CopyTools.N2",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-CopyTools.N3",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-CopyTools.N4",
+          "kind": "engine-call",
+          "key": "newId",
+          "purpose": "Calls engine.newId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newId"
+        },
+        {
+          "id": "UI-workspace-CopyTools.N5",
+          "kind": "engine-call",
+          "key": "templates",
+          "purpose": "Calls engine.templates through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-templates"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "error",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Copy a subtree or reuse a section on another page with conflict confirmation.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ReuseTools.tsx:90-163"
+      ],
+      "symbols": [
+        "CopyTools"
       ]
     },
     {
@@ -2471,6 +2844,224 @@
       ]
     },
     {
+      "id": "UI-workspace-ImagePicker",
+      "file": "src/app/workspace/ImageTools.tsx",
+      "symbol": "ImagePicker",
+      "kind": "surface",
+      "mountedIn": [
+        "Inspector and ToolStrip"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "current",
+          "type": "string | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "choose",
+          "type": "(id: string & $brand<\"AssetId\">) => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "importImage"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-ImagePicker.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-ImagePicker.N2",
+          "kind": "engine-call",
+          "key": "importImage",
+          "purpose": "Calls engine.importImage through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-importImage"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "stale",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Choose an existing asset or verify and attach a new PNG.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ImageTools.tsx:69-153"
+      ],
+      "symbols": [
+        "ImagePicker"
+      ]
+    },
+    {
+      "id": "UI-workspace-InlineEdit",
+      "file": "src/app/workspace/CanvasText.tsx",
+      "symbol": "InlineEdit",
+      "kind": "surface",
+      "mountedIn": [
+        "CanvasCard"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "node",
+          "type": "DesignElement",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "initial",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "rev",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "close",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "set_property",
+          "site": "src/app/workspace/CanvasText.tsx:99",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "targetId",
+            "property",
+            "value"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId",
+        "typography"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-InlineEdit.N1",
+          "kind": "command",
+          "key": "set_property",
+          "purpose": "Dispatches set_property at src/app/workspace/CanvasText.tsx:99",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-set_property"
+        },
+        {
+          "id": "UI-workspace-InlineEdit.N2",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-InlineEdit.N3",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-InlineEdit.N4",
+          "kind": "engine-call",
+          "key": "typography",
+          "purpose": "Calls engine.typography through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-typography"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "error",
+        "stale"
+      ],
+      "hotPath": true,
+      "purpose": "Edit a heading, body or button with Enter to commit and Escape to cancel.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/CanvasText.tsx:80-149"
+      ],
+      "symbols": [
+        "InlineEdit"
+      ]
+    },
+    {
       "id": "UI-workspace-Inspector",
       "file": "src/app/workspace/Inspector.tsx",
       "symbol": "Inspector",
@@ -2498,15 +3089,18 @@
         "controller": [],
         "slices": [],
         "route": [],
-        "hooks": []
+        "hooks": [
+          "useWorkspaceSelector"
+        ]
       },
       "dispatches": [
         {
           "type": "set_property",
-          "site": "src/app/workspace/Inspector.tsx:209",
+          "site": "src/app/workspace/Inspector.tsx:218",
           "staticCheck": "ok",
           "keys": [
             "type",
+            "scope",
             "commandId",
             "baseRev",
             "targetId",
@@ -2517,23 +3111,8 @@
           "unknown": []
         },
         {
-          "type": "batch",
-          "site": "src/app/workspace/Inspector.tsx:559",
-          "staticCheck": "unknown-keys",
-          "keys": [
-            "type",
-            "commandId",
-            "baseRev",
-            "commands"
-          ],
-          "missing": [],
-          "unknown": [
-            "baseRev"
-          ]
-        },
-        {
           "type": "remove_element",
-          "site": "src/app/workspace/Inspector.tsx:597",
+          "site": "src/app/workspace/Inspector.tsx:596",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2555,7 +3134,7 @@
           "id": "UI-workspace-Inspector.N1",
           "kind": "command",
           "key": "set_property",
-          "purpose": "Dispatches set_property at src/app/workspace/Inspector.tsx:209",
+          "purpose": "Dispatches set_property at src/app/workspace/Inspector.tsx:218",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2566,20 +3145,8 @@
         {
           "id": "UI-workspace-Inspector.N2",
           "kind": "command",
-          "key": "batch",
-          "purpose": "Dispatches batch at src/app/workspace/Inspector.tsx:559",
-          "expects": {
-            "latency": "same frame",
-            "idempotent": true,
-            "errorShape": "CommandError"
-          },
-          "satisfiedBy": "FN-CMD-batch"
-        },
-        {
-          "id": "UI-workspace-Inspector.N3",
-          "kind": "command",
           "key": "remove_element",
-          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:597",
+          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:596",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2588,7 +3155,7 @@
           "satisfiedBy": "FN-CMD-remove_element"
         },
         {
-          "id": "UI-workspace-Inspector.N4",
+          "id": "UI-workspace-Inspector.N3",
           "kind": "engine-call",
           "key": "QuilStore",
           "purpose": "Calls engine.QuilStore through the barrel",
@@ -2598,7 +3165,7 @@
           "satisfiedBy": "FN-LC-QuilStore"
         },
         {
-          "id": "UI-workspace-Inspector.N5",
+          "id": "UI-workspace-Inspector.N4",
           "kind": "engine-call",
           "key": "newCommandId",
           "purpose": "Calls engine.newCommandId through the barrel",
@@ -2608,7 +3175,7 @@
           "satisfiedBy": "FN-QRY-newCommandId"
         },
         {
-          "id": "UI-workspace-Inspector.N6",
+          "id": "UI-workspace-Inspector.N5",
           "kind": "error",
           "key": "commandError",
           "purpose": "Renders controller.commandError via the apply-messages table",
@@ -2635,7 +3202,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/Inspector.tsx:133-624"
+        "src/app/workspace/Inspector.tsx:136-624"
       ],
       "symbols": [
         "Inspector"
@@ -2690,7 +3257,7 @@
       "dispatches": [
         {
           "type": "move_element",
-          "site": "src/app/workspace/LayersPanel.tsx:83",
+          "site": "src/app/workspace/LayersPanel.tsx:72",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2714,7 +3281,7 @@
           "id": "UI-workspace-LayersPanel.N1",
           "kind": "command",
           "key": "move_element",
-          "purpose": "Dispatches move_element at src/app/workspace/LayersPanel.tsx:83",
+          "purpose": "Dispatches move_element at src/app/workspace/LayersPanel.tsx:72",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2753,7 +3320,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/LayersPanel.tsx:35-164"
+        "src/app/workspace/LayersPanel.tsx:35-172"
       ],
       "symbols": [
         "LayersPanel"
@@ -2787,7 +3354,7 @@
       "dispatches": [
         {
           "type": "add_page",
-          "site": "src/app/workspace/LeftNav.tsx:92",
+          "site": "src/app/workspace/LeftNav.tsx:93",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2801,7 +3368,7 @@
         },
         {
           "type": "rename_page",
-          "site": "src/app/workspace/LeftNav.tsx:103",
+          "site": "src/app/workspace/LeftNav.tsx:104",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2815,7 +3382,7 @@
         },
         {
           "type": "remove_page",
-          "site": "src/app/workspace/LeftNav.tsx:113",
+          "site": "src/app/workspace/LeftNav.tsx:114",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2828,7 +3395,7 @@
         },
         {
           "type": "set_starting_page",
-          "site": "src/app/workspace/LeftNav.tsx:122",
+          "site": "src/app/workspace/LeftNav.tsx:123",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2851,7 +3418,7 @@
           "id": "UI-workspace-LeftNav.N1",
           "kind": "command",
           "key": "add_page",
-          "purpose": "Dispatches add_page at src/app/workspace/LeftNav.tsx:92",
+          "purpose": "Dispatches add_page at src/app/workspace/LeftNav.tsx:93",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2863,7 +3430,7 @@
           "id": "UI-workspace-LeftNav.N2",
           "kind": "command",
           "key": "rename_page",
-          "purpose": "Dispatches rename_page at src/app/workspace/LeftNav.tsx:103",
+          "purpose": "Dispatches rename_page at src/app/workspace/LeftNav.tsx:104",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2875,7 +3442,7 @@
           "id": "UI-workspace-LeftNav.N3",
           "kind": "command",
           "key": "remove_page",
-          "purpose": "Dispatches remove_page at src/app/workspace/LeftNav.tsx:113",
+          "purpose": "Dispatches remove_page at src/app/workspace/LeftNav.tsx:114",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2887,7 +3454,7 @@
           "id": "UI-workspace-LeftNav.N4",
           "kind": "command",
           "key": "set_starting_page",
-          "purpose": "Dispatches set_starting_page at src/app/workspace/LeftNav.tsx:122",
+          "purpose": "Dispatches set_starting_page at src/app/workspace/LeftNav.tsx:123",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2936,7 +3503,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/LeftNav.tsx:73-446"
+        "src/app/workspace/LeftNav.tsx:74-448"
       ],
       "symbols": [
         "LeftNav"
@@ -3056,10 +3623,216 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:179-232"
+        "src/app/workspace/TopBar.tsx:181-234"
       ],
       "symbols": [
         "ModeSwitch"
+      ]
+    },
+    {
+      "id": "UI-workspace-PackageExport",
+      "file": "src/app/workspace/PackageExport.tsx",
+      "symbol": "PackageExport",
+      "kind": "surface",
+      "mountedIn": [
+        "ProjectMenu"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [],
+      "engineCalls": [
+        "QuilStore",
+        "exportPackage"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-PackageExport.N1",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-PackageExport.N2",
+          "kind": "engine-call",
+          "key": "exportPackage",
+          "purpose": "Calls engine.exportPackage through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-exportPackage"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "loading",
+        "error",
+        "stale"
+      ],
+      "hotPath": false,
+      "purpose": "Check approved pages, report blockers and download React source with verified assets.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/PackageExport.tsx:36-103"
+      ],
+      "symbols": [
+        "PackageExport"
+      ]
+    },
+    {
+      "id": "UI-workspace-PageCopy",
+      "file": "src/app/workspace/ReuseTools.tsx",
+      "symbol": "PageCopy",
+      "kind": "surface",
+      "mountedIn": [
+        "LeftNav"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "id",
+          "type": "string & $brand<\"PageId\">",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "close",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": [
+          "useWorkspace"
+        ]
+      },
+      "dispatches": [
+        {
+          "type": "copy_design",
+          "site": "src/app/workspace/ReuseTools.tsx:31",
+          "staticCheck": "unknown-keys",
+          "keys": [
+            "type",
+            "sourcePageId",
+            "pageId",
+            "commandId",
+            "name",
+            "baseRev",
+            "?"
+          ],
+          "missing": [],
+          "unknown": [
+            "?"
+          ]
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "newCommandId",
+        "newId",
+        "templates"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-PageCopy.N1",
+          "kind": "command",
+          "key": "copy_design",
+          "purpose": "Dispatches copy_design at src/app/workspace/ReuseTools.tsx:31",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-copy_design"
+        },
+        {
+          "id": "UI-workspace-PageCopy.N2",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-PageCopy.N3",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-PageCopy.N4",
+          "kind": "engine-call",
+          "key": "newId",
+          "purpose": "Calls engine.newId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newId"
+        },
+        {
+          "id": "UI-workspace-PageCopy.N5",
+          "kind": "engine-call",
+          "key": "templates",
+          "purpose": "Calls engine.templates through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-templates"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error",
+        "stale",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Create a draft from a page or an eligible approved template.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/ReuseTools.tsx:14-89"
+      ],
+      "symbols": [
+        "PageCopy"
       ]
     },
     {
@@ -3136,7 +3909,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:63-176"
+        "src/app/workspace/TopBar.tsx:64-178"
       ],
       "symbols": [
         "ProjectMenu"
@@ -3698,7 +4471,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:242-287"
+        "src/app/workspace/TopBar.tsx:244-289"
       ],
       "symbols": [
         "SaveStateChip"
@@ -4208,20 +4981,10 @@
       },
       "dispatches": [
         {
-          "type": "add_element",
-          "site": "src/app/workspace/ToolStrip.tsx:61",
-          "staticCheck": "ok",
-          "keys": [
-            "type",
-            "commandId",
-            "baseRev",
-            "elementId",
-            "parentId",
-            "kind",
-            "props"
-          ],
-          "missing": [],
-          "unknown": []
+          "type": "unknown",
+          "site": "src/app/workspace/ToolStrip.tsx:118",
+          "staticCheck": "dynamic",
+          "keys": null
         }
       ],
       "engineCalls": [
@@ -4236,18 +4999,6 @@
       "needs": [
         {
           "id": "UI-workspace-ToolStrip.N1",
-          "kind": "command",
-          "key": "add_element",
-          "purpose": "Dispatches add_element at src/app/workspace/ToolStrip.tsx:61",
-          "expects": {
-            "latency": "same frame",
-            "idempotent": true,
-            "errorShape": "CommandError"
-          },
-          "satisfiedBy": "FN-CMD-add_element"
-        },
-        {
-          "id": "UI-workspace-ToolStrip.N2",
           "kind": "engine-call",
           "key": "QuilStore",
           "purpose": "Calls engine.QuilStore through the barrel",
@@ -4257,7 +5008,7 @@
           "satisfiedBy": "FN-LC-QuilStore"
         },
         {
-          "id": "UI-workspace-ToolStrip.N3",
+          "id": "UI-workspace-ToolStrip.N2",
           "kind": "engine-call",
           "key": "defaultPropsFor",
           "purpose": "Calls engine.defaultPropsFor through the barrel",
@@ -4267,7 +5018,7 @@
           "satisfiedBy": "FN-QRY-defaultPropsFor"
         },
         {
-          "id": "UI-workspace-ToolStrip.N4",
+          "id": "UI-workspace-ToolStrip.N3",
           "kind": "engine-call",
           "key": "insertParent",
           "purpose": "Calls engine.insertParent through the barrel",
@@ -4277,7 +5028,7 @@
           "satisfiedBy": "FN-QRY-insertParent"
         },
         {
-          "id": "UI-workspace-ToolStrip.N5",
+          "id": "UI-workspace-ToolStrip.N4",
           "kind": "engine-call",
           "key": "insertableKinds",
           "purpose": "Calls engine.insertableKinds through the barrel",
@@ -4287,7 +5038,7 @@
           "satisfiedBy": "FN-QRY-insertableKinds"
         },
         {
-          "id": "UI-workspace-ToolStrip.N6",
+          "id": "UI-workspace-ToolStrip.N5",
           "kind": "engine-call",
           "key": "newCommandId",
           "purpose": "Calls engine.newCommandId through the barrel",
@@ -4297,7 +5048,7 @@
           "satisfiedBy": "FN-QRY-newCommandId"
         },
         {
-          "id": "UI-workspace-ToolStrip.N7",
+          "id": "UI-workspace-ToolStrip.N6",
           "kind": "engine-call",
           "key": "newId",
           "purpose": "Calls engine.newId through the barrel",
@@ -4317,7 +5068,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/ToolStrip.tsx:34-153"
+        "src/app/workspace/ToolStrip.tsx:36-226"
       ],
       "symbols": [
         "ToolStrip"
@@ -4397,10 +5148,167 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:339-407"
+        "src/app/workspace/TopBar.tsx:341-409"
       ],
       "symbols": [
         "TopBar"
+      ]
+    },
+    {
+      "id": "UI-workspace-TypeTools",
+      "file": "src/app/workspace/TypeTools.tsx",
+      "symbol": "TypeTools",
+      "kind": "surface",
+      "mountedIn": [
+        "Inspector"
+      ],
+      "props": [
+        {
+          "name": "store",
+          "type": "QuilStore",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "node",
+          "type": "DesignElement",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "highlight",
+          "type": "Highlight | undefined",
+          "required": false,
+          "default": null,
+          "direction": "in"
+        },
+        {
+          "name": "clear",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "direction": "in"
+        }
+      ],
+      "ambient": {
+        "controller": [],
+        "slices": [],
+        "route": [],
+        "hooks": []
+      },
+      "dispatches": [
+        {
+          "type": "unknown",
+          "site": "src/app/workspace/TypeTools.tsx:53",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "edit_intake_fact",
+          "site": "src/app/workspace/TypeTools.tsx:192",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
+            "baseRev",
+            "scope",
+            "factId",
+            "answer"
+          ],
+          "missing": [],
+          "unknown": []
+        }
+      ],
+      "engineCalls": [
+        "QuilStore",
+        "TypographyEdit",
+        "newCommandId",
+        "typography",
+        "typographyConflicts"
+      ],
+      "navigates": [],
+      "needs": [
+        {
+          "id": "UI-workspace-TypeTools.N1",
+          "kind": "command",
+          "key": "edit_intake_fact",
+          "purpose": "Dispatches edit_intake_fact at src/app/workspace/TypeTools.tsx:192",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-edit_intake_fact"
+        },
+        {
+          "id": "UI-workspace-TypeTools.N2",
+          "kind": "engine-call",
+          "key": "QuilStore",
+          "purpose": "Calls engine.QuilStore through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-TypeTools.N3",
+          "kind": "engine-call",
+          "key": "TypographyEdit",
+          "purpose": "Calls engine.TypographyEdit through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-typography"
+        },
+        {
+          "id": "UI-workspace-TypeTools.N4",
+          "kind": "engine-call",
+          "key": "newCommandId",
+          "purpose": "Calls engine.newCommandId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newCommandId"
+        },
+        {
+          "id": "UI-workspace-TypeTools.N5",
+          "kind": "engine-call",
+          "key": "typography",
+          "purpose": "Calls engine.typography through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-typography"
+        },
+        {
+          "id": "UI-workspace-TypeTools.N6",
+          "kind": "engine-call",
+          "key": "typographyConflicts",
+          "purpose": "Calls engine.typographyConflicts through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-typographyConflicts"
+        }
+      ],
+      "errorsHandled": [],
+      "states": [
+        "empty",
+        "error",
+        "stale",
+        "read-only"
+      ],
+      "hotPath": false,
+      "purpose": "Apply typography to selected words, one element, a page or the project and confirm conflicts.",
+      "status": "implemented",
+      "plannedSource": null,
+      "evidence": [
+        "src/app/workspace/TypeTools.tsx:15-227"
+      ],
+      "symbols": [
+        "TypeTools"
       ]
     },
     {
@@ -4431,7 +5339,7 @@
       "dispatches": [
         {
           "type": "unknown",
-          "site": "src/app/workspace/TopBar.tsx:303",
+          "site": "src/app/workspace/TopBar.tsx:305",
           "staticCheck": "dynamic",
           "keys": [
             "type",
@@ -4440,13 +5348,13 @@
         },
         {
           "type": "unknown",
-          "site": "src/app/workspace/TopBar.tsx:316",
+          "site": "src/app/workspace/TopBar.tsx:318",
           "staticCheck": "dynamic",
           "keys": null
         },
         {
           "type": "unknown",
-          "site": "src/app/workspace/TopBar.tsx:327",
+          "site": "src/app/workspace/TopBar.tsx:329",
           "staticCheck": "dynamic",
           "keys": null
         }
@@ -4498,7 +5406,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/TopBar.tsx:291-336"
+        "src/app/workspace/TopBar.tsx:293-338"
       ],
       "symbols": [
         "UndoRedoControls"
