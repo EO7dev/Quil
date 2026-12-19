@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 1fe308c22b8d4edd05c525ffd73116c2b78c4c5d · `engineApiHash` e85a8c740370…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 5e92b4c643811a81dd560a19f692fdec156de6ac · `engineApiHash` 89c2f6126605…
 
 ## If you are the UI engineer, start here
 
@@ -30,17 +30,17 @@ This is what the engine can do, how to call it, and what states and errors you m
 
 | ID | Kind | Name | Status | Consumers | Outcome | Evidence |
 |---|---|---|---|---|---|---|
-| FN-CMD-add_element | command | Dispatch the add_element command | implemented | UI-workspace-ToolStrip | Insert a new element into an existing container. | src/core/commands.ts:88-99 |
+| FN-CMD-add_element | command | Dispatch the add_element command | implemented | — | Insert a new element into an existing container. | src/core/commands.ts:88-99 |
 | FN-CMD-add_section | command | Dispatch the add_section command | implemented | — | Insert a new section (a top-level container on a page). | src/core/commands.ts:100-110 |
-| FN-CMD-batch | command | Dispatch the batch command | implemented | UI-intake-flow-SpecFlow, UI-workspace-Inspector | Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate). | src/core/commands.ts:435-442 |
-| FN-CMD-copy_design | command | Dispatch the copy_design command | implemented | — | Duplicate a page or section with independent nodes and scoped exceptions. | src/core/commands.ts:394-399 |
+| FN-CMD-batch | command | Dispatch the batch command | implemented | UI-intake-flow-SpecFlow, UI-workspace-Inspector, UI-workspace-ToolStrip | Apply several leaf commands as one atomic, undoable step (multi-part edits like duplicate). | src/core/commands.ts:435-442 |
+| FN-CMD-copy_design | command | Dispatch the copy_design command | implemented | UI-workspace-Inspector | Duplicate a page or section with independent nodes and scoped exceptions. | src/core/commands.ts:394-399 |
 | FN-CMD-move_element | command | Dispatch the move_element command | implemented | UI-workspace-LayersPanel | Reparent or reorder an element within its page (drag in Layers). | src/core/commands.ts:120-130 |
 | FN-CMD-register_image | command | Dispatch the register_image command | implemented | — | Reference verified image bytes in this project. | src/core/commands.ts:400-406 |
 | FN-CMD-remove_element | command | Dispatch the remove_element command | implemented | UI-workspace-Inspector | Delete an element; dependent decisions become orphaned but stay in history. | src/core/commands.ts:111-119 |
 | FN-CMD-set_property | command | Dispatch the set_property command | implemented | UI-workspace-DecisionList, UI-workspace-Inspector, UI-workspace-RulesSurface | Change one property of one element — the most common edit (inspector fields, canvas gestures, approved AI values all end here). | src/core/commands.ts:75-87 |
 | FN-CMD-set_typography | command | Dispatch the set_typography command | implemented | — | Style selected text or clear an override while retaining broader rules. | src/core/commands.ts:386-393 |
 | FN-QRY-defaultPropsFor | query | engine.defaultPropsFor | implemented | UI-workspace-ToolStrip | Default props for an element kind; insert flows pre-fill them. | src/engine/index.ts:18-18 |
-| FN-QRY-insertableKinds | query | engine.insertableKinds | implemented | UI-workspace-ToolStrip | Which element kinds may be inserted; insert affordances enable and disable from this. | src/engine/index.ts:18-18 |
+| FN-QRY-insertableKinds | query | engine.insertableKinds | implemented | UI-intake-flow-SpecPanel | Which element kinds may be inserted; insert affordances enable and disable from this. | src/engine/index.ts:18-18 |
 | FN-QRY-insertParent | query | engine.insertParent | implemented | UI-workspace-ToolStrip | Compute the insert-parent target for a new element (typed factory for tree edits). | src/engine/index.ts:18-18 |
 
 ## errors
@@ -157,7 +157,7 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-CFG-VERIFIED_MODELS | config | engine.VERIFIED_MODELS | implemented | UI-pages-Settings, UI-settings-ModelCombobox | Verified per-provider model lists the settings screen offers. | src/engine/index.ts:39-39 |
 | FN-LC-QuilStore | lifecycle | engine.QuilStore | implemented | UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel, UI-root-gestures-helpers, UI-workspace-ActivityStrip, UI-workspace-CanvasCard, UI-workspace-CanvasCol, UI-workspace-CloudStatus, UI-workspace-CommandPalette, UI-workspace-DecisionList, UI-workspace-EMPTY_PREVIEW, UI-workspace-GeneratePanel, UI-workspace-IDLE_REQUEST, UI-workspace-Inspector, UI-workspace-LayersPanel, UI-workspace-LeftNav, UI-workspace-ModeSwitch, UI-workspace-ProjectMenu, UI-workspace-ReviewBoard, UI-workspace-RightDock, UI-workspace-RulesSurface, UI-workspace-SaveStateChip, UI-workspace-ScopePicker, UI-workspace-ScopeSheet, UI-workspace-Shell, UI-workspace-ToolStrip, UI-workspace-TopBar, UI-workspace-UndoRedoControls, UI-workspace-WorkspaceControllerProvider | The one command bus plus write-behind store per workspace/intake: dispatch, slice subscriptions, lifecycle and save status. | src/engine/index.ts:15-15 |
 | FN-QRY-newCommandId | query | engine.newCommandId | implemented | UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel, UI-root-gestures-helpers, UI-workspace-CanvasCol, UI-workspace-CommandPalette, UI-workspace-DecisionList, UI-workspace-GeneratePanel, UI-workspace-Inspector, UI-workspace-LayersPanel, UI-workspace-LeftNav, UI-workspace-ModeSwitch, UI-workspace-ProjectMenu, UI-workspace-ReviewBoard, UI-workspace-RulesSurface, UI-workspace-SaveStateChip, UI-workspace-ToolStrip, UI-workspace-TopBar, UI-workspace-UndoRedoControls | Fresh branded command id (idempotency keys). | src/engine/index.ts:17-17 |
-| FN-QRY-newId | query | engine.newId | implemented | UI-intake-flow-IntakeFlow, UI-workspace-LeftNav, UI-workspace-ToolStrip | Fresh branded id for elements, decisions and assets. | src/engine/index.ts:17-17 |
+| FN-QRY-newId | query | engine.newId | implemented | UI-intake-flow-IntakeFlow, UI-workspace-Inspector, UI-workspace-LeftNav, UI-workspace-ToolStrip | Fresh branded id for elements, decisions and assets. | src/engine/index.ts:17-17 |
 | FN-STATE-assets | state | ProjectState.assets | implemented | — | Asset registry referenced by elements. | src/core/state.ts:124-155 |
 | FN-STATE-brief | state | ProjectState.brief | implemented | — | The project brief feeding generation. | src/core/state.ts:124-155 |
 | FN-STATE-candidateTrail | state | ProjectState.candidateTrail | implemented | — | The variant trail: every AI proposal and what became of it. | src/core/state.ts:124-155 |
@@ -199,13 +199,14 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-UC-exportReadiness | use-case | engine.exportReadiness | implemented | — | Review export blockers and static interaction warnings before download. | src/engine/index.ts:97-97 |
 | FN-UC-GENERATION_TIMEOUT_MS | use-case | engine.GENERATION_TIMEOUT_MS | implemented | — | Hard timeout for provider calls; the UI must not exceed or wrap it. | src/engine/index.ts:60-60 |
 | FN-UC-GenerationFailure | use-case | engine.GenerationFailure | implemented | — | Choose a safe recovery action using a local message and retry classification. | src/engine/index.ts:96-96 |
-| FN-UC-getAuthState | use-case | engine.getAuthState | implemented | UI-pages-Auth, UI-pages-RequireAuth, UI-pages-Settings | Read the current authentication state (status, user, provider) synchronously. | src/engine/index.ts:73-73 |
+| FN-UC-getAuthState | use-case | engine.getAuthState | implemented | UI-pages-Auth, UI-pages-RequireAuth, UI-pages-Settings, UI-workspace-CanvasCard | Read the current authentication state (status, user, provider) synchronously. | src/engine/index.ts:73-73 |
 | FN-UC-getSyncStatus | use-case | engine.getSyncStatus | implemented | UI-workspace-CloudStatus | Read a project's cloud sync snapshot (status, pending ops, acked revision, conflict, error). | src/engine/index.ts:80-80 |
 | FN-UC-importImage | use-case | engine.importImage | implemented | — | Verify and save a PNG to the active project. | src/engine/index.ts:97-97 |
 | FN-UC-initSession | use-case | engine.initSession | implemented | UI-pages-Auth, UI-pages-RequireAuth | Restore a persisted session at startup (idempotent, single-flight). | src/engine/index.ts:73-73 |
 | FN-UC-isByokConfigured | use-case | engine.isByokConfigured | implemented | UI-pages-Workspace | True only when a full BYOK config (provider kind, key, model, endpoint) is stored — the workspace starts only then (SCR-003). | src/engine/index.ts:38-38 |
 | FN-UC-PersistenceError | use-case | engine.PersistenceError | implemented | — | Typed persistence failure carrying a code; the UI keeps instanceof without importing persistence. | src/engine/index.ts:11-11 |
 | FN-UC-proposeCandidates | use-case | engine.proposeCandidates | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Propose AI variants for a target (timeout and abort inside; provider injected). | src/engine/index.ts:60-60 |
+| FN-UC-readProjectImage | use-case | engine.readProjectImage | implemented | UI-workspace-CanvasCard | View a registered PNG after verifying its owner, project, digest and dimensions. | src/engine/index.ts:97-97 |
 | FN-UC-recoverConflict | use-case | engine.recoverConflict | implemented | UI-workspace-CloudStatus | Recover a verified remote version after preserving local history under a fresh project id. | src/engine/index.ts:80-80 |
 | FN-UC-resolveIntakeProvider | use-case | engine.resolveIntakeProvider | implemented | UI-intake-flow-IntakeFlow, UI-intake-flow-SpecFlow, UI-intake-flow-SpecPanel | Resolve the provider for intake turns; null when BYOK is unconfigured (no silent mock fallback — SCR-003). | src/engine/index.ts:38-38 |
 | FN-UC-resolveVariantProvider | use-case | engine.resolveVariantProvider | implemented | UI-intake-flow-SpecFlow, UI-workspace-GeneratePanel | Resolve the provider for variant generation; null when unconfigured. | src/engine/index.ts:38-38 |
@@ -217,12 +218,12 @@ This is what the engine can do, how to call it, and what states and errors you m
 | FN-UC-signIn | use-case | engine.signIn | implemented | UI-pages-Auth | Sign in with email and password; typed result, no throws across the UI boundary. | src/engine/index.ts:73-73 |
 | FN-UC-signOut | use-case | engine.signOut | implemented | UI-pages-Auth, UI-pages-Settings | Sign out: remote writes stop, in-memory project state and the BYOK key are cleared, cloud projects remain recoverable. | src/engine/index.ts:73-73 |
 | FN-UC-signUp | use-case | engine.signUp | implemented | UI-pages-Auth | Create an account and open a session; typed result, no throws across the UI boundary. | src/engine/index.ts:73-73 |
-| FN-UC-subscribeAuth | use-case | engine.subscribeAuth | implemented | UI-pages-Auth, UI-pages-RequireAuth | Subscribe to authentication state changes (sign-in, sign-out, session expiry). | src/engine/index.ts:73-73 |
+| FN-UC-subscribeAuth | use-case | engine.subscribeAuth | implemented | UI-pages-Auth, UI-pages-RequireAuth, UI-workspace-CanvasCard | Subscribe to authentication state changes (sign-in, sign-out, session expiry). | src/engine/index.ts:73-73 |
 | FN-UC-subscribeSyncStatus | use-case | engine.subscribeSyncStatus | implemented | UI-workspace-CloudStatus | Subscribe to a project's cloud sync status changes. | src/engine/index.ts:80-80 |
 | FN-UC-syncClerkSession | use-case | engine.syncClerkSession | implemented | UI-root-ClerkSessionBridge | Keep the engine auth state and Supabase JWT access token synchronized with Clerk's live React session. | src/engine/index.ts:73-73 |
 | FN-UC-SyncError | use-case | engine.SyncError | implemented | — | Typed cloud sync error (code, target) so the UI can offer retry, export or conflict recovery. | src/engine/index.ts:82-82 |
 | FN-UC-templates | use-case | engine.templates | implemented | — | Find approved pages available as templates. | src/engine/index.ts:92-92 |
-| FN-UC-typography | use-case | engine.typography | implemented | — | Inspect font choices, supported weights and mixed selections. | src/engine/index.ts:91-91 |
+| FN-UC-typography | use-case | engine.typography | implemented | UI-workspace-CanvasCard | Inspect font choices, supported weights and mixed selections. | src/engine/index.ts:91-91 |
 | FN-UC-typographyConflicts | use-case | engine.typographyConflicts | implemented | — | Review the inherited rule before confirming an exception. | src/engine/index.ts:91-91 |
 | FN-UC-variationChoices | use-case | engine.variationChoices | implemented | — | Offer variation modes with unlocked properties only. | src/engine/index.ts:95-95 |
 

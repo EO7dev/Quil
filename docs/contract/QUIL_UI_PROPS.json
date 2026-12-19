@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "1fe308c22b8d4edd05c525ffd73116c2b78c4c5d",
-  "engineApiHash": "e85a8c740370e5d36a2aa0247a37b8f8979c74e7b28ab906600009bbcef389f9",
+  "sourceCommit": "5e92b4c643811a81dd560a19f692fdec156de6ac",
+  "engineApiHash": "89c2f6126605e6e89128a4935924448834cdc582130bdd1b648f68b66909ccb6",
   "generator": "1.0.0",
   "entries": [
     {
@@ -514,6 +514,7 @@
       "engineCalls": [
         "QuilStore",
         "buildPageSpecFromSuggestion",
+        "insertableKinds",
         "newCommandId",
         "resolveIntakeProvider"
       ],
@@ -590,6 +591,16 @@
         {
           "id": "UI-intake-flow-SpecPanel.N7",
           "kind": "engine-call",
+          "key": "insertableKinds",
+          "purpose": "Calls engine.insertableKinds through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-insertableKinds"
+        },
+        {
+          "id": "UI-intake-flow-SpecPanel.N8",
+          "kind": "engine-call",
           "key": "newCommandId",
           "purpose": "Calls engine.newCommandId through the barrel",
           "expects": {
@@ -598,7 +609,7 @@
           "satisfiedBy": "FN-QRY-newCommandId"
         },
         {
-          "id": "UI-intake-flow-SpecPanel.N8",
+          "id": "UI-intake-flow-SpecPanel.N9",
           "kind": "engine-call",
           "key": "resolveIntakeProvider",
           "purpose": "Calls engine.resolveIntakeProvider through the barrel",
@@ -608,7 +619,7 @@
           "satisfiedBy": "FN-UC-resolveIntakeProvider"
         },
         {
-          "id": "UI-intake-flow-SpecPanel.N9",
+          "id": "UI-intake-flow-SpecPanel.N10",
           "kind": "error",
           "key": "commandError",
           "purpose": "Renders controller.commandError via the apply-messages table",
@@ -1593,7 +1604,11 @@
       },
       "dispatches": [],
       "engineCalls": [
-        "QuilStore"
+        "QuilStore",
+        "getAuthState",
+        "readProjectImage",
+        "subscribeAuth",
+        "typography"
       ],
       "navigates": [],
       "needs": [
@@ -1606,6 +1621,46 @@
             "errorShape": "discriminated union { ok } | { ok: false, error }"
           },
           "satisfiedBy": "FN-LC-QuilStore"
+        },
+        {
+          "id": "UI-workspace-CanvasCard.N2",
+          "kind": "engine-call",
+          "key": "getAuthState",
+          "purpose": "Calls engine.getAuthState through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-getAuthState"
+        },
+        {
+          "id": "UI-workspace-CanvasCard.N3",
+          "kind": "engine-call",
+          "key": "readProjectImage",
+          "purpose": "Calls engine.readProjectImage through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-readProjectImage"
+        },
+        {
+          "id": "UI-workspace-CanvasCard.N4",
+          "kind": "engine-call",
+          "key": "subscribeAuth",
+          "purpose": "Calls engine.subscribeAuth through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-subscribeAuth"
+        },
+        {
+          "id": "UI-workspace-CanvasCard.N5",
+          "kind": "engine-call",
+          "key": "typography",
+          "purpose": "Calls engine.typography through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-UC-typography"
         }
       ],
       "errorsHandled": [],
@@ -1619,7 +1674,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/CanvasCard.tsx:52-505"
+        "src/app/workspace/CanvasCard.tsx:177-636"
       ],
       "symbols": [
         "CanvasCard"
@@ -1721,7 +1776,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/CanvasCol.tsx:35-151"
+        "src/app/workspace/CanvasCol.tsx:35-155"
       ],
       "symbols": [
         "CanvasCol"
@@ -2517,23 +2572,35 @@
           "unknown": []
         },
         {
-          "type": "batch",
-          "site": "src/app/workspace/Inspector.tsx:559",
-          "staticCheck": "unknown-keys",
+          "type": "copy_design",
+          "site": "src/app/workspace/Inspector.tsx:562",
+          "staticCheck": "ok",
           "keys": [
             "type",
             "commandId",
             "baseRev",
+            "sourcePageId",
+            "pageId",
+            "sectionId"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        {
+          "type": "batch",
+          "site": "src/app/workspace/Inspector.tsx:570",
+          "staticCheck": "ok",
+          "keys": [
+            "type",
+            "commandId",
             "commands"
           ],
           "missing": [],
-          "unknown": [
-            "baseRev"
-          ]
+          "unknown": []
         },
         {
           "type": "remove_element",
-          "site": "src/app/workspace/Inspector.tsx:597",
+          "site": "src/app/workspace/Inspector.tsx:606",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2547,7 +2614,8 @@
       ],
       "engineCalls": [
         "QuilStore",
-        "newCommandId"
+        "newCommandId",
+        "newId"
       ],
       "navigates": [],
       "needs": [
@@ -2566,8 +2634,20 @@
         {
           "id": "UI-workspace-Inspector.N2",
           "kind": "command",
+          "key": "copy_design",
+          "purpose": "Dispatches copy_design at src/app/workspace/Inspector.tsx:562",
+          "expects": {
+            "latency": "same frame",
+            "idempotent": true,
+            "errorShape": "CommandError"
+          },
+          "satisfiedBy": "FN-CMD-copy_design"
+        },
+        {
+          "id": "UI-workspace-Inspector.N3",
+          "kind": "command",
           "key": "batch",
-          "purpose": "Dispatches batch at src/app/workspace/Inspector.tsx:559",
+          "purpose": "Dispatches batch at src/app/workspace/Inspector.tsx:570",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2576,10 +2656,10 @@
           "satisfiedBy": "FN-CMD-batch"
         },
         {
-          "id": "UI-workspace-Inspector.N3",
+          "id": "UI-workspace-Inspector.N4",
           "kind": "command",
           "key": "remove_element",
-          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:597",
+          "purpose": "Dispatches remove_element at src/app/workspace/Inspector.tsx:606",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2588,7 +2668,7 @@
           "satisfiedBy": "FN-CMD-remove_element"
         },
         {
-          "id": "UI-workspace-Inspector.N4",
+          "id": "UI-workspace-Inspector.N5",
           "kind": "engine-call",
           "key": "QuilStore",
           "purpose": "Calls engine.QuilStore through the barrel",
@@ -2598,7 +2678,7 @@
           "satisfiedBy": "FN-LC-QuilStore"
         },
         {
-          "id": "UI-workspace-Inspector.N5",
+          "id": "UI-workspace-Inspector.N6",
           "kind": "engine-call",
           "key": "newCommandId",
           "purpose": "Calls engine.newCommandId through the barrel",
@@ -2608,7 +2688,17 @@
           "satisfiedBy": "FN-QRY-newCommandId"
         },
         {
-          "id": "UI-workspace-Inspector.N6",
+          "id": "UI-workspace-Inspector.N7",
+          "kind": "engine-call",
+          "key": "newId",
+          "purpose": "Calls engine.newId through the barrel",
+          "expects": {
+            "errorShape": "discriminated union { ok } | { ok: false, error }"
+          },
+          "satisfiedBy": "FN-QRY-newId"
+        },
+        {
+          "id": "UI-workspace-Inspector.N8",
           "kind": "error",
           "key": "commandError",
           "purpose": "Renders controller.commandError via the apply-messages table",
@@ -2635,7 +2725,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/Inspector.tsx:133-624"
+        "src/app/workspace/Inspector.tsx:134-633"
       ],
       "symbols": [
         "Inspector"
@@ -2690,7 +2780,7 @@
       "dispatches": [
         {
           "type": "move_element",
-          "site": "src/app/workspace/LayersPanel.tsx:83",
+          "site": "src/app/workspace/LayersPanel.tsx:75",
           "staticCheck": "ok",
           "keys": [
             "type",
@@ -2714,7 +2804,7 @@
           "id": "UI-workspace-LayersPanel.N1",
           "kind": "command",
           "key": "move_element",
-          "purpose": "Dispatches move_element at src/app/workspace/LayersPanel.tsx:83",
+          "purpose": "Dispatches move_element at src/app/workspace/LayersPanel.tsx:75",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
@@ -2753,7 +2843,7 @@
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/LayersPanel.tsx:35-164"
+        "src/app/workspace/LayersPanel.tsx:35-156"
       ],
       "symbols": [
         "LayersPanel"
@@ -4208,17 +4298,19 @@
       },
       "dispatches": [
         {
-          "type": "add_element",
-          "site": "src/app/workspace/ToolStrip.tsx:61",
+          "type": "unknown",
+          "site": "src/app/workspace/ToolStrip.tsx:62",
+          "staticCheck": "dynamic",
+          "keys": null
+        },
+        {
+          "type": "batch",
+          "site": "src/app/workspace/ToolStrip.tsx:62",
           "staticCheck": "ok",
           "keys": [
             "type",
             "commandId",
-            "baseRev",
-            "elementId",
-            "parentId",
-            "kind",
-            "props"
+            "commands"
           ],
           "missing": [],
           "unknown": []
@@ -4228,7 +4320,6 @@
         "QuilStore",
         "defaultPropsFor",
         "insertParent",
-        "insertableKinds",
         "newCommandId",
         "newId"
       ],
@@ -4237,14 +4328,14 @@
         {
           "id": "UI-workspace-ToolStrip.N1",
           "kind": "command",
-          "key": "add_element",
-          "purpose": "Dispatches add_element at src/app/workspace/ToolStrip.tsx:61",
+          "key": "batch",
+          "purpose": "Dispatches batch at src/app/workspace/ToolStrip.tsx:62",
           "expects": {
             "latency": "same frame",
             "idempotent": true,
             "errorShape": "CommandError"
           },
-          "satisfiedBy": "FN-CMD-add_element"
+          "satisfiedBy": "FN-CMD-batch"
         },
         {
           "id": "UI-workspace-ToolStrip.N2",
@@ -4279,16 +4370,6 @@
         {
           "id": "UI-workspace-ToolStrip.N5",
           "kind": "engine-call",
-          "key": "insertableKinds",
-          "purpose": "Calls engine.insertableKinds through the barrel",
-          "expects": {
-            "errorShape": "discriminated union { ok } | { ok: false, error }"
-          },
-          "satisfiedBy": "FN-QRY-insertableKinds"
-        },
-        {
-          "id": "UI-workspace-ToolStrip.N6",
-          "kind": "engine-call",
           "key": "newCommandId",
           "purpose": "Calls engine.newCommandId through the barrel",
           "expects": {
@@ -4297,7 +4378,7 @@
           "satisfiedBy": "FN-QRY-newCommandId"
         },
         {
-          "id": "UI-workspace-ToolStrip.N7",
+          "id": "UI-workspace-ToolStrip.N6",
           "kind": "engine-call",
           "key": "newId",
           "purpose": "Calls engine.newId through the barrel",
@@ -4313,11 +4394,11 @@
         "error"
       ],
       "hotPath": false,
-      "purpose": "Insert toolbar for element kinds (enablement from insertableKinds, defaults from defaultPropsFor).",
+      "purpose": "Insert default text into an existing section or create the first section and text atomically.",
       "status": "implemented",
       "plannedSource": null,
       "evidence": [
-        "src/app/workspace/ToolStrip.tsx:34-153"
+        "src/app/workspace/ToolStrip.tsx:33-158"
       ],
       "symbols": [
         "ToolStrip"
