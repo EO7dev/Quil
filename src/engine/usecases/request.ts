@@ -52,6 +52,24 @@ export function failure(error: unknown, target: string) {
   }
 }
 
+// Both contenders in the request race accept the same signal. Cancellation
+// can only reject and never supplies a fallback value for the operation.
+function cancellationTask<T>(key: string) {
+  return (signal: AbortSignal) =>
+    new Promise<T>((_, reject) => {
+      signal.addEventListener(
+        'abort',
+        () => {
+          const reason: unknown = signal.reason
+          reject(reason instanceof GenerationFailure ? reason : new GenerationFailure('ABORTED', key))
+        },
+        { once: true },
+      )
+    })
+}
+
+type RequestTask<T> = ReturnType<typeof cancellationTask<T>>
+
 // Only the latest request for a given workspace and operation may publish.
 // Race cancellation even when an injected adapter ignores AbortSignal.
 const active = new WeakMap<QuilStore, Map<string, AbortController>>()
@@ -59,7 +77,7 @@ export async function request<T>(
   store: QuilStore,
   key: string,
   signal: AbortSignal | undefined,
-  run: (_signal: AbortSignal) => Promise<T>,
+  run: RequestTask<T>,
   timeout = 30000,
 ): Promise<T> {
   const snapshot = store.getState()
@@ -82,16 +100,7 @@ export async function request<T>(
   const timer = setTimeout(() => {
     controller.abort(new GenerationFailure('TIMEOUT', key))
   }, timeout)
-  const stopped = new Promise<never>((_, reject) => {
-    controller.signal.addEventListener(
-      'abort',
-      () => {
-        const reason: unknown = controller.signal.reason
-        reject(reason instanceof GenerationFailure ? reason : new GenerationFailure('ABORTED', key))
-      },
-      { once: true },
-    )
-  })
+  const stopped = cancellationTask<T>(key)(controller.signal)
   try {
     controller.signal.throwIfAborted()
     const result = await Promise.race([run(controller.signal), stopped])

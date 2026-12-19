@@ -162,7 +162,8 @@ try {
       .evaluateAll((nodes) => nodes.some((n) => getComputedStyle(n).fontFamily.includes('Archivo'))),
   )
   const html = await readFile('dist/index.html', 'utf8')
-  const transfer = await measureScripts(html, { lstat, open })
+  const paths = Array.from(html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g), match => match[1])
+  const transfer = await measureScripts(paths, { lstat, open })
   console.log('Production entry and preload gzip bytes', transfer)
   assert.ok(transfer < 1024 * 1024, 'Entry script transfer exceeds 1 MiB')
 } finally {

@@ -18,11 +18,11 @@ for (const path of [
   await assert.rejects(writePackage('.', [...entries, [path, [1]]], blocked), /Unexpected path/)
 }
 await assert.rejects(writePackage('.', entries.slice(1), blocked), /Incomplete/)
-await assert.rejects(measureScripts('<script src="/assets/../private.js">', blocked), assert.AssertionError)
+await assert.rejects(measureScripts(['assets/../private.js'], blocked), assert.AssertionError)
 assert.equal(calls, 0)
-const html = '<script src="/assets/index.js">'
+const paths = ['assets/index.js']
 await assert.rejects(
-  measureScripts(html, { ...blocked, lstat: async () => ({ isDirectory: () => false }) }),
+  measureScripts(paths, { ...blocked, lstat: async () => ({ isDirectory: () => false }) }),
   /Unsafe build directory/,
 )
 assert.equal(calls, 0)

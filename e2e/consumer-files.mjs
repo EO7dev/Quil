@@ -51,10 +51,9 @@ export async function writePackage(root, files, io) {
   }
 }
 
-export async function measureScripts(html, io) {
-  const scripts = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)]
+export async function measureScripts(scripts, io) {
   assert.ok(scripts.length > 0)
-  const paths = scripts.map(([, file]) => {
+  const paths = scripts.map((file) => {
     assert.match(file, /^assets\/[A-Za-z0-9_-]+\.js$/)
     return resolve('dist', file)
   })
