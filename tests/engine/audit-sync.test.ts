@@ -172,6 +172,7 @@ it('reads only index keys when listing large cached documents and pending upload
 })
 
 it('keeps image metadata out of the document until private bytes round-trip, then survives reopen',async()=>{
+  const { readProjectImage } = await import('../../src/engine')
   const { importImage } = await import('../../src/engine/package')
   const { webcrypto } = await import('node:crypto')
   const bytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='),c=>c.charCodeAt(0))
@@ -209,6 +210,23 @@ it('keeps image metadata out of the document until private bytes round-trip, the
       const asset = reopened.getState().assets.get(saved.assetId)
       expect(asset).toMatchObject({alt:'Logo',width:1,height:1,digest:expect.stringMatching(/^[a-f0-9]{64}$/)})
       expect(await read('other',state.projectId,asset!.digest!)).toBeNull()
+      const image = await readProjectImage(reopened, saved.assetId)
+      expect(image.type).toBe('image/png')
+      expect(image.size).toBe(bytes.length)
+      read.mockResolvedValueOnce(null)
+      await expect(readProjectImage(reopened, saved.assetId)).rejects.toThrow()
+      const corrupt = bytes.slice()
+      corrupt[35] = 77
+      read.mockResolvedValueOnce(btoa(String.fromCharCode(...corrupt)))
+      await expect(readProjectImage(reopened, saved.assetId)).rejects.toThrow()
+      const controller = new AbortController()
+      read.mockImplementationOnce(() => new Promise(() => {}))
+      const cancelled = readProjectImage(reopened, saved.assetId, controller.signal)
+      controller.abort()
+      await expect(cancelled).rejects.toThrow()
+      const closed = readProjectImage(reopened, saved.assetId)
+      reopened.dispose()
+      await expect(closed).rejects.toThrow()
     }finally{reopened.dispose()}
   }finally{
     vi.unstubAllGlobals()
