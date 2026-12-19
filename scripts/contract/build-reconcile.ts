@@ -339,15 +339,14 @@ export function buildReconciliation(
     });
   }
 
-  const duplicateProof = annRec['U-006']?.verifiedBy;
-  if (!mismatches.length && duplicateProof?.length) {
-    resolvedEntries.push({
-      id: 'R-TMP', type: 'CLOSED', closes: 'U-006', verifiedBy: duplicateProof,
-      resolvedAt: header.sourceCommit, fn: ['FN-CMD-batch'], ui: ['UI-workspace-Inspector'],
-    });
-  }
-
   for (const [uId, v] of Object.entries(annRec)) {
+    if (uId === 'U-006' && mismatches.length === 0 && v.verifiedBy?.length) {
+      resolvedEntries.push({
+        id: 'R-TMP', type: 'CLOSED', closes: uId, verifiedBy: v.verifiedBy,
+        resolvedAt: header.sourceCommit, fn: ['FN-CMD-batch'], ui: ['UI-workspace-Inspector'],
+      });
+      continue;
+    }
     if (autoIds.has(uId) || !v.title) continue;
     openIssues.push({
       id: uId,

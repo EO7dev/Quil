@@ -379,7 +379,7 @@ export async function readProjectImage(store: QuilStore, id: AssetId, signal?: A
   const read = projectImageReader(store)
   const check = () => {
     const current = store.getState()
-    if (signal?.aborted || store.closedSignal.aborted || current.projectId !== state.projectId ||
+    if (signal?.aborted === true || store.closedSignal.aborted || current.projectId !== state.projectId ||
         current.assets.get(id) !== asset || gateway !== remoteGatewayIfActive() ||
         requireSessionUser().id !== owner) throw Error('Image request expired.')
   }
