@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "a8df622b28e7520ce40bd51cc8b1419dbb7b34b1",
-  "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
+  "sourceCommit": "6592518dd4f1d5d7f0bf378f135c73a6ff4a7687",
+  "engineApiHash": "123aecd8777a0cac492fbc99f6f7116a31f73859993f5233d910a0904cc1337a",
   "generator": "1.0.0",
   "entries": [
     {
@@ -425,14 +425,14 @@
         },
         {
           "name": "pageId",
-          "type": "(string & BRAND<\"PageId\">) | null",
+          "type": "(string & $brand<\"PageId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
         },
         {
           "name": "onPageChange",
-          "type": "(id: string & BRAND<\"PageId\">) => void",
+          "type": "(id: string & $brand<\"PageId\">) => void",
           "required": true,
           "default": null,
           "direction": "in"
@@ -1523,21 +1523,21 @@
         },
         {
           "name": "pageId",
-          "type": "(string & BRAND<\"PageId\">) | null",
+          "type": "(string & $brand<\"PageId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
         },
         {
           "name": "selectedId",
-          "type": "(string & BRAND<\"ElementId\">) | null",
+          "type": "(string & $brand<\"ElementId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
         },
         {
           "name": "onSelect",
-          "type": "(id: (string & BRAND<\"ElementId\">) | null) => void",
+          "type": "(id: (string & $brand<\"ElementId\">) | null) => void",
           "required": true,
           "default": null,
           "direction": "in"
@@ -1565,7 +1565,7 @@
         },
         {
           "name": "onActivate",
-          "type": "((id: string & BRAND<\"ElementId\">) => void) | undefined",
+          "type": "((id: string & $brand<\"ElementId\">) => void) | undefined",
           "required": false,
           "default": null,
           "direction": "in"
@@ -2015,7 +2015,7 @@
         },
         {
           "name": "onSelectElement",
-          "type": "(id: string & BRAND<\"ElementId\">) => void",
+          "type": "(id: string & $brand<\"ElementId\">) => void",
           "required": true,
           "default": null,
           "direction": "in"
@@ -2239,21 +2239,21 @@
         },
         {
           "name": "pageId",
-          "type": "(string & BRAND<\"PageId\">) | null",
+          "type": "(string & $brand<\"PageId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
         },
         {
           "name": "targetId",
-          "type": "(string & BRAND<\"ElementId\">) | null",
+          "type": "(string & $brand<\"ElementId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
         },
         {
           "name": "onTargetChange",
-          "type": "(id: (string & BRAND<\"ElementId\">) | null) => void",
+          "type": "(id: (string & $brand<\"ElementId\">) | null) => void",
           "required": true,
           "default": null,
           "direction": "in"
@@ -2488,7 +2488,7 @@
         },
         {
           "name": "elementId",
-          "type": "(string & BRAND<\"ElementId\">) | null",
+          "type": "(string & $brand<\"ElementId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
@@ -2659,21 +2659,21 @@
         },
         {
           "name": "pageId",
-          "type": "(string & BRAND<\"PageId\">) | null",
+          "type": "(string & $brand<\"PageId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
         },
         {
           "name": "selectedId",
-          "type": "(string & BRAND<\"ElementId\">) | null",
+          "type": "(string & $brand<\"ElementId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
         },
         {
           "name": "onSelect",
-          "type": "(id: string & BRAND<\"ElementId\">) => void",
+          "type": "(id: string & $brand<\"ElementId\">) => void",
           "required": true,
           "default": null,
           "direction": "in"
@@ -3798,7 +3798,7 @@
         },
         {
           "name": "pageId",
-          "type": "(string & BRAND<\"PageId\">) | null",
+          "type": "(string & $brand<\"PageId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"
@@ -3944,7 +3944,7 @@
       "props": [
         {
           "name": "projectId",
-          "type": "string & BRAND<\"ProjectId\">",
+          "type": "string & $brand<\"ProjectId\">",
           "required": true,
           "default": null,
           "direction": "in"
@@ -4192,7 +4192,7 @@
         },
         {
           "name": "pageId",
-          "type": "(string & BRAND<\"PageId\">) | null",
+          "type": "(string & $brand<\"PageId\">) | null",
           "required": true,
           "default": null,
           "direction": "in"

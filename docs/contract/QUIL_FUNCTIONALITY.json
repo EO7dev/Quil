@@ -1,7 +1,7 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "a8df622b28e7520ce40bd51cc8b1419dbb7b34b1",
-  "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
+  "sourceCommit": "6592518dd4f1d5d7f0bf378f135c73a6ff4a7687",
+  "engineApiHash": "123aecd8777a0cac492fbc99f6f7116a31f73859993f5233d910a0904cc1337a",
   "generator": "1.0.0",
   "entries": [
     {
@@ -636,7 +636,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)"
       ],
       "tests": [],
       "consumers": [],
@@ -803,7 +803,7 @@
             "name": "baseSpecVersion",
             "type": "number",
             "required": true,
-            "bounds": "int min:0"
+            "bounds": "int gt:0"
           },
           {
             "name": "commandId",
@@ -932,7 +932,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)",
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)",
         "input.commands: shape unverified by the zod walker"
       ],
       "tests": [],
@@ -1019,7 +1019,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)"
       ],
       "tests": [],
       "consumers": [],
@@ -1050,8 +1050,8 @@
         "shape": [
           {
             "name": "answer",
-            "type": "string",
-            "required": false,
+            "type": "string|null",
+            "required": true,
             "bounds": "min:1 max:500"
           },
           {
@@ -1152,7 +1152,7 @@
             "name": "baseSpecVersion",
             "type": "number",
             "required": true,
-            "bounds": "int min:0"
+            "bounds": "int gt:0"
           },
           {
             "name": "commandId",
@@ -1356,8 +1356,8 @@
           },
           {
             "name": "newParentId",
-            "type": "string",
-            "required": false
+            "type": "string|null",
+            "required": true
           },
           {
             "name": "type",
@@ -1396,7 +1396,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)"
       ],
       "tests": [],
       "consumers": [
@@ -1611,7 +1611,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)"
       ],
       "tests": [],
       "consumers": [
@@ -1872,7 +1872,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)",
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)",
         "input.name: shape unverified by the zod walker"
       ],
       "tests": [],
@@ -1957,7 +1957,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)",
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)",
         "input.brief: shape unverified by the zod walker"
       ],
       "tests": [],
@@ -2339,7 +2339,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)",
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)",
         "input.value: shape unverified by the zod walker"
       ],
       "tests": [],
@@ -2426,7 +2426,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)"
       ],
       "tests": [],
       "consumers": [
@@ -2509,7 +2509,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)"
       ],
       "tests": [],
       "consumers": [
@@ -2583,7 +2583,7 @@
       },
       "status": "implemented",
       "unverified": [
-        "writes: handler found but no direct draft.<field> mutation detected (mutates via locals)"
+        "writes: handler found but no direct draft field mutation detected (mutates via locals)"
       ],
       "tests": [],
       "consumers": [
@@ -4542,7 +4542,7 @@
         "shape": []
       },
       "result": {
-        "ok": "(projectId: string & BRAND<\"ProjectId\">) => QuilStore",
+        "ok": "(projectId: string & $brand<\"ProjectId\">) => QuilStore",
         "errors": []
       },
       "preconditions": [],
@@ -4635,7 +4635,7 @@
         "shape": []
       },
       "result": {
-        "ok": "(state: ProjectState, selectedId: (string & BRAND<\"ElementId\">) | null, pageId: (string & BRAND<\"PageId\">) | null) => (string & BRAND<\"Eleme",
+        "ok": "(state: ProjectState, selectedId: (string & $brand<\"ElementId\">) | null, pageId: (string & $brand<\"PageId\">) | null) => (string & $brand<\"El",
         "errors": []
       },
       "preconditions": [],
