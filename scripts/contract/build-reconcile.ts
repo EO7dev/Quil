@@ -424,7 +424,9 @@ function scanEngineDispatchTypes(): Set<string> {
   const types = new Set<string>();
   for (const file of sourceNames) {
     if (!file.startsWith('src/engine/') || !/\.tsx?$/.test(file)) continue;
-    for (const m of readSource(file).matchAll(/type:\s*'([a-z_]+)'/g)) types.add(m[1]!);
+    for (const [, type] of readSource(file).matchAll(/type:\s*'([a-z_]+)'/g)) {
+      if (type) types.add(type);
+    }
   }
   return types;
 }

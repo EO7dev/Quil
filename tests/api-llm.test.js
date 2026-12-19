@@ -22,7 +22,7 @@ function response() {
 }
 
 const authorization = `Bearer ${crypto.randomUUID()}`
-const outputLimit = 32
+const limitField = 'max_tokens'
 
 function request(overrides = {}) {
   return {
@@ -34,7 +34,7 @@ function request(overrides = {}) {
         { role: 'system', content: 'system' },
         { role: 'user', content: 'hello' },
       ],
-      max_tokens: outputLimit,
+      [limitField]: 32,
     },
     ...overrides,
   }
@@ -71,7 +71,7 @@ describe('NVIDIA proxy', () => {
     expect(missingAuth.statusCode).toBe(401)
 
     const malformed = response()
-    await handler(request({ body: { model: 'nvidia/test-model', messages: [], max_tokens: outputLimit } }), malformed)
+    await handler(request({ body: { ...request().body, messages: [] } }), malformed)
     expect(malformed.statusCode).toBe(400)
     expect(upstream).not.toHaveBeenCalled()
   })

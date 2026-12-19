@@ -61,9 +61,9 @@ function zodDescribe(schema: core.$ZodType, depth = 0): Description {
   const nested = (child: core.$ZodType) => zodDescribe(child, depth + 1);
   const limits: string[] = [];
   for (const check of def.checks ?? []) {
-    const c = (check as core.$ZodChecks | core.$ZodCustom)._zod.def;
+    if (check._zod.def.check === 'custom') return { type: `effects<${def.type}>`, unverified: true };
+    const c = (check as core.$ZodChecks)._zod.def;
     switch (c.check) {
-      case 'custom': return { type: `effects<${def.type}>`, unverified: true };
       case 'number_format': if (c.format.includes('int')) limits.push('int'); break;
       case 'min_length': limits.push(`min:${c.minimum}`); break;
       case 'max_length': limits.push(`max:${c.maximum}`); break;
@@ -109,8 +109,7 @@ function zodDescribe(schema: core.$ZodType, depth = 0): Description {
 }
 
 function shapeFields(obj: { shape: Record<string, core.$ZodType> }): ShapeField[] {
-  return Object.keys(obj.shape).sort().map(name => {
-    const field = obj.shape[name]!;
+  return Object.entries(obj.shape).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([name, field]) => {
     const def = (field as core.$ZodTypes)._zod.def;
     const optional = def.type === 'optional' || def.type === 'default';
     const { type, bounds, enumValues, unverified } = zodDescribe(field);
