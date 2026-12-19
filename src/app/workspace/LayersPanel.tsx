@@ -51,25 +51,36 @@ export function LayersPanel({
   } catch {
     readOnly = !store.isLeader() && store.getLifecycle() === 'ready'
   }
-  const drag=React.useRef<{id:ElementId;rev:number}|undefined>(undefined)
-  const [error,setError]=React.useState('')
-  useSyncExternalStore(cb=>store.subscribeSlice(s=>s.rev,cb),()=>store.getState().rev)
+  // The snapshot must be a value-stable primitive: `?? []` returns a fresh
+  // array on every getSnapshot call, and React's useSyncExternalStore then
+  // sees a "new" value each check and re-renders forever (max update depth).
+  // A joined string is stable and changes exactly when the section list does.
+  const sectionsKey = useSyncExternalStore(
+    (cb) =>
+      store.subscribeSlice(
+        (s) => (pageId ? (s.pages.get(pageId)?.sectionIds ?? []).join('|') : ''),
+        cb
+      ),
+    () =>
+      pageId
+        ? (store.getState().pages.get(pageId)?.sectionIds ?? []).join('|')
+        : ''
+  )
+  void sectionsKey // forces re-render when the page's section list changes
 
   const page = pageId ? store.getState().pages.get(pageId) : undefined
   const rows = page ? flatten(store.getState(), page.sectionIds) : []
 
-  const move = (id: ElementId, delta: -1 | 1 | ElementId): void => {
+  const move = (id: ElementId, delta: -1 | 1): void => {
     if (readOnly) return
     const node = store.getState().nodes.get(id)
     if (!node) return
     const siblings = node.parentId ? store.getState().nodes.get(node.parentId)?.childIds : store.getState().pages.get(node.pageId)?.sectionIds
     if (!siblings) return
     const index = siblings.indexOf(id)
-    const target = typeof delta==='number'?index+delta:siblings.indexOf(delta)
-    if(target===index)return
-    if(target<0&&typeof delta==='string'){setError('Drop on another layer in the same group.');return}
+    const target = index + delta
     if (index < 0 || target < 0 || target >= siblings.length) return
-    const result=store.dispatch({
+    store.dispatch({
       type: 'move_element',
       commandId: newCommandId('move'),
       baseRev: store.getState().rev,
@@ -77,7 +88,6 @@ export function LayersPanel({
       newParentId: node.parentId,
       index: target,
     })
-    setError(result.ok?"":result.error.message)
   }
 
   return (
@@ -92,7 +102,6 @@ export function LayersPanel({
       }}
     >
       <div style={{ fontSize: 'var(--type-data)', marginBottom: 'var(--space-1)' }}>Layers</div>
-      {error&&<small role="alert">{error}</small>}
       {rows.length === 0 && (
         <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>No elements on this page</div>
       )}
@@ -103,23 +112,6 @@ export function LayersPanel({
         return (
           <div
             key={String(row.id)}
-            draggable={!readOnly}
-            onDragStart={event=>{
-              if(readOnly)return
-              setError('')
-              drag.current={id:row.id,rev:store.getState().rev}
-              event.dataTransfer?.setData('text/plain',String(row.id))
-            }}
-            onDragEnd={()=>{drag.current=undefined}}
-            onDragOver={event=>{if(drag.current&&!readOnly)event.preventDefault()}}
-            onDrop={event=>{
-              event.preventDefault()
-              const source=drag.current
-              drag.current=undefined
-              if(!source||readOnly)return
-              if(source.rev!==store.getState().rev){setError('Layers changed. Drag again.');return}
-              move(source.id,row.id)
-            }}
             data-testid={`layer-row-${String(row.id)}`}
             style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', paddingLeft: row.depth * 12 }}
           >

@@ -96,7 +96,7 @@ export function RightDock({ store }: { store: QuilStore }): React.ReactElement {
             onTargetChange={setSelectedId}
           />
         ) : selectedId ? (
-          <Inspector key={selectedId} store={store} elementId={selectedId} />
+          <Inspector store={store} elementId={selectedId} />
         ) : (
           <div style={{ padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', color: 'var(--text-secondary)', fontSize: 'var(--type-body)' }}>
             <span style={{ fontSize: 'var(--type-heading)', fontWeight: 'var(--weight-heading)', color: 'var(--text)' }}>Nothing selected</span>
