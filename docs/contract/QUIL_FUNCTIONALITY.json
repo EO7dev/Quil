@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "9e89c7fcad9eb27db9d6a090d8a6ef7a2bde6a4e",
+  "sourceCommit": "ba75389568986abb5eda5586b9df1d758d8d8298",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -2619,7 +2619,7 @@
         "type": "BATCH_FAILED"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1481",
+        "ok": "Raised by: src/core/apply.ts:477",
         "errors": []
       },
       "preconditions": [],
@@ -3035,7 +3035,7 @@
         "type": "EMPTY_HISTORY"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1497",
+        "ok": "Raised by: src/core/apply.ts:493",
         "errors": []
       },
       "preconditions": [],
@@ -3068,7 +3068,7 @@
         "type": "EMPTY_REDO"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1542",
+        "ok": "Raised by: src/core/apply.ts:538",
         "errors": []
       },
       "preconditions": [],
@@ -3101,7 +3101,7 @@
         "type": "INVALID_COMMAND"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1316",
+        "ok": "Raised by: src/core/apply.ts:312",
         "errors": []
       },
       "preconditions": [],
@@ -3134,7 +3134,7 @@
         "type": "INVARIANT_VIOLATION"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1369, src/core/apply.ts:1448, src/core/apply.ts:1510, src/core/apply.ts:1555",
+        "ok": "Raised by: src/core/apply.ts:365, src/core/apply.ts:444, src/core/apply.ts:506, src/core/apply.ts:551",
         "errors": []
       },
       "preconditions": [],
@@ -3375,7 +3375,7 @@
         "type": "STALE_BASE"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1349",
+        "ok": "Raised by: src/core/apply.ts:345",
         "errors": []
       },
       "preconditions": [],
@@ -3443,7 +3443,7 @@
         "type": "TARGET_MISSING"
       },
       "result": {
-        "ok": "Raised by: src/core/generation.ts:241, src/core/generation.ts:353, src/core/generation.ts:358",
+        "ok": "Raised by: src/core/generation.ts:86, src/core/generation.ts:198, src/core/generation.ts:203",
         "errors": []
       },
       "preconditions": [],

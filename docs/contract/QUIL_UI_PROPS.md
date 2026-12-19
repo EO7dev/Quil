@@ -1,6 +1,6 @@
 # QUIL_UI_PROPS
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 9e89c7fcad9eb27db9d6a090d8a6ef7a2bde6a4e · `engineApiHash` ff28135b6bb7…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` ba75389568986abb5eda5586b9df1d758d8d8298 · `engineApiHash` ff28135b6bb7…
 
 ## If you are the logic engineer, start here
 
