@@ -12,11 +12,8 @@ function build(state: ProjectState, id: PageId) {
   const remaining = []
   for (const def of Object.values(pageSlotDefs)) {
     const slot = local?.slots.get(def.key)
-    const planned =
-      def.key === 'purpose' &&
-      !slot &&
-      state.intake.get('pages')?.basis === 'stated' &&
-      !state.pageSpecs.has(id)
+    const planned = def.key === 'purpose' && !slot
+    const source = state.pageSpecs.get(id)?.status === 'approved' ? 'approved' : 'sitemap'
     const value = planned ? pagePurpose(state, id) : slot?.value
     if (
       !slot?.stale &&
@@ -25,7 +22,7 @@ function build(state: ProjectState, id: PageId) {
       (typeof value !== 'string' || value.trim()) &&
       (!Array.isArray(value) || value.length)
     ) {
-      sources[def.key] = planned ? 'sitemap' : 'page'
+      sources[def.key] = planned ? source : 'page'
     } else {
       delete input.answers['page.' + def.key]
       if (slot?.stale || def.required || !slot?.asked)
@@ -53,11 +50,13 @@ export function designContext(store: QuilStore, id: PageId) {
   const same =
     old &&
     old.projectId === state.projectId &&
-    old.intakeRev === state.intakeRev &&
     old.pages === state.pages &&
     old.pageSpecs === state.pageSpecs &&
     old.decisions === state.decisions &&
-    old.pageIntake === state.pageIntake &&
+    old.pageIntake.get(id) === state.pageIntake.get(id) &&
+    // Other pages contribute their purpose only, never their interview answers.
+    (old.pageIntake === state.pageIntake ||
+      [...state.pages.keys()].every((page) => pagePurpose(old, page) === pagePurpose(state, page))) &&
     old.intake === state.intake &&
     old.facts === state.facts &&
     old.brief === state.brief &&

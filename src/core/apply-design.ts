@@ -87,7 +87,16 @@ export function templates(state: ProjectState) {
       return (
         page.sectionIds.length &&
         spec?.status === 'approved' &&
-        spec.sections.every((s) => s.status === 'approved')
+        spec.sections.length > 0 &&
+        spec.sections.every(
+          (s) =>
+            s.status === 'approved' &&
+            s.elements.every((el) => {
+              if (!el.elementId) return !el.required
+              const node = state.nodes.get(el.elementId)
+              return node?.pageId === page.id && node.kind === el.kind
+            }),
+        )
       )
     })
     .map(({ id, name }) => ({ id, name, revision: state.rev }))
@@ -183,8 +192,9 @@ export function applyCopyDesignIn(
       scope = { kind: 'instance', elementId }
       if (sectionId && pageId !== sourcePageId && !cmd.confirmed) {
         const resolved = resolveElement(current(draft), elementId)
+        if (!resolved.ok)
+          fail('INVARIANT_VIOLATION', 'destination', elementId, 'Cannot resolve destination rules.')
         if (
-          resolved.ok &&
           resolved.result.provenance.has(rule.property) &&
           !deepEqual(resolved.result.props[rule.property], rule.value)
         )

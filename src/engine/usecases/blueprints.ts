@@ -64,6 +64,8 @@ export function blueprints(store: QuilStore, selected: PageId[], model: Model | 
     const { id } = job
     try {
       const context = designContext(store, id)
+      // Capture user-owned fields before handing a disposable input to the adapter.
+      const purpose = context.input.answers['page.purpose']
       const adapter = model
       if (!adapter) throw new GenerationFailure('CONFIGURATION', id)
       const raw = await request(store, 'blueprint-' + id, controller.signal, (signal) =>
@@ -72,7 +74,7 @@ export function blueprints(store: QuilStore, selected: PageId[], model: Model | 
       if (controller.signal.aborted || changed()) throw new GenerationFailure('STALE', id)
       const suggested = response.parse(raw)
       const mapped = buildPageSpecFromSuggestion({
-        suggested,
+        suggested: { ...suggested, name: state.pages.get(id)!.name, purpose: purpose ?? suggested.purpose },
         pageId: id,
         pageName: state.pages.get(id)!.name,
         intakeRev: state.intakeRev,

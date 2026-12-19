@@ -49,6 +49,29 @@ export async function verifyPng(bytes: Uint8Array) {
   }
 }
 
+// A storage adapter may ignore cancellation. Never publish a late read or upload.
+async function imageOperation<T>(store: QuilStore, signal: AbortSignal | undefined, run: () => Promise<T>) {
+  const lifetime = store.closedSignal
+  if (signal?.aborted || lifetime.aborted) throw Error('Image operation stopped')
+  const controller = new AbortController()
+  const stop = () => controller.abort()
+  const stopped = new Promise<never>((_, reject) => {
+    controller.signal.addEventListener('abort', () => reject(Error('Image operation stopped')), {
+      once: true,
+    })
+  })
+  const timer = setTimeout(stop, 30000)
+  signal?.addEventListener('abort', stop)
+  lifetime.addEventListener('abort', stop)
+  try {
+    return await Promise.race([stopped, run()])
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', stop)
+    lifetime.removeEventListener('abort', stop)
+  }
+}
+
 export async function importImage(store: QuilStore, file: Blob, alt: string, signal?: AbortSignal) {
   const state = store.getState()
   const gateway = remoteGatewayIfActive()
@@ -75,14 +98,18 @@ export async function importImage(store: QuilStore, file: Blob, alt: string, sig
       alt.length > 1000
     )
       return { ok: false as const, error: 'Choose a PNG up to 4 MiB and alt text up to 1,000 characters.' }
-    const bytes = new Uint8Array(await file.arrayBuffer())
-    const metadata = await verifyPng(bytes)
+    const bytes = new Uint8Array(await imageOperation(store, signal, () => file.arrayBuffer()))
+    const metadata = await imageOperation(store, signal, () => verifyPng(bytes))
     const content = encode(bytes)
     if (!valid()) throw Error('Stale')
-    await gateway.storeImage(owner, state.projectId, metadata.digest, content)
+    await imageOperation(store, signal, () =>
+      gateway.storeImage!(owner, state.projectId, metadata.digest, content),
+    )
     if (
       !valid() ||
-      (await gateway.readImage(owner, state.projectId, metadata.digest)) !== content ||
+      (await imageOperation(store, signal, () =>
+        gateway.readImage!(owner, state.projectId, metadata.digest),
+      )) !== content ||
       !valid()
     )
       throw Error('Upload verification failed')
@@ -224,8 +251,9 @@ export async function preparePackage(store: QuilStore, read: Reader, signal?: Ab
           let bytes = files.get(path)
           if (!bytes) {
             try {
-              bytes = (await read(asset))?.slice()
+              bytes = (await imageOperation(store, signal, () => read(asset)))?.slice()
             } catch {
+              check()
               issue(
                 'image-inaccessible',
                 'Image could not be read.',
@@ -240,7 +268,7 @@ export async function preparePackage(store: QuilStore, read: Reader, signal?: Ab
           if (!bytes) issue('image-missing', 'Missing stored image.', 'Upload the image again.', page, id)
           else {
             try {
-              const verified = await verifyPng(bytes)
+              const verified = await imageOperation(store, signal, () => verifyPng(bytes))
               if (
                 asset.digest !== verified.digest ||
                 asset.width !== verified.width ||
@@ -252,6 +280,7 @@ export async function preparePackage(store: QuilStore, read: Reader, signal?: Ab
               files.set(path, bytes)
               paths.set(assetId, path)
             } catch {
+              check()
               issue(
                 'image-invalid',
                 'Image failed verification or package exceeds 32 MiB.',

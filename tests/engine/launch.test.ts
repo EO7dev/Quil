@@ -124,6 +124,16 @@ it('keeps page and project decisions through conflicting generation, approval, u
     value: '#334455',
     scope: { kind: 'page', targetType: 'text', pageId: second.pageId },
   })
+  const sibling = [...store.getState().nodes.values()].find(n =>
+    n.pageId === second.pageId && n.kind === 'text' && n.id !== second.id)!
+  send({
+    type: 'set_typography', property: 'fontFamily', value: 'Archivo', scope: 'instance',
+    targetId: sibling.id, targetRev: sibling.rev, range: { start: 0, end: 3 }, confirmed: true,
+  })
+  send({
+    type: 'set_property', targetId: second.id, property: 'fontWeight', value: 700,
+    scope: { kind: 'page', targetType: 'text', pageId: second.pageId },
+  })
   const snapshot = store.getState()
   const rules = [...snapshot.decisions.keys()]
   const result = await proposeCandidates({
@@ -139,7 +149,7 @@ it('keeps page and project decisions through conflicting generation, approval, u
           candidates: [
             {
               componentDefId: 'text',
-              props: { color: '#ff0000', text: 'Fresh copy' },
+              props: { color: '#ff0000', fontWeight: 400, text: 'Fresh copy' },
               uses: [],
               deviatesFrom: [],
               explanation: 'Clarity',
@@ -157,7 +167,13 @@ it('keeps page and project decisions through conflicting generation, approval, u
   const saved = deserializeProjectState(serializeProjectState(store.getState()))
   expect([...saved.decisions.keys()]).toEqual(expect.arrayContaining(rules))
   expect(resolveElement(saved, second.id)).toMatchObject({
-    result: { props: { text: 'Fresh copy', color: '#334455' } },
+    result: { props: { text: 'Fresh copy', color: '#334455', fontWeight: 700 } },
   })
+  const output = exportReact(saved)
+  if (!output.ok) throw Error(output.error)
+  expect(output.source).toContain('Archivo')
+  expect(output.source).toContain('Fresh copy')
+  expect(typography(saved, sibling.id).runs[0]?.values.fontFamily).toBe('Archivo')
+  expect(typography(saved, target).runs[0]?.values.fontFamily).toBe('Inter')
   expect(resolveElement(saved, target)).toMatchObject({ result: { props: { color: '#223344' } } })
 })

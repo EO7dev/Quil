@@ -273,3 +273,33 @@ it('declines a conflicting section atomically and restores explicit exceptions t
   expect(store.getState().nodes.has(copied)).toBe(false)
   expect(store.getState().decisions.size).toBe(before.decisions.size)
 })
+
+it('retains the inherited rule across decline, exception, adoption, undo and reopen', () => {
+  const store = new QuilStore(buildSyntheticFixture(2))
+  const edit = (scope: string, value: number | null, confirmed = false) =>
+    dispatch(store, {
+      type: 'set_typography',
+      targetId: target,
+      targetRev: store.getState().nodes.get(target)!.rev,
+      scope,
+      value,
+      confirmed,
+      property: 'lineHeight',
+    })
+  const read = () => typography(reload(store.getState()), target).runs[0]!
+  expect(edit('global', 1.4).ok).toBe(true)
+  const origin = read().origins.lineHeight
+  const before = store.getState()
+  expect(edit('instance', 1.8)).toMatchObject({ ok: false, error: { code: 'CONFLICT_NEEDS_CONFIRMATION' } })
+  expect(store.getState()).toBe(before)
+  expect(edit('instance', 1.8, true).ok).toBe(true)
+  expect(read().values.lineHeight).toBe(1.8)
+  expect(edit('instance', 1.8).ok).toBe(true)
+  expect(edit('instance', null).ok).toBe(true)
+  expect(read().origins.lineHeight).toEqual(origin)
+  expect(store.dispatch({ type: 'undo', commandId: 'cmd-undo-adopt' }).ok).toBe(true)
+  expect(read().values.lineHeight).toBe(1.8)
+  expect(store.dispatch({ type: 'redo', commandId: 'cmd-redo-adopt' }).ok).toBe(true)
+  expect(edit('global', 1.6, true).ok).toBe(true)
+  expect(read().values.lineHeight).toBe(1.6)
+})

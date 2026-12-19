@@ -12,9 +12,13 @@ export function plannedId(name: string, index: number) {
 export function pagePurpose(state: ProjectState, id: PageId): string {
   const answer = state.pageIntake.get(id)?.slots.get('purpose')
   if (!answer?.stale && answer?.basis === 'stated' && typeof answer.value === 'string') return answer.value
-  const planned = state.intake.get('pages')?.value
+  const spec = state.pageSpecs.get(id)
+  if (spec?.status === 'approved') return spec.purpose
+  const sitemap = state.intake.get('pages')
+  if (!sitemap || sitemap.stale || sitemap.basis !== 'stated') return ''
+  const planned = sitemap.value
   const row = Array.isArray(planned) && planned.find((p, i) => typeof p?.name === 'string' && plannedId(p.name, i) === id)
-  return state.pageSpecs.get(id)?.purpose ?? (typeof row?.purpose === 'string' && row.purpose !== row.name ? row.purpose : '')
+  return typeof row?.purpose === 'string' && row.purpose !== row.name ? row.purpose : ''
 }
 
 export function pageContext(state: ProjectState, id: PageId) {
