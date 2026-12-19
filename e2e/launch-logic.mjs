@@ -2,8 +2,8 @@
 // Run after installing Chromium, with the same command used by journey.mjs.
 import { chromium } from '@playwright/test'
 import { createServer, build, preview } from 'vite'
-import { mkdir, mkdtemp, writeFile, rm, readFile } from 'node:fs/promises'
-import { resolve, dirname } from 'node:path'
+import { constants, copyFile, mkdir, mkdtemp, open, rm, readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 const work = await mkdtemp(resolve('.consumer-launch-'))
@@ -17,8 +17,7 @@ let consumer
 try {
   await server.listen()
   const page = await browser.newPage()
-  await writeFile(resolve(work, 'index.html'), '<div id="root"></div>')
-  await page.goto(server.resolvedUrls.local[0] + work.split('/').pop() + '/index.html')
+  await page.goto(server.resolvedUrls.local[0] + 'e2e/fixtures/storage.html')
   const { files, measurements } = await page.evaluate(async () => {
     const { referenceProject, buildSyntheticFixture } = await import('/src/core/index.ts')
     const { QuilStore } = await import('/src/engine/store.ts')
@@ -134,21 +133,25 @@ try {
   await server.close()
   console.table(measurements)
   for (const m of measurements) assert.ok(m.hydration < 1000 && m.edit < 100, 'Startup or editing regression')
+  const assets = resolve(work, 'assets')
+  await mkdir(assets, { mode: 0o700 })
+  const required = new Set(['Quil.tsx', 'README.md', 'manifest.json'])
   for (const [path, data] of files) {
-    assert.match(path, /^(Quil\.tsx|README\.md|manifest\.json|assets\/[a-f0-9]{64}\.png)$/)
-    const name = resolve(work, path)
-    assert.ok(!Buffer.from(data).includes('PRIVATE BRIEF'))
-    await mkdir(dirname(name), { recursive: true })
-    await writeFile(name, Buffer.from(data), { flag: 'wx' })
+    assert.equal(typeof path, 'string')
+    const image = /^assets\/([a-f0-9]{64}\.png)$/.exec(path)
+    if (!image) assert.ok(required.delete(path), 'Unknown or repeated export file')
+    const name = image ? resolve(assets, image[1]) : resolve(work, path)
+    const bytes = Buffer.from(data)
+    assert.ok(!bytes.includes('PRIVATE BRIEF'))
+    const handle = await open(name, 'wx', 0o600)
+    try {
+      await handle.writeFile(bytes)
+    } finally {
+      await handle.close()
+    }
   }
-  await writeFile(
-    resolve(work, 'index.html'),
-    '<div id="root"></div><script type="module" src="./host.tsx"></script>',
-  )
-  await writeFile(
-    resolve(work, 'host.tsx'),
-    "import React from 'react';import {createRoot} from 'react-dom/client';import Quil from './Quil';createRoot(document.getElementById('root')!).render(<Quil/>)",
-  )
+  assert.equal(required.size, 0, 'Incomplete export')
+  await copyFile('e2e/fixtures/consumer.html', resolve(work, 'index.html'), constants.COPYFILE_EXCL)
   await build({ root: work, configFile: false, logLevel: 'error', build: { assetsInlineLimit: 0 } })
   consumer = await preview({
     root: work,
@@ -178,7 +181,16 @@ try {
   const scripts = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)]
   assert.ok(scripts.length > 0)
   let transfer = 0
-  for (const [, file] of scripts) transfer += gzipSync(await readFile(resolve('dist', file))).length
+  for (const [, file] of scripts) {
+    assert.match(file, /^assets\/[A-Za-z0-9_-]+\.js$/)
+    const script = await open(resolve('dist', file), constants.O_RDONLY | constants.O_NOFOLLOW)
+    try {
+      assert.ok((await script.stat()).isFile())
+      transfer += gzipSync(await script.readFile()).length
+    } finally {
+      await script.close()
+    }
+  }
   console.log('Production entry and preload gzip bytes', transfer)
   assert.ok(transfer < 1024 * 1024, 'Entry script transfer exceeds 1 MiB')
 } finally {
