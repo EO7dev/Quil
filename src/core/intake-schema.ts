@@ -353,6 +353,10 @@ export const pageSlotDefs: Record<string, SlotDef> = {
   }
 } as const
 
+// Discovery can finish before the user chooses pages. Project confirmation
+// still requires the approved pages slot.
+export const discoveryDefs: Record<string, SlotDef> = { ...slotDefs, pages: { ...slotDefs.pages!, required: false } }
+
 export const slotKeys: string[] = Object.keys(slotDefs)
 
 export function getSlotDef(key: string): SlotDef | undefined {
@@ -466,11 +470,11 @@ export function validateSlotValue(def: SlotDef, value: unknown): { ok: true; dat
 }
 
 // coverage: the required slots still missing or inferred, plus a weighted
-// score (0-100). Intake is complete when every required slot is stated.
-// defs defaults to the project slot defs so existing callers still compile.
+// score (0-100) for the interview. Project confirmation uses canContinue.
+// Legacy callers use coverage(slots) or pass the project schema explicitly.
 export function coverage(
   slots: Map<string, SlotValue>,
-  defs: Record<string, SlotDef> = slotDefs
+  defs: Record<string, SlotDef> = discoveryDefs
 ): {
   missing: string[]   // required slots with no value at all
   inferred: string[]  // required slots that have a value but basis is inferred
@@ -482,9 +486,9 @@ export function coverage(
   let totalWeight = 0
   let statedWeight = 0
 
-  const keys = Object.keys(defs)
-  for (const key of keys) {
-    const def = defs[key]!
+  const questions = defs === slotDefs ? discoveryDefs : defs
+  for (const key of Object.keys(questions)) {
+    const def = questions[key]!
     if (!def.required) continue
     totalWeight += def.weight
     const slot = slots.get(key)
@@ -517,7 +521,7 @@ export interface SlotState {
 
 function fmtValue(def: SlotDef, value: unknown): string {
   if (value === undefined || value === null) return ''
-  if (Array.isArray(value)) return value.join(', ')
+  if (Array.isArray(value)) return value.map(v => typeof v === 'string' ? v : JSON.stringify(v)).join(', ')
   return String(value)
 }
 

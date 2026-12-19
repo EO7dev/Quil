@@ -1,3 +1,5 @@
+import type { PageId } from '../../core/ids'
+import { discoveryDefs, pageSlotDefs, type SlotDef } from '../../core/intake-schema'
 // Intake turn-loop orchestrator (Part 3.3). Pure application logic — no React,
 // DOM, network, or AI-provider imports beyond the provider interface. Runs in
 // Node tests.
@@ -13,7 +15,6 @@ import { intakeTurnOutputSchema } from './schemas'
 import {
   coverage,
   emptySlotValue,
-  getSlotDef,
   type SlotValue,
   type TurnRecord,
   validateSlotValue,
@@ -84,8 +85,8 @@ function isSubstring(haystack: string, needle: string): boolean {
 
 // ── Model input builder (Part 4 context) ────────────────────────────────────
 
-function buildModelInput(session: IntakeSession, userTurn: string): PlanIntakeTurnInput {
-  const schemaBlock = buildSchemaBlock()
+function buildModelInput(session: IntakeSession, userTurn: string, defs: Record<string, SlotDef>): PlanIntakeTurnInput {
+  const schemaBlock = buildSchemaBlock(defs)
   const systemPrompt = buildSystemPrompt(schemaBlock)
 
   const _context = buildContext({
@@ -114,7 +115,8 @@ function buildModelInput(session: IntakeSession, userTurn: string): PlanIntakeTu
 function validateTurn(
   output: unknown,
   userTurn: string,
-  session: IntakeSession
+  session: IntakeSession,
+  defs: Record<string, SlotDef>
 ): { ok: true; data: { updates: IntakeTurnOutput['updates']; next: IntakeTurnOutput['next'] } } | { ok: false; error: string } {
   // 1. Strict envelope parse.
   const envelope = intakeTurnOutputSchema.safeParse(output)
@@ -130,7 +132,7 @@ function validateTurn(
   const updates: IntakeTurnOutput['updates'] = []
   const seenSlots = new Set<string>()
   for (const u of data.updates) {
-    const def = getSlotDef(u.slot)
+    const def = Object.prototype.hasOwnProperty.call(defs, u.slot) ? defs[u.slot] : undefined
     if (!def) {
       return { ok: false, error: `Unknown intake slot '${u.slot}'` }
     }
@@ -153,6 +155,8 @@ function validateTurn(
   }
 
   // 4. next.slots: no slot whose basis is already stated, no slot asked twice.
+  if (data.next.kind !== 'done' && (data.next.slots.length > Object.keys(defs).length ||
+      data.next.slots.some(key => !Object.prototype.hasOwnProperty.call(defs, key)))) return { ok: false, error: 'Unknown question topic' }
   const nextSlots = data.next.kind === 'ask' ? data.next.slots : []
   for (const s of nextSlots) {
     const slot = session.slots.get(s)
@@ -168,14 +172,14 @@ function validateTurn(
   if (data.next.kind === 'done') {
     const proposed = new Map(session.slots)
     for (const update of updates) proposed.set(update.slot, { ...emptySlotValue(), ...update })
-    const cov = coverage(proposed)
+    const cov = coverage(proposed, defs)
     if (!cov.complete) {
       // Replace with best remaining gap using fallbackQuestion (3.5).
       const gap = [...cov.missing, ...cov.inferred][0]
       if (!gap) {
         return { ok: false, error: 'done with missing required slots and no gap found' }
       }
-      const def = getSlotDef(gap)!
+      const def = defs[gap]!
       return {
         ok: true,
         data: {
@@ -236,20 +240,23 @@ export async function step(
   userTurn: string,
   provider: AIProvider,
   baseRev: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  pageId?: PageId
 ): Promise<IntakeTurnResult> {
+  const defs = pageId ? pageSlotDefs : discoveryDefs
   // Bound: max turns.
   if (session.turnIdCounter >= MAX_TURNS) {
     return { session, done: true, error: 'Maximum turns reached' }
   }
 
-  const input = buildModelInput(session, userTurn)
+  const input = buildModelInput(session, userTurn, defs)
 
   // One provider call with deadline + AbortController (Part 3.3).
   let output: IntakeTurnOutput | undefined = undefined
   let lastError: string | null = null
   for (let attempts = 0; attempts < 2; attempts++) {
     try {
+      signal?.throwIfAborted()
       output = await provider.planIntakeTurn(input, signal)
       break
     } catch (err) {
@@ -261,11 +268,11 @@ export async function step(
 
   if (!output) {
     // Provider failed twice -> use fallback question for the best gap.
-    const gap = coverage(session.slots).missing[0] ?? coverage(session.slots).inferred[0]
+    const gap = coverage(session.slots, defs).missing[0] ?? coverage(session.slots, defs).inferred[0]
     if (!gap) {
-      return { session, done: true }
+      return { session, done: false, error: lastError ?? 'Provider unavailable' }
     }
-    const def = getSlotDef(gap)!
+    const def = defs[gap]!
     const nextSession: IntakeSession = {
       ...session,
       summary: buildSummary(session),
@@ -289,7 +296,7 @@ export async function step(
   }
 
   // Validate (3.5).
-  const validation = validateTurn(output, userTurn, session)
+  const validation = validateTurn(output, userTurn, session, defs)
   if (validation.ok) {
     const { updates, next } = validation.data
 
@@ -299,6 +306,10 @@ export async function step(
     // Build command with baseRev filled in by caller.
     const command = buildCommand(session, updates, askedSlots, userTurn)
     command.baseRev = baseRev
+    if (pageId) {
+      command.turnId = 'page-turn-' + baseRev + '-' + command.turnId
+      command.commandId = ('cmd-' + command.turnId) as typeof command.commandId
+    }
 
     // Apply updates to session slots (optimistic; command re-validates on bus).
     const nextSlotsMap = new Map(session.slots)
@@ -324,7 +335,7 @@ export async function step(
     for (const s of askedSlots) {
       const slot = nextSlotsMap.get(s)
       if (slot) {
-        slot.asked = Math.min(slot.asked + 1, MAX_ASKS_PER_SLOT)
+        nextSlotsMap.set(s, { ...slot, asked: Math.min(slot.asked + 1, MAX_ASKS_PER_SLOT) })
       } else {
         nextSlotsMap.set(s, { ...emptySlotValue(), asked: 1 })
       }
@@ -341,11 +352,11 @@ export async function step(
         confidence: u.confidence,
         evidence: u.evidence,
       })),
-      scope: 'project'
+      scope: pageId ?? 'project'
     }
     const nextTurnRecords = [...session.turnRecords, turnRecord].slice(-50)
 
-    const cov = coverage(nextSlotsMap)
+    const cov = coverage(nextSlotsMap, defs)
     const nextSession: IntakeSession = {
       turnIdCounter: session.turnIdCounter,
       slots: nextSlotsMap,
@@ -354,7 +365,7 @@ export async function step(
         next.kind === 'done'
           ? ''
           : next.kind === 'confirm'
-            ? `Confirm: ${next.slots.map((k) => getSlotDef(k)?.label ?? k).join(', ')}`
+            ? `Confirm: ${next.slots.map((k) => defs[k]?.label ?? k).join(', ')}`
             : next.question,
       turnRecords: nextTurnRecords,
       complete: cov.complete,
@@ -385,11 +396,11 @@ export async function step(
   }
 
   // Validation failed: retry once with only an error code, then fallback question.
-  const gap = coverage(session.slots).missing[0] ?? coverage(session.slots).inferred[0]
+  const gap = coverage(session.slots, defs).missing[0] ?? coverage(session.slots, defs).inferred[0]
   if (!gap) {
     return { session, done: true, error: validation.error }
   }
-  const def = getSlotDef(gap)!
+  const def = defs[gap]!
   const nextSession: IntakeSession = {
     ...session,
     summary: buildSummary(session),

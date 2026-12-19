@@ -4,13 +4,13 @@
 // (buildSchemaBlock) so the prompt and the validator cannot drift. The prompt
 // mentions only slot keys that exist in the schema — a test enforces this.
 
-import { slotDefs, slotKeys } from '../../core/intake-schema'
+import { discoveryDefs, type SlotDef } from '../../core/intake-schema'
 
 /** Build the <schema> block from the authoritative slot definitions. */
-export function buildSchemaBlock(): string {
+export function buildSchemaBlock(defs: Record<string, SlotDef> = discoveryDefs): string {
   const lines: string[] = []
-  for (const key of slotKeys) {
-    const def = slotDefs[key]!
+  for (const key of Object.keys(defs)) {
+    const def = defs[key]!
     lines.push(`- ${def.key} (${def.type}): ${def.description}`)
     lines.push(`  required: ${def.required}, weight: ${def.weight}`)
     if (def.options && def.options.length > 0) {
@@ -70,7 +70,7 @@ EXTRACTION
    Return it as an update with basis "stated".
 
 CHOOSING WHAT TO ASK
-7. Take the slots that are required and empty or inferred, then the optional
+7. Record pages only when volunteered. Never require users to name pages before suggestions. Take the slots that are required and empty or inferred, then the optional
    ones. Ask about the highest-weight gap first. At most two closely related
    slots per question.
 8. Never ask about a slot whose basis is "stated". Never ask a slot more than

@@ -1,3 +1,4 @@
+import { catalogue, fontFact } from './project-font'
 import { applyPatches, enableMapSet, enablePatches, produce, produceWithPatches, type Draft, type Patch } from 'immer'
 import type {
   AddElementCommand,
@@ -360,6 +361,9 @@ function applyApplyIntakeUpdateIn(draft: Draft<ProjectState>, cmd: ApplyIntakeUp
   }
 
   const scope: IntakeScope = cmd.scope ?? { kind: 'project' }
+  if (scope.kind === 'page' && !draft.pages.has(scope.pageId)) {
+    fail('TARGET_MISSING', 'page-exists', scope.pageId, 'This page is no longer available.')
+  }
   const defs = slotDefsFor(scope)
 
   // Helper: resolve the slot store for the given scope, creating a page
@@ -429,6 +433,7 @@ function applyApplyIntakeUpdateIn(draft: Draft<ProjectState>, cmd: ApplyIntakeUp
   // Validate and apply facts (max 6 per turn, already bounded by schema).
   const factsToApply = cmd.facts ?? []
   for (const fact of factsToApply) {
+    if (fact.id === fontFact) fail('PROPERTY_INVALID', 'manual-font', fact.id, 'Choose your project font in the blueprint.')
     if (!factTopics.includes(fact.topic as FactTopic)) {
       fail('PROPERTY_INVALID', 'fact-topic', fact.id, `Unknown fact topic '${fact.topic}'`)
     }
@@ -514,6 +519,9 @@ function applyApplyIntakeUpdateIn(draft: Draft<ProjectState>, cmd: ApplyIntakeUp
 
 function applySetIntakeSlotIn(draft: Draft<ProjectState>, cmd: SetIntakeSlotCommand): ElementId[] {
   const scope: IntakeScope = cmd.scope
+  if (scope.kind === 'page' && !draft.pages.has(scope.pageId)) {
+    fail('TARGET_MISSING', 'page-exists', scope.pageId, 'This page is no longer available.')
+  }
   const defs = slotDefsFor(scope)
   const def = defs[cmd.slot]
   if (!def) {
@@ -561,6 +569,13 @@ function applySetIntakeSlotIn(draft: Draft<ProjectState>, cmd: SetIntakeSlotComm
 function applyEditIntakeFactIn(draft: Draft<ProjectState>, cmd: EditIntakeFactCommand): ElementId[] {
   const scope: IntakeScope = cmd.scope
 
+  if (scope.kind === 'page' && !draft.pages.has(scope.pageId)) {
+    fail('TARGET_MISSING', 'page-exists', scope.pageId, 'This page is no longer available.')
+  }
+  if (cmd.factId === fontFact && (scope.kind !== 'project' ||
+      (cmd.answer !== null && !catalogue.some(font => font.name === cmd.answer)))) {
+    fail('PROPERTY_INVALID', 'manual-font', cmd.factId, 'Choose a font from the project catalogue.')
+  }
   // null answer deletes the fact.
   if (cmd.answer === null) {
     const facts = ((): Map<FactId, IntakeFact> => {
@@ -598,8 +613,8 @@ function applyEditIntakeFactIn(draft: Draft<ProjectState>, cmd: EditIntakeFactCo
   const existing = facts.get(cmd.factId)
   const next: IntakeFact = {
     id: cmd.factId,
-    topic: existing?.topic ?? 'product',
-    question: existing?.question ?? 'Edited fact',
+    topic: existing?.topic ?? (cmd.factId === fontFact ? 'brand' : 'product'),
+    question: existing?.question ?? (cmd.factId === fontFact ? 'Project typeface' : 'Edited fact'),
     answer: cmd.answer,
     basis: 'stated',
     confidence: existing?.confidence ?? 1,
@@ -950,6 +965,21 @@ function applyRecordCandidateIn(draft: Draft<ProjectState>, cmd: RecordCandidate
       fail('CANDIDATE_INVALID', 'candidate-outcome', cmd.candidateId, 'This proposal changed or was already decided.')
     }
     existing.outcome = cmd.outcome
+    if (cmd.outcome === 'rejected' || cmd.outcome === 'stale') {
+      const pageId = draft.nodes.get(cmd.targetId)?.pageId
+      const spec = pageId && draft.pageSpecs.get(pageId)
+      const frame = spec?.sections.find(s => 'sec-' + pageId + '-' + s.key === cmd.targetId ||
+        s.elements.some(el => el.elementId === cmd.targetId))
+      if (spec && frame?.status === 'needs-approval') {
+        const ids = new Set<string | undefined>(frame.elements.map(el => el.elementId))
+        ids.add('sec-' + pageId + '-' + frame.key)
+        const related = draft.candidateTrail.filter(c => ids.has(c.targetId))
+        if (!related.some(c => c.outcome === 'proposed')) {
+          frame.status = related.some(c => c.outcome === 'approved') ? 'approved' : 'pending'
+          spec.version++
+        }
+      }
+    }
     if (cmd.outcome === 'approved') existing.deviatesFrom = cmd.deviatesFrom
     return []
   }
@@ -1117,6 +1147,8 @@ function applyRemovePageIn(draft: Draft<ProjectState>, cmd: RemovePageCommand): 
 
   // Remove page spec if any
   draft.pageSpecs.delete(cmd.pageId)
+  draft.pageIntake.delete(cmd.pageId)
+  draft.intakeStatus.pages.delete(cmd.pageId)
 
   // Mark instance decisions targeting deleted elements as orphaned
   const removedSet = new Set(removed)

@@ -1,3 +1,4 @@
+import { pageContext, pagePurpose as purposeFor } from './page-context'
 // Module E (Phase 6): Targeted generation — "valid by design" component
 // definitions.
 //
@@ -365,10 +366,10 @@ export function buildVariantContext(
   const otherPages = pageOrder
     .filter((p) => p.id !== element.pageId)
     .slice(0, 12)
-    .map((p) => ({ name: p.name, purpose: state.pageSpecs.get(p.id)?.purpose ?? '' }))
+    .map((p) => ({ name: p.name, purpose: purposeFor(state, p.id) }))
 
   const pageSpec = state.pageSpecs.get(element.pageId as never)
-  const pagePurpose = pageSpec?.purpose ?? ''
+  const pagePurpose = purposeFor(state, page.id)
 
   // Section block: the spec section that contains this target, if any.
   let sectionKey = ''
@@ -468,7 +469,7 @@ export function buildVariantContext(
   const specVersion = pageSpec?.version ?? 0
 
   const context: VariantContext = {
-    project: { brief: renderBrief({ slots: state.intake, pages: [] }) },
+    project: { brief: renderBrief({ slots: new Map([...state.intake].filter(([k]) => k !== 'pages')), pages: [] }) + '\n' + JSON.stringify(pageContext(state, page.id).answers) },
     page: { name: page.name, purpose: pagePurpose, position, otherPages },
     section: { key: sectionKey, purpose: sectionPurpose, position: sectionPosition, elements: sectionElements },
     target: {
