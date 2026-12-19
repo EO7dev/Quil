@@ -19,11 +19,12 @@ const reasons = {
 export type FailureCode = keyof typeof reasons
 export class GenerationFailure extends Error {
   readonly retryable: boolean
-  constructor(
-    readonly code: FailureCode,
-    readonly target: string,
-  ) {
+  readonly code: FailureCode
+  readonly target: string
+  constructor(code: FailureCode, target: string) {
     super(reasons[code])
+    this.code = code
+    this.target = target
     this.retryable = ['NETWORK', 'TIMEOUT', 'RATE_LIMITED', 'INVALID_RESPONSE'].includes(code)
   }
 }
@@ -58,25 +59,38 @@ export async function request<T>(
   store: QuilStore,
   key: string,
   signal: AbortSignal | undefined,
-  run: (signal: AbortSignal) => Promise<T>,
+  run: (_signal: AbortSignal) => Promise<T>,
   timeout = 30000,
 ): Promise<T> {
   const snapshot = store.getState()
   const jobs = active.get(store) ?? new Map<string, AbortController>()
-  if (signal?.aborted || store.closedSignal.aborted) throw new GenerationFailure('ABORTED', key)
+  if (signal?.aborted === true || store.closedSignal.aborted) throw new GenerationFailure('ABORTED', key)
   active.set(store, jobs)
   const controller = new AbortController()
   const previous = jobs.get(key)
   jobs.set(key, controller)
   previous?.abort(new GenerationFailure('STALE', key))
-  const cancel = () => controller.abort(new GenerationFailure('ABORTED', key))
-  const stale = () => controller.abort(new GenerationFailure('STALE', key))
+  const cancel = () => {
+    controller.abort(new GenerationFailure('ABORTED', key))
+  }
+  const stale = () => {
+    controller.abort(new GenerationFailure('STALE', key))
+  }
   const unsubscribe = store.subscribe(stale)
   signal?.addEventListener('abort', cancel)
   store.closedSignal.addEventListener('abort', cancel)
-  const timer = setTimeout(() => controller.abort(new GenerationFailure('TIMEOUT', key)), timeout)
+  const timer = setTimeout(() => {
+    controller.abort(new GenerationFailure('TIMEOUT', key))
+  }, timeout)
   const stopped = new Promise<never>((_, reject) => {
-    controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true })
+    controller.signal.addEventListener(
+      'abort',
+      () => {
+        const reason: unknown = controller.signal.reason
+        reject(reason instanceof GenerationFailure ? reason : new GenerationFailure('ABORTED', key))
+      },
+      { once: true },
+    )
   })
   try {
     controller.signal.throwIfAborted()
@@ -86,7 +100,7 @@ export async function request<T>(
       throw new GenerationFailure('STALE', key)
     return result
   } catch (error) {
-    if (controller.signal.aborted) throw controller.signal.reason
+    controller.signal.throwIfAborted()
     throw error
   } finally {
     clearTimeout(timer)

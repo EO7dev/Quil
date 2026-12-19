@@ -5,8 +5,7 @@ import { GenerationFailure, failure } from './request'
 
 type Inputs<T> = Omit<T, 'store' | 'provider' | 'signal'>
 export type GenerationInput =
-  | ({ kind: 'variants' } & Inputs<ProposeCandidatesArgs>)
-  | ({ kind: 'intake' } & Inputs<RunIntakeTurnArgs>)
+  ({ kind: 'variants' } & Inputs<ProposeCandidatesArgs>) | ({ kind: 'intake' } & Inputs<RunIntakeTurnArgs>)
 type Model = RunIntakeTurnArgs['provider'] | ProposeCandidatesArgs['provider'] | null
 type Result =
   | { ok: false; error: GenerationFailure }
@@ -82,7 +81,13 @@ export function runGeneration(store: QuilStore, input: GenerationInput, model: M
     return Promise.resolve({ ok: false, error: new GenerationFailure('STALE', 'generation') })
   if (!watched.has(store)) {
     watched.add(store)
-    store.closedSignal.addEventListener('abort', () => discardGeneration(store), { once: true })
+    store.closedSignal.addEventListener(
+      'abort',
+      () => {
+        discardGeneration(store)
+      },
+      { once: true },
+    )
   }
   try {
     const intent =

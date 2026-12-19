@@ -14,7 +14,7 @@ export function plannedId(name: string, index: number) {
 export function pagePurpose(state: ProjectState, id: PageId): string {
   const slot = state.pageIntake.get(id)?.slots.get('purpose')
   const spec = state.pageSpecs.get(id)
-  if (spec && (slot?.basis !== 'stated' || slot.stale || typeof slot.value !== 'string')) return spec.purpose
+  if (spec && (slot?.basis !== 'stated' || slot.stale === true || typeof slot.value !== 'string')) return spec.purpose
   return confirmedPurpose(state, id)
 }
 
@@ -24,7 +24,7 @@ export function confirmedPurpose(state: ProjectState, id: PageId): string {
   const spec = state.pageSpecs.get(id)
   if (spec?.status === 'approved') return spec.purpose
   const sitemap = state.intake.get('pages')
-  if (!sitemap || sitemap.stale || sitemap.basis !== 'stated') return ''
+  if (!sitemap || sitemap.stale === true || sitemap.basis !== 'stated') return ''
   const planned = sitemap.value
   const row = Array.isArray(planned) && planned.find((p, i) => typeof p?.name === 'string' && plannedId(p.name, i) === id)
   return typeof row?.purpose === 'string' && row.purpose !== row.name ? row.purpose : ''
@@ -34,7 +34,7 @@ export function pageContext(state: ProjectState, id: PageId) {
   const answers: Record<string, string> = Object.create(null)
   function add(slots: Map<string, SlotValue>, prefix: string) {
     for (const [key, slot] of slots) {
-      if (slot.stale || slot.value === undefined || key === 'pages') continue
+      if (slot.stale === true || slot.value === undefined || key === 'pages') continue
       const value = typeof slot.value === 'string' ? slot.value : JSON.stringify(slot.value)
       answers[prefix + key] = slot.basis === 'stated' ? value : 'Unconfirmed suggestion: ' + value
     }

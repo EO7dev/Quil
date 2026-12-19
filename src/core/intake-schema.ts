@@ -532,7 +532,7 @@ export function renderBrief(state: SlotState): string {
   lines.push('Project brief (slot state):')
   for (const [key, def] of Object.entries(slotDefs)) {
     const slot = state.slots.get(key)
-    if (!slot || slot.stale || slot.value === undefined) continue
+    if (!slot || slot.stale === true || slot.value === undefined) continue
     const marker = slot.basis === 'stated' ? '' : ' (unconfirmed, do not rely on it)'
     lines.push(`- ${def.label} (${key}): ${fmtValue(slot.value)}${marker}`)
   }

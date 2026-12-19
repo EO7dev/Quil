@@ -25,7 +25,7 @@ const SCOPE_RANK: { instance: number; page: number; global: number } = { instanc
 export function applicableDecisions(state: ProjectState, element: DesignElement): DesignDecision[] {
   const out: DesignDecision[] = []
   for (const dec of state.decisions.values()) {
-    if (dec.range || dec.status !== 'approved') continue
+    if (dec.range !== undefined || dec.status !== 'approved') continue
     if (dec.scope.kind === 'instance') {
       if (dec.scope.elementId === element.id) out.push(dec)
     } else if (dec.scope.kind === 'page') {

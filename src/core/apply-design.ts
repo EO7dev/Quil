@@ -57,7 +57,9 @@ export function applySetTypographyIn(draft: Draft<ProjectState>, cmd: Typography
     const old = rule.range
     if (range && old && (old.end <= range.start || range.end <= old.start)) continue
     if (deepEqual(rule.value, value) && deepEqual(old, range)) return []
-    draft.decisions.get(rule.id)!.status = 'superseded'
+    const currentRule = draft.decisions.get(rule.id)
+    if (!currentRule) fail('INVARIANT_VIOLATION', 'rule', rule.id, 'Missing typography rule.')
+    currentRule.status = 'superseded'
     if (range && old) {
       const part = { scope, property, value: rule.value, intentional: true }
       if (old.start < range.start) insert(draft, { ...part, range: { start: old.start, end: range.start } })
@@ -112,7 +114,12 @@ export function applyCopyDesignIn(
   const spec = state.pageSpecs.get(sourcePageId)
   if (!source) fail('TARGET_MISSING', 'source', sourcePageId, 'Source page is missing.')
   if (sectionId) {
-    if (!source.sectionIds.includes(sectionId) || !state.pages.has(pageId) || name || templatePurpose)
+    if (
+      !source.sectionIds.includes(sectionId) ||
+      !state.pages.has(pageId) ||
+      name !== undefined ||
+      templatePurpose !== undefined
+    )
       fail('TARGET_MISSING', 'section', pageId, 'Select a section and an existing destination.')
     const frame = spec?.sections.find((s) => 'sec-' + sourcePageId + '-' + s.key === sectionId)
     if (frame && frame.status !== 'approved')
@@ -158,11 +165,13 @@ export function applyCopyDesignIn(
     draft.nodes.set(id, { ...n, id, pageId, parentId: parent, childIds: children, props, rev: 0 })
     return id
   }
+  const destination = draft.pages.get(pageId)
+  if (!destination) fail('TARGET_MISSING', 'page', pageId, 'Destination no longer exists.')
   for (const root of sectionId ? [sectionId] : source.sectionIds)
-    draft.pages.get(pageId)!.sectionIds.push(visit(root, null, 1))
+    destination.sectionIds.push(visit(root, null, 1))
   if (!sectionId && spec) {
     const copy = structuredClone(spec)
-    copy.name = name!
+    copy.name = destination.name
     copy.pageId = pageId
     copy.version = 1
     copy.status = 'draft'
@@ -184,7 +193,7 @@ export function applyCopyDesignIn(
     if (rule.status !== 'approved' || rule.scope.kind === 'global') continue
     let scope: DecisionScope
     if (rule.scope.kind === 'page') {
-      if (sectionId || rule.scope.pageId !== sourcePageId) continue
+      if (sectionId !== undefined || rule.scope.pageId !== sourcePageId) continue
       scope = { ...rule.scope, pageId }
     } else {
       const elementId = map.get(rule.scope.elementId)
@@ -218,7 +227,8 @@ export function applyCopyDesignIn(
   if (validateProject(next).length)
     fail('INVARIANT_VIOLATION', 'copy', pageId, 'Copy would break project constraints.')
   for (const id of map.values()) {
-    const n = next.nodes.get(id)!
+    const n = next.nodes.get(id)
+    if (!n) fail('INVARIANT_VIOLATION', 'copy', id, 'Copied node is missing.')
     if (n.kind === 'text' || n.kind === 'heading') typography(next, id)
   }
   return [...map.values()]

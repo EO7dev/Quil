@@ -279,7 +279,7 @@ export async function step(
   const input = buildModelInput(session, userTurn, defs)
 
   // One provider call with deadline + AbortController (Part 3.3).
-  let output: IntakeTurnOutput | undefined = undefined
+  let output: unknown
   try {
     signal?.throwIfAborted()
     output = await provider.planIntakeTurn(input, signal)

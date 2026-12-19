@@ -85,8 +85,8 @@ export interface RemoteAppendResult {
 }
 
 export interface SupabaseRemoteGateway {
-  readImage?(owner:string,project:string,digest:string):Promise<string|null>
-  storeImage?(owner:string,project:string,digest:string,content:string):Promise<void>
+  readImage?: SupabaseRemote['readImage']
+  storeImage?: SupabaseRemote['storeImage']
   isConfigured(): boolean
   hasSession(): Promise<boolean>
   create(projectId: string, state: ProjectState): Promise<void>

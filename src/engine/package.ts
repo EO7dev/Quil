@@ -1,4 +1,5 @@
 import { resolveElement, propsSchemas, assetIdSchema, ID_PATTERN, type Asset, type ElementId } from '../core'
+import { isImageKind } from '../core/validate'
 import { fontFact, projectFont } from '../core/project-font'
 import { typography } from '../core/typography'
 import { newCommandId, newId } from './command-id'
@@ -52,13 +53,21 @@ export async function verifyPng(bytes: Uint8Array) {
 // A storage adapter may ignore cancellation. Never publish a late read or upload.
 async function imageOperation<T>(store: QuilStore, signal: AbortSignal | undefined, run: () => Promise<T>) {
   const lifetime = store.closedSignal
-  if (signal?.aborted || lifetime.aborted) throw Error('Image operation stopped')
+  if (signal?.aborted === true || lifetime.aborted) throw Error('Image operation stopped')
   const controller = new AbortController()
-  const stop = () => controller.abort()
+  const stop = () => {
+    controller.abort()
+  }
   const stopped = new Promise<never>((_, reject) => {
-    controller.signal.addEventListener('abort', () => reject(Error('Image operation stopped')), {
-      once: true,
-    })
+    controller.signal.addEventListener(
+      'abort',
+      () => {
+        reject(Error('Image operation stopped'))
+      },
+      {
+        once: true,
+      },
+    )
   })
   const timer = setTimeout(stop, 30000)
   signal?.addEventListener('abort', stop)
@@ -90,6 +99,8 @@ export async function importImage(store: QuilStore, file: Blob, alt: string, sig
     )
       throw Error('Unavailable')
     const owner = requireSessionUser().id
+    const storeImage = gateway.storeImage.bind(gateway)
+    const readImage = gateway.readImage.bind(gateway)
     if (
       !(file instanceof Blob) ||
       file.type !== 'image/png' ||
@@ -102,14 +113,11 @@ export async function importImage(store: QuilStore, file: Blob, alt: string, sig
     const metadata = await imageOperation(store, signal, () => verifyPng(bytes))
     const content = encode(bytes)
     if (!valid()) throw Error('Stale')
-    await imageOperation(store, signal, () =>
-      gateway.storeImage!(owner, state.projectId, metadata.digest, content),
-    )
+    await imageOperation(store, signal, () => storeImage(owner, state.projectId, metadata.digest, content))
     if (
       !valid() ||
-      (await imageOperation(store, signal, () =>
-        gateway.readImage!(owner, state.projectId, metadata.digest),
-      )) !== content ||
+      (await imageOperation(store, signal, () => readImage(owner, state.projectId, metadata.digest))) !==
+        content ||
       !valid()
     )
       throw Error('Upload verification failed')
@@ -155,7 +163,7 @@ export type ExportFinding = {
   remedy: string
 }
 type Report = { revision: number; findings: ExportFinding[]; files?: Map<string, Uint8Array> }
-type Reader = (asset: Asset) => Promise<Uint8Array | null>
+type Reader = ReturnType<typeof projectImageReader>
 
 export async function preparePackage(store: QuilStore, read: Reader, signal?: AbortSignal): Promise<Report> {
   const state = store.getState()
@@ -164,7 +172,8 @@ export async function preparePackage(store: QuilStore, read: Reader, signal?: Ab
   const paths = new Map<string, string>()
   const report = { revision: state.rev, findings }
   const check = () => {
-    if (signal?.aborted || store.closedSignal.aborted || store.getState() !== state) throw Error('Stopped')
+    if (signal?.aborted === true || store.closedSignal.aborted || store.getState() !== state)
+      throw Error('Stopped')
   }
   function issue(
     kind: Kind,
@@ -241,7 +250,8 @@ export async function preparePackage(store: QuilStore, read: Reader, signal?: Ab
         if (!asset?.digest) issue('image-missing', 'Image has no stored bytes.', 'Upload a PNG.', page, id)
         else if (
           asset.id !== assetId ||
-          asset.kind !== 'image' ||
+          !isImageKind(asset.kind) ||
+          typeof asset.digest !== 'string' ||
           !digestPattern.test(asset.digest) ||
           !ID_PATTERN.test(assetId)
         )
@@ -294,7 +304,11 @@ export async function preparePackage(store: QuilStore, read: Reader, signal?: Ab
       }
       for (const child of node.childIds) await visit(child, page, depth + 1)
     }
-    for (const page of pages) for (const id of state.pages.get(page)!.sectionIds) await visit(id, page, 0)
+    for (const page of pages) {
+      const entry = state.pages.get(page)
+      if (!entry) throw Error('Missing export page')
+      for (const id of entry.sectionIds) await visit(id, page, 0)
+    }
     check()
     if (findings.some((f) => f.severity === 'blocker')) return report
     const output = renderReact(state, paths)
@@ -327,7 +341,7 @@ export async function preparePackage(store: QuilStore, read: Reader, signal?: Ab
     return { ...report, files }
   } catch {
     const kind =
-      signal?.aborted || store.closedSignal.aborted
+      signal?.aborted === true || store.closedSignal.aborted
         ? 'cancelled'
         : store.getState() !== state
           ? 'stale'
@@ -341,20 +355,20 @@ export async function preparePackage(store: QuilStore, read: Reader, signal?: Ab
   }
 }
 
-export function exportPackage(store: QuilStore, signal?: AbortSignal) {
+function projectImageReader(store: QuilStore) {
   const gateway = remoteGatewayIfActive()
   const project = store.getState().projectId
-  return preparePackage(
-    store,
-    async (asset) => {
-      if (!gateway?.readImage || !asset.digest || gateway !== remoteGatewayIfActive())
-        throw Error('Access denied')
-      const content = await gateway.readImage(requireSessionUser().id, project, asset.digest)
-      if (gateway !== remoteGatewayIfActive()) throw Error('Session changed')
-      return content === null ? null : decode(content)
-    },
-    signal,
-  )
+  return async (asset: Asset): Promise<Uint8Array | null> => {
+    if (!gateway?.readImage || !asset.digest || gateway !== remoteGatewayIfActive())
+      throw Error('Access denied')
+    const content = await gateway.readImage(requireSessionUser().id, project, asset.digest)
+    if (gateway !== remoteGatewayIfActive()) throw Error('Session changed')
+    return content === null ? null : decode(content)
+  }
+}
+
+export function exportPackage(store: QuilStore, signal?: AbortSignal) {
+  return preparePackage(store, projectImageReader(store), signal)
 }
 export async function exportReadiness(store: QuilStore, signal?: AbortSignal) {
   const { revision, findings, files } = await exportPackage(store, signal)

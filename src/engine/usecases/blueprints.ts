@@ -59,13 +59,18 @@ export function blueprints(store: QuilStore, selected: PageId[], model: Model | 
     }
     notify()
   }
-  const stop = () => cancel()
+  const stop = () => {
+    cancel()
+  }
   async function generate(job: Job, controller: AbortController) {
     const { id } = job
     try {
       const context = designContext(store, id)
       // Capture user-owned fields before handing a disposable input to the adapter.
-      const purpose = context.input.answers['page.purpose']
+      const pageName = context.input.pageName
+      const purpose = Object.prototype.hasOwnProperty.call(context.input.answers, 'page.purpose')
+        ? context.input.answers['page.purpose']
+        : undefined
       const adapter = model
       if (!adapter) throw new GenerationFailure('CONFIGURATION', id)
       const raw = await request(store, 'blueprint-' + id, controller.signal, (signal) =>
@@ -74,9 +79,9 @@ export function blueprints(store: QuilStore, selected: PageId[], model: Model | 
       if (controller.signal.aborted || changed()) throw new GenerationFailure('STALE', id)
       const suggested = response.parse(raw)
       const mapped = buildPageSpecFromSuggestion({
-        suggested: { ...suggested, name: state.pages.get(id)!.name, purpose: purpose ?? suggested.purpose },
+        suggested: { ...suggested, name: pageName, purpose: purpose ?? suggested.purpose },
         pageId: id,
-        pageName: state.pages.get(id)!.name,
+        pageName,
         intakeRev: state.intakeRev,
       })
       if (!mapped.ok) throw new GenerationFailure('INVALID_RESPONSE', id)
@@ -143,7 +148,7 @@ export function blueprints(store: QuilStore, selected: PageId[], model: Model | 
       if (
         !job ||
         changed() ||
-        signal?.aborted ||
+        signal?.aborted === true ||
         running.has(id) ||
         !['failed', 'cancelled'].includes(job.status)
       )

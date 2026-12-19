@@ -249,11 +249,11 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
     const wire = JSON.stringify(body)
     if (new TextEncoder().encode(wire).length > 65536) throw new TransportError('TOO_LARGE','Shorten the model request.',false)
     const combined = new AbortController()
-    const abort = () => combined.abort()
+    const abort = () => { combined.abort() }
     const deadline = setTimeout(abort,deadlineMs)
     req.signal?.addEventListener('abort',abort)
     const stopped = new Promise<never>((_,reject)=>{
-      combined.signal.addEventListener('abort',()=>reject(new Error('Stopped')),{once:true})
+      combined.signal.addEventListener('abort',() => { reject(new Error('Stopped')) },{once:true})
     })
     let text = ''
     try {

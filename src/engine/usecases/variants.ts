@@ -121,7 +121,9 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
     if (!fitsPrompt(input)) return {ok:false,error:{code:'CONTEXT_INVALID',reason:'CONTEXT_LIMIT',message:'Required context exceeds the model input budget.'}}
     output = await request(store,'variants',signal,
       signal => provider.proposeVariants({...input,signal}), GENERATION_TIMEOUT_MS)
-    if (snapshot !== store.getState() || signal?.aborted || store.closedSignal.aborted) {
+    signal?.throwIfAborted()
+    store.closedSignal.throwIfAborted()
+    if (snapshot !== store.getState()) {
       return {ok:false,error:{code:'CONTEXT_INVALID',message:'Design changed. Generate again.'}}
     }
     // Only the explicit empty result is valid without a candidate.

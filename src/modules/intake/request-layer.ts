@@ -174,7 +174,7 @@ export class RequestLayer {
 
     const controller = new AbortController()
     const { signal } = controller
-    const abort = () => controller.abort()
+    const abort = () => { controller.abort() }
     const timeout = () => new RequestTimeoutError('Request cancelled or timed out')
     const external = new Set([init.signal, options?.signal])
     const deadline = setTimeout(abort, options?.deadlineMs ?? this.deadlineMs)
@@ -184,12 +184,12 @@ export class RequestLayer {
       if (source?.aborted) abort()
       else source?.addEventListener('abort', abort)
     }
-    globalThis.addEventListener?.('pagehide', abort)
+    if (typeof window !== 'undefined') window.addEventListener('pagehide', abort)
     const stopped = new Promise<never>((_, reject) => {
-      signal.addEventListener('abort', () => reject(timeout()), { once: true })
+      signal.addEventListener('abort', () => { reject(timeout()) }, { once: true })
     })
     try {
-      if (signal.aborted) throw timeout()
+      signal.throwIfAborted()
       if (
         !Number.isSafeInteger(attempts) ||
         attempts < 1 ||
@@ -206,7 +206,7 @@ export class RequestLayer {
         throw new RequestTooLargeError('Expected a bounded text request')
       }
       for (let attempt = 1; ; attempt++) {
-        if (signal.aborted) throw timeout()
+        signal.throwIfAborted()
         const response = await Promise.race([this.fetchImpl(input, { ...init, signal }), stopped])
         if (!response.ok) {
           void response.body?.cancel().catch(() => undefined)
@@ -257,7 +257,7 @@ export class RequestLayer {
         } finally {
           void reader.cancel().catch(() => undefined)
         }
-        if (signal.aborted) throw timeout()
+        signal.throwIfAborted()
         try {
           const result = parse(JSON.parse(text))
           this.recordSuccess(circuit)
@@ -276,7 +276,7 @@ export class RequestLayer {
       throw new ProviderError('NETWORK', 'Model request failed', 'provider', key)
     } finally {
       clearTimeout(deadline)
-      globalThis.removeEventListener?.('pagehide', abort)
+      if (typeof window !== 'undefined') window.removeEventListener('pagehide', abort)
       for (const source of external) source?.removeEventListener('abort', abort)
     }
   }

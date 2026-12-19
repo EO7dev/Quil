@@ -10,6 +10,7 @@ function build(state: ProjectState, id: PageId) {
   const local = state.pageIntake.get(id)
   const sources: Record<string, string> = {}
   const remaining = []
+  const excluded = new Set<string>()
   for (const def of Object.values(pageSlotDefs)) {
     const slot = local?.slots.get(def.key)
     const planned = def.key === 'purpose' && !slot
@@ -24,10 +25,13 @@ function build(state: ProjectState, id: PageId) {
     ) {
       sources[def.key] = planned ? source : 'page'
     } else {
-      delete input.answers['page.' + def.key]
-      if (slot?.stale || def.required || !slot?.asked)
+      excluded.add('page.' + def.key)
+      if (slot?.stale === true || def.required || !slot?.asked)
         remaining.push({ key: def.key, required: def.required, question: def.fallbackQuestion })
     }
+  }
+  if (excluded.size) {
+    input.answers = Object.fromEntries(Object.entries(input.answers).filter(([key]) => !excluded.has(key)))
   }
   if (!fitsPrompt(input)) delete input.answers.references
   if (!fitsPrompt(input)) throw new GenerationFailure('CONTEXT_LIMIT', id)
@@ -56,14 +60,19 @@ export function designContext(store: QuilStore, id: PageId) {
     old.pageIntake.get(id) === state.pageIntake.get(id) &&
     // Other pages contribute their purpose only, never their interview answers.
     (old.pageIntake === state.pageIntake ||
-      [...state.pages.keys()].every((page) => confirmedPurpose(old, page) === confirmedPurpose(state, page))) &&
+      [...state.pages.keys()].every(
+        (page) => confirmedPurpose(old, page) === confirmedPurpose(state, page),
+      )) &&
     old.intake === state.intake &&
     old.facts === state.facts &&
     old.brief === state.brief &&
     old.turnRecords === state.turnRecords
   const data = same ? prev.data : build(state, id)
   pages.delete(id)
-  if (pages.size >= 12) pages.delete(pages.keys().next().value!)
+  if (pages.size >= 12) {
+    const oldest = pages.keys().next()
+    if (!oldest.done) pages.delete(oldest.value)
+  }
   pages.set(id, { state, data })
   return {
     ...structuredClone(data),

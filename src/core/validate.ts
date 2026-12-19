@@ -1,3 +1,4 @@
+import { rangeSchema } from './commands'
 import { typography } from './typography'
 import type { NodeKind } from './elements'
 import { propsSchemas } from './elements'
@@ -5,6 +6,11 @@ import { ID_PATTERN, type ElementId } from './ids'
 import { bounds, type ProjectState } from './state'
 import { validatePageSpec } from './specs'
 import { getSlotDef, validateSlotValue } from './intake-schema'
+
+// Stored snapshots arrive before their TypeScript discriminants can be trusted.
+export function isImageKind(value: unknown): value is 'image' {
+  return value === 'image'
+}
 
 export interface InvariantViolation {
   rule: string
@@ -178,7 +184,7 @@ export function validateProject(state: ProjectState): InvariantViolation[] {
   // Decisions validation
   const checkedRanges=new Set<ElementId>()
   for (const [key,asset] of state.assets){
-    if(asset.digest!==undefined && (asset.id!==key||asset.kind!=='image'||typeof asset.digest!=='string'||
+    if(asset.digest!==undefined && (asset.id!==key||!isImageKind(asset.kind)||typeof asset.digest!=='string'||
        !/^[a-f0-9]{64}$/.test(asset.digest)||!Number.isSafeInteger(asset.width)||!Number.isSafeInteger(asset.height)||
        asset.width<1||asset.height<1||asset.width>8192||asset.height>8192||asset.width*asset.height>16000000)){
       violations.push({rule:'asset-metadata',target:key,message:'Invalid stored image reference.'})
@@ -187,7 +193,7 @@ export function validateProject(state: ProjectState): InvariantViolation[] {
   const seqs = new Set<number>()
   for (const [decId, dec] of state.decisions) {
     if(dec.range!==undefined && dec.status==='approved'){
-      if(!dec.range || dec.scope.kind!=='instance'){
+      if(!rangeSchema.safeParse(dec.range).success || dec.scope.kind!=='instance'){
         violations.push({rule:'range-scope',target:decId,message:'Text ranges require an instance.'})
       }else if(!checkedRanges.has(dec.scope.elementId)){
         checkedRanges.add(dec.scope.elementId)
