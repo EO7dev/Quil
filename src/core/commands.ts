@@ -93,7 +93,7 @@ export const addElementCommandSchema = z
     elementId: elementIdSchema,
     parentId: elementIdSchema,
     kind: z.enum([...elementKinds, 'section']),
-    props: z.record(z.unknown())
+    props: z.record(z.string(), z.unknown())
   })
   .strict()
 
@@ -104,7 +104,7 @@ export const addSectionCommandSchema = z
     baseRev: z.number().int().nonnegative(),
     sectionId: elementIdSchema,
     pageId: pageIdSchema,
-    props: z.record(z.unknown())
+    props: z.record(z.string(), z.unknown())
   })
   .strict()
 
@@ -160,7 +160,7 @@ export const recordCandidateCommandSchema = z
     candidateId: candidateIdSchema,
     targetId: elementIdSchema,
     componentDefId: z.string().min(1).max(64),
-    props: z.record(z.unknown()),
+    props: z.record(z.string(), z.unknown()),
     explanation: shortTextValue,
     uses: z.array(shortTextValue).max(4),
     deviatesFrom: z.array(decisionIdSchema).max(5),

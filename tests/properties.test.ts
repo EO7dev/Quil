@@ -31,7 +31,7 @@ describe('core model invariants (fast-check property tests)', () => {
         (targetId, property, value) => {
           const res = applyCommand(s0, {
             type: 'set_property',
-            commandId: `cmd-prop-a-${Math.random()}` as CommandId,
+            commandId: 'cmd-prop-a' as CommandId,
             baseRev: s0.rev,
             targetId: targetId as ElementId,
             property,

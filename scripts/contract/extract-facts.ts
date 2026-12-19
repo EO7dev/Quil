@@ -4,10 +4,12 @@
 // sites and reads/writes. Nothing here is curated; judgment lives in
 // docs/contract/annotations/*.json.
 
-import * as fs from 'node:fs';
+import { readSource } from '../source-files.mjs';
+import { commandErrorCodes, designCommandSchema } from '../../src/core/commands';
 import * as path from 'node:path';
 import * as crypto from 'node:crypto';
 import ts from 'typescript';
+import type { core } from 'zod';
 import { ROOT } from './check';
 
 export interface ShapeField {
@@ -49,104 +51,71 @@ export interface FunctionalityFacts {
 }
 
 // ---------------------------------------------------------------------------
-// zod walker (zod v3, no new dependency)
-// ---------------------------------------------------------------------------
+// Zod 4 exposes a discriminated schema definition for tooling. Keep the
+// version-specific traversal here, separate from command execution.
+type Description = Omit<ShapeField, 'name' | 'required'>;
 
-function zodDescribe(z: any, depth = 0): { type: string; bounds?: string; enumValues?: string[]; unverified?: boolean } {
-  const tn = z?._def?.typeName as string | undefined;
+function zodDescribe(schema: core.$ZodType, depth = 0): Description {
   if (depth > 6) return { type: '…', unverified: true };
-  switch (tn) {
-    case 'ZodString': {
-      let bounds = '';
-      for (const c of z._def.checks ?? []) {
-        if (c.kind === 'min') bounds += `min:${c.value} `;
-        if (c.kind === 'max') bounds += `max:${c.value} `;
-      }
-      return { type: 'string', bounds: bounds.trim() || undefined };
+  const def = (schema as core.$ZodTypes)._zod.def;
+  const nested = (child: core.$ZodType) => zodDescribe(child, depth + 1);
+  const limits: string[] = [];
+  for (const check of def.checks ?? []) {
+    const c = (check as core.$ZodChecks | core.$ZodCustom)._zod.def;
+    switch (c.check) {
+      case 'custom': return { type: `effects<${def.type}>`, unverified: true };
+      case 'number_format': if (c.format.includes('int')) limits.push('int'); break;
+      case 'min_length': limits.push(`min:${c.minimum}`); break;
+      case 'max_length': limits.push(`max:${c.maximum}`); break;
+      case 'greater_than': limits.push(`${c.inclusive ? 'min' : 'gt'}:${c.value}`); break;
+      case 'less_than': limits.push(`${c.inclusive ? 'max' : 'lt'}:${c.value}`); break;
     }
-    case 'ZodNumber': {
-      let bounds = '';
-      for (const c of z._def.checks ?? []) {
-        if (c.kind === 'int') bounds += 'int ';
-        if (c.kind === 'min') bounds += `min:${c.value} `;
-        if (c.kind === 'max') bounds += `max:${c.value} `;
-      }
-      return { type: 'number', bounds: bounds.trim() || undefined };
+  }
+  const bounds = limits.join(' ') || undefined;
+  switch (def.type) {
+    case 'string':
+    case 'number': return { type: def.type, bounds };
+    case 'boolean': return { type: 'boolean' };
+    case 'literal': return { type: 'literal', enumValues: def.values.map(String) };
+    case 'enum': return { type: 'enum', enumValues: Object.values(def.entries).map(String) };
+    case 'optional': return nested(def.innerType);
+    case 'nullable': {
+      const inner = nested(def.innerType);
+      return { ...inner, type: `${inner.type}|null` };
     }
-    case 'ZodBoolean':
-      return { type: 'boolean' };
-    case 'ZodLiteral':
-      return { type: 'literal', enumValues: [String(z._def.value)] };
-    case 'ZodEnum':
-      return { type: 'enum', enumValues: z._def.values.map(String) };
-    case 'ZodNativeEnum':
-      return { type: 'enum', enumValues: Object.values(z._def.values).map(String) };
-    case 'ZodOptional':
-    case 'ZodNullable': {
-      const inner = zodDescribe(z._def.innerType, depth + 1);
-      return { ...inner, type: inner.type, unverified: inner.unverified };
+    case 'default': {
+      const inner = nested(def.innerType);
+      return { ...inner, bounds: [inner.bounds, `default:${JSON.stringify(def.defaultValue)}`].filter(Boolean).join(' ') };
     }
-    case 'ZodDefault': {
-      const inner = zodDescribe(z._def.innerType, depth + 1);
-      return { ...inner, bounds: [inner.bounds, `default:${JSON.stringify(z._def.defaultValue())}`].filter(Boolean).join(' ') || undefined };
+    case 'array': {
+      const inner = nested(def.element);
+      return { ...inner, type: `array<${inner.type}>`, bounds: [bounds, inner.bounds].filter(Boolean).join(' ') || undefined };
     }
-    case 'ZodArray': {
-      const inner = zodDescribe(z._def.type, depth + 1);
-      let bounds = '';
-      if (z._def.minLength) bounds += `min:${z._def.minLength.value} `;
-      if (z._def.maxLength) bounds += `max:${z._def.maxLength.value} `;
-      return { type: `array<${inner.type}>`, bounds: [bounds.trim(), inner.bounds].filter(Boolean).join(' ') || undefined, enumValues: inner.enumValues, unverified: inner.unverified };
+    case 'record': {
+      const value = nested(def.valueType);
+      return { type: `record<${value.type}>`, unverified: value.unverified };
     }
-    case 'ZodRecord': {
-      const v = zodDescribe(z._def.valueType, depth + 1);
-      return { type: `record<${v.type}>`, unverified: v.unverified };
-    }
-    case 'ZodMap':
-      return { type: 'map', unverified: true };
-    case 'ZodObject':
-      return { type: 'object', unverified: false };
-    case 'ZodUnion':
-    case 'ZodDiscriminatedUnion': {
-      const opts = Array.isArray(z._def.options) ? z._def.options : [...(z.options?.values?.() ?? [])];
-      const parts = opts.map((o: any) => {
-        const d = zodDescribe(o, depth + 1);
+    case 'object': return { type: 'object', unverified: false };
+    case 'union': {
+      const parts = def.options.map(option => {
+        const d = nested(option);
         return d.enumValues?.length === 1 ? String(d.enumValues[0]) : d.type;
       });
       return { type: parts.join('|'), unverified: parts.length > 8 };
     }
-    case 'ZodBranded':
-      return zodDescribe(z._def.type, depth + 1);
-    case 'ZodEffects':
-      return { type: `effects<${zodDescribe(z._def.schema, depth + 1).type}>`, unverified: true };
-    case 'ZodLazy':
-      return zodDescribe(z._def.getter(), depth + 1);
-    case 'ZodAny':
-    case 'ZodUnknown':
-      return { type: 'unknown', unverified: true };
-    default:
-      return { type: tn ?? 'unknown', unverified: true };
+    case 'lazy': return nested(def.getter());
+    default: return { type: def.type, unverified: true };
   }
 }
 
-function shapeFields(obj: any): ShapeField[] {
-  const shape = obj?.shape ?? {};
-  const out: ShapeField[] = [];
-  for (const name of Object.keys(shape).sort()) {
-    const z = shape[name];
-    const tn = z?._def?.typeName;
-    const optional = tn === 'ZodOptional' || tn === 'ZodNullable' || tn === 'ZodDefault';
-    const inner = optional && z._def.innerType ? z._def.innerType : z;
-    const d = zodDescribe(inner);
-    out.push({
-      name,
-      type: d.type,
-      required: !optional,
-      bounds: d.bounds,
-      enumValues: d.enumValues,
-      unverified: d.unverified,
-    });
-  }
-  return out;
+function shapeFields(obj: { shape: Record<string, core.$ZodType> }): ShapeField[] {
+  return Object.keys(obj.shape).sort().map(name => {
+    const field = obj.shape[name]!;
+    const def = (field as core.$ZodTypes)._zod.def;
+    const optional = def.type === 'optional' || def.type === 'default';
+    const { type, bounds, enumValues, unverified } = zodDescribe(field);
+    return { name, type, required: !optional, bounds, enumValues, unverified };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -164,7 +133,7 @@ function lowerCamel(type: string): string {
 
 function findDeclRange(src: string, symbol: string): { start: number; end: number } | null {
   const lines = src.split('\n');
-  const startIdx = lines.findIndex((l) => new RegExp(`export const ${symbol}\\b`).test(l));
+  const startIdx = lines.findIndex((l) => /^export const (\w+)/.exec(l)?.[1] === symbol);
   if (startIdx === -1) return null;
   let end = startIdx;
   // a declaration ends before the next top-level export/blank-line-separated statement
@@ -176,11 +145,9 @@ function findDeclRange(src: string, symbol: string): { start: number; end: numbe
 }
 
 export async function extractCommands(): Promise<CommandFact[]> {
-  const mod = await import(path.join(ROOT, 'src/core/commands.ts'));
-  const union = (mod as unknown as Record<string, any>).designCommandSchema;
-  const opts: any[] = Array.isArray(union._def.options) ? union._def.options : [...union.options.values()];
-  const cmdsSrc = fs.readFileSync(path.join(ROOT, 'src/core/commands.ts'), 'utf8');
-  const applySrc = fs.readFileSync(path.join(ROOT, 'src/core/apply.ts'), 'utf8');
+  const opts = designCommandSchema.options;
+  const cmdsSrc = readSource('src/core/commands.ts');
+  const applySrc = readSource('src/core/apply.ts');
 
   // split apply.ts into per-command handler function bodies.
   // Handlers are named apply<Name>In (leaf ops) or applyUndo/applyRedo/applyBatch.
@@ -202,16 +169,13 @@ export async function extractCommands(): Promise<CommandFact[]> {
 
   const out: CommandFact[] = [];
   for (const opt of opts) {
-    const type = opt.shape?.type?._def?.value;
-    if (!type) continue;
+    const type = opt.shape.type.value;
     const fields = shapeFields(opt);
-    const schemaSymbol = `export const ${camel(type)}CommandSchema` in {} ? null : null;
-    void schemaSymbol;
     // locate the individual schema symbol in commands.ts
     const symName = `${lowerCamel(type)}CommandSchema`;
-    const hasSym = new RegExp(`export const ${symName}\\b`).test(cmdsSrc);
-    const unionRange = findDeclRange(cmdsSrc, 'designCommandSchema');
-    const range = hasSym ? findDeclRange(cmdsSrc, symName) : unionRange;
+    const declared = findDeclRange(cmdsSrc, symName);
+    const hasSym = declared !== null;
+    const range = declared ?? findDeclRange(cmdsSrc, 'designCommandSchema');
     const evidence = range ? [`src/core/commands.ts:${range.start}-${range.end}`] : ['src/core/commands.ts:1-2'];
 
     // handler body: apply<Name>In (or applyUndo/applyRedo/applyBatch)
@@ -267,7 +231,7 @@ export async function extractCommands(): Promise<CommandFact[]> {
 // ---------------------------------------------------------------------------
 
 export function extractState(): { stateFields: { name: string; type: string }[]; bounds: { name: string; value: number }[]; evidence: string[] } {
-  const src = fs.readFileSync(path.join(ROOT, 'src/core/state.ts'), 'utf8');
+  const src = readSource('src/core/state.ts');
   const lines = src.split('\n');
   const sf = ts.createSourceFile('state.ts', src, ts.ScriptTarget.ES2022, true);
   const stateFields: { name: string; type: string }[] = [];
@@ -347,10 +311,7 @@ export function extractEngine(): { exports: EngineExportFact[]; hash: string } {
 
 export async function extractFunctionalityFacts(): Promise<FunctionalityFacts> {
   const [commands, state, engine] = [await extractCommands(), extractState(), extractEngine()];
-  const errorCodes = await (async () => {
-    const mod = await import(path.join(ROOT, 'src/core/commands.ts'));
-    return [...(mod as unknown as Record<string, any>).commandErrorCodes].map(String).sort();
-  })();
+  const errorCodes = [...commandErrorCodes].sort();
   return {
     commands,
     errorCodes,

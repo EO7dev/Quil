@@ -146,7 +146,9 @@ export class RequestLayer {
 
   private delayMs(attempt: number): number {
     const exp = this.baseDelayMs * Math.pow(2, attempt - 1)
-    const jitter = Math.floor(Math.random() * exp * 0.2)
+    const [sample] = crypto.getRandomValues(new Uint32Array(1))
+    if (sample === undefined) throw new Error('Missing retry jitter sample')
+    const jitter = Math.floor((sample / 2 ** 32) * exp * 0.2)
     return Math.min(exp + jitter, this.maxDelayMs)
   }
 

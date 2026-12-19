@@ -8,7 +8,7 @@ import { shortTextValue } from '../../core/values'
 
 export const variantProposalSchema = z.object({
   componentDefId: z.string().min(1).max(64),
-  props: z.record(z.unknown()),
+  props: z.record(z.string(), z.unknown()),
   explanation: shortTextValue, // max 140, must say how it serves the purpose
   uses: z.array(z.string()).max(4), // brief facts (slot keys) relied on
   deviatesFrom: z.array(decisionIdSchema).max(5) // house rules it overrides

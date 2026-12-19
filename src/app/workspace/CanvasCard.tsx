@@ -290,7 +290,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               padding: spacingCss(props.padding) ?? 'var(--space-4)',
               background: colourCss(props.bgColor) ?? 'var(--canvas-paper)',
               borderRadius: typeof props.radius === 'number' ? props.radius : 'var(--radius-dialog)',
-              boxShadow: authoredShadow(props.shadow),
+              ...authoredShadow(props.shadow),
               ...(authoredBorder(props) ?? { border: '1px solid var(--canvas-paper-ink)' }),
             }}
           >

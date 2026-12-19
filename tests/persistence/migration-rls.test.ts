@@ -1,24 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import * as fs from 'node:fs'
-import * as path from 'node:path'
 
 const baseSql = fs.readFileSync(
-  path.resolve(__dirname, '../../supabase/migrations/20261209140000_persistent_memory.sql'),
+  'supabase/migrations/20261209140000_persistent_memory.sql',
   'utf8',
 )
 const finalSql = fs.readFileSync(
-  path.resolve(__dirname, '../../supabase/migrations/20261211070000_clerk_persistence.sql'),
+  'supabase/migrations/20261211070000_clerk_persistence.sql',
   'utf8',
 )
 const databaseTests = fs.readFileSync(
-  path.resolve(__dirname, '../../supabase/tests/database/persistent_memory_rls.sql'),
+  'supabase/tests/database/persistent_memory_rls.sql',
   'utf8',
 )
 
 describe('Supabase migrations: RLS and ownership', () => {
   it('enables row level security on every cloud table in the final schema', () => {
     for (const table of ['projects', 'project_ops', 'project_snapshots']) {
-      expect(finalSql).toMatch(new RegExp(`alter table public\\.${table} enable row level security`))
+      expect(finalSql).toContain(`alter table public.${table} enable row level security`)
     }
   })
 
@@ -44,7 +43,7 @@ describe('Supabase migrations: RLS and ownership', () => {
 
   it('revokes anonymous table and default function access, granting RPCs only to authenticated', () => {
     for (const table of ['projects', 'project_ops', 'project_snapshots']) {
-      expect(finalSql).toMatch(new RegExp(`revoke all on public\\.${table} from anon, authenticated`))
+      expect(finalSql).toContain(`revoke all on public.${table} from anon, authenticated`)
     }
     expect(finalSql).toMatch(/revoke all on function public\.create_project[^;]* from public/)
     expect(finalSql).toMatch(/revoke all on function public\.append_project_ops[^;]* from public/)

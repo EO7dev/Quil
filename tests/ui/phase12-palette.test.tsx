@@ -185,11 +185,13 @@ describe('P12 keyboard completion (TST-021)', () => {
 
 describe('P12 subscription narrowing (TST-028)', () => {
   it('zero full-state subscriptions outside the root store', () => {
-    const files = ['src/app/workspace/CanvasCard.tsx', 'src/app/intake-flow/SpecFlow.tsx']
-    for (const f of files) {
-      const src = fs.readFileSync(f, 'utf8')
-      expect(src, f).not.toMatch(/store\.subscribe\(\s*cb\s*\)/)
-      expect(src, f).not.toMatch(/subscribe\(cb\)/)
+    const sources = {
+      'CanvasCard': fs.readFileSync('src/app/workspace/CanvasCard.tsx', 'utf8'),
+      'SpecFlow': fs.readFileSync('src/app/intake-flow/SpecFlow.tsx', 'utf8'),
+    }
+    for (const [file, src] of Object.entries(sources)) {
+      expect(src, file).not.toMatch(/store\.subscribe\(\s*cb\s*\)/)
+      expect(src, file).not.toMatch(/subscribe\(cb\)/)
     }
   })
 

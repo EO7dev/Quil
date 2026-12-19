@@ -4,7 +4,7 @@
 // repo files so the evidence checks exercise real reads.
 
 import { describe, expect, it } from 'vitest';
-import { deterministicJsonStringify, renderFunctionalityMd, renderResolvedMd, renderUiPropsMd, renderUnresolvedMd } from '../../scripts/contract/write';
+import { writeDeterministic, deterministicJsonStringify, renderFunctionalityMd, renderResolvedMd, renderUiPropsMd, renderUnresolvedMd } from '../../scripts/contract/write';
 import { isFnId, isIssueId, isResolvedId, isUiId, needOwner } from '../../scripts/contract/ids';
 import { checkAll, type MechanicalFacts } from '../../scripts/contract/check';
 import type { FunctionalityArtifact, ResolvedArtifact, UiPropsArtifact, UnresolvedArtifact } from '../../scripts/contract/types';
@@ -159,11 +159,11 @@ describe('redaction', () => {
     const a = emptyArtifacts();
     a.functionality.entries.push({
       id: 'FN-QRY-test', area: 'errors', kind: 'query' as const, name: 't',
-      userOutcome: 'key looks like sk-abcdef1234567890abcdef', status: 'implemented',
+      userOutcome: 'key looks like sk-' + 'a'.repeat(22), status: 'implemented',
       evidence: GOOD_ANCHOR, symbols: [],
     });
     a.unresolved.issues.push({
-      id: 'U-001', type: 'DEBT', severity: 'minor', owner: 'logic', title: 't', detail: 'AKIAABCDEFGHIJKLMNOP',
+      id: 'U-001', type: 'DEBT', severity: 'minor', owner: 'logic', title: 't', detail: 'AKIA' + 'A'.repeat(16),
       evidence: {}, options: [{ label: 'l', tradeoff: 't' }], recommended: 'r', acceptance: 'a',
       status: 'open', source: 'auto', raisedAt: 'commit',
     });
@@ -194,5 +194,32 @@ describe('markdown twins', () => {
     expect(renderUiPropsMd(ui, []).length).toBeGreaterThan(0);
     expect(renderUnresolvedMd({ ...HEADER, issues: [] }).length).toBeGreaterThan(0);
     expect(renderResolvedMd({ ...HEADER, entries: [] }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('contract source and diagnostic boundaries', () => {
+  it.each(['../outside.json', 'QUIL_UNKNOWN.json', 'toString'])('rejects unknown contract output %s', async name => {
+    await expect(writeDeterministic(name, '')).rejects.toThrow('Unknown contract output');
+  });
+
+  it.each(['package.json', 'src/../package.json', './scripts/contract/types.ts'])('rejects non-source evidence %s', file => {
+    const a = emptyArtifacts();
+    a.functionality.entries.push({
+      id: 'FN-QRY-test', area: 'errors', kind: 'query', name: 't', userOutcome: 'ok', status: 'implemented',
+      evidence: [file + ':1-2'], symbols: [],
+    });
+    expect(checkAll(FACTS, a, NO_ANN).map(i => i.code)).toContain('EVIDENCE_NO_FILE');
+  });
+
+  it('does not echo a detected credential in a diagnostic', () => {
+    const a = emptyArtifacts();
+    const sample = 'sk-' + 'z'.repeat(22);
+    a.functionality.entries.push({
+      id: 'FN-QRY-test', area: 'errors', kind: 'query', name: 't', userOutcome: sample, status: 'implemented',
+      evidence: GOOD_ANCHOR, symbols: [],
+    });
+    const issues = checkAll(FACTS, a, NO_ANN);
+    expect(issues.some(i => i.code === 'REDACTION')).toBe(true);
+    expect(JSON.stringify(issues)).not.toContain(sample.slice(0, 12));
   });
 });

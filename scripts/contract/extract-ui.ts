@@ -4,7 +4,8 @@
 // sites (with payload keys for the D4 static check), engine barrel usage,
 // navigation. Nothing curated here; judgment lives in annotations/ui.json.
 
-import * as fs from 'node:fs';
+import { sourceNames, readSource } from '../source-files.mjs';
+import { engineBarrel } from './barrel';
 import * as path from 'node:path';
 import ts from 'typescript';
 import { ROOT } from './check';
@@ -53,18 +54,9 @@ export interface UiFacts {
 
 const WORKSPACE_HOOKS = ['useWorkspace', 'useWorkspaceSelector', 'useControllerSlice', 'useControllerInstance', 'useMediaQuery'];
 
-function listFiles(dir: string, out: string[] = []): string[] {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) listFiles(p, out);
-    else if (/\.tsx?$/.test(e.name)) out.push(p);
-  }
-  return out;
-}
-
 export function extractUiFacts(): UiFacts {
   // ProjectState field names for selector-slice detection
-  const stateSrc = fs.readFileSync(path.join(ROOT, 'src/core/state.ts'), 'utf8');
+  const stateSrc = readSource('src/core/state.ts');
   const sfState = ts.createSourceFile('state.ts', stateSrc, ts.ScriptTarget.ES2022, true);
   const stateFieldNames: string[] = [];
   sfState.forEachChild((n) => {
@@ -74,20 +66,13 @@ export function extractUiFacts(): UiFacts {
   });
 
   // engine barrel export names for engineCalls detection
-  const engineSrc = fs.readFileSync(path.join(ROOT, 'src/engine/index.ts'), 'utf8');
-  const engineNames = new Set<string>();
-  for (const m of engineSrc.matchAll(/export\s*(?:type\s+)?(?:\{([^}]*)\}|(?:const|function|class)\s+([A-Za-z0-9_]+))/g)) {
-    if (m[1]) {
-      for (const part of m[1].split(',')) {
-        const nm = part.trim().split(/\s+as\s+/).pop()!.trim();
-        if (nm) engineNames.add(nm);
-      }
-    } else if (m[2]) engineNames.add(m[2]);
-  }
+  const engineNames = engineBarrel().names;
 
   const cfgPath = ts.findConfigFile(ROOT, ts.sys.fileExists, 'tsconfig.json')!;
   const cfg = ts.getParsedCommandLineOfConfigFile(cfgPath, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined } as never);
-  const files = [...listFiles(path.join(ROOT, 'src/app')), ...listFiles(path.join(ROOT, 'src/pages'))].filter((f) => f.endsWith('.tsx'));
+  const appFiles = sourceNames.filter(f => f.startsWith('src/app/') || f.startsWith('src/pages/'));
+  const files = appFiles.filter(f => f.endsWith('.tsx')).map(f => path.join(ROOT, f));
+  const importers = new Map<string, string[]>();
   const program = ts.createProgram({ rootNames: files, options: { ...(cfg?.options ?? {}), noEmit: true } });
   const checker = program.getTypeChecker();
 
@@ -95,11 +80,11 @@ export function extractUiFacts(): UiFacts {
 
   for (const file of files) {
     const rel = path.relative(ROOT, file).replace(/\\/g, '/');
-    const src = fs.readFileSync(file, 'utf8');
     // Use the Program's own source file — getTypeAtLocation resolves only
     // for nodes attached to the Program (a detached parse yields nothing).
     const sf = program.getSourceFile(file);
-    if (!sf) continue;
+    if (!sf) throw new Error(`Missing source file ${rel}`);
+    const src = sf.text;
     const lines = src.split('\n');
 
     // imports from engine barrel and core
@@ -109,6 +94,12 @@ export function extractUiFacts(): UiFacts {
     for (const st of sf.statements) {
       if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
       const spec = st.moduleSpecifier.text;
+      if (spec.startsWith('.')) {
+        const helper = path.relative(ROOT, path.resolve(path.dirname(file), spec + '.ts')).split(path.sep).join('/');
+        const parents = importers.get(helper) ?? [];
+        parents.push(rel);
+        importers.set(helper, parents);
+      }
       const clause = st.importClause;
       const addNames = () => {
         const named = clause?.namedBindings;
@@ -261,10 +252,8 @@ export function extractUiFacts(): UiFacts {
   // helper .ts modules in app/pages that dispatch (shortcuts.ts, gestures.ts, keymap.ts…):
   // attribute their dispatch sites to the component files that import the module.
   const helperDispatches = new Map<string, UiDispatchFact[]>();
-  const tsFiles = [...listFiles(path.join(ROOT, 'src/app')), ...listFiles(path.join(ROOT, 'src/pages'))].filter((f) => f.endsWith('.ts'));
-  for (const f of tsFiles) {
-    const src = fs.readFileSync(f, 'utf8');
-    const rel = path.relative(ROOT, f).replace(/\\/g, '/');
+  for (const rel of appFiles.filter(f => f.endsWith('.ts'))) {
+    const src = readSource(rel);
     const facts: UiDispatchFact[] = [];
     src.split('\n').forEach((l, i) => {
       if (!/\.dispatch\(/.test(l)) return;
@@ -275,18 +264,6 @@ export function extractUiFacts(): UiFacts {
     });
     if (facts.length > 0) helperDispatches.set(rel, facts);
   }
-  // importers: which .tsx files import each helper module
-  const importers = new Map<string, string[]>();
-  for (const helper of helperDispatches.keys()) {
-    const base = path.basename(helper, '.ts');
-    const imps: string[] = [];
-    for (const f of files) {
-      const src = fs.readFileSync(f, 'utf8');
-      if (new RegExp(`from '[./]*${base}'`).test(src)) imps.push(path.relative(ROOT, f).replace(/\\/g, '/'));
-    }
-    importers.set(helper, imps);
-  }
-
   // merge helper-module dispatches into importing components; unattributed
   // modules become pseudo surface entries (kind 'surface') so no dispatch
   // site is silently dropped.
@@ -300,7 +277,9 @@ export function extractUiFacts(): UiFacts {
       }
     } else {
       const modName = path.basename(helper, '.ts');
-      const helperSrc = fs.readFileSync(path.join(ROOT, helper), 'utf8');
+      const helperSrc = readSource(helper);
+      const words = new Set(helperSrc.match(/\w+/g) ?? []);
+      const lineCount = helperSrc.split('\n').length;
       const firstExport = /export\s+(?:function|const)\s+([A-Za-z0-9_]+)/.exec(helperSrc)?.[1] ?? modName;
       components.push({
         id: `UI-root-${modName}-helpers`,
@@ -311,28 +290,28 @@ export function extractUiFacts(): UiFacts {
         hooks: [],
         selectorSlices: [],
         dispatches: facts.sort((a, b) => a.site.localeCompare(b.site)),
-        engineCalls: [...engineNames].filter((nm) => new RegExp(`\\b${nm}\\b`).test(fs.readFileSync(path.join(ROOT, helper), 'utf8'))).sort(),
+        engineCalls: [...engineNames].filter((nm) => words.has(nm)).sort(),
         navigates: false,
         routeParams: [],
         importsCore: [],
         importsCoreTypesOnly: true,
         readsCommandError: false,
-        evidence: `${helper}:1-${fs.readFileSync(path.join(ROOT, helper), 'utf8').split('\n').length}`,
+        evidence: `${helper}:1-${lineCount}`,
         symbols: [firstExport],
         evidenceStart: 1,
-        evidenceEnd: fs.readFileSync(path.join(ROOT, helper), 'utf8').split('\n').length,
+        evidenceEnd: lineCount,
       });
     }
   }
 
   // src/ui appendix
-  const primFiles = listFiles(path.join(ROOT, 'src/ui')).filter((f) => f.endsWith('.tsx'));
+  const primFiles = sourceNames.filter(f => f.startsWith('src/ui/') && f.endsWith('.tsx'));
   const primitives: { symbol: string; file: string; count: number }[] = [];
   for (const f of primFiles) {
-    const src = fs.readFileSync(f, 'utf8');
+    const src = readSource(f);
     const syms = [...src.matchAll(/export\s+(?:function|const|default function)\s+([A-Z][A-Za-z0-9_]*)/g)].map((m) => m[1]!).filter((x): x is string => !!x);
     const uniq = [...new Set(syms)];
-    for (const s of uniq) primitives.push({ symbol: s, file: path.relative(ROOT, f).replace(/\\/g, '/'), count: uniq.length });
+    for (const s of uniq) primitives.push({ symbol: s, file: f, count: uniq.length });
   }
 
   return {

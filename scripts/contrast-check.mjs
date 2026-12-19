@@ -14,16 +14,11 @@
 //   - --text-muted is in NO >=7:1 pair: measured max 6.76:1 (--shell), so any
 //     attempt to use it as text fails this gate.
 // Runtime: node scripts/contrast-check.mjs  — wired as `npm run lint:contrast`.
-import { readFileSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
-
-const moduleRoot = new URL('..', import.meta.url).pathname
-const ROOT = existsSync(join(moduleRoot, 'package.json')) ? moduleRoot : process.cwd()
-const TOKENS_PATH = join(ROOT, 'src/ui/tokens.css')
+import { readSource } from './source-files.mjs'
 
 // Parse the real token sheet. Returns { '--name': '#RRGGBB', ... }.
-export function loadTokenColours(path = TOKENS_PATH) {
-  const src = readFileSync(path, 'utf8')
+export function loadTokenColours() {
+  const src = readSource('src/ui/tokens.css')
   const colours = {}
   for (const m of src.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;/g)) {
     colours[m[1]] = m[2]

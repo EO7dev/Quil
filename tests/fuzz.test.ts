@@ -20,7 +20,9 @@ function mulberry32(a: number) {
 }
 
 describe('Phase 1 exit gate: 10,000 fuzzed command sequences produce no invariant violation', () => {
-  it('no invariant violations across 10,000 random command sequences', () => {
+  // Vitest 4 counts synchronous execution time. Keep all 10,000 sequences
+  // under one seed and leave the separate command latency budget unchanged.
+  it('no invariant violations across 10,000 random command sequences', { timeout: 30_000 }, () => {
     const rand = mulberry32(SEED)
     const kind = ['set_property', 'undo', 'redo', 'add_element', 'remove_element', 'move_element', 'apply_candidate'] as const
     const propPool = ['color', 'bgColor', 'text', 'level', 'padding', 'radius', 'fontWeight', 'align']

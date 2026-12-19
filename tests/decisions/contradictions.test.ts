@@ -7,8 +7,9 @@ import {
   scopeLabel,
 } from '../../src/core/contradictions'
 
+let sequence = 0
 function newCommandId(seed: string): string {
-  return `cmd-${seed}-${Math.random().toString(36).slice(2, 10)}`
+  return `cmd-${seed}-${++sequence}`
 }
 
 function baseState(): ProjectState {

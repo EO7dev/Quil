@@ -11,9 +11,9 @@ export function authoredBorder(props: Record<string, unknown>) {
 
 export function authoredShadow(value: unknown) {
   switch (value) {
-    case 'shadow-1': return '0 1px 3px #0002'
-    case 'shadow-2': return '0 4px 10px #0002'
-    case 'shadow-3': return '0 8px 24px #0003'
+    case 'shadow-1': return { boxShadow: '0 1px 3px #0002' }
+    case 'shadow-2': return { boxShadow: '0 4px 10px #0002' }
+    case 'shadow-3': return { boxShadow: '0 8px 24px #0003' }
     default: return undefined
   }
 }

@@ -36,7 +36,7 @@ import { RecoveryScreen } from './RecoveryScreen'
 import { describeLoadError } from './load-errors'
 import { createWorkspaceStore, type QuilStore } from '../../engine'
 import { CommandPalette } from './CommandPalette'
-import { useWorkspaceShortcuts } from './shortcuts'
+import { isEditing, useWorkspaceShortcuts } from './shortcuts'
 import { affectedCount } from '../../core'
 import { Button } from '../../ui/primitives/Button'
 import { Icon } from '../../ui/Icon'
@@ -95,7 +95,7 @@ function WorkspaceBody({ store, readOnly }: { store: QuilStore; readOnly: boolea
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (isEditing(e.target)) return
       // The palette and pan consume Escape first (shortcuts hook ordering).
       if (ws.paletteOpen || ws.panning) return
       if (overlayOpen) {
@@ -613,7 +613,7 @@ export function Shell({ projectId, store: injectedStore }: { projectId: ProjectI
         testId="workspace-not-found"
         title="Project not found"
         body="No project exists for this link. Projects are created through the intake flow — start a new project there."
-        onProjects={() => { window.location.href = '/projects' }}
+        onProjects={() => { window.location.assign('/projects') }}
       />
     )
   }
@@ -631,7 +631,7 @@ export function Shell({ projectId, store: injectedStore }: { projectId: ProjectI
           setLifecycle(store.getLifecycle())
           setReadOnly(!store.isLeader())
         }}
-        onProjects={() => { window.location.href = '/projects' }}
+        onProjects={() => { window.location.assign('/projects') }}
       />
     )
   }

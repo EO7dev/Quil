@@ -20,7 +20,7 @@ function mulberry32(a: number) {
 }
 
 describe('decision resolver oracle: incremental resolve == full resolve', () => {
-  it('across 10,000 random edits with no divergence', () => {
+  it('across 10,000 random edits with no divergence', { timeout: 30_000 }, () => {
     const rand = mulberry32(SEED)
     const propPool = ['color', 'bgColor', 'text', 'fontSize', 'radius', 'align']
     const valuePool = ['#1C1C1A', '#F5F5F2', 'oklch(0.47 0.27 264)', '#ECECE8', { value: 16, unit: 'px' }, 'center']

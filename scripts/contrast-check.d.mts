@@ -1,5 +1,5 @@
 // Type declarations for scripts/contrast-check.mjs (consumed by TypeScript tests).
-export declare function loadTokenColours(path?: string): Record<string, string>
+export declare function loadTokenColours(): Record<string, string>
 export declare function ratio(fg: string, bg: string): number
 
 export declare const ALLOWED_TEXT_PAIRS: Array<[string, string]>

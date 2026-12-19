@@ -2,9 +2,8 @@
 // curated annotations. Every entry gets evidence anchors and symbols that
 // contract:check verifies against the real files (S3).
 
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { ROOT } from './check';
+import { readSource } from '../source-files.mjs';
+import { engineBarrel } from './barrel';
 import type { ContractHeader, FnEntry, FnKind } from './types';
 import type { FunctionalityFacts } from './extract-facts';
 import type { FnAnnotation } from './annotations';
@@ -113,7 +112,7 @@ export function buildFunctionality(facts: FunctionalityFacts, ann: Record<string
       uiGuidance: a.uiGuidance,
       status: a.status ?? 'implemented',
       unverified: [
-        ...(c.writes.length === 0 && c.writesVerified ? ['writes: handler found but no direct draft.<field> mutation detected (mutates via locals)'] : []),
+        ...(c.writes.length === 0 && c.writesVerified ? ['writes: handler found but no direct draft field mutation detected (mutates via locals)'] : []),
         ...(!c.writesVerified ? ['writes: handler not statically located'] : []),
         ...c.fields.filter((f) => f.unverified).map((f) => `input.${f.name}: shape unverified by the zod walker`),
       ],
@@ -152,7 +151,7 @@ export function buildFunctionality(facts: FunctionalityFacts, ann: Record<string
 
   // --- error-surface capability (kind event): the ONE copy table + controller wiring ---
   {
-    const amLines = fs.readFileSync(path.join(ROOT, 'src/app/workspace/apply-messages.ts'), 'utf8').split('\n');
+    const amLines = readSource('src/app/workspace/apply-messages.ts').split('\n');
     const id = 'FN-EVT-apply-error-surface';
     const a = ann[id] ?? {};
     entries.push({
@@ -295,13 +294,7 @@ function scanRaiseSites(): Record<string, string[]> {
   const map: Record<string, string[]> = {};
   const files = ['src/core/apply.ts', 'src/core/generation.ts', 'src/core/contradictions.ts', 'src/engine/store.ts', 'src/core/validate.ts', 'src/core/spec-ops.ts', 'src/core/decisions/index.ts'];
   for (const f of files) {
-    const p = path.join(ROOT, f);
-    let src: string;
-    try {
-      src = fs.readFileSync(p, 'utf8');
-    } catch {
-      continue;
-    }
+    const src = readSource(f);
     const lines = src.split('\n');
     lines.forEach((l, i) => {
       const m = /code:\s*'([A-Z_]+)'/.exec(l);
@@ -312,7 +305,7 @@ function scanRaiseSites(): Record<string, string[]> {
 }
 
 function errorCodesEvidence(): string {
-  const src = fs.readFileSync(path.join(ROOT, 'src/core/commands.ts'), 'utf8');
+  const src = readSource('src/core/commands.ts');
   const lines = src.split('\n');
   const s = lines.findIndex((l) => /^export const commandErrorCodes = \[/.test(l));
   for (let i = s + 1; i < lines.length; i++) if (/^\] as const/.test(lines[i] ?? '')) return `src/core/commands.ts:${s + 1}-${i + 1}`;
@@ -320,7 +313,7 @@ function errorCodesEvidence(): string {
 }
 
 function boundsEvidence(): string {
-  const src = fs.readFileSync(path.join(ROOT, 'src/core/state.ts'), 'utf8');
+  const src = readSource('src/core/state.ts');
   const lines = src.split('\n');
   const s = lines.findIndex((l) => /^export const bounds = \{/.test(l));
   for (let i = s + 1; i < lines.length; i++) if (/^\}/.test(lines[i] ?? '')) return `src/core/state.ts:${s + 1}-${i + 1}`;
@@ -328,27 +321,14 @@ function boundsEvidence(): string {
 }
 
 function barrelModuleMap(): (name: string) => string | null {
-  const src = fs.readFileSync(path.join(ROOT, 'src/engine/index.ts'), 'utf8');
-  const map = new Map<string, string>();
-  for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\/([\w-]+)'/g)) {
-    for (const part of (m[1] ?? '').split(',')) {
-      const nm = part.trim().split(/\s+as\s+/).pop()!.trim();
-      if (nm && m[2]) map.set(nm, m[2]);
-    }
-  }
-  for (const m of src.matchAll(/export\s*(?:type\s+)?\{([^}]*)\}\s*from\s*'\.\/([\w-]+)'/g)) {
-    for (const part of (m[1] ?? '').split(',')) {
-      const nm = part.trim().split(/\s+as\s+/).pop()!.trim();
-      if (nm && m[2]) map.set(nm, m[2]);
-    }
-  }
+  const map = engineBarrel().modules;
   return (name: string) => map.get(name) ?? null;
 }
 
 function barrelEvidence(name: string): string {
-  const src = fs.readFileSync(path.join(ROOT, 'src/engine/index.ts'), 'utf8');
+  const src = readSource('src/engine/index.ts');
   const lines = src.split('\n');
-  const i = lines.findIndex((l) => new RegExp(`\\b${name}\\b`).test(l));
+  const i = lines.findIndex((l) => l.split(/\W+/).includes(name));
   if (i === -1) return 'src/engine/index.ts:1-5';
   return `src/engine/index.ts:${i + 1}-${i + 1}`;
 }

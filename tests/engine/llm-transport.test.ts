@@ -412,3 +412,10 @@ describe('transport — shared default instance', () => {
     await expect(complete({ ...ANTHROPIC, apiKey: '' }, REQ)).rejects.toThrow(/API key is missing/)
   })
 })
+
+it.each([0, -1, 1.25, Infinity, NaN])('rejects invalid output limit %s before sending credentials', async maxTokens => {
+  const fetchImpl = vi.fn<typeof fetch>()
+  const send = createComplete({ fetchImpl })
+  await expect(send(ANTHROPIC, { ...REQ, maxTokens })).rejects.toMatchObject({ code: 'CONFIG' })
+  expect(fetchImpl).not.toHaveBeenCalled()
+})

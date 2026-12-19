@@ -21,17 +21,20 @@ function response() {
   }
 }
 
+const authorization = `Bearer ${crypto.randomUUID()}`
+const outputLimit = 32
+
 function request(overrides = {}) {
   return {
     method: 'POST',
-    headers: { authorization: 'Bearer test-key' },
+    headers: { authorization },
     body: {
       model: 'nvidia/test-model',
       messages: [
         { role: 'system', content: 'system' },
         { role: 'user', content: 'hello' },
       ],
-      max_tokens: 32,
+      max_tokens: outputLimit,
     },
     ...overrides,
   }
@@ -45,7 +48,7 @@ describe('NVIDIA proxy', () => {
   it('forwards only the validated request to the fixed NVIDIA endpoint', async () => {
     const upstream = vi.fn(async (url, init) => {
       expect(url).toBe('https://integrate.api.nvidia.com/v1/chat/completions')
-      expect(init.headers).toEqual({ authorization: 'Bearer test-key', 'content-type': 'application/json' })
+      expect(init.headers).toEqual({ authorization, 'content-type': 'application/json' })
       expect(JSON.parse(init.body)).toEqual(request().body)
       return { status: 200, headers: new Headers({ 'content-type': 'application/json' }), text: async () => '{"ok":true}' }
     })
@@ -68,7 +71,7 @@ describe('NVIDIA proxy', () => {
     expect(missingAuth.statusCode).toBe(401)
 
     const malformed = response()
-    await handler(request({ body: { model: 'nvidia/test-model', messages: [], max_tokens: 32 } }), malformed)
+    await handler(request({ body: { model: 'nvidia/test-model', messages: [], max_tokens: outputLimit } }), malformed)
     expect(malformed.statusCode).toBe(400)
     expect(upstream).not.toHaveBeenCalled()
   })

@@ -201,7 +201,7 @@ export const candidateSchema = z.object({
   candidateId: candidateIdSchema,
   componentDefId: z.string(),
   targetId: elementIdSchema,
-  props: z.record(z.unknown()),
+  props: z.record(z.string(), z.unknown()),
   explanation: shortTextValue.optional()
 })
 

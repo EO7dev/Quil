@@ -32,7 +32,7 @@ function normalize(s: string): string {
 }
 
 describe('contract artifact drift (S4)', () => {
-  it('committed artifacts match a fresh regeneration (modulo provenance hashes)', async () => {
+  it('committed artifacts match a fresh regeneration (modulo provenance hashes)', { timeout: 30_000 }, async () => {
     const contents = await buildAll(false);
     for (const name of ARTIFACTS) {
       const file = path.resolve(process.cwd(), 'docs/contract', name);

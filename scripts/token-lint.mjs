@@ -24,15 +24,10 @@
 // Runtime: node scripts/token-lint.mjs [--report]
 //          npm run lint:tokens        (fail mode)
 //          npm run lint:tokens:report (report mode)
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { sourceNames, readSource } from './source-files.mjs'
 
-// Repo root. Under vitest the module is served from a virtual /@fs/ URL, so the
-// module-derived path is used only when it really exists; CLI runs fall back to cwd.
-const moduleRoot = new URL('..', import.meta.url).pathname
-const ROOT = existsSync(join(moduleRoot, 'package.json')) ? moduleRoot : process.cwd()
-const tokens = readFileSync(join(ROOT, 'src/ui/tokens.css'), 'utf8')
+const tokens = readSource('src/ui/tokens.css')
 const defined = new Set([...tokens.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m => m[1]))
 // Runtime-set custom properties (JS writes these inline; not token definitions).
 const runtime = new Set(['--quil-popover-top', '--quil-popover-left', '--fabric-left', '--fabric-top'])
@@ -40,20 +35,15 @@ const runtime = new Set(['--quil-popover-top', '--quil-popover-left', '--fabric-
 const errors = []
 
 // 1. undefined var() references anywhere in src
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name)
-    if (statSync(p).isDirectory()) walk(p, out)
-    else if (/\.(tsx?|css)$/.test(name)) out.push(p)
-  }
-  return out
+function walk(dir) {
+  return sourceNames.filter(file => file.startsWith(dir + '/'))
 }
-for (const file of walk(join(ROOT, 'src'))) {
-  const lines = readFileSync(file, 'utf8').split('\n')
+for (const file of walk('src')) {
+  const lines = readSource(file).split('\n')
   lines.forEach((line, i) => {
     for (const m of line.matchAll(/var\((--[a-zA-Z0-9-]+)/g)) {
       if (!defined.has(m[1]) && !runtime.has(m[1])) {
-        errors.push(`undefined token ${m[1]} at ${file.replace(ROOT, '')}:${i + 1}`)
+        errors.push(`undefined token ${m[1]} at ${file}:${i + 1}`)
       }
     }
   })
@@ -74,14 +64,14 @@ export const HEX_EXEMPT = new Set([
   'src/pages/Landing.tsx',
 ])
 for (const dir of SCAN_ROOTS) {
-  for (const file of walk(join(ROOT, dir))) {
+  for (const file of walk(dir)) {
     if (file.endsWith('tokens.css')) continue
-    const rel = file.replace(ROOT, '')
+    const rel = file
     if (HEX_EXEMPT.has(rel)) continue
-    const lines = readFileSync(file, 'utf8').split('\n')
+    const lines = readSource(file).split('\n')
     lines.forEach((line, i) => {
       if (/#[0-9a-fA-F]{3,8}\b/.test(line)) {
-        errors.push(`raw hex in chrome at ${file.replace(ROOT, '')}:${i + 1}`)
+        errors.push(`raw hex in chrome at ${file}:${i + 1}`)
       }
     })
   }
@@ -167,10 +157,10 @@ function main() {
   // the --backdrop / --overlay definitions and shadow tokens defined there).
   const findings = []
   for (const dir of SCAN_ROOTS) {
-    for (const file of walk(join(ROOT, dir))) {
+    for (const file of walk(dir)) {
       if (file.endsWith('tokens.css')) continue
-      const rel = file.replace(ROOT, '')
-      findings.push(...scanAntiSlop(readFileSync(file, 'utf8'), rel))
+      const rel = file
+      findings.push(...scanAntiSlop(readSource(file), rel))
     }
   }
   const { fatal, deferred } = splitDeferred(findings)

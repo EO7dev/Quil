@@ -25,10 +25,10 @@ export interface ShortcutsResult {
   cancelDelete: () => void
 }
 
-const EDITABLE = (target: EventTarget | null): boolean =>
-  target instanceof HTMLInputElement ||
-  target instanceof HTMLTextAreaElement ||
-  (target instanceof HTMLElement && target.isContentEditable)
+export function isEditing(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  return target.matches('input, textarea, select') || ('isContentEditable' in target && target.isContentEditable === true)
+}
 
 export function useWorkspaceShortcuts({ store, enabled }: { store: QuilStore; enabled: boolean }): ShortcutsResult {
   const ws = useWorkspace()
@@ -37,7 +37,7 @@ export function useWorkspaceShortcuts({ store, enabled }: { store: QuilStore; en
   React.useEffect(() => {
     if (!enabled) return
     const onKey = (e: KeyboardEvent): void => {
-      if (EDITABLE(e.target)) return
+      if (isEditing(e.target)) return
       // Cmd/Ctrl+K works even while other state is active: it toggles the palette.
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()

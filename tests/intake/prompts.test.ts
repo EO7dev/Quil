@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { buildSchemaBlock, INTAKE_SYSTEM_PROMPT, buildSystemPrompt } from '../../src/modules/intake/prompts'
 import { slotKeys } from '../../src/core/intake-schema'
 
-const headerRx = (key: string) => new RegExp(`- ${key} \\(`, 'g')
-
 describe('intake prompts: schema drift guard', () => {
   it('buildSchemaBlock lists every slot key exactly once', () => {
     const block = buildSchemaBlock()
@@ -11,7 +9,7 @@ describe('intake prompts: schema drift guard', () => {
       expect(block).toContain(key)
     }
     for (const key of slotKeys) {
-      const headers = block.match(headerRx(key)) ?? []
+      const headers = block.split('\n').filter(line => line.startsWith(`- ${key} (`))
       expect(headers).toHaveLength(1)
     }
   })

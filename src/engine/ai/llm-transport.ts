@@ -154,7 +154,7 @@ export function resolveProviderCapabilities(config: Pick<LlmConfig, 'provider' |
 
   const endpoint = endpointCapabilities(config.baseUrl)
   const route = config.route ?? endpoint?.route ?? 'direct'
-  const tokenLimitField = registered?.tokenLimitField ?? (protocol === 'anthropic' ? 'max_tokens' : 'max_tokens')
+  const tokenLimitField = registered?.tokenLimitField ?? 'max_tokens'
   return { protocol, route, tokenLimitField }
 }
 
@@ -175,6 +175,9 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
     if (!config.apiKey.trim()) throw new TransportError('CONFIG', 'API key is missing', false)
     if (!config.model.trim()) throw new TransportError('CONFIG', 'Model name is missing', false)
 
+    if (!Number.isSafeInteger(req.maxTokens) || req.maxTokens < 1) {
+      throw new TransportError('CONFIG', 'Output token limit must be a positive integer', false)
+    }
     const baseUrl = normalizeBaseUrl(config.baseUrl, config.provider === 'anthropic' ? ANTHROPIC_DEFAULT_BASE_URL : OPENAI_DEFAULT_BASE_URL)
     if (!isHttpUrl(baseUrl)) {
       throw new TransportError('CONFIG', 'Provider endpoint must be an absolute http(s) URL', false)
@@ -183,6 +186,11 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
     const capabilities = resolveProviderCapabilities({ ...config, baseUrl })
     if (!capabilities) throw new TransportError('CONFIG', 'Provider protocol is not configured', false)
 
+    const host = new URL(baseUrl).hostname
+    const useCompletionTokens = capabilities.protocol === 'openai-compatible' &&
+      (capabilities.tokenLimitField === 'max_completion_tokens' ||
+        (capabilities.tokenLimitField === 'host-sensitive' && host === 'api.openai.com'))
+    const limitField = useCompletionTokens ? 'max_completion_tokens' : 'max_tokens'
     const key = config.apiKey
     let url: string
     let headers: Record<string, string>
@@ -200,7 +208,7 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
       }
       body = {
         model: config.model,
-        max_tokens: req.maxTokens,
+        [limitField]: req.maxTokens,
         system: req.system,
         messages: [{ role: 'user', content: req.user }],
       }
@@ -212,15 +220,6 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
         'content-type': 'application/json',
         Authorization: `Bearer ${key}`,
       }
-      let host = ''
-      try {
-        host = new URL(baseUrl).hostname
-      } catch {
-        // Unreachable — isHttpUrl already validated the URL.
-      }
-      const useCompletionTokens = capabilities.tokenLimitField === 'max_completion_tokens'
-        || (capabilities.tokenLimitField === 'host-sensitive' && host === 'api.openai.com')
-      const tokenCap = useCompletionTokens ? { max_completion_tokens: req.maxTokens } : { max_tokens: req.maxTokens }
       // Nemotron-family reasoning models spend completion tokens on internal
       // reasoning before writing `content`; with a small budget `content`
       // comes back empty (finish_reason=length). NVIDIA hosts accept this
@@ -235,7 +234,7 @@ export function createComplete(options: TransportOptions = {}): CompleteFn {
           { role: 'system', content: req.system },
           { role: 'user', content: req.user },
         ],
-        ...tokenCap,
+        [limitField]: req.maxTokens,
         ...nvidiaThinking,
       }
     } else {

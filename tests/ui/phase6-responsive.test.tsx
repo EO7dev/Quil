@@ -3,7 +3,7 @@
 // matchMedia stub (vi.stubGlobal), and overflow/clipping is verified with
 // real-browser screenshots by the phase runner, not here.
 import { describe, expect, it, afterEach, vi } from 'vitest'
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { createProjectState, type ElementId, type PageId, type ProjectId } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'
 import { newCommandId } from '../../src/engine/command-id'
@@ -58,7 +58,7 @@ function stubMedia(matchesFor: MediaMatches): { resize: (next: MediaMatches) => 
   return {
     resize(next: MediaMatches) {
       current = next
-      listeners.forEach((cb) => cb())
+      act(() => listeners.forEach((cb) => cb()))
     },
   }
 }
@@ -69,10 +69,19 @@ const NARROW: MediaMatches = (q) => q.includes('1280') || q.includes('1099')
 const PHONE: MediaMatches = (q) => q.includes('1280') || q.includes('1099') || q.includes('767')
 
 async function renderShell(store: QuilStore, matches: MediaMatches) {
-  stubMedia(matches)
+  const media = stubMedia(matches)
   render(<MemoryRouter><Shell projectId={store.getState().projectId} /></MemoryRouter>)
-  // Shell gates on store.init(); await the workspace, not the loader.
-  await waitFor(() => expect(screen.getByTestId('workspace-header')).toBeTruthy())
+  // The header can mount before controller subscriptions and initial
+  // page selection. Wait for the actual navigation state before clicking.
+  await screen.findByTestId('workspace-header')
+  await waitFor(() => {
+    if (matches === PHONE) {
+      expect(screen.getByLabelText(/Toggle project navigation/i).getAttribute('aria-pressed')).toBe('false')
+    } else {
+      expect(screen.getByTestId('nav-page-page-home').getAttribute('aria-current')).toBe('page')
+    }
+  })
+  return media
 }
 
 describe('focus mode (header toggle + Escape exit)', () => {
@@ -187,16 +196,16 @@ describe('below 768px: sheets for editing + honest limited support', () => {
 
   it('resize across breakpoints loses no workspace state (mode/page/selection)', async () => {
     const { store, pageId } = await buildStore()
-    const media = stubMedia(DESKTOP)
-    render(<MemoryRouter><Shell projectId={store.getState().projectId} /></MemoryRouter>)
-    await waitFor(() => expect(screen.getByTestId('workspace-header')).toBeTruthy())
+    const media = await renderShell(store, DESKTOP)
     // Drive controller state on desktop…
     fireEvent.click(screen.getByTestId(`nav-page-${String(pageId)}`))
     expect(screen.getByTestId(`nav-page-${String(pageId)}`).getAttribute('aria-current')).toBe('page')
     // …then resize through compact → narrow → phone → back to desktop.
     media.resize(COMPACT)
     media.resize(NARROW)
+    expect(screen.getByTestId('left-overlay')).toBeTruthy()
     media.resize(PHONE)
+    expect(screen.getByTestId('design-limited')).toBeTruthy()
     media.resize(DESKTOP)
     // Mode and active page survive every breakpoint flip.
     expect(screen.getByTestId('centre-design')).toBeTruthy()

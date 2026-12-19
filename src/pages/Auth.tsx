@@ -60,7 +60,7 @@ function ClerkAuthScreen(): React.ReactElement {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--shell)', color: 'var(--text)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 'var(--space-6)' }}>
       <Card padded style={{ width: 420, maxWidth: '100%' }}>
-        <h1 style={{ fontSize: 'var(--type-title)', margin: '0 0 var(--space-4)' }}>
+        <h1 style={{ fontSize: 'var(--type-page-title)', margin: '0 0 var(--space-4)' }}>
           {signUpMode ? 'Create your Quil account' : 'Sign in to Quil'}
         </h1>
         <p>AI features require your own Anthropic or OpenAI-compatible API key. Only synced changes follow you across devices.</p>
@@ -126,7 +126,7 @@ function PasswordAuthScreen(): React.ReactElement {
       }}
     >
       <Card padded style={{ width: 380, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <h1 style={{ fontSize: 'var(--type-title)', margin: 0 }}>
+        <h1 style={{ fontSize: 'var(--type-page-title)', margin: 0 }}>
           {mode === 'sign-in' ? 'Sign in to Quil' : 'Create your Quil account'}
         </h1>
         <p style={{ margin: 0, color: 'var(--text-secondary)' }}>

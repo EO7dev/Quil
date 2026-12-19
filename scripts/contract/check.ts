@@ -4,7 +4,7 @@
 // coverage (S2), closed-world reconciliation (S5), actionability (S6).
 // Drift (S4) is checked by regenerating in memory and comparing bytes.
 
-import * as fs from 'node:fs';
+import { findSource } from '../source-files.mjs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
@@ -58,12 +58,12 @@ function checkEvidence(entryId: string, anchors: string[], symbols: string[], ou
       out.push({ code: 'EVIDENCE_FORMAT', message: `${entryId}: bad anchor "${anchor}" (expected path:Lstart-Lend)` });
       continue;
     }
-    const abs = path.join(ROOT, a.file);
-    if (!fs.existsSync(abs)) {
+    const source = findSource(a.file);
+    if (source === undefined) {
       out.push({ code: 'EVIDENCE_NO_FILE', message: `${entryId}: ${a.file} does not exist` });
       continue;
     }
-    const lines = fs.readFileSync(abs, 'utf8').split('\n');
+    const lines = source.split('\n');
     if (a.start < 1 || a.end < a.start || a.end > lines.length) {
       out.push({ code: 'EVIDENCE_BOUNDS', message: `${entryId}: ${anchor} out of bounds (file has ${lines.length} lines)` });
       continue;
@@ -93,7 +93,7 @@ export function redactionScan(value: unknown, where: string, out: CheckIssue[]):
   collectStrings(value, strings);
   for (const s of strings) {
     for (const [re, label] of SECRET_PATTERNS) {
-      if (re.test(s)) out.push({ code: 'REDACTION', message: `${where}: possible secret (${label}) in "${s.slice(0, 24)}…"` });
+      if (re.test(s)) out.push({ code: 'REDACTION', message: `${where}: possible secret (${label})` });
     }
   }
 }
