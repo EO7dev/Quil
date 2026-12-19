@@ -33,7 +33,7 @@ function StoredImage({ store, asset, alt, fit }: {
   fit: unknown
 }) {
   const session = useSyncExternalStore(subscribeAuth, getAuthState)
-  const [preview, setPreview] = React.useState<{
+  const [loadedImage, setLoadedImage] = React.useState<{
     asset: Asset
     session: typeof session
     store: QuilStore
@@ -54,9 +54,9 @@ function StoredImage({ store, asset, alt, fit }: {
         const blob = await readProjectImage(store, current.id, request.signal)
         if (request.signal.aborted || session !== getAuthState()) return
         url = URL.createObjectURL(blob)
-        setPreview({ asset: current, session, store, url })
+        setLoadedImage({ asset: current, session, store, url })
       } catch {
-        if (!request.signal.aborted) setPreview(undefined)
+        if (!request.signal.aborted) setLoadedImage(undefined)
       }
     }
     void load(asset)
@@ -66,10 +66,10 @@ function StoredImage({ store, asset, alt, fit }: {
     }
   }, [asset, store, session])
 
-  if (!preview || preview.asset !== asset || preview.session !== session ||
-      preview.store !== store || store.closedSignal.aborted) return <span>{alt}</span>
+  if (!loadedImage || loadedImage.asset !== asset || loadedImage.session !== session ||
+      loadedImage.store !== store || store.closedSignal.aborted) return <span>{alt}</span>
   const objectFit = fit === 'contain' || fit === 'fill' ? fit : 'cover'
-  return <img src={preview.url} alt={alt} onError={() => { setPreview(undefined) }}
+  return <img src={loadedImage.url} alt={alt} onError={() => { setLoadedImage(undefined) }}
     style={{ width: '100%', height: '100%', objectFit }} />
 }
 
