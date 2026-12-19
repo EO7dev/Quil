@@ -49,7 +49,10 @@ export class QuilStore {
   private readonly lifetime = new AbortController()
 
   /** Requests cannot outlive the workspace that initiated them. */
-  get closedSignal() { return this.lifetime.signal }
+  get closedSignal() {
+    if (this.sync !== cloudSyncCoordinator) this.lifetime.abort()
+    return this.lifetime.signal
+  }
 
   private checkOpen() {
     if (this.disposed || this.sync !== cloudSyncCoordinator) throw new Error('Workspace closed during initialization')
@@ -63,7 +66,7 @@ export class QuilStore {
 
   /** Start initialization. Concurrent and repeat calls share one in-flight run. */
   init(): Promise<void> {
-    if (this.disposed || this.sync !== cloudSyncCoordinator) return Promise.reject(new Error("Workspace closed"))
+    if (this.disposed || this.sync !== cloudSyncCoordinator) return Promise.reject(new Error('Workspace closed'))
     if (!this.initPromise) {
       this.initError = null
       this.initPromise = this.doInit().catch((error: unknown) => {

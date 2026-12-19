@@ -26,7 +26,9 @@ type Model = Pick<AIProvider, 'generatePageSpec'>
 
 export function blueprints(store: QuilStore, selected: PageId[], model: Model | null, signal?: AbortSignal) {
   const state = store.getState()
-  const ids = [...new Set(z.array(pageIdSchema).min(1).max(32).parse(selected))]
+  const parsed = z.array(pageIdSchema).min(1).max(32).safeParse(selected)
+  if (!parsed.success) throw new GenerationFailure('STALE', 'pages')
+  const ids = [...new Set(parsed.data)]
   if (
     ids.length > 12 ||
     ids.some((id) => !state.pages.has(id) || state.pageSpecs.get(id)?.status === 'approved')

@@ -1,3 +1,6 @@
+import {current} from 'immer'
+import {typography} from './typography'
+import {resolveElement} from './decisions'
 import { catalogue, fontFact } from './project-font'
 import type { Draft } from 'immer'
 import type {
@@ -313,6 +316,19 @@ export function applyEditIntakeFactIn(draft: Draft<ProjectState>, cmd: EditIntak
   }
 
   facts.set(cmd.factId, next)
+  if (cmd.factId === fontFact) {
+    const state=current(draft)
+    const selected=catalogue.find(font=>font.name===cmd.answer)
+    for(const node of state.nodes.values()){
+      if(node.kind==='text'||node.kind==='heading') typography(state,node.id)
+      if(node.kind==='button' && selected){
+        const resolved=resolveElement(state,node.id)
+        const weight=resolved.ok?resolved.result.props.fontWeight:undefined
+        if(typeof weight==='number'&&!selected.weights.includes(weight))
+          fail('PROPERTY_INVALID','font-weight',node.id,'Choose a family that supports existing button weights.')
+      }
+    }
+  }
   draft.intakeRev = draft.intakeRev + 1
   return []
 }

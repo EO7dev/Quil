@@ -1,6 +1,6 @@
 import { resolveElement } from './decisions'
 import type { ElementId } from './ids'
-import type { ProjectState } from './state'
+import type { ProjectState, DesignElement } from './state'
 import { projectFont } from './project-font'
 
 const visible = new Set([
@@ -20,6 +20,38 @@ const visible = new Set([
   'borderWidth',
 ])
 
+// Immutable Immer nodes survive unrelated edits. Weak keys keep deleted
+// documents collectible and rule/fact identity prevents cross-revision hits.
+const styles = new WeakMap<
+  DesignElement,
+  {
+    project: ProjectState['projectId']
+    decisions: ProjectState['decisions']
+    facts: ProjectState['facts']
+    value: Record<string, unknown>
+  }
+>()
+
+function visualStyle(state: ProjectState, sibling: DesignElement) {
+  const prior = styles.get(sibling)
+  if (
+    prior &&
+    prior.project === state.projectId &&
+    prior.decisions === state.decisions &&
+    prior.facts === state.facts
+  )
+    return prior.value
+  const resolved = resolveElement(state, sibling.id)
+  if (!resolved.ok) return
+  const value = Object.fromEntries(Object.entries(resolved.result.props).filter(([key]) => visible.has(key)))
+  const font = projectFont(state)
+  if (font && !value.fontFamily && ['heading', 'text', 'button'].includes(sibling.kind))
+    value.fontFamily = font.name
+  if (Object.isFrozen(sibling) && Object.isFrozen(state.decisions) && Object.isFrozen(state.facts))
+    styles.set(sibling, { project: state.projectId, decisions: state.decisions, facts: state.facts, value })
+  return value
+}
+
 export function nearby(state: ProjectState, id: ElementId) {
   const node = state.nodes.get(id)
   if (!node) return []
@@ -29,14 +61,8 @@ export function nearby(state: ProjectState, id: ElementId) {
     if (!other || other === id) return
     const sibling = state.nodes.get(other)
     if (sibling?.pageId !== node.pageId) return
-    const resolved = resolveElement(state, other)
-    if (!resolved.ok) return
-    const style = Object.fromEntries(
-      Object.entries(resolved.result.props).filter(([key]) => visible.has(key)),
-    )
-    const font = projectFont(state)
-    if (font && !style.fontFamily && ['heading', 'text', 'button'].includes(sibling.kind))
-      style.fontFamily = font.name
+    const style = visualStyle(state, sibling)
+    if (!style) return
     output.push({ relation, kind: sibling.kind, style })
   }
   let root = node

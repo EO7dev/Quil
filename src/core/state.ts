@@ -105,6 +105,8 @@ export interface CandidateRecord {
   targetRev?: number
   /** The document revision the proposal was computed from. */
   baseRev: number
+  /** Last revision containing only sibling review actions since proposal. */
+  reviewRev?: number
   outcome: CandidateOutcome
   createdAt: number
 }

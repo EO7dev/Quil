@@ -1,15 +1,20 @@
 import type { QuilStore } from '../store'
 
 const reasons = {
-  TIMEOUT: 'The model took too long. Retry the request.',
+  TIMEOUT: 'The model request timed out. Retry the request.',
   ABORTED: 'Generation cancelled.',
   STALE: 'The design changed. Review the current selection and try again.',
-  RATE_LIMIT: 'The model is busy. Wait before retrying.',
+  AUTH: 'The provider rejected the API key. Review model settings.',
+  CONFIG: 'Check model settings and endpoint.',
+  NOT_FOUND: 'Model or endpoint unavailable. Check model settings.',
+  PROVIDER: 'The model service is unavailable. Retry shortly.',
+  TOO_LARGE: 'The response was too large. Request fewer changes.',
+  RATE_LIMITED: 'The model is busy. Wait before retrying.',
   CONFIGURATION: 'Check the model connection and credentials.',
   INVALID_RESPONSE: 'The model returned an invalid result. Retry or change the instruction.',
   CONTEXT_LIMIT: 'Required context is too large. Shorten the brief or instruction.',
   NO_CHANGES: 'No unlocked changes are available. Review the selected rules.',
-  NETWORK: 'Could not reach the model. Check the connection and retry.',
+  NETWORK: 'Provider endpoint unreachable. Check the connection and retry.',
 }
 export type FailureCode = keyof typeof reasons
 export class GenerationFailure extends Error {
@@ -19,7 +24,7 @@ export class GenerationFailure extends Error {
     readonly target: string,
   ) {
     super(reasons[code])
-    this.retryable = ['NETWORK', 'TIMEOUT', 'RATE_LIMIT', 'INVALID_RESPONSE'].includes(code)
+    this.retryable = ['NETWORK', 'TIMEOUT', 'RATE_LIMITED', 'INVALID_RESPONSE'].includes(code)
   }
 }
 
@@ -30,14 +35,10 @@ export function failure(error: unknown, target: string) {
   if (typeof code === 'string' && Object.prototype.hasOwnProperty.call(reasons, code))
     return new GenerationFailure(code as FailureCode, target)
   switch (code) {
-    case 'RATE_LIMITED':
     case 429:
-      return new GenerationFailure('RATE_LIMIT', target)
+      return new GenerationFailure('RATE_LIMITED', target)
     case 'CANCELLED':
       return new GenerationFailure('ABORTED', target)
-    case 'CONFIG':
-    case 'NOT_FOUND':
-    case 'AUTH':
     case 'UNAUTHORIZED':
     case 'INVALID_KEY':
     case 401:

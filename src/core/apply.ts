@@ -213,7 +213,7 @@ function applyApplyCandidateIn(draft: Draft<ProjectState>, cmd: ApplyCandidateCo
   // instance). Section targets stay instance-only.
   const scope: DecisionScope = cmd.scope ?? { kind: 'instance', elementId: cmd.targetId }
   const target = node
-  if (proposal && (proposal.baseRev+1!==draft.rev || proposal.targetId !== target.id || proposal.componentDefId !== cmd.componentDefId ||
+  if (proposal && ((proposal.reviewRev ?? proposal.baseRev + 1) !== draft.rev || proposal.targetId !== target.id || proposal.componentDefId !== cmd.componentDefId ||
       !deepEqual(proposal.props, Object.fromEntries(cmd.patches.map(p => [p.property, p.value]))) ||
       proposal.outcome !== 'proposed' ||
       (proposal.targetRev !== undefined && proposal.targetRev !== target.rev))) {
@@ -357,6 +357,19 @@ export function applyCommand(state: ProjectState, command: unknown): ApplyResult
   try {
     const [nextDoc, patches, inversePatches] = produceWithPatches(state, (draft) => {
       applyLeaf(draft, cmd)
+      // A standalone rejection changes the review trail only. Never extend
+      // proposal validity across a batch that could also edit the design.
+      if (cmd.type === 'record_candidate' && cmd.outcome === 'rejected') {
+        const before = state.candidateTrail.find(item => item.id === cmd.candidateId)
+        if (before?.outcome === 'proposed') {
+          for (const peer of draft.candidateTrail) {
+            if (peer.outcome === 'proposed' && peer.targetId === before.targetId &&
+                peer.baseRev === before.baseRev && (peer.reviewRev ?? peer.baseRev + 1) === state.rev) {
+              peer.reviewRev = state.rev + 1
+            }
+          }
+        }
+      }
     })
 
     if (invariantCheckingEnabled) {

@@ -76,6 +76,7 @@ function frameChange(state: ProjectState, id: ElementId, status: 'needs-approval
 export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<ProposeVariantsResult> {
   const { store, target, instruction, provider, signal } = args
   const targetId = target.id
+  if (store.closedSignal.aborted) return {ok:false,error:{code:'ABORTED'}}
 
   // History: earlier proposals for this target, so a regenerate can avoid
   // repeating what was already rejected.
@@ -226,7 +227,7 @@ export function approveCandidate(args: ApproveCandidateArgs): ApproveCandidateRe
   const state = store.getState()
   const target = state.nodes.get(candidate.targetId)
   const record = state.candidateTrail.find((item) => item.id === candidate.id)
-  if (!['instance','screen','global'].includes(scope) || !target || candidate.baseRev !== target.rev || (record && (record.baseRev+1!==state.rev || record.targetRev !== target.rev ||
+  if (!['instance','screen','global'].includes(scope) || !target || candidate.baseRev !== target.rev || (record && ((record.reviewRev ?? record.baseRev + 1) !== state.rev || record.targetRev !== target.rev ||
     record.targetId !== target.id || record.outcome !== 'proposed' || record.componentDefId !== candidate.componentDefId ||
     !deepEqual(record.props, candidate.props)))) {
     return { ok: false, error: { code: 'CANDIDATE_INVALID', rule: 'candidate-target', target: candidate.targetId,
