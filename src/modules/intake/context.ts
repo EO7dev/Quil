@@ -4,45 +4,27 @@
 // No I/O, no clock — the same input always gives the same output, so it can be
 // tested in Node and prompt-caching works (stable blocks first, volatile last).
 //
-// Part 4.3: every untrusted value is wrapped with delimit(), which escapes any
-// `<` followed by a block-list tag name so a user cannot close a block early.
+// Part 4.3: every untrusted value is wrapped with delimit(), which escapes
+// every `<` so a user cannot close a block early.
 // Every value is capped before entering the context; control and bidirectional
 // characters are stripped.
 
 import type { SlotValue } from '../../core/intake-schema'
-import { shortTextValue } from '../../core/values'
 
-// Tag names that delimit() must protect against early closure.
-const BLOCK_TAGS = ['user_turn', 'system', 'schema', 'state', 'summary', 'window', 'last_question', 'page', 'section', 'target', 'instruction']
+const controlOrBidi = /[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g
+const secretPattern = /\b(?:sk-|github_pat_|ghp_)[A-Za-z0-9_-]{12,}/g
 
-const controlOrBidi = /[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/
-// BYOK keys, auth tokens, and similar secrets must never enter the context.
-const secretPattern = /\bsk-[A-Za-z0-9]{20,}/g
-
-/** Escape `<` followed by a block tag name, so `</user_turn><system>…` cannot
- * close a block early. Replaces `<` with `&lt;` so the literal close-tag
- * substring can no longer appear. Other `<` characters are left alone. */
-export function delimit(tag: string, text: string): string {
-  let out = stripUnsafe(text)
-  for (const blockTag of BLOCK_TAGS) {
-    // Close tag: </tag>  and open tag: <tag ...>
-    out = out.replace(new RegExp(`</${blockTag}>`, 'g'), `&lt;/${blockTag}&gt;`)
-    out = out.replace(new RegExp(`<${blockTag}\\b`, 'g'), `&lt;${blockTag}`)
-  }
-  return out
+/** Escape markup before adding trusted block delimiters. Even unknown
+ * tags and mixed case cannot create a second instruction boundary. */
+export function delimit(_tag: string, text: string): string {
+  return stripUnsafe(text).replaceAll('<', '&lt;')
 }
 
-/** Strip control and bidirectional characters and redact secrets from
- * untrusted text. */
 function stripUnsafe(text: string): string {
   return text.replace(controlOrBidi, '').replace(secretPattern, '[REDACTED KEY]')
 }
 
-/** Cap a value to shortTextValue limits before it enters the context. */
 export function capForContext(text: string): string {
-  const parsed = shortTextValue.safeParse(text)
-  if (parsed.success) return parsed.data
-  // Defense-in-depth net: strip unsafe chars, redact secrets, truncate to cap.
   return stripUnsafe(text).slice(0, 280)
 }
 
@@ -94,24 +76,24 @@ export function buildContext(input: BuildContextInput): BuildContextOutput {
   // 3. <state> — slots with basis, confidence, asked counts. 3000 chars.
   //    Drop evidence text first, never drop a slot.
   const stateText = buildStateText(input.slots)
-  blocks.push({ tag: 'state', text: trimTo(stateText, BUDGETS.state) })
+  blocks.push({ tag: 'state', text: trimTo(delimit('state', stateText), BUDGETS.state) })
 
   // 4. <summary> — deterministic digest. 1500 chars. Drop oldest entries.
-  const summaryText = trimTo(input.summary, BUDGETS.summary)
+  const summaryText = trimTo(delimit('summary', input.summary), BUDGETS.summary)
   blocks.push({ tag: 'summary', text: summaryText })
 
   // 5. <window> — last four turns, verbatim. 4000 chars. Drop oldest turn first.
   const windowText = buildWindowText(input.window)
-  blocks.push({ tag: 'window', text: trimTo(windowText, BUDGETS.window) })
+  blocks.push({ tag: 'window', text: trimTo(delimit('window', windowText), BUDGETS.window) })
 
   // 6. <last_question> — the question just asked. 400 chars. Never trimmed.
-  blocks.push({ tag: 'last_question', text: trimTo(delimit('last_question', stripUnsafe(input.lastQuestion)), BUDGETS.last_question) })
+  blocks.push({ tag: 'last_question', text: trimTo(delimit('last_question', input.lastQuestion), BUDGETS.last_question) })
 
   // 7. <user_turn> — the user's message. 2000 chars. Never trimmed below the
   //    budget; the UI rejects longer input, so this is a final safety net.
   blocks.push({
     tag: 'user_turn',
-    text: trimTo(delimit('user_turn', stripUnsafe(input.userTurn)), BUDGETS.user_turn)
+    text: trimTo(delimit('user_turn', input.userTurn), BUDGETS.user_turn)
   })
 
   let charCount = 0

@@ -324,12 +324,14 @@ describe('P11 secret grep test', () => {
   })
 
   it('no banned dimming anywhere in the new surfaces', () => {
-    for (const f of ['src/app/workspace/RulesSurface.tsx', 'src/pages/Settings.tsx', 'src/app/workspace/StaleBanner.tsx']) {
-      if (fs.existsSync(f)) {
-        const src = fs.readFileSync(f, 'utf8')
-        expect(src).not.toMatch(/opacity:/)
-        expect(src).not.toMatch(/--text-muted/)
-      }
+    const sources = {
+      'RulesSurface': fs.readFileSync('src/app/workspace/RulesSurface.tsx', 'utf8'),
+      'Settings': fs.readFileSync('src/pages/Settings.tsx', 'utf8'),
+      'StaleBanner': fs.readFileSync('src/app/workspace/StaleBanner.tsx', 'utf8'),
+    }
+    for (const [file, src] of Object.entries(sources)) {
+      expect(src, file).not.toMatch(/opacity:/)
+      expect(src, file).not.toMatch(/--text-muted/)
     }
   })
 })

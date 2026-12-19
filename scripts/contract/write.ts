@@ -2,8 +2,8 @@
 // LF endings, no wall-clock timestamps anywhere in the body.
 // The Markdown twins are rendered FROM the JSON; they are never hand-edited.
 
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+import * as fs from 'node:fs/promises';
+import { assertContractDirectory } from './directories';
 
 /** Recursively sort object keys; sort arrays by their canonical JSON. */
 export function canonicalize(value: unknown): unknown {
@@ -26,9 +26,34 @@ export function deterministicJsonStringify(value: unknown): string {
   return JSON.stringify(canonicalize(value), null, 2) + '\n';
 }
 
-export function writeDeterministic(file: string, content: string): void {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, content.replace(/\r\n/g, '\n'), 'utf8');
+// Stage exclusively in the same directory so readers never see partial files.
+const publish = new Map<string, () => Promise<void>>([
+  ['QUIL_FUNCTIONALITY.json', () => fs.rename('docs/contract/.quil-stage', 'docs/contract/QUIL_FUNCTIONALITY.json')],
+  ['QUIL_FUNCTIONALITY.md', () => fs.rename('docs/contract/.quil-stage', 'docs/contract/QUIL_FUNCTIONALITY.md')],
+  ['QUIL_UI_PROPS.json', () => fs.rename('docs/contract/.quil-stage', 'docs/contract/QUIL_UI_PROPS.json')],
+  ['QUIL_UI_PROPS.md', () => fs.rename('docs/contract/.quil-stage', 'docs/contract/QUIL_UI_PROPS.md')],
+  ['QUIL_RESOLVED.json', () => fs.rename('docs/contract/.quil-stage', 'docs/contract/QUIL_RESOLVED.json')],
+  ['QUIL_RESOLVED.md', () => fs.rename('docs/contract/.quil-stage', 'docs/contract/QUIL_RESOLVED.md')],
+  ['QUIL_UNRESOLVED.json', () => fs.rename('docs/contract/.quil-stage', 'docs/contract/QUIL_UNRESOLVED.json')],
+  ['QUIL_UNRESOLVED.md', () => fs.rename('docs/contract/.quil-stage', 'docs/contract/QUIL_UNRESOLVED.md')],
+]);
+
+export async function writeDeterministic(file: string, content: string): Promise<void> {
+  const rename = publish.get(file);
+  if (!rename) throw new Error('Unknown contract output');
+  assertContractDirectory();
+  const stage = await fs.open('docs/contract/.quil-stage', 'wx');
+  try {
+    try {
+      await stage.writeFile(content.replace(/\r\n/g, '\n'), 'utf8');
+    } finally {
+      await stage.close();
+    }
+    await rename();
+  } catch (error) {
+    await fs.unlink('docs/contract/.quil-stage');
+    throw error;
+  }
 }
 
 // ---------------------------------------------------------------------------

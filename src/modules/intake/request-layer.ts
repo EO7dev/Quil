@@ -146,8 +146,19 @@ export class RequestLayer {
 
   private delayMs(attempt: number): number {
     const exp = this.baseDelayMs * Math.pow(2, attempt - 1)
-    const jitter = Math.floor(Math.random() * exp * 0.2)
-    return Math.min(exp + jitter, this.maxDelayMs)
+    if (exp >= this.maxDelayMs) return this.maxDelayMs
+    const range = Math.min(Math.ceil(exp * 0.2), Math.floor(this.maxDelayMs - exp) + 1, 2 ** 31)
+    if (range <= 1) return exp
+    // Draw enough bits to cover the range and reject the unused tail.
+    const mask = 2 ** Math.ceil(Math.log2(range)) - 1
+    const bytes = new Uint8Array(4)
+    const view = new DataView(bytes.buffer)
+    let jitter: number
+    do {
+      crypto.getRandomValues(bytes)
+      jitter = view.getUint32(0) & mask
+    } while (jitter >= range)
+    return exp + jitter
   }
 
   private isRetryable(status: number): boolean {

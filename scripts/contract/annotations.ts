@@ -5,8 +5,7 @@
 // curation and on annotations that point at no entry.
 
 import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { ROOT } from './check';
+import { assertContractDirectory } from './directories';
 
 export interface FnAnnotation {
   userOutcome?: string;
@@ -65,15 +64,10 @@ export interface Annotations {
 }
 
 export function loadAnnotations(): Annotations {
-  const dir = path.join(ROOT, 'docs/contract/annotations');
-  const read = (f: string): Record<string, unknown> => {
-    const p = path.join(dir, f);
-    if (!fs.existsSync(p)) return {};
-    return JSON.parse(fs.readFileSync(p, 'utf8')) as Record<string, unknown>;
-  };
+  assertContractDirectory();
   return {
-    functionality: read('functionality.json') as Record<string, FnAnnotation>,
-    ui: read('ui.json') as Record<string, UiAnnotation>,
-    reconciliation: read('reconciliation.json') as Record<string, IssueAnnotation>,
+    functionality: JSON.parse(fs.readFileSync('docs/contract/annotations/functionality.json', 'utf8')) as Record<string, FnAnnotation>,
+    ui: JSON.parse(fs.readFileSync('docs/contract/annotations/ui.json', 'utf8')) as Record<string, UiAnnotation>,
+    reconciliation: JSON.parse(fs.readFileSync('docs/contract/annotations/reconciliation.json', 'utf8')) as Record<string, IssueAnnotation>,
   };
 }

@@ -21,8 +21,8 @@ export function Tooltip({
   const [show, setShow] = React.useState(false)
   const [x, setX] = React.useState(0)
   const [y, setY] = React.useState(0)
-  const [tooltipId] = React.useState(() => `quil-tooltip-${Math.random().toString(36).slice(2)}`)
-  const triggerRef = React.useRef<HTMLElement | null>(null)
+  const tooltipId = React.useId()
+  const triggerRef = React.useRef<HTMLDivElement>(null)
   const tooltipRef = React.useRef<HTMLDivElement | null>(null)
   const [showTimer, setShowTimer] = React.useState<ReturnType<typeof setTimeout> | null>(null)
 
@@ -70,7 +70,7 @@ export function Tooltip({
 
   return (
     <div
-      ref={triggerRef as React.RefObject<HTMLDivElement>}
+      ref={triggerRef}
       style={{ display: 'inline-flex', position: 'relative' }}
       onMouseEnter={showTooltip}
       onMouseLeave={hideTooltip}

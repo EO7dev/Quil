@@ -1,6 +1,6 @@
 # QUIL_FUNCTIONALITY
 
-> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 73f8abac4837c1b4550cb9af194e1f02d773184a · `engineApiHash` ff28135b6bb7…
+> Generated from code. Do not hand-edit: change the code or the annotation, then `npm run contract:generate`. `contractVersion` 1.0.0 · `sourceCommit` 01405d90811e91a2811eec71e7d4e9e1e7f36dc6 · `engineApiHash` 123aecd8777a…
 
 ## If you are the UI engineer, start here
 

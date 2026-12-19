@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { ROOT } from './check';
+import ts from 'typescript';
+import { assertContractDirectory } from './directories';
+import { sourceNames, readSource } from '../source-files';
 // CONTRACT-EXTRACT-001 — reconcile needs ↔ capabilities, run detectors
 // D1–D11, apply the curated pass, and emit UNRESOLVED + RESOLVED.
 // Deterministic: detector order is fixed, ids are allocated by stable sort.
@@ -74,7 +75,7 @@ export function buildReconciliation(
   // D1: error codes whose apply-messages surface is not actually wired.
   // Mechanical: parse APPLY_MESSAGES[code].where, map to the surface kind, and
   // require a UI entry of that kind whose file reads commandError.
-  const amSrc = readRoot('src/app/workspace/apply-messages.ts');
+  const amSrc = readSource('src/app/workspace/apply-messages.ts');
   const whereByCode = new Map<string, string>();
   for (const m of amSrc.matchAll(/([A-Z_]+): \{\n    message: '([^']*)',\n    remedy: '([^']*)',\n    where: '([\w-]+)',/g)) whereByCode.set(m[1]!, m[4]!);
   const readers = ui.entries.filter((u) => u.errorsHandled.length > 0);
@@ -251,7 +252,8 @@ export function buildReconciliation(
   }
 
   // D10: doc drift — ARCHITECTURE.md export table vs barrel
-  const archSrc = readRoot('docs/ARCHITECTURE.md');
+  assertContractDirectory();
+  const archSrc = fs.readFileSync('docs/ARCHITECTURE.md', 'utf8');
   const tableRows = [...archSrc.matchAll(/^\| `([^`]+)`/gm)].map((m) => m[1]!);
   const missingFromTable = facts.engineExports.filter((e) => e.kind !== 'type' && !tableRows.includes(e.name)).map((e) => e.name);
   if (missingFromTable.length > 0) {
@@ -418,35 +420,27 @@ export function buildReconciliation(
 
 // --- helpers ---------------------------------------------------------------
 
-function readRoot(rel: string): string {
-  return fs.readFileSync(path.join(ROOT, rel), 'utf8');
-}
 function scanEngineDispatchTypes(): Set<string> {
   const types = new Set<string>();
-  const dir = path.join(ROOT, 'src/engine');
-  const walk = (d: string): void => {
-    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-      const p = `${d}/${e.name}`;
-      if (e.isDirectory()) walk(p);
-      else if (/\.tsx?$/.test(e.name)) {
-        const src = fs.readFileSync(p, 'utf8');
-        for (const m of src.matchAll(/type:\s*'([a-z_]+)'/g)) types.add(m[1]!);
-      }
+  for (const file of sourceNames) {
+    if (!file.startsWith('src/engine/') || !/\.tsx?$/.test(file)) continue;
+    for (const [, type] of readSource(file).matchAll(/type:\s*'([a-z_]+)'/g)) {
+      if (type) types.add(type);
     }
-  };
-  walk(dir);
+  }
   return types;
 }
+
 function importsTypesOnly(file: string): boolean {
-  const src = readRoot(file);
-  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[^']*\/core([^']*)'/g)) {
-    if (m[0].includes('import type')) continue;
-    for (const part of m[1]!.split(',')) {
-      const nm = part.trim().split(/\s+as\s+/).pop()!.trim();
-      if (nm && !/^(type\s)/.test(part.trim()) && nm !== '') {
-        // value import from core — treat schemas as sanctioned
-        if (!/(Schema|bounds|commandErrorCodes|factTopics)/.test(nm)) return false;
-      }
+  const source = ts.createSourceFile(file, readSource(file), ts.ScriptTarget.Latest);
+  for (const node of source.statements) {
+    if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier)) continue;
+    if (!node.moduleSpecifier.text.split('/').includes('core') || node.importClause?.isTypeOnly) continue;
+    const bindings = node.importClause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    for (const item of bindings.elements) {
+      const name = (item.propertyName ?? item.name).text;
+      if (!item.isTypeOnly && !/(Schema|bounds|commandErrorCodes|factTopics)/.test(name)) return false;
     }
   }
   return true;

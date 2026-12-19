@@ -20,7 +20,7 @@ function applyFail(state: ProjectState, cmd: unknown): CommandError {
 function baseCmd(state: ProjectState, overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     type: 'apply_intake_update',
-    commandId: `cmd-${Math.random().toString(36).slice(2)}` as never,
+    commandId: `cmd-${state.rev}` as never,
     baseRev: state.rev,
     turnId: 'turn-1',
     updates: [],

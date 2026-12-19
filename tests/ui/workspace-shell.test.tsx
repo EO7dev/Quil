@@ -235,7 +235,8 @@ describe('workspace typography and contrast', () => {
     const base = fs.readFileSync('src/ui/base.css', 'utf8')
     const tokens = fs.readFileSync('src/ui/tokens.css', 'utf8')
     for (const token of ['--workspace-type-body', '--workspace-type-secondary', '--workspace-type-control', '--workspace-type-label', '--workspace-type-heading', '--workspace-type-data']) {
-      expect(tokens).toMatch(new RegExp(`${token}:\\s*(?:(?:17|20)px|(?:1\\.0625|1\\.25)rem)`))
+      const declaration = tokens.split(';').find(line => line.includes(token + ':'))
+      expect(declaration?.split(token + ':').pop()?.trim(), token).toMatch(/^(?:17px|20px|1\.0625rem|1\.25rem)$/)
     }
     expect(tokens).toMatch(/--workspace-text:\s*#FFFFFF/i)
     expect(base).toContain('--type-body: var(--workspace-type-body)')
@@ -252,18 +253,19 @@ describe('workspace typography and contrast', () => {
     expect(base).toContain('.quil-accent-text')
     expect(base).toContain('.quil-accent-text:not(.quil-artboard *)')
     expect(base).toContain('color: var(--accent-on-accent) !important')
-    for (const file of [
-      'src/app/workspace/BlueprintEditor.tsx',
-      'src/app/workspace/GeneratePanel.tsx',
-      'src/app/workspace/Inspector.tsx',
-      'src/app/workspace/Lock.tsx',
-      'src/app/workspace/RulesSurface.tsx',
-      'src/app/workspace/ScopeSheet.tsx',
-      'src/app/workspace/ScreenTabs.tsx',
-      'src/app/workspace/SitemapBoard.tsx',
-      'src/app/workspace/ToolStrip.tsx',
-    ]) {
-      expect(fs.readFileSync(file, 'utf8'), file).toContain('quil-accent-text')
+    const sources = {
+      'BlueprintEditor': fs.readFileSync('src/app/workspace/BlueprintEditor.tsx', 'utf8'),
+      'GeneratePanel': fs.readFileSync('src/app/workspace/GeneratePanel.tsx', 'utf8'),
+      'Inspector': fs.readFileSync('src/app/workspace/Inspector.tsx', 'utf8'),
+      'Lock': fs.readFileSync('src/app/workspace/Lock.tsx', 'utf8'),
+      'RulesSurface': fs.readFileSync('src/app/workspace/RulesSurface.tsx', 'utf8'),
+      'ScopeSheet': fs.readFileSync('src/app/workspace/ScopeSheet.tsx', 'utf8'),
+      'ScreenTabs': fs.readFileSync('src/app/workspace/ScreenTabs.tsx', 'utf8'),
+      'SitemapBoard': fs.readFileSync('src/app/workspace/SitemapBoard.tsx', 'utf8'),
+      'ToolStrip': fs.readFileSync('src/app/workspace/ToolStrip.tsx', 'utf8'),
+    }
+    for (const [file, src] of Object.entries(sources)) {
+      expect(src, file).toContain('quil-accent-text')
     }
   })
 

@@ -79,7 +79,7 @@ export const specSectionSchema = z.object({
 const composite = patternRequest.transform((input, ctx) => {
   const elements = patternElements(input)
   if (!elements) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid section slots' })
+    ctx.addIssue({ code: 'custom', message: 'Invalid section slots' })
     return z.NEVER
   }
   return {
@@ -104,7 +104,7 @@ export type SlotUpdate = z.infer<typeof slotUpdateSchema>
 export type IntakeTurnOutput = z.infer<typeof intakeTurnOutputSchema>
 
 /** Parse provider output strictly, rejecting anything that doesn't match. */
-export function parseProviderResponse<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, raw: unknown, target: string): T {
+export function parseProviderResponse<T>(schema: z.ZodType<T>, raw: unknown, target: string): T {
   const result = schema.safeParse(raw)
   if (!result.success) {
     const issues = result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')

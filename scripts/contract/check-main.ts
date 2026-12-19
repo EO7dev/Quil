@@ -5,6 +5,7 @@
 // respective artifact has content (Phase 2+); structural checks always run.
 
 import * as fs from 'node:fs';
+import { assertContractDirectory } from './directories';
 import { execSync } from 'node:child_process';
 import { ROOT, checkAll, type MechanicalFacts } from './check';
 import { extractFunctionalityFacts } from './extract-facts';
@@ -30,12 +31,12 @@ async function main(): Promise<number> {
     engineApiHash: facts.engineApiHash,
     sourceCommit,
   };
-  const read = (f: string): unknown => JSON.parse(fs.readFileSync(`${ROOT}/docs/contract/${f}`, 'utf8'));
+  assertContractDirectory();
   const artifacts = {
-    functionality: read('QUIL_FUNCTIONALITY.json') as Parameters<typeof checkAll>[1]['functionality'],
-    ui: read('QUIL_UI_PROPS.json') as Parameters<typeof checkAll>[1]['ui'],
-    unresolved: read('QUIL_UNRESOLVED.json') as Parameters<typeof checkAll>[1]['unresolved'],
-    resolved: read('QUIL_RESOLVED.json') as Parameters<typeof checkAll>[1]['resolved'],
+    functionality: JSON.parse(fs.readFileSync('docs/contract/QUIL_FUNCTIONALITY.json', 'utf8')) as Parameters<typeof checkAll>[1]['functionality'],
+    ui: JSON.parse(fs.readFileSync('docs/contract/QUIL_UI_PROPS.json', 'utf8')) as Parameters<typeof checkAll>[1]['ui'],
+    unresolved: JSON.parse(fs.readFileSync('docs/contract/QUIL_UNRESOLVED.json', 'utf8')) as Parameters<typeof checkAll>[1]['unresolved'],
+    resolved: JSON.parse(fs.readFileSync('docs/contract/QUIL_RESOLVED.json', 'utf8')) as Parameters<typeof checkAll>[1]['resolved'],
   };
   const annotations = loadAnnotations();
   const issues = checkAll(mechanical, artifacts, {

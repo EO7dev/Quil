@@ -8,7 +8,7 @@ import { buildProjectFromIntake } from '../../src/engine/usecases/create-project
 function setSlot(state: ProjectState, slot: string, value: string): ProjectState {
   const r = applyCommand(state, {
     type: 'set_intake_slot',
-    commandId: `cmd-${slot.toLowerCase()}-${Math.random().toString(36).slice(2, 8)}`,
+    commandId: `cmd-${slot.toLowerCase()}-${state.rev}`,
     baseRev: state.rev,
     scope: { kind: 'project' },
     slot,

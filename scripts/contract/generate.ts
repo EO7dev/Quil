@@ -4,7 +4,6 @@
 // change to engine/index.ts, core schemas, or UI surfaces — contract:check
 // fails on stale output. Never hand-edit the generated files.
 
-import * as path from 'node:path';
 import { execSync } from 'node:child_process';
 import { ROOT } from './check';
 import { extractFunctionalityFacts } from './extract-facts';
@@ -67,11 +66,10 @@ export async function buildAll(skeleton = false): Promise<Record<string, string>
 }
 
 export async function generate(skeleton = false): Promise<{ written: string[] }> {
-  const outDir = path.join(ROOT, 'docs/contract');
   const contents = await buildAll(skeleton);
   const written: string[] = [];
   for (const [name, content] of Object.entries(contents)) {
-    writeDeterministic(path.join(outDir, name), content + '\n');
+    await writeDeterministic(name, content + '\n');
     written.push(name);
   }
   return { written };

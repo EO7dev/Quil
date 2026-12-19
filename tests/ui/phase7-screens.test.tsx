@@ -85,7 +85,8 @@ vi.mock('../../src/engine/ai/provider-config', async (importOriginal) => {
       if (names.length > 0) push('pages', names, `"${names[0]!.name}"`)
     }
     if (!has('tone')) {
-      const tones = TONE_WORDS.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(turn))
+      const words = new Set(turn.toLowerCase().split(/\W+/))
+      const tones = TONE_WORDS.filter(w => words.has(w))
       if (tones.length > 0) push('tone', tones.slice(0, 3), tones[0]!)
     }
     return updates

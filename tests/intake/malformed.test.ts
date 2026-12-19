@@ -3,6 +3,7 @@ import { createProjectState } from '../../src/core/state'
 import {
   followUpQuestionsResponseSchema,
   suggestPagesResponseSchema,
+  MAX_PAGES,
   pageSpecResponseSchema,
   parseProviderResponse
 } from '../../src/modules/intake/schemas'
@@ -107,4 +108,12 @@ describe('intake: valid response parses', () => {
       }
     }
   })
+})
+
+it('checks the provider page limit before reading any page fields', () => {
+  const pages = Array.from({ length: MAX_PAGES }, () => ({ name: 'Home', purpose: 'Welcome' }))
+  expect(suggestPagesResponseSchema.safeParse({ pages }).success).toBe(true)
+  pages.push({ get name(): string { throw new Error('Oversized response was traversed') }, purpose: 'Extra' })
+  const result = suggestPagesResponseSchema.safeParse({ pages })
+  expect(result.error?.issues).toMatchObject([{ code: 'too_big', path: ['pages'], maximum: MAX_PAGES }])
 })

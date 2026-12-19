@@ -63,7 +63,7 @@ export function exportReact(state: ProjectState): Output {
             gap: size(p.gap) ?? (tag === 'article' ? 8 : tokens.gap),
             padding: size(p.padding) ?? (tag === 'article' ? 16 : tokens.padding),
             borderRadius: p.radius ?? (tag === 'article' ? tokens.radius : undefined),
-            boxShadow: authoredShadow(p.shadow) }
+            ...authoredShadow(p.shadow) }
           return element(tag, { ...attr, style: box }, ...children())
         }
         case 'heading':
