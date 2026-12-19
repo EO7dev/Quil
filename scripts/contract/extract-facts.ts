@@ -146,11 +146,13 @@ function findDeclRange(src: string, symbol: string): { start: number; end: numbe
 export async function extractCommands(): Promise<CommandFact[]> {
   const opts = designCommandSchema.options;
   const cmdsSrc = readSource('src/core/commands.ts');
-  const applySrc = readSource('src/core/apply.ts');
-
-  // split apply.ts into per-command handler function bodies.
-  // Handlers are named apply<Name>In (leaf ops) or applyUndo/applyRedo/applyBatch.
-  const applyLines = applySrc.split('\n');
+  // Require every handler module from the verified source inventory.
+  const applyLines = [
+    readSource('src/core/apply-document.ts'),
+    readSource('src/core/apply-intake.ts'),
+    readSource('src/core/apply-spec.ts'),
+    readSource('src/core/apply.ts'),
+  ].join('\n').split('\n');
   const fnStarts: { name: string; line: number }[] = [];
   applyLines.forEach((l, i) => {
     const m = /^(?:export )?function (apply[A-Za-z]+)\(/.exec(l);

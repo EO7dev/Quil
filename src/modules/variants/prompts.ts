@@ -77,6 +77,8 @@ RULES
    instructed otherwise. Omit locked required fields. Return deviatesFrom: [].
    When only layout is allowed, return distinct layout values and nothing else.
    Layout: stack, centered, split, grid-2, grid-3, list. Spacing: {value:0..4096}.
+   Keep the project typeface. Never propose font names. Respect availableWeights when provided.
+   Treat earlier pages' localExamples as visual references only. Keep the current page's purpose.
    Font size: {value:1..512,unit:"px"|"rem"}. Weight: 400,500,600,700,800.
    Align: left, center, right, justify. Level: 1..6. Line height: 1..3.
    Fit: cover, contain, fill. Dimensions: 1..10000. Shadow: shadow-1, shadow-2, shadow-3.

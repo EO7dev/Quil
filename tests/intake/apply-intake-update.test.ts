@@ -160,3 +160,28 @@ describe('apply_intake_update command', () => {
     expect(slot.asked).toBe(2)
   })
 })
+
+describe('intake slot allowlist at the command boundary', () => {
+  it.each(['constructor', '__proto__', 'toString'])('rejects inherited key %s without recording a turn', (slot) => {
+    const state = createProjectState('proj-slots' as never, 'T')
+    const update = { slot, value: 'x', basis: 'stated', confidence: 1, evidence: 'x' }
+    expect(applyFail(state, baseCmd(state, { updates: [update] })).code).toBe('PROPERTY_UNKNOWN')
+    expect(applyFail(state, {
+      type: 'set_intake_slot', commandId: 'cmd-slot', baseRev: state.rev,
+      scope: { kind: 'project' }, slot, value: 'x',
+    }).code).toBe('PROPERTY_UNKNOWN')
+    expect(state.intake.size).toBe(0)
+    expect(state.turnRecords).toHaveLength(0)
+  })
+
+  it('rolls back a valid answer when an asked topic is outside the project schema', () => {
+    const state = createProjectState('proj-asks' as never, 'T')
+    const error = applyFail(state, baseCmd(state, {
+      updates: [{ slot: 'purpose', value: 'Sell', basis: 'stated', confidence: 1, evidence: 'Sell' }],
+      askedSlots: ['visitorIntent'],
+    }))
+    expect(error.code).toBe('PROPERTY_UNKNOWN')
+    expect(state.intake.size).toBe(0)
+    expect(state.turnRecords).toHaveLength(0)
+  })
+})

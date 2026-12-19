@@ -15,6 +15,7 @@
 // component keeps its own fallback copy ('Intake turn failed' / 'Page question
 // failed').
 
+import { pageContext } from '../../core/page-context'
 import { step, type IntakeSession, type IntakeTurnResult, type TurnQuestion } from '../../modules/intake'
 import type { AIProvider } from '../../modules/intake/provider'
 import type { PageId } from '../../core/ids'
@@ -48,7 +49,10 @@ export async function runIntakeTurn(args: RunIntakeTurnArgs): Promise<IntakeTurn
 
   let result: IntakeTurnResult
   try {
-    result = await step({ ...session }, userTurn, provider, store.getState().rev, args.signal)
+    const snapshot = store.getState()
+    const input = scope ? { ...session, slots: snapshot.pageIntake.get(scope.pageId)?.slots ?? new Map(),
+      summary: JSON.stringify(pageContext(snapshot, scope.pageId)) } : { ...session }
+    result = await step(input, userTurn, provider, snapshot.rev, args.signal, scope?.pageId)
     args.signal?.throwIfAborted()
   } catch (err) {
     return { kind: 'provider-throw', error: err }

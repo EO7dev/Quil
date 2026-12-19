@@ -1,3 +1,4 @@
+import { projectFont, fontFact } from '../core/project-font'
 import { authoredBorder, authoredShadow } from '../core/authored-style'
 import {
   ID_PATTERN, propsSchemas, resolveElement, validateProject,
@@ -23,6 +24,9 @@ export function exportReact(state: ProjectState): Output {
     const pages = [...state.pages.values()].filter(p => p.sectionIds.length &&
       (state.pageSpecs.get(p.id)?.status ?? 'approved') === 'approved')
     if (!pages.length) throw new Diagnostic('Approve a page with content before exporting.')
+    const family = projectFont(state)
+    if (state.facts.has(fontFact) && !family) throw new Diagnostic('Choose an available project font before exporting.')
+    const fontFamily = family?.name
     const included = new Set(pages.map(page => page.id))
     const seen = new Set<ElementId>()
     const entries: Array<{ id: string; page: string; kind: string; children: string[]; rules: Record<string, string> }> = []
@@ -65,12 +69,12 @@ export function exportReact(state: ProjectState): Output {
         case 'heading':
         case 'text': {
           const tag = node.kind === 'heading' ? 'h' + String(p.level) : 'p'
-          return element(tag, { ...attr, style: { margin: 0, color: p.color, textAlign: p.align,
+          return element(tag, { ...attr, style: { fontFamily, margin: 0, color: p.color, textAlign: p.align,
             fontSize: fontSize ?? levels.get(Number(p.level)) ?? 15, fontWeight: p.fontWeight,
             lineHeight: p.lineHeight } }, literal(p.text))
         }
         case 'button':
-          return element('button', { ...attr, type: 'button', style: { background, color: p.textColor,
+          return element('button', { ...attr, type: 'button', style: { fontFamily, background, color: p.textColor,
             borderRadius: p.radius ?? 6, fontWeight: p.fontWeight ?? 500, padding: '8px 16px', ...(authoredBorder(p) ?? { border: 0 }) } },
             literal(p.label))
         case 'navigation': {
@@ -101,9 +105,10 @@ export function exportReact(state: ProjectState): Output {
       throw new Diagnostic('Repair the design before export (' + violation.value.rule + ').')
     }
     const manifest = { version: 1, tokens, pages: pages.map(p => ({ id: p.id, sections: p.sectionIds })), nodes: entries }
-    const root = element('main', { style: { color: tokens.ink, background: tokens.paper } }, ...body)
+    const root = element('main', { style: { fontFamily, color: tokens.ink, background: tokens.paper } }, ...body)
     const source = [
       '// Quil React export v1',
+      ...(family ? family.weights.map(weight => "import '@fontsource/" + family.package + "/" + weight + ".css'") : []),
       "import { createElement } from 'react'",
       'export const manifest = ' + literal(manifest),
       'export default function Quil() {',

@@ -1,4 +1,5 @@
 // ENG-EXTRACT-001 Phase 4d — tests for proposeCandidates / approveCandidate.
+import { restrictVariation } from '../../src/engine/usecases/variation'
 import { describe, expect, it, vi } from 'vitest'
 import { createProjectState } from '../../src/core'
 import { QuilStore } from '../../src/engine/store'
@@ -215,4 +216,28 @@ describe('controlled variants', () => {
     expect(approveCandidate({ store, candidate, scope: 'instance' }).ok).toBe(true)
     expect([...store.getState().decisions.values()].filter(d => d.property === 'bgColor').map(d => d.id)).toEqual([rule])
   })
+})
+
+it('discards proposals when a page answer changed during generation', async () => {
+  const { store } = storeWithElement()
+  const provider: VariantProvider = { async proposeVariants() {
+    const edit = store.dispatch({type:'set_intake_slot',commandId:'cmd-answer',baseRev:store.getState().rev,
+      scope:{kind:'page',pageId:'page-home-1'},slot:'visitorIntent',value:'Compare materials'} as never)
+    expect(edit.ok).toBe(true)
+    return { candidates: [] }
+  } }
+  expect(await proposeCandidates({store,target:TARGET,provider,instruction:''})).toMatchObject({ok:false,error:{code:'CONTEXT_INVALID'}})
+  expect(store.getState().candidateTrail).toHaveLength(0)
+})
+
+it('keeps a words-only comparison from changing colours, even in one member of a batch', async () => {
+  const { store } = storeWithElement()
+  const provider = providerWith(['Buy', 'Shop'].map((label, i) => ({
+    componentDefId:'button', props:i ? {label, bgColor:'#111111'} : {label},
+    explanation:'Clear action',uses:[],deviatesFrom:[],
+  })))
+  const result = await proposeCandidates({store,target:TARGET,instruction:'',provider:restrictVariation(provider,['label'])})
+  expect(result).toMatchObject({ok:false,error:{code:'PROVIDER_ERROR'}})
+  expect(vi.mocked(provider.proposeVariants).mock.calls[0]?.[0].context.allowedProperties).toEqual(['label'])
+  expect(store.getState().candidateTrail).toHaveLength(0)
 })
