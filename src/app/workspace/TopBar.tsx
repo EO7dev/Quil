@@ -1,3 +1,4 @@
+import {PackageExport} from './PackageExport'
 // src/app/workspace/TopBar.tsx — decomposed (Phase 3 / CMP-002..006)
 // Region A — App header: 52px, in grid flow (NOT fixed over content).
 // Parts, each exported for direct composition and testing:
@@ -162,6 +163,7 @@ export function ProjectMenu({ store }: { store: QuilStore }): React.ReactElement
           >
             <button role="menuitem" onClick={download}>Export React</button>
             {exportError && <span role="alert">{exportError}</span>}
+            <PackageExport store={store}/>
             <Link to="/projects" role="menuitem" onClick={leave} style={{ padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-control)', color: 'var(--text)', fontSize: 'var(--type-control)', textDecoration: 'none' }}>
               All projects
             </Link>

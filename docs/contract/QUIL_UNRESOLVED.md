@@ -1,6 +1,6 @@
 # QUIL_UNRESOLVED
 
-> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 1fe308c22b8d4edd05c525ffd73116c2b78c4c5d
+> Generated. Open issues only; closing an issue moves it to [QUIL_RESOLVED](./QUIL_RESOLVED.md). `contractVersion` 1.0.0 · `sourceCommit` 88402c14e0c606f6547d607ed03e8e37aa687c0e
 
 | ID | Type | Severity | Owner | Status | Title | Acceptance |
 |---|---|---|---|---|---|---|
@@ -8,10 +8,10 @@
 | U-003 | GAP-UI | info | ui | open | D11: capabilities and surfaces with no engine-side link | contract:check rule D11: every FN-STATE/FN-LIM id and every UI id has a consumer or appears here. |
 | U-004 | GAP-UI | info | ui | open | D2: command types never dispatched from the UI | contract:check rule D2: every FN-CMD id has ≥1 consumer or is listed here. |
 | U-005 | GAP-UI | info | both | open | D6: engine barrel exports with no UI consumer | contract:check rule D6: every FN id has a consumer or appears here. |
-| U-006 | MISMATCH | major | both | open | D4: dispatch payload does not match the zod schema | tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites. |
+| U-006 | MISMATCH | major | ui | open | D4: dispatch payload does not match the zod schema | The extractor can account for optional templatePurpose without reporting unknown keys. Both page copy paths still pass strict command validation. |
 | U-008 | UNTYPED-BOUNDARY | major | logic | open | D5: UI→engine boundary is runtime-only (as never casts at dispatch) | contract:check rule D5: zero cast-bypass dispatch sites, or the issue is agreed with a dated plan. |
 | U-009 | DEBT | minor | ui | open | tests/ui/phase6-responsive.test.tsx is order-dependent (observed once in a full vitest run) | 10 consecutive full `npx vitest run` executions pass with zero failures. |
-| U-010 | DEBT | minor | ui | open | src/app/gestures.ts is dead code — no module imports it | contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph. |
+| U-010 | DEBT | minor | ui | verified | Connect resize gestures to the selection overlay | The gesture module has a real canvas importer and a regression test for release and cancellation. |
 
 ### U-002 — D10: docs/ARCHITECTURE.md engine API table lags the barrel
 
@@ -43,7 +43,7 @@ Status: `open` · Source: `auto`
 
 ### U-004 — D2: command types never dispatched from the UI
 
-These schema-union members have no dispatch site in src/app or src/pages: add_section, apply_candidate, apply_intake_update, confirm_intake, copy_design, edit_intake_fact, register_image, set_brief, set_intake_answer, set_intake_slot, set_typography. Of these, engine use cases dispatch (engine-internal): add_section, apply_candidate, confirm_intake, register_image, set_intake_slot.
+These schema-union members have no dispatch site in src/app or src/pages: add_element, add_section, apply_candidate, apply_intake_update, confirm_intake, register_image, set_brief, set_intake_answer, set_intake_slot, set_typography. Of these, engine use cases dispatch (engine-internal): add_element, add_section, apply_candidate, confirm_intake, register_image, set_intake_slot.
 
 Options:
 - Keep as engine-internal / reserved — no UI work now, dead schema surface remains
@@ -57,7 +57,7 @@ Status: `open` · Source: `auto`
 
 ### U-005 — D6: engine barrel exports with no UI consumer
 
-Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-blueprints, FN-UC-designContext, FN-UC-discardGeneration, FN-UC-exportPackage, FN-UC-exportReadiness, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-GenerationFailure, FN-UC-importImage, FN-UC-PersistenceError, FN-UC-restrictVariation, FN-UC-retryGeneration, FN-UC-runGeneration, FN-UC-SyncError, FN-UC-templates, FN-UC-typography, FN-UC-typographyConflicts, FN-UC-variationChoices.
+Exports (or grouped entries) nothing in src/app / src/pages consumes: FN-QRY-createIntakeStore, FN-UC-AuthError, FN-UC-blueprints, FN-UC-designContext, FN-UC-discardGeneration, FN-UC-exportReadiness, FN-UC-GENERATION_TIMEOUT_MS, FN-UC-GenerationFailure, FN-UC-PersistenceError, FN-UC-restrictVariation, FN-UC-retryGeneration, FN-UC-runGeneration, FN-UC-SyncError, FN-UC-variationChoices.
 
 Options:
 - Remove from the barrel — smaller public API; breaks future planned use
@@ -71,15 +71,15 @@ Status: `open` · Source: `auto`
 
 ### U-006 — D4: dispatch payload does not match the zod schema
 
-VERIFIED AT RUNTIME: designCommandSchema.safeParse({type:'batch', commandId, baseRev, commands:[…]}) fails with "Unrecognized key(s) in object: 'baseRev'" — batchCommandSchema is .strict() and has no baseRev key. The Inspector duplicate action (src/app/workspace/Inspector.tsx:543) sends baseRev, so every duplicate click returns INVALID_COMMAND and applies nothing. Note the dispatcher's STALE_BASE guard runs after schema parsing, so dropping baseRev is safe only if the batch is rebuilt from fresh state — recommend adding baseRev to batchCommandSchema (and leaf schemas already accept it) OR removing it from the payload; either is a contract change that both owners approve.
+The original duplicate batch now supplies baseRev only on leaf commands. The remaining static warning concerns PageCopy. Its conditional spread omits templatePurpose for ordinary duplicates or supplies the single optional schema key for approved templates. The extractor reports this spread as an unknown key. See tests/ui/manual-tools.test.tsx for duplicate and page copy coverage.
 
 Options:
-- Add baseRev to batchCommandSchema (and apply the dispatcher's STALE_BASE guard to batch) — keeps concurrency protection for multi-part edits; schema change, both owners approve
-- Drop baseRev from the Inspector payload — one-line UI fix, but batch loses its concurrency guard (state could move between build and apply)
+- Fix the payload at the site — runtime failure today — this is a real bug
+- Fix the schema — if the schema is wrong (both owners decide)
 
-Recommended: Add baseRev to batchCommandSchema — batch is exactly the case where a stale base is dangerous, and the dispatcher already implements the guard.
+Recommended: Fix the payload; schemas are the contract.
 
-Acceptance: tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites.
+Acceptance: The extractor can account for optional templatePurpose without reporting unknown keys. Both page copy paths still pass strict command validation.
 
 Status: `open` · Source: `auto`
 
@@ -112,18 +112,17 @@ Acceptance: 10 consecutive full `npx vitest run` executions pass with zero failu
 
 Status: `open` · Source: `curated`
 
-### U-010 — src/app/gestures.ts is dead code — no module imports it
+### U-010 — Connect resize gestures to the selection overlay
 
-gestures.ts dispatches set_property from pointer handlers and is listed as UI-owned in docs/ARCHITECTURE.md §'Old → new path map', but no file in src/ imports it (grep over src/**/*.{ts,tsx} finds no importer). Its dispatch sites are contract-tracked via the UI-root-gestures-helpers pseudo-surface. Either re-wire it into the canvas interaction path or delete it.
+CanvasCard attaches the gesture module for editable selections. Pointer release dispatches one resize command. Cancellation restores the original style.
 
 Options:
-- Delete the module — smallest; git history keeps it recoverable
-- Re-wire into CanvasCol gesture handling — only if the gesture behaviour is still wanted
+- Use the existing gesture module — Only supported ungoverned properties receive handles.
 
-Recommended: Confirm with the UI owner whether gesture-driven commit is still the design; if not, delete.
+Recommended: Keep pointer previews ephemeral and use the Inspector for keyboard editing.
 
-Acceptance: contract:check rule: UI-root-gestures-helpers entry disappears (deleted) or gains a real importer in the UI graph.
+Acceptance: The gesture module has a real canvas importer and a regression test for release and cancellation.
 
-Status: `open` · Source: `curated`
+Status: `verified` · Source: `curated`
 
 

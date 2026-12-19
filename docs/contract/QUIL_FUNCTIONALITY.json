@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "1fe308c22b8d4edd05c525ffd73116c2b78c4c5d",
+  "sourceCommit": "88402c14e0c606f6547d607ed03e8e37aa687c0e",
   "engineApiHash": "e85a8c740370e5d36a2aa0247a37b8f8979c74e7b28ab906600009bbcef389f9",
   "generator": "1.0.0",
   "entries": [
@@ -345,9 +345,7 @@
         "input.props: shape unverified by the zod walker"
       ],
       "tests": [],
-      "consumers": [
-        "UI-workspace-ToolStrip"
-      ],
+      "consumers": [],
       "evidence": [
         "src/core/commands.ts:88-99"
       ],
@@ -940,7 +938,7 @@
       "tests": [],
       "consumers": [
         "UI-intake-flow-SpecFlow",
-        "UI-workspace-Inspector"
+        "UI-workspace-CopyTools"
       ],
       "evidence": [
         "src/core/commands.ts:435-442"
@@ -1139,7 +1137,9 @@
         "input.templatePurpose: shape unverified by the zod walker"
       ],
       "tests": [],
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-PageCopy"
+      ],
       "evidence": [
         "src/core/commands.ts:394-399"
       ],
@@ -1234,7 +1234,9 @@
       "status": "implemented",
       "unverified": [],
       "tests": [],
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-TypeTools"
+      ],
       "evidence": [
         "src/core/commands.ts:281-291"
       ],
@@ -1636,14 +1638,8 @@
         "store lifecycle must accept writes (not BLOCKED / READ_ONLY)",
         "commandId unseen (replays are idempotent no-ops)"
       ],
-      "reads": [
-        "candidateTrail",
-        "nodes",
-        "pageSpecs"
-      ],
-      "writes": [
-        "candidateTrail"
-      ],
+      "reads": [],
+      "writes": [],
       "sideEffects": [
         "write-behind persistence (300 ms debounce, off the interaction path)"
       ],
@@ -1654,6 +1650,7 @@
       },
       "status": "implemented",
       "unverified": [
+        "writes: handler not statically located",
         "input.explanation: shape unverified by the zod walker",
         "input.props: shape unverified by the zod walker",
         "input.uses: shape unverified by the zod walker"
@@ -2581,6 +2578,7 @@
       "tests": [],
       "consumers": [
         "UI-workspace-DecisionList",
+        "UI-workspace-InlineEdit",
         "UI-workspace-Inspector",
         "UI-workspace-RulesSurface"
       ],
@@ -2978,7 +2976,7 @@
         "type": "BATCH_FAILED"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:494",
+        "ok": "Raised by: src/core/apply.ts:436",
         "errors": []
       },
       "preconditions": [],
@@ -3394,7 +3392,7 @@
         "type": "EMPTY_HISTORY"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:510",
+        "ok": "Raised by: src/core/apply.ts:452",
         "errors": []
       },
       "preconditions": [],
@@ -3427,7 +3425,7 @@
         "type": "EMPTY_REDO"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:555",
+        "ok": "Raised by: src/core/apply.ts:497",
         "errors": []
       },
       "preconditions": [],
@@ -3460,7 +3458,7 @@
         "type": "INVALID_COMMAND"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:316",
+        "ok": "Raised by: src/core/apply.ts:258",
         "errors": []
       },
       "preconditions": [],
@@ -3493,7 +3491,7 @@
         "type": "INVARIANT_VIOLATION"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:382, src/core/apply.ts:461, src/core/apply.ts:523, src/core/apply.ts:568",
+        "ok": "Raised by: src/core/apply.ts:324, src/core/apply.ts:403, src/core/apply.ts:465, src/core/apply.ts:510",
         "errors": []
       },
       "preconditions": [],
@@ -3734,7 +3732,7 @@
         "type": "STALE_BASE"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:349",
+        "ok": "Raised by: src/core/apply.ts:291",
         "errors": []
       },
       "preconditions": [],
@@ -3895,20 +3893,27 @@
       "consumers": [
         "UI-intake-flow-SpecFlow",
         "UI-intake-flow-SpecPanel",
-        "UI-root-gestures-helpers",
         "UI-workspace-ActivityStrip",
         "UI-workspace-CanvasCard",
         "UI-workspace-CanvasCol",
+        "UI-workspace-CanvasImage",
+        "UI-workspace-CanvasText",
         "UI-workspace-CloudStatus",
+        "UI-workspace-CollectionEditor",
         "UI-workspace-CommandPalette",
+        "UI-workspace-CopyTools",
         "UI-workspace-DecisionList",
         "UI-workspace-EMPTY_PREVIEW",
         "UI-workspace-GeneratePanel",
         "UI-workspace-IDLE_REQUEST",
+        "UI-workspace-ImagePicker",
+        "UI-workspace-InlineEdit",
         "UI-workspace-Inspector",
         "UI-workspace-LayersPanel",
         "UI-workspace-LeftNav",
         "UI-workspace-ModeSwitch",
+        "UI-workspace-PackageExport",
+        "UI-workspace-PageCopy",
         "UI-workspace-ProjectMenu",
         "UI-workspace-ReviewBoard",
         "UI-workspace-RightDock",
@@ -3919,6 +3924,7 @@
         "UI-workspace-Shell",
         "UI-workspace-ToolStrip",
         "UI-workspace-TopBar",
+        "UI-workspace-TypeTools",
         "UI-workspace-UndoRedoControls",
         "UI-workspace-WorkspaceControllerProvider"
       ],
@@ -4978,6 +4984,7 @@
       "writes": [],
       "status": "implemented",
       "consumers": [
+        "UI-intake-flow-SpecPanel",
         "UI-workspace-ToolStrip"
       ],
       "evidence": [
@@ -5073,21 +5080,26 @@
       "consumers": [
         "UI-intake-flow-SpecFlow",
         "UI-intake-flow-SpecPanel",
-        "UI-root-gestures-helpers",
         "UI-workspace-CanvasCol",
+        "UI-workspace-CanvasText",
+        "UI-workspace-CollectionEditor",
         "UI-workspace-CommandPalette",
+        "UI-workspace-CopyTools",
         "UI-workspace-DecisionList",
         "UI-workspace-GeneratePanel",
+        "UI-workspace-InlineEdit",
         "UI-workspace-Inspector",
         "UI-workspace-LayersPanel",
         "UI-workspace-LeftNav",
         "UI-workspace-ModeSwitch",
+        "UI-workspace-PageCopy",
         "UI-workspace-ProjectMenu",
         "UI-workspace-ReviewBoard",
         "UI-workspace-RulesSurface",
         "UI-workspace-SaveStateChip",
         "UI-workspace-ToolStrip",
         "UI-workspace-TopBar",
+        "UI-workspace-TypeTools",
         "UI-workspace-UndoRedoControls"
       ],
       "evidence": [
@@ -5120,7 +5132,10 @@
       "status": "implemented",
       "consumers": [
         "UI-intake-flow-IntakeFlow",
+        "UI-workspace-CollectionEditor",
+        "UI-workspace-CopyTools",
         "UI-workspace-LeftNav",
+        "UI-workspace-PageCopy",
         "UI-workspace-ToolStrip"
       ],
       "evidence": [
@@ -5225,7 +5240,7 @@
         ]
       },
       "result": {
-        "ok": "written by: FN-CMD-record_candidate",
+        "ok": "written by: none of the command handlers (initialised at creation)",
         "errors": []
       },
       "preconditions": [],
@@ -6546,7 +6561,9 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-PackageExport"
+      ],
       "evidence": [
         "src/engine/index.ts:97-97"
       ],
@@ -6799,7 +6816,10 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-CanvasImage",
+        "UI-workspace-ImagePicker"
+      ],
       "evidence": [
         "src/engine/index.ts:97-97"
       ],
@@ -7557,7 +7577,11 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-CollectionEditor",
+        "UI-workspace-CopyTools",
+        "UI-workspace-PageCopy"
+      ],
       "evidence": [
         "src/engine/index.ts:92-92"
       ],
@@ -7594,7 +7618,11 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-CanvasText",
+        "UI-workspace-InlineEdit",
+        "UI-workspace-TypeTools"
+      ],
       "evidence": [
         "src/engine/index.ts:91-91"
       ],
@@ -7632,7 +7660,9 @@
         "stale": "Review the current selection before retrying."
       },
       "status": "implemented",
-      "consumers": [],
+      "consumers": [
+        "UI-workspace-TypeTools"
+      ],
       "evidence": [
         "src/engine/index.ts:91-91"
       ],
