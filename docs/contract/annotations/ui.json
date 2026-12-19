@@ -82,16 +82,6 @@
       "read-only"
     ]
   },
-  "UI-root-gestures-helpers": {
-    "hotPath": true,
-    "mountedIn": [
-      "CanvasCol \u203a drag/resize overlays"
-    ],
-    "purpose": "Pointer gesture handlers that commit drag/resize as ONE coalesced set_property command on release (module-level handlers, no React component).",
-    "states": [
-      "error"
-    ]
-  },
   "UI-settings-ModelCombobox": {
     "hotPath": false,
     "mountedIn": [
@@ -101,6 +91,114 @@
     "states": [
       "empty",
       "error"
+    ]
+  },
+  "UI-workspace-CanvasImage": {
+    "hotPath": true,
+    "mountedIn": [
+      "CanvasCard"
+    ],
+    "purpose": "Show a verified project image or explain why the preview is unavailable.",
+    "states": [
+      "empty",
+      "error"
+    ]
+  },
+  "UI-workspace-CanvasText": {
+    "hotPath": true,
+    "mountedIn": [
+      "CanvasCard"
+    ],
+    "purpose": "Render the project font and per-range typography while preserving preview text.",
+    "states": [
+      "loading",
+      "error"
+    ]
+  },
+  "UI-workspace-CollectionEditor": {
+    "hotPath": false,
+    "mountedIn": [
+      "Inspector"
+    ],
+    "purpose": "Edit form fields and navigation destinations using validated properties.",
+    "states": [
+      "empty",
+      "error",
+      "read-only"
+    ]
+  },
+  "UI-workspace-CopyTools": {
+    "hotPath": false,
+    "mountedIn": [
+      "Inspector"
+    ],
+    "purpose": "Copy a subtree or reuse a section on another page with conflict confirmation.",
+    "states": [
+      "error",
+      "read-only"
+    ]
+  },
+  "UI-workspace-ImagePicker": {
+    "hotPath": false,
+    "mountedIn": [
+      "Inspector and ToolStrip"
+    ],
+    "purpose": "Choose an existing asset or verify and attach a new PNG.",
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "stale",
+      "read-only"
+    ]
+  },
+  "UI-workspace-InlineEdit": {
+    "hotPath": true,
+    "mountedIn": [
+      "CanvasCard"
+    ],
+    "purpose": "Edit a heading, body or button with Enter to commit and Escape to cancel.",
+    "states": [
+      "error",
+      "stale"
+    ]
+  },
+  "UI-workspace-PackageExport": {
+    "hotPath": false,
+    "mountedIn": [
+      "ProjectMenu"
+    ],
+    "purpose": "Check approved pages, report blockers and download React source with verified assets.",
+    "states": [
+      "loading",
+      "error",
+      "stale"
+    ]
+  },
+  "UI-workspace-PageCopy": {
+    "hotPath": false,
+    "mountedIn": [
+      "LeftNav"
+    ],
+    "purpose": "Create a draft from a page or an eligible approved template.",
+    "states": [
+      "empty",
+      "error",
+      "stale",
+      "read-only"
+    ]
+  },
+  "UI-workspace-TypeTools": {
+    "hotPath": false,
+    "mountedIn": [
+      "Inspector"
+    ],
+    "purpose": "Apply typography to selected words, one element, a page or the project and confirm conflicts.",
+    "states": [
+      "empty",
+      "error",
+      "stale",
+      "read-only"
     ]
   },
   "UI-workspace-ActivityStrip": {

@@ -33,6 +33,7 @@ import { getSlotDef } from '../../core/intake-schema'
 import type { SpecOp } from '../../core/spec-ops'
 import {
   buildPageSpecFromSuggestion, resolveIntakeProvider,
+  insertableKinds as elementKindsInsert,
   newCommandId,
   type QuilStore,
 } from '../../engine'
@@ -66,7 +67,7 @@ const STATUS_COLOR: Record<string, string> = {
 }
 
 /** Insertable element kinds — mirrors the element-kind allowlist in core. */
-const elementKindsInsert = ['heading', 'text', 'image', 'button', 'card', 'navigation', 'form'] as const
+
 
 const FRAME_LABEL: Record<string, string> = {
   header: 'Header',
@@ -785,13 +786,18 @@ function AddElement({
   sectionKey: string
   onAdd: (element: { key: string; kind: (typeof elementKindsInsert)[number]; purpose: string; required: boolean }) => void
 }): React.ReactElement {
+  const [kind,setKind]=React.useState<typeof elementKindsInsert[number]>('text')
   const [key, setKey] = React.useState('')
   const [purpose, setPurpose] = React.useState('')
 
   const valid = /^[a-z][a-z0-9-]{0,31}$/.test(key.trim()) && purpose.trim().length > 0
 
   return (
-    <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
+    <div style={{ display:'flex',flexWrap:'wrap',gap:'var(--space-1)' }}>
+      <select className="quil-kind" aria-label={`New element type in ${sectionKey}`} value={kind} onChange={e=>{
+        const selected=elementKindsInsert.find(k=>k===e.target.value)
+        if(selected)setKind(selected)
+      }}>{elementKindsInsert.map(k=><option key={k} value={k}>{k}</option>)}</select>
       <input
         value={key}
         onChange={(e) => setKey(e.target.value)}
@@ -810,7 +816,7 @@ function AddElement({
         label="Add element"
         disabled={!valid}
         onClick={() => {
-          onAdd({ key: key.trim(), kind: 'text', purpose: purpose.trim(), required: false })
+          onAdd({ key: key.trim(), kind, purpose: purpose.trim(), required: false })
           setKey('')
           setPurpose('')
         }}
