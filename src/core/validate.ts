@@ -1,3 +1,4 @@
+import { typography } from './typography'
 import type { NodeKind } from './elements'
 import { propsSchemas } from './elements'
 import { ID_PATTERN, type ElementId } from './ids'
@@ -175,8 +176,25 @@ export function validateProject(state: ProjectState): InvariantViolation[] {
   }
 
   // Decisions validation
+  const checkedRanges=new Set<ElementId>()
+  for (const [key,asset] of state.assets){
+    if(asset.digest!==undefined && (asset.id!==key||asset.kind!=='image'||typeof asset.digest!=='string'||
+       !/^[a-f0-9]{64}$/.test(asset.digest)||!Number.isSafeInteger(asset.width)||!Number.isSafeInteger(asset.height)||
+       asset.width<1||asset.height<1||asset.width>8192||asset.height>8192||asset.width*asset.height>16000000)){
+      violations.push({rule:'asset-metadata',target:key,message:'Invalid stored image reference.'})
+    }
+  }
   const seqs = new Set<number>()
   for (const [decId, dec] of state.decisions) {
+    if(dec.range!==undefined && dec.status==='approved'){
+      if(!dec.range || dec.scope.kind!=='instance'){
+        violations.push({rule:'range-scope',target:decId,message:'Text ranges require an instance.'})
+      }else if(!checkedRanges.has(dec.scope.elementId)){
+        checkedRanges.add(dec.scope.elementId)
+        try{typography(state,dec.scope.elementId)}
+        catch{violations.push({rule:'range-value',target:decId,message:'Invalid stored typography selection.'})}
+      }
+    }
     if (seqs.has(dec.seq)) {
       violations.push({ rule: 'decision-seq-duplicate', target: decId, message: `Duplicate decision seq ${dec.seq}` })
     }

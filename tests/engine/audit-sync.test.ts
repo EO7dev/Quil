@@ -113,3 +113,60 @@ it('rechecks a third revision and preserves the local decisions before recovery'
   expect((await projectRepository.load(id))?.name).toBe('Remote history')
   await signOut()
 })
+
+it('coalesces concurrent reads within one session and never reuses a settled project list', async () => {
+  const list = vi.fn(async () => [])
+  await sign('reads@example.org', gateway({ listProjects: list }))
+  const [a,b] = await Promise.all([listProjects(), listProjects()])
+  expect(list).toHaveBeenCalledTimes(1)
+  expect(a).not.toBe(b)
+  await listProjects()
+  expect(list).toHaveBeenCalledTimes(2)
+  await signOut()
+})
+
+it('does not publish another session’s delayed list', async () => {
+  let release = () => {}
+  const blocked = new Promise<void>(resolve => { release = resolve })
+  const read = vi.fn(async () => { await blocked; return [] })
+  await sign('old-list@example.org', gateway({ listProjects: read }))
+  const old = listProjects()
+  await vi.waitFor(() => expect(read).toHaveBeenCalled())
+  await signOut()
+  await sign('new-list@example.org', gateway())
+  expect(await listProjects()).toEqual([])
+  release()
+  await expect(old).rejects.toThrow()
+  await signOut()
+})
+
+it('can retry a failed hydration without sharing a rejected promise forever', async () => {
+  await sign('failed-open@example.org')
+  const state = demoProject()
+  await persistNewProject(state)
+  const load = vi.spyOn(projectRepository, 'load').mockRejectedValueOnce(new Error('disk unavailable'))
+  const store = createWorkspaceStore(state.projectId)
+  try {
+    await expect(store.init()).rejects.toThrow('disk unavailable')
+    await Promise.all([store.init(), store.init()])
+    expect(store.getLifecycle()).toBe('ready')
+    expect(load).toHaveBeenCalledTimes(2)
+  } finally {
+    load.mockRestore()
+    store.dispose()
+    await signOut()
+  }
+})
+
+it('reads only index keys when listing large cached documents and pending uploads',async()=>{
+  const repo=new DexieProjectRepository(50,'indexed-list-fixture')
+  await repo.init()
+  const state=demoProject()
+  await repo.writeSnapshot(state.projectId,state,null)
+  const table=Reflect.get(repo,'db').projects
+  const read=vi.spyOn(table,'toArray')
+  expect(await repo.pendingIds()).toEqual([state.projectId])
+  expect(await repo.listProjects()).toMatchObject([{id:state.projectId,name:state.name}])
+  expect(read).not.toHaveBeenCalled()
+  await repo.delete(state.projectId)
+})

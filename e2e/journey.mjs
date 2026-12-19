@@ -224,3 +224,5 @@ try {
   if (!live) console.error(error.message.slice(0, 550), (await page.locator('body').innerText()).slice(0, 900))
   process.exitCode = 1
 } finally { await browser.close() }
+
+if (!live && !process.exitCode) await import('./launch-logic.mjs')

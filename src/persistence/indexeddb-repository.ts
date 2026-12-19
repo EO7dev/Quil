@@ -16,7 +16,7 @@ import { SCHEMA_VERSION, migrate } from './migration'
 import { mapEntries, rebuildMap } from './serialize'
 
 const DB_NAME = 'Quil'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const SNAPSHOT_EVERY = 50 // write a numbered snapshot every N ops
 
 // FNV-1a checksum for snapshot integrity verification.
@@ -169,6 +169,7 @@ interface Journal {
   ops: CommittedOp[]
 }
 interface StoredProject {
+  pending?: number
   journal?: Journal
   id: string
   state: ReturnType<typeof serializeProjectState>
@@ -268,7 +269,10 @@ class DexieProjectRepository implements ProjectRepository {
     // the DB twice is harmless, but the document-level flush listeners would
     // be registered twice and flush every project twice.
     if (!this.initPromise) {
-      this.initPromise = this.doInit()
+      this.initPromise = this.doInit().catch((error:unknown)=>{
+        this.initPromise=null
+        throw error
+      })
     }
     await this.initPromise
     // The underlying connection can be closed externally (a versionchange, or
@@ -281,11 +285,16 @@ class DexieProjectRepository implements ProjectRepository {
 
   private async doInit(): Promise<void> {
     this.db = new Dexie(this.databaseName) as QuilDB
-    this.db.version(DB_VERSION).stores({
+    this.db.version(1).stores({
       projects: 'id',
       ops: '++id, projectId, seq',
       snapshots: '++id, projectId, seq',
     })
+    this.db.version(DB_VERSION).stores({
+      projects: 'id,pending,[updatedAt+id+state.name+schemaVersion]',
+    }).upgrade(tx=>tx.table<StoredProject>('projects').toCollection().modify(row=>{
+      row.pending=Number(!!row.journal&&(row.journal.rev===null||row.journal.ops.length>0))
+    }).then(()=>undefined))
     await this.db.open()
 
     // Page-level: flush pending ops when the tab becomes hidden or is unloaded.
@@ -497,6 +506,7 @@ class DexieProjectRepository implements ProjectRepository {
           await this.db.transaction('rw', this.db.projects, async () => {
             const serialized = serializeProjectState(state) as Record<string, unknown>
             await this.db.projects.put({
+              ...snap,
               id: projectId,
               state: serialized,
               rev: state.rev,
@@ -768,6 +778,7 @@ class DexieProjectRepository implements ProjectRepository {
         await this.db.projects.put({
           id: projectId,
           journal,
+          pending:Number(!!journal&&(journal.rev===null||journal.ops.length>0)),
           state: serialized,
           rev: state.rev,
           schemaVersion: state.schemaVersion,
@@ -829,20 +840,35 @@ class DexieProjectRepository implements ProjectRepository {
       journal.ops.splice(0, ids.length)
       journal.rev = (expected ?? 0) + ids.length
       journal.base = serializeProjectState(state)
+      row.pending=Number(journal.ops.length>0)
       await this.db.projects.put(row)
     })
   }
 
   async pendingIds(): Promise<string[]> {
     await this.init()
-    return (await this.db.projects.toArray()).filter(row => row.journal &&
-      (row.journal.rev === null || row.journal.ops.length)).map(row => row.id)
+    return this.db.projects.where('pending').equals(1).primaryKeys()
+  }
+
+  // Recovery may race a local edit in another tab. Check and insert in the
+  // same transaction, without scanning every other project or replacing one.
+  async restoreMissing(projectId: string, state: ProjectState, remoteRev: number, check: () => void) {
+    await this.db.transaction('rw',this.db.projects,this.db.ops,async()=>{
+      if (await this.db.projects.get(projectId) || await this.db.ops.where('projectId').equals(projectId).count() ||
+          this.pendingOps.get(projectId)?.length) {
+        throw new PersistenceError('STALE_BASE','Local work changed during recovery','remote-load',projectId)
+      }
+      check()
+      await this.writeSnapshot(projectId,state,remoteRev)
+      check()
+    })
   }
 
   async writeSnapshot(projectId: string, state: ProjectState, remoteRev?: number | null): Promise<void> {
     const serialized = serializeProjectState(state) as Record<string, unknown>
     await this.db.projects.put({
       id: projectId,
+      pending:Number(remoteRev===null),
       journal: remoteRev === undefined ? undefined : { rev: remoteRev, base: serialized, ops: [] },
       state: serialized,
       rev: state.rev,
@@ -854,15 +880,12 @@ class DexieProjectRepository implements ProjectRepository {
   }
 
   async listProjects(): Promise<ProjectSummary[]> {
-    const projects = await this.db.projects.toArray()
-    return projects
-      .map((p) => ({
-        id: p.id,
-        name: (p.state as { name?: string }).name ?? '',
-        updatedAt: p.updatedAt,
-        schemaVersion: p.schemaVersion,
-      }))
-      .sort((a, b) => b.updatedAt - a.updatedAt)
+    const rows=await this.db.projects.orderBy('[updatedAt+id+state.name+schemaVersion]').reverse().keys()
+    return rows.map(key=>{
+      if(!Array.isArray(key)||key.length!==4||typeof key[0]!=='number'||typeof key[1]!=='string'||
+         typeof key[2]!=='string'||typeof key[3]!=='number')throw new PersistenceError('CORRUPT_SNAPSHOT','Invalid project index','list','projects')
+      return {updatedAt:key[0],id:key[1],name:key[2],schemaVersion:key[3]}
+    })
   }
 
   async delete(projectId: string): Promise<void> {

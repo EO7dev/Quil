@@ -28,16 +28,6 @@ export interface RequestLayerOptions {
   circuitCooldownMs?: number
 }
 
-// BYOK keys must never appear in error messages, logs or reports. The same
-// patterns the adapters redact are stripped here, at the source, so no caller
-// can accidentally surface one.
-function redactKey(message: string): string {
-  return message
-    .replace(/sk-[A-Za-z0-9_-]{20,}/g, '[REDACTED KEY]')
-    .replace(/x-api-key:\s*\S+/gi, 'x-api-key: [REDACTED KEY]'
-    )
-}
-
 export class CircuitOpenError extends Error {
   readonly code = 'CIRCUIT_OPEN'
   readonly recoverable = true
@@ -118,14 +108,14 @@ export class RequestLayer {
     if (circuit.state === 'closed') return true
     if (circuit.state === 'open') {
       const last = circuit.lastFailureTime
-      if (last && Date.now() - last >= this.circuitCooldownMs) {
+      if (last !== null && Date.now() - last >= this.circuitCooldownMs) {
         circuit.state = 'half-open'
         return true
       }
       return false
     }
-    // half-open: allow one probe
-    return true
+    // A half-open probe is already running.
+    return false
   }
 
   private recordFailure(circuit: CircuitState): void {
@@ -175,126 +165,120 @@ export class RequestLayer {
     input: RequestInfo | URL,
     init: RequestInit,
     parse: (json: unknown) => T,
-    options?: Partial<RequestLayerOptions> & { signal?: AbortSignal }
+    options?: Partial<RequestLayerOptions> & { signal?: AbortSignal },
   ): Promise<T> {
     const circuit = this.circuit(key)
     if (!this.canProceed(circuit)) {
       throw new CircuitOpenError(`Circuit breaker open for ${key}`)
     }
 
-    const abortController = new AbortController()
-    const deadline = setTimeout(() => abortController.abort(), (options?.deadlineMs ?? this.deadlineMs))
-
-    // Combine external signal (e.g. from caller navigation) with internal deadline
-    const combined = new AbortController()
-    const unlistenExternal = options?.signal?.addEventListener
-      ? () => options.signal!.addEventListener('abort', () => combined.abort(), { once: true })
-      : () => {}
-    unlistenExternal()
-    if (options?.signal?.aborted) combined.abort()
-    options?.signal?.addEventListener('abort', () => combined.abort(), { once: true })
-
-    // Cancel on navigation: listen to pagehide / beforeunload as a best effort
-    const onPageHide = () => combined.abort()
-    window.addEventListener('pagehide', onPageHide, { once: true })
-
-    let lastError: unknown = null
-    let response: Response | null = null
-
+    const controller = new AbortController()
+    const { signal } = controller
+    const abort = () => controller.abort()
+    const timeout = () => new RequestTimeoutError('Request cancelled or timed out')
+    const external = new Set([init.signal, options?.signal])
+    const deadline = setTimeout(abort, options?.deadlineMs ?? this.deadlineMs)
+    const attempts = options?.maxAttempts ?? this.maxAttempts
+    const limit = options?.maxResponseBytes ?? this.maxResponseBytes
+    for (const source of external) {
+      if (source?.aborted) abort()
+      else source?.addEventListener('abort', abort)
+    }
+    globalThis.addEventListener?.('pagehide', abort)
+    const stopped = new Promise<never>((_, reject) => {
+      signal.addEventListener('abort', () => reject(timeout()), { once: true })
+    })
     try {
-      for (let attempt = 1; attempt <= (options?.maxAttempts ?? this.maxAttempts); attempt++) {
-        if (combined.signal.aborted) {
-          throw new RequestTimeoutError('Request cancelled (navigation or deadline)')
-        }
-
-        const bodyBytes = init.body
-          ? new TextEncoder().encode(typeof init.body === 'string' ? init.body : JSON.stringify(init.body)).length
-          : 0
-        if (bodyBytes > (options?.maxRequestBytes ?? this.maxRequestBytes)) {
-          throw new RequestTooLargeError(`Request body ${bodyBytes} bytes exceeds cap`)
-        }
-
-        try {
-          response = await this.fetchImpl(input, {
-            ...init,
-            signal: combined.signal
-          })
-
-          if (!response.ok) {
-            if (this.isRetryable(response.status) && attempt < (options?.maxAttempts ?? this.maxAttempts)) {
-              await this.sleep(this.delayMs(attempt))
-              continue
+      if (signal.aborted) throw timeout()
+      if (
+        !Number.isSafeInteger(attempts) ||
+        attempts < 1 ||
+        attempts > 10 ||
+        !Number.isSafeInteger(limit) ||
+        limit < 1
+      )
+        throw new RangeError('Invalid request limits')
+      if (
+        init.body != null &&
+        (typeof init.body !== 'string' ||
+          new TextEncoder().encode(init.body).length > (options?.maxRequestBytes ?? this.maxRequestBytes))
+      ) {
+        throw new RequestTooLargeError('Expected a bounded text request')
+      }
+      for (let attempt = 1; ; attempt++) {
+        if (signal.aborted) throw timeout()
+        const response = await Promise.race([this.fetchImpl(input, { ...init, signal }), stopped])
+        if (!response.ok) {
+          void response.body?.cancel().catch(() => undefined)
+          if (this.isRetryable(response.status) && attempt < attempts) {
+            let timer: ReturnType<typeof setTimeout> | undefined
+            try {
+              await Promise.race([
+                stopped,
+                new Promise<void>((resolve) => {
+                  timer = setTimeout(resolve, this.delayMs(attempt))
+                }),
+              ])
+            } finally {
+              clearTimeout(timer)
             }
-            // Non-retryable or exhausted retries
-            const body = await response.text().catch(() => '')
-            throw new ProviderError(
-              'INVALID_RESPONSE',
-              redactKey(`Provider returned ${response.status}: ${body.slice(0, 500)}`),
-              'provider-response',
-              key,
-              true
-            )
-          }
-
-          // Size cap on response
-          const contentLength = Number(response.headers.get('content-length') ?? '0')
-          if (contentLength > 0 && contentLength > (options?.maxResponseBytes ?? this.maxResponseBytes)) {
-            throw new RequestTooLargeError(`Response ${contentLength} bytes exceeds cap`)
-          }
-
-          const text = await response.text()
-          if (new TextEncoder().encode(text).length > (options?.maxResponseBytes ?? this.maxResponseBytes)) {
-            throw new RequestTooLargeError(`Response body exceeds size cap`)
-          }
-
-          let json: unknown
-          try {
-            json = JSON.parse(text)
-          } catch {
-            throw new ProviderError(
-              'INVALID_RESPONSE',
-              'Provider returned non-JSON',
-              'provider-response',
-              key,
-              true
-            )
-          }
-
-          const parsed = parse(json)
-          this.recordSuccess(circuit)
-          return parsed
-        } catch (err) {
-          lastError = err
-          if (err instanceof ProviderError || err instanceof RequestTooLargeError || err instanceof CircuitOpenError) {
-            this.recordFailure(circuit)
-            throw err
-          }
-          if (err instanceof RequestTimeoutError) {
-            this.recordFailure(circuit)
-            throw err
-          }
-          // Network error: retryable
-          if (attempt < (options?.maxAttempts ?? this.maxAttempts)) {
-            await this.sleep(this.delayMs(attempt))
             continue
           }
-          this.recordFailure(circuit)
-          throw err
+          const code =
+            response.status === 429
+              ? 'RATE_LIMIT'
+              : [401, 403].includes(response.status)
+                ? 'AUTH'
+                : 'INVALID_RESPONSE'
+          throw new ProviderError(
+            code,
+            'Model request failed (' + response.status + ')',
+            'provider-response',
+            key,
+            this.isRetryable(response.status),
+          )
+        }
+        const reader = response.body?.getReader()
+        if (!reader) throw new ProviderError('INVALID_RESPONSE', 'Empty response', 'provider-response', key)
+        let bytes = 0
+        let text = ''
+        const decoder = new TextDecoder('utf-8', { fatal: true })
+        try {
+          if (Number(response.headers.get('content-length')) > limit)
+            throw new RequestTooLargeError('Response exceeds cap')
+          for (;;) {
+            const chunk = await Promise.race([reader.read(), stopped])
+            if (chunk.done) break
+            bytes += chunk.value.byteLength
+            if (bytes > limit) throw new RequestTooLargeError('Response exceeds cap')
+            text += decoder.decode(chunk.value, { stream: true })
+          }
+          text += decoder.decode()
+        } finally {
+          void reader.cancel().catch(() => undefined)
+        }
+        if (signal.aborted) throw timeout()
+        try {
+          const result = parse(JSON.parse(text))
+          this.recordSuccess(circuit)
+          return result
+        } catch {
+          throw new ProviderError('INVALID_RESPONSE', 'Invalid model response', 'provider-response', key)
         }
       }
-      throw lastError ?? new ProviderError('UNAVAILABLE', 'Request failed', 'provider', key, true)
+    } catch (error) {
+      if (signal.aborted) {
+        if (circuit.state === 'half-open') circuit.state = 'open'
+        throw timeout()
+      }
+      this.recordFailure(circuit)
+      if (error instanceof ProviderError || error instanceof RequestTooLargeError) throw error
+      throw new ProviderError('NETWORK', 'Model request failed', 'provider', key)
     } finally {
       clearTimeout(deadline)
-      window.removeEventListener('pagehide', onPageHide)
-      // Only record final failure if not already handled
-      if (lastError && !(lastError instanceof ProviderError) && !(lastError instanceof CircuitOpenError)) {
-        this.recordFailure(circuit)
-      }
+      globalThis.removeEventListener?.('pagehide', abort)
+      for (const source of external) source?.removeEventListener('abort', abort)
     }
-  }
-
-  private sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms))
   }
 }
 

@@ -15,7 +15,8 @@
 // component keeps its own fallback copy ('Intake turn failed' / 'Page question
 // failed').
 
-import { pageContext } from '../../core/page-context'
+import { request, failure } from './request'
+import {designContext} from './design-context'
 import { step, type IntakeSession, type IntakeTurnResult, type TurnQuestion } from '../../modules/intake'
 import type { AIProvider } from '../../modules/intake/provider'
 import type { PageId } from '../../core/ids'
@@ -23,7 +24,7 @@ import type { QuilStore } from '../store'
 
 export type IntakeTurnOutcome =
   | { kind: 'provider-throw'; error: unknown }
-  | { kind: 'provider-failure'; message: string }
+  | { kind: 'provider-failure'; message: string; cause?:ReturnType<typeof failure> }
   | {
       kind: 'advanced'
       session: IntakeSession
@@ -50,17 +51,23 @@ export async function runIntakeTurn(args: RunIntakeTurnArgs): Promise<IntakeTurn
   let result: IntakeTurnResult
   try {
     const snapshot = store.getState()
-    const input = scope ? { ...session, slots: snapshot.pageIntake.get(scope.pageId)?.slots ?? new Map(),
-      summary: JSON.stringify(pageContext(snapshot, scope.pageId)) } : { ...session }
-    result = await step(input, userTurn, provider, snapshot.rev, args.signal, scope?.pageId)
+    const input = scope ? { ...session, slots: new Map([...(snapshot.pageIntake.get(scope.pageId)?.slots ?? [])].filter(([,answer])=>!answer.stale)),
+      summary: JSON.stringify(designContext(store, scope.pageId).input) } : { ...session }
+    result = await request(store,'intake',args.signal, signal =>
+      step(structuredClone(input), userTurn, provider, snapshot.rev, signal, scope?.pageId))
+    if (store.getState() !== snapshot || store.closedSignal.aborted) return {kind:'provider-failure',message:'Workspace changed. Retry the turn.'}
     args.signal?.throwIfAborted()
   } catch (err) {
-    return { kind: 'provider-throw', error: err }
+    return { kind: 'provider-throw', error: err instanceof TypeError ? new TypeError('Invalid intake request') : failure(err,scope?.pageId ?? 'intake') }
   }
 
   // The provider reported a failure with a fallback question. Continuing
   // would fake the turn — surface it and let the user Retry (SCR-003
   // revised: no mock, no offline fallback, never silent).
+  if(result.failureCode){
+    const cause=failure({code:result.failureCode},scope?.pageId??'intake')
+    return {kind:'provider-failure',message:cause.message,cause}
+  }
   if (result.error) {
     return { kind: 'provider-failure', message: result.error }
   }

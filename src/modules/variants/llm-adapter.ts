@@ -1,3 +1,4 @@
+import { checkPrompt } from '../../core/prompt-budget'
 // Direct-LLM adapter for the variant generator (Part 5.3).
 //
 // The transport is INJECTED (a `complete(config, req)` function from
@@ -117,12 +118,14 @@ export class LlmAdapter implements VariantProvider {
       .join('\n')
 
     try {
-      const modelText = await this.complete(this.config, {
+      const payload = {
         system: VARIANT_SYSTEM_PROMPT,
-        user: userMessage,
+        user: this.redact(userMessage),
         maxTokens: this.maxTokens,
         signal: input.signal,
-      })
+      }
+      checkPrompt(payload.system,payload.user)
+      const modelText = await this.complete(this.config,payload)
       return variantOutputSchema.parse(extractJson(modelText))
     } catch (err) {
       if (err instanceof VariantProviderError) throw err

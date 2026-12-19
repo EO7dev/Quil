@@ -1,4 +1,5 @@
-import { projectFont, fontFact } from '../core/project-font'
+import { typography } from '../core/typography'
+import { catalogue, projectFont, fontFact } from '../core/project-font'
 import { authoredBorder, authoredShadow } from '../core/authored-style'
 import {
   ID_PATTERN, propsSchemas, resolveElement, validateProject,
@@ -20,12 +21,18 @@ class Diagnostic extends Error {}
 
 /** DEF-012 v1. Only validated committed nodes can contribute output. */
 export function exportReact(state: ProjectState): Output {
+  return renderReact(state,new Map())
+}
+
+export function renderReact(state:ProjectState, images:ReadonlyMap<string,string>):Output {
   try {
     const pages = [...state.pages.values()].filter(p => p.sectionIds.length &&
       (state.pageSpecs.get(p.id)?.status ?? 'approved') === 'approved')
     if (!pages.length) throw new Diagnostic('Approve a page with content before exporting.')
     const family = projectFont(state)
     if (state.facts.has(fontFact) && !family) throw new Diagnostic('Choose an available project font before exporting.')
+    const fonts = new Set<string>()
+    if (family) fonts.add(family.name)
     const fontFamily = family?.name
     const included = new Set(pages.map(page => page.id))
     const seen = new Set<ElementId>()
@@ -69,9 +76,18 @@ export function exportReact(state: ProjectState): Output {
         case 'heading':
         case 'text': {
           const tag = node.kind === 'heading' ? 'h' + String(p.level) : 'p'
-          return element(tag, { ...attr, style: { fontFamily, margin: 0, color: p.color, textAlign: p.align,
+          const {runs}=typography(state,id)
+          const words=runs.map(run=>{
+            const value=run.values
+            if(typeof value.fontFamily==='string')fonts.add(value.fontFamily)
+            const size=value.fontSize as typeof font
+            const style={fontFamily:value.fontFamily,fontWeight:value.fontWeight,
+              fontSize:size?size.value+size.unit:undefined,lineHeight:value.lineHeight,textAlign:value.align}
+            return element('span',{style},literal(String(p.text).slice(run.start,run.end)))
+          })
+          return element(tag, { ...attr, style: { fontFamily:p.fontFamily??fontFamily, margin: 0, color: p.color, textAlign: p.align,
             fontSize: fontSize ?? levels.get(Number(p.level)) ?? 15, fontWeight: p.fontWeight,
-            lineHeight: p.lineHeight } }, literal(p.text))
+            lineHeight: p.lineHeight } }, ...words)
         }
         case 'button':
           return element('button', { ...attr, type: 'button', style: { fontFamily, background, color: p.textColor,
@@ -91,8 +107,14 @@ export function exportReact(state: ProjectState): Output {
           return element('fieldset', { ...attr, disabled: true, style: { background } }, ...fields,
             element('button', { type: 'button' }, literal(p.submitLabel)))
         }
-        case 'image':
-          throw new Diagnostic('Image bytes unavailable for ' + id + '. Remove or replace this image before exporting.')
+        case 'image': {
+          const path=images.get(String(p.assetId))
+          const asset=state.assets.get(p.assetId as never)
+          if(!path || !asset || path!=='assets/'+asset.digest+'.png' || !/^assets\/[a-f0-9]{64}\.png$/.test(path))
+            throw new Diagnostic('Image bytes unavailable for ' + id + '. Reconnect or replace this image before exporting.')
+          const properties={...attr,alt:p.alt,width:p.width??asset.width,height:p.height??asset.height,style:{objectFit:p.fit}}
+          return "createElement('img', { ..."+literal(properties)+", src: new URL("+literal('./'+path)+", import.meta.url).href })"
+        }
       }
     }
     const body = pages.map(page => {
@@ -108,7 +130,7 @@ export function exportReact(state: ProjectState): Output {
     const root = element('main', { style: { fontFamily, color: tokens.ink, background: tokens.paper } }, ...body)
     const source = [
       '// Quil React export v1',
-      ...(family ? family.weights.map(weight => "import '@fontsource/" + family.package + "/" + weight + ".css'") : []),
+      ...catalogue.filter(f=>fonts.has(f.name)).flatMap(f=>f.weights.map(weight => "import '@fontsource/" + f.package + "/" + weight + ".css'")),
       "import { createElement } from 'react'",
       'export const manifest = ' + literal(manifest),
       'export default function Quil() {',
