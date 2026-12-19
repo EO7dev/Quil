@@ -177,3 +177,26 @@ it('keeps page and project decisions through conflicting generation, approval, u
   expect(typography(saved, target).runs[0]?.values.fontFamily).toBe('Inter')
   expect(resolveElement(saved, target)).toMatchObject({ result: { props: { color: '#223344' } } })
 })
+
+it('rejects malformed stored ranges instead of silently treating them as whole text', () => {
+  const { edit, get } = fixture()
+  expect(edit('Inter', { range }).ok).toBe(true)
+  const corrupted = structuredClone(get())
+  const rule = [...corrupted.decisions.values()].at(0)
+  if (!rule) throw Error('Missing range decision')
+  Object.assign(rule, { range: null })
+  expect(() => typography(corrupted, target)).toThrow()
+  expect(validateProject(corrupted).length).toBeGreaterThan(0)
+})
+
+it('refuses to retarget text when grapheme segmentation is unavailable', () => {
+  const { get } = fixture()
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Segmenter')
+  if (!descriptor) throw Error('Expected Unicode support in the test runtime')
+  try {
+    Object.defineProperty(Intl, 'Segmenter', { value: undefined, configurable: true })
+    expect(() => typography(get(), target, range)).toThrow(/complete characters|safely select/)
+  } finally {
+    Object.defineProperty(Intl, 'Segmenter', descriptor)
+  }
+})

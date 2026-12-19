@@ -47,3 +47,13 @@ it('supersedes previous work and stops on disposal even if the model never settl
   store.dispose()
   await expect(second).rejects.toMatchObject({ code: 'ABORTED' })
 })
+
+it('rejects an already cancelled operation without starting a model or leaking its reason', async () => {
+  const store = new QuilStore(createProjectState('proj-abort' as never, 'Test'))
+  const model = vi.fn(async () => 'late')
+  await expect(request(store, 'draft', AbortSignal.abort('private'), model)).rejects.toMatchObject({
+    code: 'ABORTED', target: 'draft', message: 'Generation cancelled.',
+  })
+  expect(model).not.toHaveBeenCalled()
+  store.dispose()
+})

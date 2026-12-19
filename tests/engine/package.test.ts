@@ -30,3 +30,18 @@ it('stops before returning bytes on cancel, unsafe files or invalid image data',
   expect(result.files).toBeUndefined()
   await expect(verifyPng(new Uint8Array([1, 2, 3]))).rejects.toThrow()
 })
+
+it('rejects a coerced digest before any storage lookup', async () => {
+  const state = referenceProject()
+  const asset = [...state.assets.values()].at(0)
+  if (!asset) throw Error('Missing fixture image')
+  Object.assign(asset, { digest: ['a'.repeat(64)] })
+  let reads = 0
+  const result = await preparePackage(new QuilStore(state), async () => {
+    reads++
+    return null
+  })
+  expect(reads).toBe(0)
+  expect(result.findings).toContainEqual(expect.objectContaining({ kind: 'image-invalid' }))
+  expect(result.files).toBeUndefined()
+})
