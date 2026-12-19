@@ -9,7 +9,8 @@
 
 import { describe, expect, it } from 'vitest'
 import { createIntakeSession, MAX_ASKS_PER_SLOT, MAX_TURNS, step } from '../../src/modules/intake/orchestrator'
-import { validateSlotValue, getSlotDef } from '../../src/core/intake-schema'
+import type { PageId } from '../../src/core/ids'
+import { emptySlotValue, validateSlotValue, getSlotDef } from '../../src/core/intake-schema'
 import type { AIProvider, PlanIntakeTurnInput } from '../../src/modules/intake/provider'
 import type { IntakeTurnOutput } from '../../src/modules/intake/schemas'
 
@@ -214,5 +215,64 @@ describe('orchestrator: slot validation', () => {
     const def = getSlotDef('audience')!
     const tooMany = Array.from({ length: 6 }, (_, i) => `person${i}`)
     expect(validateSlotValue(def, tooMany).ok).toBe(false)
+  })
+})
+
+describe('scoped intake questions', () => {
+  const page = 'page-shop' as PageId
+  const finished = scriptedProvider([{ updates: [], next: { kind: 'done' } }])
+
+  it.each([['visitorIntent', 'visitorIntent'], ['visitorIntent', 'constructor'], ['visitorIntent', 'siteType']])(
+    'rejects invalid confirmation topics %s and %s before building a command',
+    async (first, second) => {
+      const session = createIntakeSession()
+      const provider = scriptedProvider([{ updates: [], next: { kind: 'confirm', slots: [first, second] } }])
+      const result = await step(session, 'Check these', provider, 0, undefined, page)
+      expect(result.error).toBeTruthy()
+      expect(result.command).toBeUndefined()
+      expect(session.turnIdCounter).toBe(0)
+    }
+  )
+
+  it('does not report success on an invalid response after the last required answer', async () => {
+    const session = createIntakeSession()
+    for (const key of ['purpose', 'visitorIntent', 'primaryAction']) {
+      session.slots.set(key, { ...emptySlotValue(), value: 'inform', basis: 'stated' })
+    }
+    const provider = scriptedProvider([{ updates: [], next: { kind: 'confirm', slots: ['unknown'] } }])
+    const result = await step(session, 'Check these', provider, 0, undefined, page)
+    expect(result.error).toBeTruthy()
+    expect(result.done).toBe(false)
+    expect(result.command).toBeUndefined()
+  })
+
+  it('uses the page label in the displayed confirmation and the next turn', async () => {
+    const provider = scriptedProvider([{ updates: [], next: { kind: 'confirm', slots: ['visitorIntent'] } }])
+    const result = await step(createIntakeSession(), 'Check', provider, 0, undefined, page)
+    expect(result.question?.question).toBe('Please confirm: Visitor intent')
+    expect(result.session.lastQuestion).toBe('Confirm: Visitor intent')
+  })
+
+  it('never asks an exhausted page question again when the model stops early', async () => {
+    const session = createIntakeSession()
+    for (const key of ['purpose', 'visitorIntent', 'primaryAction']) {
+      session.slots.set(key, { ...emptySlotValue(), asked: MAX_ASKS_PER_SLOT })
+    }
+    const result = await step(session, 'Done', finished, 0, undefined, page)
+    expect(result.error).toBeTruthy()
+    expect(result.done).toBe(false)
+    expect(result.question).toBeUndefined()
+    expect(result.command).toBeUndefined()
+  })
+
+  it('retains the provider error and selects an eligible page question on failure', async () => {
+    const session = createIntakeSession()
+    session.slots.set('purpose', { ...emptySlotValue(), asked: MAX_ASKS_PER_SLOT })
+    session.slots.set('visitorIntent', { ...emptySlotValue(), asked: 1 })
+    session.slots.set('primaryAction', { ...emptySlotValue(), asked: 1 })
+    const result = await step(session, 'Help', scriptedProvider([{ throws: 'offline' }]), 0, undefined, page)
+    expect(result.error).toBe('offline')
+    expect(result.question?.slots).toEqual(['visitorIntent'])
+    expect(result.command).toBeUndefined()
   })
 })

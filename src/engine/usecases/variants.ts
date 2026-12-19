@@ -1,3 +1,4 @@
+import { projectFont } from '../../core/project-font'
 // src/engine/usecases/variants.ts (ENG-EXTRACT-001 Phase 4d)
 //
 // Extracted from GeneratePanel.generate and GeneratePanel.approve: propose
@@ -93,6 +94,7 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
   const context = contextResult.context
   const definition = context.target.componentDefId
   const def = definition && getTargetDef(definition)
+  const intakeRev = store.getState().intakeRev
   const specVersion = context.revisions.specVersion
   if (!definition || !def || target.rev !== context.revisions.targetRev || (args.layoutOnly && context.target.kind !== 'section')) {
     return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'Select a matching target and retry.' } }
@@ -136,7 +138,7 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
 
   const state = store.getState()
   const current = buildGenerationContext(state, targetId, definition)
-  if (!current.ok || (current.context.pageSpec?.version ?? 0) !== specVersion || state.nodes.get(targetId)?.rev !== target.rev ||
+  if (!current.ok || state.intakeRev !== intakeRev || (current.context.pageSpec?.version ?? 0) !== specVersion || state.nodes.get(targetId)?.rev !== target.rev ||
       generationTarget(state, targetId) !== definition ||
       !deepEqual(current.context.applicableDecisions, context.houseRules)) {
     return { ok: false, error: { code: 'CONTEXT_INVALID', message: 'Target changed. Generate again.' } }
@@ -153,6 +155,10 @@ export async function proposeCandidates(args: ProposeCandidatesArgs): Promise<Pr
         Object.keys(candidate.props).some(key => !known.includes(key))) return invalid
     const props = Object.fromEntries(Object.entries(candidate.props).filter(([key]) => allowed.includes(key)))
     if (!Object.keys(props).length) return noChanges
+    const family = projectFont(state)
+    if (family && typeof props.fontWeight === 'number' && !family.weights.includes(props.fontWeight)) {
+      return { ok:false, error:{ code:'CONTEXT_INVALID', message:'This weight is unavailable for ' + family.name + '. Try another variation.' } }
+    }
     const id = (prefix.length < 64 ? prefix + index : newId('cand')) as CandidateId
     const patch = { candidateId: id, componentDefId: definition, targetId, props }
     if (!validateCandidate(current.context, patch, checked).ok) return invalid

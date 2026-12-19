@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.0.0",
-  "sourceCommit": "a8df622b28e7520ce40bd51cc8b1419dbb7b34b1",
+  "sourceCommit": "73f8abac4837c1b4550cb9af194e1f02d773184a",
   "engineApiHash": "ff28135b6bb7d2e2bacf85a18e96d4b8a8fae5a5bf10e174fee97c34587e0e9d",
   "generator": "1.0.0",
   "entries": [
@@ -747,6 +747,7 @@
         "facts",
         "intake",
         "intakeRev",
+        "pages",
         "seenTurnIds",
         "turnRecords"
       ],
@@ -1100,7 +1101,8 @@
       ],
       "reads": [
         "facts",
-        "intakeRev"
+        "intakeRev",
+        "pages"
       ],
       "writes": [
         "pageIntake"
@@ -1519,7 +1521,9 @@
         "commandId unseen (replays are idempotent no-ops)"
       ],
       "reads": [
-        "candidateTrail"
+        "candidateTrail",
+        "nodes",
+        "pageSpecs"
       ],
       "writes": [
         "candidateTrail"
@@ -1767,10 +1771,12 @@
       ],
       "reads": [
         "decisions",
+        "intakeStatus",
         "startingPageId"
       ],
       "writes": [
         "nodes",
+        "pageIntake",
         "pageSpecs",
         "pages"
       ],
@@ -2129,7 +2135,8 @@
       ],
       "reads": [
         "intake",
-        "intakeRev"
+        "intakeRev",
+        "pages"
       ],
       "writes": [
         "pageIntake"
@@ -2612,7 +2619,7 @@
         "type": "BATCH_FAILED"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1449",
+        "ok": "Raised by: src/core/apply.ts:477",
         "errors": []
       },
       "preconditions": [],
@@ -3028,7 +3035,7 @@
         "type": "EMPTY_HISTORY"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1465",
+        "ok": "Raised by: src/core/apply.ts:493",
         "errors": []
       },
       "preconditions": [],
@@ -3061,7 +3068,7 @@
         "type": "EMPTY_REDO"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1510",
+        "ok": "Raised by: src/core/apply.ts:538",
         "errors": []
       },
       "preconditions": [],
@@ -3094,7 +3101,7 @@
         "type": "INVALID_COMMAND"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1284",
+        "ok": "Raised by: src/core/apply.ts:312",
         "errors": []
       },
       "preconditions": [],
@@ -3127,7 +3134,7 @@
         "type": "INVARIANT_VIOLATION"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1337, src/core/apply.ts:1416, src/core/apply.ts:1478, src/core/apply.ts:1523",
+        "ok": "Raised by: src/core/apply.ts:365, src/core/apply.ts:444, src/core/apply.ts:506, src/core/apply.ts:551",
         "errors": []
       },
       "preconditions": [],
@@ -3368,7 +3375,7 @@
         "type": "STALE_BASE"
       },
       "result": {
-        "ok": "Raised by: src/core/apply.ts:1317",
+        "ok": "Raised by: src/core/apply.ts:345",
         "errors": []
       },
       "preconditions": [],
@@ -3436,7 +3443,7 @@
         "type": "TARGET_MISSING"
       },
       "result": {
-        "ok": "Raised by: src/core/generation.ts:240, src/core/generation.ts:352, src/core/generation.ts:357",
+        "ok": "Raised by: src/core/generation.ts:86, src/core/generation.ts:198, src/core/generation.ts:203",
         "errors": []
       },
       "preconditions": [],
@@ -5266,7 +5273,7 @@
         ]
       },
       "result": {
-        "ok": "written by: FN-CMD-apply_intake_update, FN-CMD-edit_intake_fact, FN-CMD-set_intake_slot",
+        "ok": "written by: FN-CMD-apply_intake_update, FN-CMD-edit_intake_fact, FN-CMD-remove_page, FN-CMD-set_intake_slot",
         "errors": []
       },
       "preconditions": [],
