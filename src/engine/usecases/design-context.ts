@@ -1,5 +1,5 @@
 import { pageSlotDefs, validateSlotValue } from '../../core/intake-schema'
-import { pageContext, pagePurpose } from '../../core/page-context'
+import { pageContext, confirmedPurpose } from '../../core/page-context'
 import type { PageId, ProjectState } from '../../core'
 import type { QuilStore } from '../store'
 import { GenerationFailure } from './request'
@@ -14,7 +14,7 @@ function build(state: ProjectState, id: PageId) {
     const slot = local?.slots.get(def.key)
     const planned = def.key === 'purpose' && !slot
     const source = state.pageSpecs.get(id)?.status === 'approved' ? 'approved' : 'sitemap'
-    const value = planned ? pagePurpose(state, id) : slot?.value
+    const value = planned ? confirmedPurpose(state, id) : slot?.value
     if (
       !slot?.stale &&
       (planned || slot?.basis === 'stated') &&
@@ -56,7 +56,7 @@ export function designContext(store: QuilStore, id: PageId) {
     old.pageIntake.get(id) === state.pageIntake.get(id) &&
     // Other pages contribute their purpose only, never their interview answers.
     (old.pageIntake === state.pageIntake ||
-      [...state.pages.keys()].every((page) => pagePurpose(old, page) === pagePurpose(state, page))) &&
+      [...state.pages.keys()].every((page) => confirmedPurpose(old, page) === confirmedPurpose(state, page))) &&
     old.intake === state.intake &&
     old.facts === state.facts &&
     old.brief === state.brief &&

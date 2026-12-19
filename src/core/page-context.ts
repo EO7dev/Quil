@@ -9,7 +9,16 @@ export function plannedId(name: string, index: number) {
   return 'page-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 22) + '-' + (index + 1)
 }
 
+// Variants describe the current page, including an explicitly blank draft.
+// Discovery and blueprint requests may only reuse confirmed answers.
 export function pagePurpose(state: ProjectState, id: PageId): string {
+  const slot = state.pageIntake.get(id)?.slots.get('purpose')
+  const spec = state.pageSpecs.get(id)
+  if (spec && (slot?.basis !== 'stated' || slot.stale || typeof slot.value !== 'string')) return spec.purpose
+  return confirmedPurpose(state, id)
+}
+
+export function confirmedPurpose(state: ProjectState, id: PageId): string {
   const answer = state.pageIntake.get(id)?.slots.get('purpose')
   if (!answer?.stale && answer?.basis === 'stated' && typeof answer.value === 'string') return answer.value
   const spec = state.pageSpecs.get(id)
@@ -40,9 +49,9 @@ export function pageContext(state: ProjectState, id: PageId) {
   for (const fact of [...state.facts.values(), ...state.pageIntake.get(id)?.facts.values() ?? []]) {
     if (fact.id !== fontFact && fact.basis === 'stated') answers['fact.' + fact.id] = fact.question + ' ' + fact.answer
   }
-  const purpose = pagePurpose(state, id)
+  const purpose = confirmedPurpose(state, id)
   if (purpose) answers['page.purpose'] = purpose
-  answers.pages = JSON.stringify([...state.pages.values()].map(p => ({ name: p.name, purpose: pagePurpose(state, p.id) })))
+  answers.pages = JSON.stringify([...state.pages.values()].map(p => ({ name: p.name, purpose: confirmedPurpose(state, p.id) })))
   const styleKeys = new Set(['fontFamily','align','layout','color','bgColor','textColor','radius','fontSize','fontWeight','lineHeight','gap','padding'])
   const approved = [...state.decisions.values()].filter(d => !d.range && d.status === 'approved' && styleKeys.has(d.property))
   answers.references = JSON.stringify([...state.pageSpecs.values()].filter(s => s.pageId !== id && s.status === 'approved')
