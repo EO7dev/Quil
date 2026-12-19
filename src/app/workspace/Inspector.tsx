@@ -9,6 +9,7 @@ import { useSyncExternalStore, useState } from 'react'
 import type { ElementId, NodeKind } from '../../core'
 import {
   newCommandId,
+  newId,
   type QuilStore,
 } from '../../engine'
 import { propsSchemas } from '../../core/elements'
@@ -16,7 +17,7 @@ import { describeApplyError } from './apply-messages'
 import { useWorkspaceSelector } from './controller'
 import { colourTargets } from '../colour'
 import { applicableDecisions, resolveElement, createResolverMemo, type ResolverMemo } from '../../core/decisions/resolver'
-import { colourSwatches, contrastForCandidate, type ColourProperty } from '../colour'
+import { colourSwatches, contrastForCandidate } from '../colour'
 import { TriangleAlert, Trash2, Check } from 'lucide-react'
 
 type Control =
@@ -144,7 +145,6 @@ export function Inspector({
   )
   const [error, setError] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
-  const [lastSwatch, setLastSwatch] = useState<{ property: ColourProperty; value: string } | null>(null)
   const kind = element?.kind ?? 'text'
   const fields = shapeFor(kind) ?? {}
 
@@ -209,7 +209,7 @@ export function Inspector({
     const result = store.dispatch({
       type: 'set_property',
       commandId: newCommandId('inspector'),
-      baseRev: store.getState().rev,
+      baseRev: rev,
       targetId: elementId,
       property,
       value: parsed.data
@@ -297,10 +297,11 @@ export function Inspector({
             const raw = e.currentTarget.value
             if (raw === shown) return
             if (spec.control === 'number' && !raw.trim()) {
+              e.currentTarget.value = shown
               setError('Enter a number. The previous value has been kept.')
               return
             }
-            commit(property, buildValue(property, raw, unit))
+            if (!commit(property, buildValue(property, raw, unit))) e.currentTarget.value = shown
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur()
@@ -422,8 +423,8 @@ export function Inspector({
               {!isCollapsed && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                   {colourTargets(kind).map((target) => {
-                    const current = (element.props as Record<string, unknown>)[target.property]
-                    const shown = lastSwatch && lastSwatch.property === target.property ? lastSwatch.value : (typeof current === 'string' ? current : undefined)
+                    const current = (resolved?.ok ? resolved.result.props : element.props)[target.property]
+                    const shown = typeof current === 'string' ? current : undefined
                     const advisory = shown
                       ? contrastForCandidate(state, elementId!, target.property, shown)
                       : null
@@ -442,12 +443,12 @@ export function Inspector({
                           {swatches.map((swatch) => (
                             <button
                               key={swatch.value}
+                              aria-pressed={shown === swatch.value}
                               type="button"
                               data-testid={`swatch-${swatch.value}-${target.property}`}
                               title={`${swatch.value}${swatch.approved ? ' (approved)' : ''}`}
                               aria-label={`Set ${target.label} to ${swatch.value}`}
                               onClick={() => {
-                                setLastSwatch({ property: target.property, value: swatch.value })
                                 commit(target.property, swatch.value)
                               }}
                               style={{
@@ -556,22 +557,30 @@ export function Inspector({
         <button
           data-testid="inspector-duplicate"
           onClick={() => {
-            store.dispatch({
-              type: 'batch',
-              commandId: newCommandId('duplicate'),
-              baseRev: store.getState().rev,
-              commands: [
-                {
-                  type: 'add_element',
-                  commandId: newCommandId('duplicate-add'),
-                  baseRev: store.getState().rev,
-                  elementId: `dup-${elementId}` as ElementId,
-                  parentId: element.parentId,
-                  kind: element.kind,
-                  props: { ...element.props }
-                }
-              ]
-            })
+            setError(null)
+            const result = element.kind === 'section'
+              ? store.dispatch({
+                  type: 'copy_design',
+                  commandId: newCommandId('duplicate-section'),
+                  baseRev: rev,
+                  sourcePageId: element.pageId,
+                  pageId: element.pageId,
+                  sectionId: element.id,
+                })
+              : store.dispatch({
+                  type: 'batch',
+                  commandId: newCommandId('duplicate'),
+                  commands: [{
+                    type: 'add_element',
+                    commandId: newCommandId('duplicate-add'),
+                    baseRev: rev,
+                    elementId: newId('el'),
+                    parentId: element.parentId,
+                    kind: element.kind,
+                    props: element.props,
+                  }],
+                })
+            if (!result.ok) setError(describeApplyError(result.error))
           }}
           style={{
             flex: 1,
@@ -597,7 +606,7 @@ export function Inspector({
             store.dispatch({
               type: 'remove_element',
               commandId: newCommandId('delete'),
-              baseRev: store.getState().rev,
+              baseRev: rev,
               elementId
             })
           }}

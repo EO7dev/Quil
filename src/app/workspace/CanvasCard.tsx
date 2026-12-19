@@ -15,11 +15,136 @@ import * as React from 'react'
 import { useSyncExternalStore } from 'react'
 import { createResolverMemo, resolveElement, spacingValue, type DesignElement, type ElementId, type PageId, type ProjectState, type ResolverMemo } from '../../core'
 import {
+  getAuthState, readProjectImage, subscribeAuth, typography,
   type QuilStore,
 } from '../../engine'
 import { Button } from '../../ui/primitives/Button'
 import { authoredBorder, authoredShadow } from '../../core/authored-style'
 import { boxFor } from '../overlay-box'
+
+import type { Asset, AssetId } from '../../core'
+import { projectFont } from '../../core/project-font'
+import { loadFont } from './font-files'
+
+function StoredImage({ store, asset, alt, fit }: {
+  store: QuilStore
+  asset: Asset | undefined
+  alt: string
+  fit: unknown
+}) {
+  const session = useSyncExternalStore(subscribeAuth, getAuthState)
+  const [preview, setPreview] = React.useState<{
+    asset: Asset
+    session: typeof session
+    store: QuilStore
+    url: string
+  }>()
+  React.useEffect(() => {
+    if (!asset?.digest || store.closedSignal.aborted) return
+    const request = new AbortController()
+    let url: string | undefined
+    const release = () => {
+      request.abort()
+      if (url) URL.revokeObjectURL(url)
+      url = undefined
+    }
+    store.closedSignal.addEventListener('abort', release, { once: true })
+    async function load(current: Asset) {
+      try {
+        const blob = await readProjectImage(store, current.id, request.signal)
+        if (request.signal.aborted || session !== getAuthState()) return
+        url = URL.createObjectURL(blob)
+        setPreview({ asset: current, session, store, url })
+      } catch {
+        if (!request.signal.aborted) setPreview(undefined)
+      }
+    }
+    void load(asset)
+    return () => {
+      store.closedSignal.removeEventListener('abort', release)
+      release()
+    }
+  }, [asset, store, session])
+
+  if (!preview || preview.asset !== asset || preview.session !== session ||
+      preview.store !== store || store.closedSignal.aborted) return <span>{alt}</span>
+  const objectFit = fit === 'contain' || fit === 'fill' ? fit : 'cover'
+  return <img src={preview.url} alt={alt} onError={() => { setPreview(undefined) }}
+    style={{ width: '100%', height: '100%', objectFit }} />
+}
+
+function CanvasText({
+  store,
+  node,
+  text,
+  preview,
+}: {
+  store: QuilStore
+  node: DesignElement
+  text: string
+  preview: boolean
+}) {
+  const state = store.getState()
+  const runs = React.useMemo(() => {
+    if (node.kind === 'button') return []
+    try {
+      return typography(store.getState(), node.id).runs
+    } catch {
+      return null
+    }
+  }, [state.decisions, state.facts, node, store])
+  const fallback =
+    preview && typeof runs?.[0]?.values.fontFamily === 'string'
+      ? runs[0].values.fontFamily
+      : projectFont(state)?.name
+  const [failed, setFailed] = React.useState(false)
+  React.useEffect(() => {
+    let active = true
+    const faces = runs?.map((r) => [r.values.fontFamily, r.values.fontWeight]) ?? []
+    if (!faces.length) faces.push([fallback, node.props.fontWeight])
+    void Promise.all(faces.map(([family, weight]) => loadFont(family, weight, node.kind))).then(
+      () => {
+        if (active) setFailed(false)
+      },
+      () => {
+        if (active) setFailed(true)
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [runs, fallback, node])
+  if (!runs || failed)
+    return (
+      <>
+        {text}
+        <small role="alert"> · Font unavailable</small>
+      </>
+    )
+  if (!runs.length || preview)
+    return fallback ? <span style={{ fontFamily: fallback }}>{text}</span> : <>{text}</>
+  return (
+    <>
+      {runs.map(({ start, end, values: v }) => {
+        const size = v.fontSize as { value: number; unit: string } | undefined
+        if (runs.length === 1 && !v.fontFamily) return text
+        return (
+          <span
+            key={start}
+            style={{
+              fontFamily: v.fontFamily as string | undefined,
+              fontWeight: v.fontWeight as number | undefined,
+              fontSize: runs.length > 1 && size ? size.value + size.unit : undefined,
+              lineHeight: v.lineHeight as number | undefined,
+            }}
+          >
+            {text.slice(start, end)}
+          </span>
+        )
+      })}
+    </>
+  )
+}
 
 const layoutStyle: Record<string, React.CSSProperties> = {
   stack: { display: 'flex', flexDirection: 'column' },
@@ -175,6 +300,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
     },
     onKeyDown: handleSelect,
     role: ROLE_BY_KIND[element.kind] ?? 'region',
+    ...(element.kind === 'image' ? { 'aria-label': typeof props.alt === 'string' && props.alt ? props.alt : 'Image' } : {}),
     // Container kinds have no content text of their own, so they need an
     // explicit label. Content kinds (heading, text, button, image) take their
     // accessible name from their content — an aria-label here would MASK that
@@ -231,8 +357,10 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
         return (
           <Tag key={element.id} {...clickProps} aria-level={level} style={{ ...(clickProps.style as React.CSSProperties), color: colourCss(props.color) ?? 'var(--canvas-paper-ink)', margin: 0,
             fontWeight: props.fontWeight as number | undefined, textAlign: props.align as React.CSSProperties['textAlign'],
+            lineHeight: props.lineHeight as number | undefined,
             fontSize: fontSizeCss(props.fontSize) ?? HEADING_SCALE[level] }}>
-            {typeof props.text === 'string' ? props.text : ''}
+            <CanvasText store={store} node={element} text={typeof props.text === 'string' ? props.text : ''}
+              preview={preview?.targetId === element.id && preview.baseRev === element.rev} />
           </Tag>
         )
       }
@@ -246,11 +374,13 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               color: colourCss(props.color) ?? 'var(--canvas-paper-ink)',
               margin: 0,
               fontSize: fontSizeCss(props.fontSize) ?? '15px',
+              fontWeight: props.fontWeight as number | undefined,
               lineHeight: typeof props.lineHeight === 'number' ? props.lineHeight : 1.5,
               textAlign: (props.align as React.CSSProperties['textAlign']) ?? undefined,
             }}
           >
-            {typeof props.text === 'string' ? props.text : ''}
+            <CanvasText store={store} node={element} text={typeof props.text === 'string' ? props.text : ''}
+              preview={preview?.targetId === element.id && preview.baseRev === element.rev} />
           </p>
         )
       case 'button':
@@ -274,7 +404,7 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               width: 'fit-content',
             }}
           >
-            {typeof props.label === 'string' ? props.label : 'Button'}
+            <CanvasText store={store} node={element} text={typeof props.label === 'string' ? props.label : 'Button'} preview={false} />
           </div>
         )
       case 'card':
@@ -390,7 +520,8 @@ const renderElement = (element: DesignElement, depth: number): React.ReactNode =
               fontSize: 'var(--type-data)',
             }}
           >
-            {typeof props.alt === 'string' && props.alt ? props.alt : 'Image'}
+            <StoredImage store={store} asset={state.assets.get(props.assetId as AssetId)}
+              alt={typeof props.alt === 'string' && props.alt ? props.alt : 'Image'} fit={props.fit} />
           </div>
         )
       default:

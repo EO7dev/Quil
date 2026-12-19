@@ -143,7 +143,11 @@ export function CanvasCol({
         viewportWidth={viewportPreset === 'auto' ? null : viewportPreset}
         onGenerate={generateFromSpec}
         onOpenBlueprint={() => ws.setMode('blueprint')}
-        onActivate={() => ws.requestInspectorFocus()}
+        onActivate={() => {
+          ws.setDockTab('inspect')
+          ws.setDockOpen(true)
+          ws.requestInspectorFocus()
+        }}
       />
       <ToolStrip store={store} pageId={activePageId} />
     </div>

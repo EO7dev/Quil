@@ -51,24 +51,16 @@ export function LayersPanel({
   } catch {
     readOnly = !store.isLeader() && store.getLifecycle() === 'ready'
   }
-  // The snapshot must be a value-stable primitive: `?? []` returns a fresh
-  // array on every getSnapshot call, and React's useSyncExternalStore then
-  // sees a "new" value each check and re-renders forever (max update depth).
-  // A joined string is stable and changes exactly when the section list does.
-  const sectionsKey = useSyncExternalStore(
-    (cb) =>
-      store.subscribeSlice(
-        (s) => (pageId ? (s.pages.get(pageId)?.sectionIds ?? []).join('|') : ''),
-        cb
-      ),
-    () =>
-      pageId
-        ? (store.getState().pages.get(pageId)?.sectionIds ?? []).join('|')
-        : ''
+  // A nested move or rename replaces the immutable node map without
+  // changing the page's section list. Observe both inputs to the outline.
+  const nodes = useSyncExternalStore(
+    (cb) => store.subscribeSlice((state) => state.nodes, cb),
+    () => store.getState().nodes
   )
-  void sectionsKey // forces re-render when the page's section list changes
-
-  const page = pageId ? store.getState().pages.get(pageId) : undefined
+  const page = useSyncExternalStore(
+    (cb) => store.subscribeSlice((state) => pageId && state.pages.get(pageId), cb),
+    () => pageId && store.getState().pages.get(pageId)
+  )
   const rows = page ? flatten(store.getState(), page.sectionIds) : []
 
   const move = (id: ElementId, delta: -1 | 1): void => {
@@ -106,7 +98,7 @@ export function LayersPanel({
         <div style={{ fontSize: 'var(--type-data)', color: 'var(--text-secondary)' }}>No elements on this page</div>
       )}
       {rows.map((row) => {
-        const node = store.getState().nodes.get(row.id)
+        const node = nodes.get(row.id)
         if (!node) return null
         const selected = row.id === selectedId
         return (

@@ -8,15 +8,10 @@
     "detail": "docs/ARCHITECTURE.md §'Engine public API' predates the barrel's final shape: type-only exports are not listed and some value exports (createWorkspaceStore, createIntakeStore, deleteProject, persistNewProject, getPersistedProviderPrefs, getStoredProviderConfig, setStoredProviderConfig, getStoredByokKey, resolveIntakeProviderOrDemo, insertableKinds, defaultPropsFor, newId, GENERATION_TIMEOUT_MS, approveCandidate) are missing from the table. Code is the source of truth; the doc lags."
   },
   "U-006": {
-    "severity": "major",
-    "owner": "both",
-    "detail": "VERIFIED AT RUNTIME: designCommandSchema.safeParse({type:'batch', commandId, baseRev, commands:[…]}) fails with \"Unrecognized key(s) in object: 'baseRev'\" — batchCommandSchema is .strict() and has no baseRev key. The Inspector duplicate action (src/app/workspace/Inspector.tsx:543) sends baseRev, so every duplicate click returns INVALID_COMMAND and applies nothing. Note the dispatcher's STALE_BASE guard runs after schema parsing, so dropping baseRev is safe only if the batch is rebuilt from fresh state — recommend adding baseRev to batchCommandSchema (and leaf schemas already accept it) OR removing it from the payload; either is a contract change that both owners approve.",
-    "options": [
-      { "label": "Add baseRev to batchCommandSchema (and apply the dispatcher's STALE_BASE guard to batch)", "tradeoff": "keeps concurrency protection for multi-part edits; schema change, both owners approve" },
-      { "label": "Drop baseRev from the Inspector payload", "tradeoff": "one-line UI fix, but batch loses its concurrency guard (state could move between build and apply)" }
-    ],
-    "recommended": "Add baseRev to batchCommandSchema — batch is exactly the case where a stale base is dangerous, and the dispatcher already implements the guard.",
-    "acceptance": "tests/commands.test.ts gains a case: batch {baseRev} parses and applies; contract:check rule D4 reports zero missing/unknown-key dispatch sites."
+    "verifiedBy": [
+      "tests/ui/revert-regressions.test.tsx duplicates twice, checks leaf revision guards and rejects stale replay without modifying the document.",
+      "tests/contract/d4.test.ts verifies that new missing or unknown dispatch keys reopen this issue."
+    ]
   },
   "U-007": {
     "verifiedBy": [

@@ -417,7 +417,7 @@
     "mountedIn": [
       "Shell \u203a canvas toolbar"
     ],
-    "purpose": "Insert toolbar for element kinds (enablement from insertableKinds, defaults from defaultPropsFor).",
+    "purpose": "Insert default text into an existing section or create the first section and text atomically.",
     "states": [
       "empty",
       "error"

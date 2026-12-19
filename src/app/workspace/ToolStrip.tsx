@@ -11,7 +11,6 @@ import { MousePointer2, Plus } from 'lucide-react'
 import type { ElementId, PageId } from '../../core'
 import {
   defaultPropsFor,
-  insertableKinds,
   insertParent,
   newCommandId,
   newId,
@@ -42,30 +41,35 @@ export function ToolStrip({
   const ws = useWorkspace()
   const activeTool = ws.tool
 
-  const insertElement = (kind: string) => {
-    const elKind = kind as typeof insertableKinds[number]
-    if (!insertableKinds.includes(elKind)) return
+  const insertElement = () => {
     const state = store.getState()
-    const parentId = insertParent(state, null, pageId)
-    if (!parentId) {
-      ws.setCommandError({
-        code: 'PARENT_MISSING',
-        rule: 'insert',
-        target: pageId ?? 'page',
-        message: 'No container to insert into',
-      })
-      return
-    }
-    const props = defaultPropsFor(elKind, state)
+    const page = pageId && state.pages.get(pageId)
+    if (ws.readOnly || !page) return
+    const baseRev = state.rev
+    const parent = insertParent(state, null, page.id)
+    const parentId = parent ?? newId('sec') as ElementId
+    const props = defaultPropsFor('text', state)
     if (!props) return
-    const result = store.dispatch({
+    const add = {
       type: 'add_element',
-      commandId: newCommandId('add') as never,
-      baseRev: state.rev,
-      elementId: newId('el') as ElementId,
+      commandId: newCommandId('add'),
+      baseRev,
+      elementId: newId('el'),
       parentId,
-      kind: elKind,
+      kind: 'text',
       props,
+    }
+    const result = parent ? store.dispatch(add) : store.dispatch({
+      type: 'batch',
+      commandId: newCommandId('insert'),
+      commands: [{
+        type: 'add_section',
+        commandId: newCommandId('section'),
+        baseRev,
+        pageId: page.id,
+        sectionId: parentId,
+        props: { layout: 'stack' },
+      }, add],
     })
     if (!result.ok) ws.setCommandError(result.error)
   }
@@ -88,6 +92,7 @@ export function ToolStrip({
           return (
             <button
               key={tool.id}
+              disabled={tool.id === 'insert' && (ws.readOnly || !pageId)}
               onClick={() => {
                 ws.setTool(tool.id)
                 // Select clears the canvas selection — through the one owner.
@@ -119,11 +124,11 @@ export function ToolStrip({
             </button>
           )
         })}
-        {activeTool === 'insert' && (
+        {activeTool === 'insert' && !ws.readOnly && pageId && (
           <button
             type="button"
             title="Insert default element into this page"
-            onClick={() => { insertElement('text') }}
+            onClick={insertElement}
             className="quil-accent-text"
             style={{
               minHeight: 'var(--hit-area-standard)',
